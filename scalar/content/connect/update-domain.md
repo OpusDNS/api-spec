@@ -45,9 +45,9 @@ disconnected still match `account_type=ras`, with `connected_account` set to
 | Transfer lock | `PATCH /v1/domains/{domain_reference}` with `status_changes` for `clientTransferProhibited` |
 
 Contacts, `renewal_mode`, other statuses, `attributes`, `custom_fields`, the
-auth code, DNSSEC, deleting and restoring stay with the registrar. Whether your registrar and the TLD allow a
-change is listed under "Managing a connected domain" on your registrar's page
-in [Transfers](/transfers/overview).
+auth code, DNSSEC, deleting and restoring stay with the registrar.
+[What OpusDNS can do per registrar](/products/connected-registrars/registrars)
+shows which changes your registrar allows, and the TLDs where that differs.
 
 ## Change the nameservers
 
