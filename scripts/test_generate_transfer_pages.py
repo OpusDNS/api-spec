@@ -111,7 +111,6 @@ def test_every_tld_is_on_the_registrar_page():
                  row("se", se_steps(), lock=False)])
     assert "At most" not in text and "## The steps at most TLDs" not in text
     matrix = section(text, *MATRIX)
-    assert "Your TLD's transfer pattern sets which steps a transfer has. OpenSRS sets which of them OpusDNS can take for you." in matrix
     assert "Search this page for your TLD. If it isn't listed exactly, it is in the first row." in matrix
     # The largest pattern stands for every TLD the other rows don't list.
     assert ("| [gTLDs and most ccTLDs](/transfers/patterns/gtlds) | Every other TLD, such as .com, "
@@ -137,8 +136,7 @@ def test_the_intro_is_short_and_the_table_explains_itself():
                      "with `registrar` set to `OPENSRS`, using [`POST /v1/connect/registrars`](/api-reference#tag/connect/POST/v1/connect/registrars).")
     # No symbol legend: every cell says in words who acts, or that the step isn't needed.
     assert " · " not in text.split("## By transfer pattern")[0]
-    assert section(text, *MATRIX).split("\n\n")[1] == ("Your TLD's transfer pattern sets which steps a transfer has. "
-                                                       "OpenSRS sets which of them OpusDNS can take for you.")
+    assert section(text, *MATRIX).split("\n\n")[1] == "For each TLD, the table shows the steps of a transfer from OpenSRS and who takes each one."
 
 
 def test_approval_is_optional_at_gtlds_only():

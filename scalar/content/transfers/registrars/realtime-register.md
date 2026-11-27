@@ -4,7 +4,7 @@ To transfer a domain from Realtime Register, [connect](/products/connected-regis
 
 ## By transfer pattern
 
-Your TLD's transfer pattern sets which steps a transfer has. Realtime Register sets which of them OpusDNS can take for you.
+For each TLD, the table shows the steps of a transfer from Realtime Register and who takes each one.
 
 Search this page for your TLD. If it isn't listed exactly, it is in the first row.
 

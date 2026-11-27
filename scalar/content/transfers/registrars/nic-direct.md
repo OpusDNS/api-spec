@@ -4,7 +4,7 @@ To transfer a domain from NIC Direct, [connect](/products/connected-registrars/c
 
 ## By transfer pattern
 
-Your TLD's transfer pattern sets which steps a transfer has. NIC Direct sets which of them OpusDNS can take for you.
+For each TLD, the table shows the steps of a transfer from NIC Direct and who takes each one.
 
 Search this page for your TLD. If it isn't listed exactly, it is in the first row.
 
