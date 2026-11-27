@@ -6,36 +6,8 @@ sends some changes to the registrar that holds it. These are the nameservers
 and the transfer lock. Everything else stays with that registrar until you
 [transfer the domain to OpusDNS](/products/connected-registrars/transfer-to-opusdns).
 
-## Find your connected domains
-
-Filter the domain list by `account_type`. Add `include=connected_account` to see
-which account holds each domain:
-
-```bash
-curl --get "$OPUSDNS_API_BASE/v1/domains" \
-  --header "X-Api-Key: $OPUSDNS_API_KEY" \
-  --data-urlencode "account_type=ras" \
-  --data-urlencode "include=connected_account"
-```
-
-Each domain in `results` names its account:
-
-```json
-{
-  "name": "example.com",
-  "connected_account": {
-    "type": "ras",
-    "registrar_credential_id": "registrar_credential_01h45ytscbebyvny4gc8cr8ma2",
-    "name": "Main account",
-    "registrar": "INTERNETX"
-  }
-}
-```
-
-To narrow the list to one account or one registrar, add
-`registrar_credential_id` or `registrar`. Domains of an account you
-disconnected still match `account_type=ras`, with `connected_account` set to
-`null`. OpusDNS no longer changes them.
+To find a connected domain and the account that holds it, see
+[Retrieve a connected domain](/products/connected-registrars/retrieve).
 
 ## What you can change
 

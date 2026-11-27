@@ -378,6 +378,13 @@
                     "filepath": "content/connect/overview.md",
                     "showInSidebar": true
                   },
+                  "/retrieve": {
+                    "type": "page",
+                    "title": "Retrieve a connected domain",
+                    "icon": "line/interface-content-book-page",
+                    "filepath": "content/connect/retrieve-domain.md",
+                    "showInSidebar": true
+                  },
                   "/update": {
                     "type": "page",
                     "title": "Update a connected domain",
