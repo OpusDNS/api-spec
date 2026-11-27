@@ -461,7 +461,7 @@ class Flow:
     def cell(self, actions: set[str], reg: Registrar) -> str:
         step = next((s for s in self.steps if s.action in actions), None)
         if step is None:
-            return "➖"
+            return "➖ Not needed"
         symbol, words = WHO[step.entity]
         if step.optional():
             return f"{symbol} You, optional"
@@ -618,8 +618,7 @@ def render_registrar(key: str, rows: list[dict], tld_types: dict[str, str]) -> s
         "## By transfer pattern",
         "",
         f"Your TLD's transfer pattern sets which steps a transfer has. {reg.name} sets which of them OpusDNS can "
-        "take for you. ➖ marks a step your TLD doesn't have. Where the table shows ↗️ under Get the auth code, "
-        "send the code as `auth_code` in your request.",
+        "take for you.",
         "",
         "Search this page for your TLD. If it isn't listed exactly, it is in the first row.",
         "",
@@ -633,6 +632,9 @@ def render_registrar(key: str, rows: list[dict], tld_types: dict[str, str]) -> s
                   "| --- | --- | " + " | ".join(":---:" for _ in MATRIX_COLUMNS) + " |",
                   *(f"| [{PATTERNS[key].title}]({PATTERN_ROUTE}/{PATTERNS[key].slug}) | {tlds_of(tlds)} | " + " | ".join(found) + " |"
                     for (key, found), tlds in by_size(differing))]
+    code = [label for label, _ in MATRIX_COLUMNS].index("Get the auth code")
+    if any(c[code].startswith(WHO["customer"][0]) for c in cells.values()):
+        lines += ["", "Where you get the auth code yourself, send it as `auth_code` in the transfer request."]
     for detail, tlds in by_size(no_transfers):
         reason = say(detail, reg, short=True)
         if not reason:

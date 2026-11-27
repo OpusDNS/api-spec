@@ -117,14 +117,16 @@ def test_every_tld_is_on_the_registrar_page():
     assert ("| [gTLDs and most ccTLDs](/transfers/patterns/gtlds) | Every other TLD, such as .com, "
             ".net and .org | ✅ OpusDNS | ✅ OpusDNS | ↗️ You, optional |") in matrix
     assert ("| [Auth code and approval](/transfers/patterns/auth-code-approval) | .se "
-            "| ➖ | ↗️ You, at OpenSRS (a new one) | ➖ |") in matrix
+            "| ➖ Not needed | ↗️ You, at OpenSRS (a new one) | ➖ Not needed |") in matrix
     assert "These TLDs differ" not in matrix and "WHOIS privacy" not in matrix
+    assert matrix.count("Where you get the auth code yourself, send it as `auth_code` in the transfer request.") == 1
 
 
 def test_a_registrar_with_one_pattern_lists_its_tlds():
     text = page([row("com", usual_steps("com")), row("net", usual_steps("net"))])
     assert "| .com, .net |" in section(text, *MATRIX)
     assert "Every other TLD" not in text
+    assert "Where you get the auth code yourself" not in text
 
 
 def test_the_intro_is_short_and_the_table_explains_itself():
@@ -133,9 +135,10 @@ def test_the_intro_is_short_and_the_table_explains_itself():
     assert intro == ("To transfer a domain from OpenSRS, [connect](/products/connected-registrars/connect) your OpenSRS account "
                      "and [request the transfer](/products/connected-registrars/transfer-to-opusdns). Through the API, you connect it "
                      "with `registrar` set to `OPENSRS`, using [`POST /v1/connect/registrars`](/api-reference#tag/connect/POST/v1/connect/registrars).")
-    assert " · " not in text.split("## By transfer pattern")[0]  # no symbol legend: the cells say who acts
-    assert ("Where the table shows ↗️ under Get the auth code, send the code as `auth_code` in your request." in
-            section(text, *MATRIX))
+    # No symbol legend: every cell says in words who acts, or that the step isn't needed.
+    assert " · " not in text.split("## By transfer pattern")[0]
+    assert section(text, *MATRIX).split("\n\n")[1] == ("Your TLD's transfer pattern sets which steps a transfer has. "
+                                                       "OpenSRS sets which of them OpusDNS can take for you.")
 
 
 def test_approval_is_optional_at_gtlds_only():
@@ -179,7 +182,7 @@ def test_a_pushed_tld_and_a_tld_without_transfers():
     rows = [row("com", usual_steps("com")), row("net", usual_steps("net")), row("uk", push, push=True),
             row("xx", [], flow_detail=".xx has no transfers.", policies={"supported": False})]
     matrix = section(page(rows), *MATRIX)
-    assert "| .uk | ✅ OpusDNS | ➖ | ✅ OpusDNS (push) |" in matrix
+    assert "| .uk | ✅ OpusDNS | ➖ Not needed | ✅ OpusDNS (push) |" in matrix
     assert "the domain is pushed to OpusDNS's tag instead of approved." in matrix
     assert ".xx has no transfer at its registry. See [Transfer to OpusDNS](/transfers/overview#transfer-patterns) for what to do instead." in matrix
     assert "| .xx |" not in matrix
