@@ -138,6 +138,9 @@ MATRIX_ACTIONS = set().union(*(actions for _, actions in MATRIX_COLUMNS))
 
 # The groups of the capabilities response, in its order, without its transfer group.
 MANAGE_GROUPS = {"status": "Transfer lock", "dns": "Nameservers", "contacts": "Contacts", "privacy": "WHOIS privacy"}
+# Groups a registrar's section on the managing page leaves out. OpusDNS has no access to WHOIS
+# privacy at any registrar, which the page's list of what is the same everywhere already says.
+NOT_PER_REGISTRAR = {"privacy"}
 
 MANAGE_ACTIONS = [
     ("status", "read_transfer_lock", "See the transfer lock"),
@@ -785,6 +788,8 @@ def render_managing(data: dict) -> str:
         lines += ["", f"## {reg.name}", "",
                   f"To transfer a domain from {reg.name}, see [Transfer from {reg.name}]({REGISTRAR_ROUTE}/{reg.slug})."]
         for group, title in MANAGE_GROUPS.items():
+            if group in NOT_PER_REGISTRAR:
+                continue
             actions = [(action, label) for g, action, label in MANAGE_ACTIONS if g == group]
             lines += ["", f"**{title}**", "", "| Action | Note |", "| --- | --- |"]
             lines += [f"| {shown[k][action][0]} {label} | {shown[k][action][1]} |" for action, label in actions]

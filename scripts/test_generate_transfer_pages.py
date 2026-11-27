@@ -227,7 +227,8 @@ def managing(rows, more=None):
 
 def test_managing_follows_the_capability_groups():
     text = section(managing([row("com", usual_steps("com")), row("net", usual_steps("net"))]), "## OpenSRS")
-    assert [line for line in text.splitlines() if line.startswith("**")] == ["**Transfer lock**", "**Nameservers**", "**Contacts**", "**WHOIS privacy**"]
+    assert [line for line in text.splitlines() if line.startswith("**")] == ["**Transfer lock**", "**Nameservers**", "**Contacts**"]
+    assert "WHOIS privacy" not in text
     assert "To transfer a domain from OpenSRS, see [Transfer from OpenSRS](/transfers/registrars/opensrs)." in text
 
 
@@ -634,3 +635,8 @@ def test_a_swimlane_escapes_its_text():
     pattern = gen.Pattern("x", "A & B")
     svg_text, _ = gen.pattern_swimlane(pattern, ("registrar", False, False), False, False, "registrar")
     assert "<title id=\"t\">A &amp; B: a transfer to OpusDNS</title>" in svg_text
+
+
+def test_whois_privacy_stays_in_the_list_of_what_is_the_same_everywhere():
+    text = managing([row("com", usual_steps("com")), row("net", usual_steps("net"))])
+    assert "- ↗️ See WHOIS privacy" in section(text, "## At every registrar", "## OpenSRS")
