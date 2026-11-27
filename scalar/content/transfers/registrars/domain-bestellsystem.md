@@ -1,6 +1,6 @@
 # Transfer from PartnerGate
 
-To transfer a domain from PartnerGate, [connect](/products/connected-registrars/connect) your PartnerGate account and [request the transfer](/products/connected-registrars/transfer-to-opusdns). Through the API, you connect it with `registrar` set to `DOMAIN_BESTELLSYSTEM`, using [`POST /v1/connect/registrars`](/api-reference#tag/connect/POST/v1/connect/registrars).
+To transfer a domain from PartnerGate, [connect](/products/connected-registrars/connect) your PartnerGate account and [request the transfer](/products/connected-registrars/transfer-to-opusdns). Through the API, you connect the account with `registrar` set to `DOMAIN_BESTELLSYSTEM`, using [`POST /v1/connect/registrars`](/api-reference#tag/connect/POST/v1/connect/registrars).
 
 ## By transfer pattern
 

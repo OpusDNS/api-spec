@@ -121,6 +121,15 @@ def test_every_tld_is_on_the_registrar_page():
     assert matrix.count("Where you get the auth code yourself, send it as `auth_code` in the transfer request.") == 1
 
 
+def test_an_auth_code_you_get_only_at_a_differing_tld_brings_the_auth_code_sentence():
+    fr = [{**s, "executing_entity": "customer"} if s["action"] == "read_auth_code" else s for s in usual_steps("fr")]
+    matrix = section(page([row("com", usual_steps("com")), row("net", usual_steps("net")),
+                           row("org", usual_steps("org")), row("fr", fr)]), *MATRIX)
+    main, differing = matrix.split("These TLDs differ from their pattern's row:")
+    assert "↗️ You, at OpenSRS |" not in main and "| ↗️ You, at OpenSRS |" in differing
+    assert differing.count("Where you get the auth code yourself, send it as `auth_code` in the transfer request.") == 1
+
+
 def test_a_registrar_with_one_pattern_lists_its_tlds():
     text = page([row("com", usual_steps("com")), row("net", usual_steps("net"))])
     assert "| .com, .net |" in section(text, *MATRIX)
@@ -132,7 +141,7 @@ def test_the_intro_is_short_and_the_table_explains_itself():
     text = page([row("com", usual_steps("com")), row("net", usual_steps("net"))])
     intro = text.split("\n")[2]
     assert intro == ("To transfer a domain from OpenSRS, [connect](/products/connected-registrars/connect) your OpenSRS account "
-                     "and [request the transfer](/products/connected-registrars/transfer-to-opusdns). Through the API, you connect it "
+                     "and [request the transfer](/products/connected-registrars/transfer-to-opusdns). Through the API, you connect the account "
                      "with `registrar` set to `OPENSRS`, using [`POST /v1/connect/registrars`](/api-reference#tag/connect/POST/v1/connect/registrars).")
     # No symbol legend: every cell says in words who acts, or that the step isn't needed.
     assert " · " not in text.split("## By transfer pattern")[0]

@@ -612,7 +612,7 @@ def render_registrar(key: str, rows: list[dict], tld_types: dict[str, str]) -> s
         "",
         f"To transfer a domain from {reg.name}, [connect](/products/connected-registrars/connect) your {reg.name} "
         "account and [request the transfer](/products/connected-registrars/transfer-to-opusdns). Through the API, "
-        f"you connect it with `registrar` set to `{reg.api_value}`, using "
+        f"you connect the account with `registrar` set to `{reg.api_value}`, using "
         "[`POST /v1/connect/registrars`](/api-reference#tag/connect/POST/v1/connect/registrars).",
         "",
         "## By transfer pattern",

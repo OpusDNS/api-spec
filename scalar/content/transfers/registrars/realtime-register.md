@@ -1,6 +1,6 @@
 # Transfer from Realtime Register
 
-To transfer a domain from Realtime Register, [connect](/products/connected-registrars/connect) your Realtime Register account and [request the transfer](/products/connected-registrars/transfer-to-opusdns). Through the API, you connect it with `registrar` set to `REALTIMEREGISTER`, using [`POST /v1/connect/registrars`](/api-reference#tag/connect/POST/v1/connect/registrars).
+To transfer a domain from Realtime Register, [connect](/products/connected-registrars/connect) your Realtime Register account and [request the transfer](/products/connected-registrars/transfer-to-opusdns). Through the API, you connect the account with `registrar` set to `REALTIMEREGISTER`, using [`POST /v1/connect/registrars`](/api-reference#tag/connect/POST/v1/connect/registrars).
 
 ## By transfer pattern
 
