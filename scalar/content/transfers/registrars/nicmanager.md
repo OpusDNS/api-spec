@@ -1,6 +1,6 @@
 # Transfer from NICManager
 
-To transfer a domain from NICManager, [connect](/products/connected-registrars/connect) your NICManager account and [request the transfer](/products/connected-registrars/transfer-to-opusdns). In the API, NICManager is `NICMANAGER`.
+To transfer a domain from NICManager, [connect](/products/connected-registrars/connect) your NICManager account and [request the transfer](/products/connected-registrars/transfer-to-opusdns). Through the API, you connect it with `registrar` set to `NICMANAGER`, using [`POST /v1/connect/registrars`](/api-reference#tag/connect/POST/v1/connect/registrars).
 
 ## By transfer pattern
 

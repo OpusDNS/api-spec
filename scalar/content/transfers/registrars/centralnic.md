@@ -1,6 +1,6 @@
 # Transfer from CentralNic Reseller
 
-To transfer a domain from CentralNic Reseller, [connect](/products/connected-registrars/connect) your CentralNic Reseller account and [request the transfer](/products/connected-registrars/transfer-to-opusdns). In the API, CentralNic Reseller is `CENTRALNIC`.
+To transfer a domain from CentralNic Reseller, [connect](/products/connected-registrars/connect) your CentralNic Reseller account and [request the transfer](/products/connected-registrars/transfer-to-opusdns). Through the API, you connect it with `registrar` set to `CENTRALNIC`, using [`POST /v1/connect/registrars`](/api-reference#tag/connect/POST/v1/connect/registrars).
 
 ## By transfer pattern
 

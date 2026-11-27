@@ -131,7 +131,8 @@ def test_the_intro_is_short_and_the_table_explains_itself():
     text = page([row("com", usual_steps("com")), row("net", usual_steps("net"))])
     intro = text.split("\n")[2]
     assert intro == ("To transfer a domain from OpenSRS, [connect](/products/connected-registrars/connect) your OpenSRS account "
-                     "and [request the transfer](/products/connected-registrars/transfer-to-opusdns). In the API, OpenSRS is `OPENSRS`.")
+                     "and [request the transfer](/products/connected-registrars/transfer-to-opusdns). Through the API, you connect it "
+                     "with `registrar` set to `OPENSRS`, using [`POST /v1/connect/registrars`](/api-reference#tag/connect/POST/v1/connect/registrars).")
     assert " · " not in text.split("## By transfer pattern")[0]  # no symbol legend: the cells say who acts
     assert ("Where the table shows ↗️ under Get the auth code, send the code as `auth_code` in your request." in
             section(text, *MATRIX))

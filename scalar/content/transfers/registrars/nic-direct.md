@@ -1,6 +1,6 @@
 # Transfer from NIC Direct
 
-To transfer a domain from NIC Direct, [connect](/products/connected-registrars/connect) your NIC Direct account and [request the transfer](/products/connected-registrars/transfer-to-opusdns). In the API, NIC Direct is `NIC_DIRECT`.
+To transfer a domain from NIC Direct, [connect](/products/connected-registrars/connect) your NIC Direct account and [request the transfer](/products/connected-registrars/transfer-to-opusdns). Through the API, you connect it with `registrar` set to `NIC_DIRECT`, using [`POST /v1/connect/registrars`](/api-reference#tag/connect/POST/v1/connect/registrars).
 
 ## By transfer pattern
 

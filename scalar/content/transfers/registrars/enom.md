@@ -1,6 +1,6 @@
 # Transfer from eNom
 
-To transfer a domain from eNom, [connect](/products/connected-registrars/connect) your eNom account and [request the transfer](/products/connected-registrars/transfer-to-opusdns). In the API, eNom is `ENOM`.
+To transfer a domain from eNom, [connect](/products/connected-registrars/connect) your eNom account and [request the transfer](/products/connected-registrars/transfer-to-opusdns). Through the API, you connect it with `registrar` set to `ENOM`, using [`POST /v1/connect/registrars`](/api-reference#tag/connect/POST/v1/connect/registrars).
 
 ## By transfer pattern
 

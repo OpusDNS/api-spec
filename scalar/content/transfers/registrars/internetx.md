@@ -1,6 +1,6 @@
 # Transfer from InterNetX
 
-To transfer a domain from InterNetX, [connect](/products/connected-registrars/connect) your InterNetX account and [request the transfer](/products/connected-registrars/transfer-to-opusdns). In the API, InterNetX is `INTERNETX`.
+To transfer a domain from InterNetX, [connect](/products/connected-registrars/connect) your InterNetX account and [request the transfer](/products/connected-registrars/transfer-to-opusdns). Through the API, you connect it with `registrar` set to `INTERNETX`, using [`POST /v1/connect/registrars`](/api-reference#tag/connect/POST/v1/connect/registrars).
 
 ## By transfer pattern
 
