@@ -378,11 +378,25 @@
                     "filepath": "content/connect/overview.md",
                     "showInSidebar": true
                   },
+                  "/update": {
+                    "type": "page",
+                    "title": "Update a connected domain",
+                    "icon": "line/interface-setting-cog",
+                    "filepath": "content/connect/update-domain.md",
+                    "showInSidebar": true
+                  },
                   "/transfer-to-opusdns": {
                     "type": "page",
                     "title": "Transfer a connected domain to OpusDNS",
                     "icon": "line/arrow-right",
                     "filepath": "content/connect/transfer-to-opusdns.md",
+                    "showInSidebar": true
+                  },
+                  "/renew": {
+                    "type": "page",
+                    "title": "Renew a connected domain",
+                    "icon": "line/interface-time-clock-circle",
+                    "filepath": "content/connect/renew-domain.md",
                     "showInSidebar": true
                   },
                   "/registrars": {
