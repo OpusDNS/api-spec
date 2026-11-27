@@ -143,7 +143,7 @@ the request in that organization's context (`X-Organization-Context`).
 - [What OpusDNS can do per registrar](/products/connected-registrars/registrars): the changes OpusDNS makes at each registrar until you transfer a domain.
 - [Retrieve a connected domain](/products/connected-registrars/retrieve): list your connected domains and read one.
 - [Update a connected domain](/products/connected-registrars/update): change the nameservers or the transfer lock of a connected domain.
-- [Renew a connected domain](/products/connected-registrars/renew): renew a connected domain by transferring it to OpusDNS.
+- [Renew a connected domain](/products/connected-registrars/renew): renew a connected domain by transferring it to OpusDNS. Experimental.
 
 ## Related API Reference
 

@@ -5,6 +5,10 @@ A domain your organization holds through a
 renewed through OpusDNS. The renewal transfers the domain to OpusDNS. The
 transfer adds the renewal period, and you pay the transfer price for the TLD.
 
+<scalar-callout type="warning">
+<strong>Experimental.</strong> Renewing a connected domain by a transfer may still change. It is available in the sandbox. In production it isn't switched on yet, and the renewal returns <code>403 ERROR_DOMAIN_READ_ONLY</code>.
+</scalar-callout>
+
 ## Before you begin
 
 - OpusDNS doesn't renew connected domains automatically. Your current
