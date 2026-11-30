@@ -4071,16 +4071,16 @@
                 "filepath": "content/transfers/patterns/gtlds.md",
                 "showInSidebar": true
               },
-              "/registry-auth-code": {
-                "type": "page",
-                "title": "Auth code set by the registry",
-                "filepath": "content/transfers/patterns/registry-auth-code.md",
-                "showInSidebar": true
-              },
               "/auth-code": {
                 "type": "page",
                 "title": "Auth code only",
                 "filepath": "content/transfers/patterns/auth-code.md",
+                "showInSidebar": true
+              },
+              "/registry-auth-code": {
+                "type": "page",
+                "title": "Auth code set by the registry",
+                "filepath": "content/transfers/patterns/registry-auth-code.md",
                 "showInSidebar": true
               },
               "/unlock-auth-code": {
@@ -4095,22 +4095,34 @@
                 "filepath": "content/transfers/patterns/no-auth-code.md",
                 "showInSidebar": true
               },
+              "/holder-auth-code": {
+                "type": "page",
+                "title": "Auth code sent to the holder",
+                "filepath": "content/transfers/patterns/holder-auth-code.md",
+                "showInSidebar": true
+              },
+              "/unlock-holder-auth-code": {
+                "type": "page",
+                "title": "Unlock and auth code sent to the holder",
+                "filepath": "content/transfers/patterns/unlock-holder-auth-code.md",
+                "showInSidebar": true
+              },
               "/auth-code-approval": {
                 "type": "page",
                 "title": "Auth code and approval",
                 "filepath": "content/transfers/patterns/auth-code-approval.md",
                 "showInSidebar": true
               },
-              "/unlock-registry-auth-code-approval": {
+              "/no-auth-code-admin-approval": {
                 "type": "page",
-                "title": "Unlock, auth code set by the registry, and approval",
-                "filepath": "content/transfers/patterns/unlock-registry-auth-code-approval.md",
+                "title": "No auth code, the admin contact approves",
+                "filepath": "content/transfers/patterns/no-auth-code-admin-approval.md",
                 "showInSidebar": true
               },
-              "/unlock-registry-auth-code": {
+              "/auth-code-holder-approval": {
                 "type": "page",
-                "title": "Unlock and auth code set by the registry",
-                "filepath": "content/transfers/patterns/unlock-registry-auth-code.md",
+                "title": "Auth code and the holder's approval",
+                "filepath": "content/transfers/patterns/auth-code-holder-approval.md",
                 "showInSidebar": true
               },
               "/push": {

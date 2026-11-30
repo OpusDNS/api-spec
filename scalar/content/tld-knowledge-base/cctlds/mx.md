@@ -81,12 +81,12 @@
 
 | Property | Value |
 | --- | --- |
-| Transfer Lock Enabled | ❌ No |
+| Transfer Lock Enabled | ✅ Yes (0 days after registration; 0 days after transfer) |
 | Transfer Duration | 10 days |
 | Transfer Extends Domain | ✅ Yes (+1 year) |
 | Transfer via AuthInfo | ✅ Yes |
 | Confirmation Required | ✅ Yes (registrar) |
-| Transfer to OpusDNS | [Auth code and approval](/transfers/patterns/auth-code-approval) |
+| Transfer to OpusDNS | [gTLDs and most ccTLDs](/transfers/patterns/gtlds) |
 
 ## WHOIS & RDAP
 

@@ -86,7 +86,7 @@
 | Transfer Extends Domain | ❌ No |
 | Transfer via AuthInfo | ❌ No |
 | Confirmation Required | ✅ Yes (Registrant) |
-| Transfer to OpusDNS | [Auth code and approval](/transfers/patterns/auth-code-approval) |
+| Transfer to OpusDNS | [Auth code and the holder's approval](/transfers/patterns/auth-code-holder-approval) |
 
 ## WHOIS & RDAP
 

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""Draw the transfer swimlanes: theme-neutral SVGs with solid boxes, white text
-and grey lanes on a transparent background.
+"""Draw the transfer swimlanes: SVGs with solid boxes, white text and grey lanes
+on an opaque white card. No grey reaches 4.5:1 against both a light and a dark
+page, so the card keeps every text at WCAG AA contrast in both themes.
 
 generate_transfer_pages.py draws one per transfer pattern. Run this file to
 redraw the two drawn by hand:
@@ -13,13 +14,19 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
-BLUE, AMBER, TEAL, PURPLE, GREY = "#2547c9", "#b26b00", "#0e7c78", "#6d3fc0", "#8a8d99"
+BLUE, AMBER, TEAL, PURPLE = "#2547c9", "#9a5c00", "#0e7c78", "#6d3fc0"
+GREY, LANE, CARD = "#5f6370", "#eef0f4", "#ffffff"
 FONT = "-apple-system, BlinkMacSystemFont, &apos;Segoe UI&apos;, Helvetica, Arial, sans-serif"
 LANE_Y = {"reg": 70, "ry": 156, "op": 242}
 LANE_H = 80
 BW, BH = 80, 52
 R = 8  # corner radius of the connectors
 LANES = [("reg", ["Your current", "registrar"]), ("ry", ["Registry"]), ("op", ["OpusDNS"])]
+
+
+# The text alternatives of the two swimlanes drawn by hand. The pages that show them use the same text.
+GTLD_ALT = "Swimlane in three lanes: your current registrar, the registry and OpusDNS. You unlock the domain and get the auth code at your current registrar. OpusDNS requests the transfer at the registry with the auth code, and the transfer is pending. Your current registrar approves or denies it within five days. The registry then transfers the domain, at once after an approval or after five days, and the domain is in your OpusDNS account."
+CONNECTED_ALT = "Swimlane in three lanes: your current registrar, the registry and OpusDNS. You send the transfer request. OpusDNS then checks the statuses, removes the transfer lock and gets the auth code at your current registrar, requests the transfer at the registry and approves it at your current registrar. The registry transfers the domain, and it is in your OpusDNS account."
 
 
 def connector(x1: float, y1: float, x2: float, y2: float) -> str:
@@ -39,10 +46,11 @@ def svg(title: str, desc: str, lanes: list, steps: list, legend: list, footer: s
     W, H = int(x0 + dx * (len(steps) - 1) + BW / 2 + 18), (360 if footer else 330)
     o = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img" aria-labelledby="t d" font-family="{FONT}">',
          f'<title id="t">{title}</title>', f'<desc id="d">{desc}</desc>',
-         f'<defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="{GREY}"/></marker></defs>']
+         f'<defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="{GREY}"/></marker></defs>',
+         f'<rect width="{W}" height="{H}" rx="12" fill="{CARD}"/>']
     for key, name in lanes:
         y = LANE_Y[key]
-        o.append(f'<rect x="2" y="{y - LANE_H / 2}" width="{W - 4}" height="{LANE_H}" rx="10" fill="{GREY}" fill-opacity="0.12"/>')
+        o.append(f'<rect x="2" y="{y - LANE_H / 2}" width="{W - 4}" height="{LANE_H}" rx="10" fill="{LANE}"/>')
         if len(name) == 2:
             o.append(f'<text x="16" y="{y - 3}" font-size="14" font-weight="600" fill="{GREY}">{name[0]}</text>')
             o.append(f'<text x="16" y="{y + 15}" font-size="14" font-weight="600" fill="{GREY}">{name[1]}</text>')
@@ -74,7 +82,7 @@ def svg(title: str, desc: str, lanes: list, steps: list, legend: list, footer: s
 def main(images: Path) -> None:
     (images / "gtld-transfer.svg").write_text(svg(
         "A gTLD transfer to OpusDNS under ICANN&apos;s Transfer Policy",
-        "Swimlane in three lanes: your current registrar, the registry and OpusDNS. You unlock the domain and get the auth code at your current registrar. OpusDNS requests the transfer at the registry with the auth code, and the transfer is pending. Your current registrar approves or denies it within five days. The registry then transfers the domain, at once after an approval or after five days, and the domain is in your OpusDNS account.",
+        GTLD_ALT,
         LANES,
         [("reg", AMBER, ["Unlock the", "domain"]), ("reg", AMBER, ["Get the", "auth code"]), ("op", BLUE, ["Request the", "transfer"]),
          ("ry", TEAL, ["Transfer", "pending"]), ("reg", PURPLE, ["Approve", "or deny"]), ("ry", TEAL, ["Transfer", "the domain"]),
@@ -84,10 +92,10 @@ def main(images: Path) -> None:
         labels={4: "within 5 days"}), encoding="utf-8")
     (images / "connected-domain-transfer.svg").write_text(svg(
         "Transferring a connected domain to OpusDNS",
-        "Swimlane in three lanes: your current registrar, the registry and OpusDNS. You send the transfer request. OpusDNS then checks the statuses, removes the transfer lock and fetches the auth code at your current registrar, requests the transfer at the registry and approves it at your current registrar. The registry transfers the domain, and it is in your OpusDNS account.",
+        CONNECTED_ALT,
         LANES,
         [("op", AMBER, ["Your", "request"]), ("reg", BLUE, ["Check", "statuses"]), ("reg", BLUE, ["Remove", "the lock"]),
-         ("reg", BLUE, ["Fetch the", "auth code"]), ("ry", BLUE, ["Request", "transfer"]), ("reg", BLUE, ["Approve", "transfer"]),
+         ("reg", BLUE, ["Get the", "auth code"]), ("ry", BLUE, ["Request", "transfer"]), ("reg", BLUE, ["Approve", "transfer"]),
          ("ry", TEAL, ["Transfer", "the domain"]), ("op", BLUE, ["In your", "account"])],
         [(BLUE, "OpusDNS"), (AMBER, "You"), (TEAL, "The registry")],
         "Where OpusDNS can’t take a step at your registrar, you take it there yourself."), encoding="utf-8")

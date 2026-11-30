@@ -100,8 +100,8 @@
     "path": "/transfers/patterns/gtlds"
   },
   "be": {
-    "title": "Unlock and auth code set by the registry",
-    "path": "/transfers/patterns/unlock-registry-auth-code"
+    "title": "Unlock and auth code sent to the holder",
+    "path": "/transfers/patterns/unlock-holder-auth-code"
   },
   "beer": {
     "title": "gTLDs and most ccTLDs",
@@ -488,8 +488,8 @@
     "path": "/transfers/patterns/gtlds"
   },
   "cymru": {
-    "title": "Unlock, auth code set by the registry, and approval",
-    "path": "/transfers/patterns/unlock-registry-auth-code-approval"
+    "title": "gTLDs and most ccTLDs",
+    "path": "/transfers/patterns/gtlds"
   },
   "cyou": {
     "title": "gTLDs and most ccTLDs",
@@ -872,8 +872,8 @@
     "path": "/transfers/patterns/gtlds"
   },
   "gr": {
-    "title": "Auth code set by the registry",
-    "path": "/transfers/patterns/registry-auth-code"
+    "title": "Auth code sent to the holder",
+    "path": "/transfers/patterns/holder-auth-code"
   },
   "gr.com": {
     "title": "gTLDs and most ccTLDs",
@@ -1196,8 +1196,8 @@
     "path": "/transfers/patterns/gtlds"
   },
   "lu": {
-    "title": "No auth code, with approval",
-    "path": "/transfers/patterns/no-auth-code"
+    "title": "No auth code, the admin contact approves",
+    "path": "/transfers/patterns/no-auth-code-admin-approval"
   },
   "luxe": {
     "title": "gTLDs and most ccTLDs",
@@ -1316,8 +1316,8 @@
     "path": "/transfers/patterns/gtlds"
   },
   "mx": {
-    "title": "Auth code and approval",
-    "path": "/transfers/patterns/auth-code-approval"
+    "title": "gTLDs and most ccTLDs",
+    "path": "/transfers/patterns/gtlds"
   },
   "name": {
     "title": "gTLDs and most ccTLDs",
@@ -1464,8 +1464,8 @@
     "path": "/transfers/patterns/gtlds"
   },
   "pl": {
-    "title": "Auth code and approval",
-    "path": "/transfers/patterns/auth-code-approval"
+    "title": "Auth code and the holder's approval",
+    "path": "/transfers/patterns/auth-code-holder-approval"
   },
   "place": {
     "title": "gTLDs and most ccTLDs",
@@ -1604,8 +1604,8 @@
     "path": "/transfers/patterns/gtlds"
   },
   "ro": {
-    "title": "Auth code set by the registry",
-    "path": "/transfers/patterns/registry-auth-code"
+    "title": "Auth code sent to the holder",
+    "path": "/transfers/patterns/holder-auth-code"
   },
   "rocks": {
     "title": "gTLDs and most ccTLDs",
@@ -2020,8 +2020,8 @@
     "path": "/transfers/patterns/gtlds"
   },
   "wales": {
-    "title": "Unlock, auth code set by the registry, and approval",
-    "path": "/transfers/patterns/unlock-registry-auth-code-approval"
+    "title": "gTLDs and most ccTLDs",
+    "path": "/transfers/patterns/gtlds"
   },
   "watch": {
     "title": "gTLDs and most ccTLDs",

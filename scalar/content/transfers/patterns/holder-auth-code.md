@@ -1,0 +1,26 @@
+# Auth code sent to the holder
+
+The registry gives the auth code only to the domain's holder. The transfer needs no approval. The registry has no transfer lock.
+
+![Swimlane in three lanes: your current registrar, the registry and OpusDNS. The domain's holder gets the auth code from the registry. OpusDNS requests the transfer at the registry. The registry transfers the domain without an approval. The domain is in your OpusDNS account.](/images/transfer-patterns/holder-auth-code.svg)
+
+## Steps
+
+1. The domain's holder gets the auth code from the registry.
+2. OpusDNS requests the transfer at the registry with the auth code.
+3. The registry completes the transfer without an approval.
+
+Which of these steps OpusDNS takes for you depends on your registrar. Its page shows them: see [Your registrar](/transfers/overview#your-registrar).
+
+## TLDs
+
+[.gr](/tld-knowledge-base/cctlds/gr), [.ro](/tld-knowledge-base/cctlds/ro).
+
+A linked TLD has a page in the TLD Knowledge Base with its transfer rules, such as its transfer lock and how long a transfer takes.
+
+## Registries
+
+The registries of these TLDs:
+
+- [National Institute for R&D in Informatics (ROTLD)](https://www.rotld.ro/): [.ro](/tld-knowledge-base/cctlds/ro)
+- [Registry of .gr and .ελ Domain Names (ICS-FORTH)](https://www.gr): [.gr](/tld-knowledge-base/cctlds/gr)

@@ -1,6 +1,6 @@
 # Unlock and auth code
 
-Your current registrar gives you the auth code. OpusDNS requests the transfer with it. The registry completes the transfer without an approval.
+Your current registrar sets the auth code. The transfer needs no approval.
 
 ![Swimlane in three lanes: your current registrar, the registry and OpusDNS. You unlock the domain at your current registrar. You get the auth code. OpusDNS requests the transfer at the registry. The registry transfers the domain without an approval. The domain is in your OpusDNS account.](/images/transfer-patterns/unlock-auth-code.svg)
 
@@ -11,13 +11,13 @@ Your current registrar gives you the auth code. OpusDNS requests the transfer wi
 3. OpusDNS requests the transfer at the registry with the auth code.
 4. The registry completes the transfer without an approval.
 
-Which of these steps OpusDNS takes for you depends on your registrar. Its page in [Your registrar](/transfers/overview#your-registrar) shows them.
+Which of these steps OpusDNS takes for you depends on your registrar. Its page shows them: see [Your registrar](/transfers/overview#your-registrar).
 
 ## TLDs
 
 [.ca](/tld-knowledge-base/cctlds/ca), .cl, .ee, [.gg](/tld-knowledge-base/cctlds/gg), [.je](/tld-knowledge-base/cctlds/je), [.sk](/tld-knowledge-base/cctlds/sk).
 
-Each TLD links its page in the TLD Knowledge Base, with its transfer rules, such as its transfer lock and how long a transfer takes.
+A linked TLD has a page in the TLD Knowledge Base with its transfer rules, such as its transfer lock and how long a transfer takes.
 
 ## Registries
 

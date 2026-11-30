@@ -1,6 +1,6 @@
 # gTLDs and most ccTLDs
 
-Your current registrar gives you the auth code. OpusDNS requests the transfer with it. Your current registrar can then approve or deny the transfer. gTLDs follow ICANN's rules for this, and most ccTLDs work the same way.
+Your current registrar sets the auth code. Your current registrar can approve or deny the transfer. gTLDs follow ICANN's rules for this, and most ccTLDs work the same way.
 
 ![Swimlane in three lanes: your current registrar, the registry and OpusDNS. You unlock the domain at your current registrar. You get the auth code. OpusDNS requests the transfer at the registry. Your current registrar approves or denies it, within five days at gTLDs. The registry transfers the domain. The domain is in your OpusDNS account.](/images/transfer-patterns/gtlds.svg)
 
@@ -11,13 +11,13 @@ Your current registrar gives you the auth code. OpusDNS requests the transfer wi
 3. OpusDNS requests the transfer at the registry with the auth code.
 4. Your current registrar approves or denies the transfer. Some registrars ask the domain's holder by email. At gTLDs, the registry completes it after five days without an answer. See [How a gTLD transfer works](/transfers/overview#how-a-gtld-transfer-works).
 
-Which of these steps OpusDNS takes for you depends on your registrar. Its page in [Your registrar](/transfers/overview#your-registrar) shows them.
+Which of these steps OpusDNS takes for you depends on your registrar. Its page shows them: see [Your registrar](/transfers/overview#your-registrar).
 
 ## TLDs
 
-454 gTLDs, such as [.com](/tld-knowledge-base/gtlds/com), [.net](/tld-knowledge-base/gtlds/net) and [.org](/tld-knowledge-base/gtlds/org), and these ccTLDs: [.ag](/tld-knowledge-base/cctlds/ag), [.ai](/tld-knowledge-base/cctlds/ai), [.bh](/tld-knowledge-base/cctlds/bh), [.biz.bh](/tld-knowledge-base/cctlds/biz.bh), [.bz](/tld-knowledge-base/cctlds/bz), [.cc](/tld-knowledge-base/cctlds/cc), [.cc.bh](/tld-knowledge-base/cctlds/cc.bh), [.co](/tld-knowledge-base/cctlds/co), [.co.nl](/tld-knowledge-base/cctlds/co.nl), [.co.no](/tld-knowledge-base/cctlds/co.no), [.com.bh](/tld-knowledge-base/cctlds/com.bh), [.com.de](/tld-knowledge-base/cctlds/com.de), [.com.se](/tld-knowledge-base/cctlds/com.se), [.edu.bh](/tld-knowledge-base/cctlds/edu.bh), [.fm](/tld-knowledge-base/cctlds/fm), [.fo](/tld-knowledge-base/cctlds/fo), [.fr](/tld-knowledge-base/cctlds/fr), [.gd](/tld-knowledge-base/cctlds/gd), [.gl](/tld-knowledge-base/cctlds/gl), [.info.bh](/tld-knowledge-base/cctlds/info.bh), [.io](/tld-knowledge-base/cctlds/io), [.lc](/tld-knowledge-base/cctlds/lc), [.lv](/tld-knowledge-base/cctlds/lv), [.me](/tld-knowledge-base/cctlds/me), [.me.bh](/tld-knowledge-base/cctlds/me.bh), [.mn](/tld-knowledge-base/cctlds/mn), [.name.bh](/tld-knowledge-base/cctlds/name.bh), [.net.bh](/tld-knowledge-base/cctlds/net.bh), [.org.bh](/tld-knowledge-base/cctlds/org.bh), [.pm](/tld-knowledge-base/cctlds/pm), [.pr](/tld-knowledge-base/cctlds/pr), [.radio.am](/tld-knowledge-base/cctlds/radio.am), [.radio.fm](/tld-knowledge-base/cctlds/radio.fm), [.re](/tld-knowledge-base/cctlds/re), [.sc](/tld-knowledge-base/cctlds/sc), [.tf](/tld-knowledge-base/cctlds/tf), [.to](/tld-knowledge-base/cctlds/to), [.tv](/tld-knowledge-base/cctlds/tv), [.us](/tld-knowledge-base/cctlds/us), [.vc](/tld-knowledge-base/cctlds/vc), [.vg](/tld-knowledge-base/cctlds/vg), [.vu](/tld-knowledge-base/cctlds/vu), [.wf](/tld-knowledge-base/cctlds/wf), [.ws](/tld-knowledge-base/cctlds/ws), [.yt](/tld-knowledge-base/cctlds/yt).
+456 gTLDs, such as [.com](/tld-knowledge-base/gtlds/com), [.net](/tld-knowledge-base/gtlds/net) and [.org](/tld-knowledge-base/gtlds/org), and these ccTLDs: [.ag](/tld-knowledge-base/cctlds/ag), [.ai](/tld-knowledge-base/cctlds/ai), [.bh](/tld-knowledge-base/cctlds/bh), [.biz.bh](/tld-knowledge-base/cctlds/biz.bh), [.bz](/tld-knowledge-base/cctlds/bz), [.cc](/tld-knowledge-base/cctlds/cc), [.cc.bh](/tld-knowledge-base/cctlds/cc.bh), [.co](/tld-knowledge-base/cctlds/co), [.co.nl](/tld-knowledge-base/cctlds/co.nl), [.co.no](/tld-knowledge-base/cctlds/co.no), [.com.bh](/tld-knowledge-base/cctlds/com.bh), [.com.de](/tld-knowledge-base/cctlds/com.de), [.com.se](/tld-knowledge-base/cctlds/com.se), [.edu.bh](/tld-knowledge-base/cctlds/edu.bh), [.fm](/tld-knowledge-base/cctlds/fm), [.fo](/tld-knowledge-base/cctlds/fo), [.fr](/tld-knowledge-base/cctlds/fr), [.gd](/tld-knowledge-base/cctlds/gd), [.gl](/tld-knowledge-base/cctlds/gl), [.info.bh](/tld-knowledge-base/cctlds/info.bh), [.io](/tld-knowledge-base/cctlds/io), [.lc](/tld-knowledge-base/cctlds/lc), [.lv](/tld-knowledge-base/cctlds/lv), [.me](/tld-knowledge-base/cctlds/me), [.me.bh](/tld-knowledge-base/cctlds/me.bh), [.mn](/tld-knowledge-base/cctlds/mn), [.mx](/tld-knowledge-base/cctlds/mx), [.name.bh](/tld-knowledge-base/cctlds/name.bh), [.net.bh](/tld-knowledge-base/cctlds/net.bh), [.org.bh](/tld-knowledge-base/cctlds/org.bh), [.pm](/tld-knowledge-base/cctlds/pm), [.pr](/tld-knowledge-base/cctlds/pr), [.radio.am](/tld-knowledge-base/cctlds/radio.am), [.radio.fm](/tld-knowledge-base/cctlds/radio.fm), [.re](/tld-knowledge-base/cctlds/re), [.sc](/tld-knowledge-base/cctlds/sc), [.tf](/tld-knowledge-base/cctlds/tf), [.to](/tld-knowledge-base/cctlds/to), [.tv](/tld-knowledge-base/cctlds/tv), [.us](/tld-knowledge-base/cctlds/us), [.vc](/tld-knowledge-base/cctlds/vc), [.vg](/tld-knowledge-base/cctlds/vg), [.vu](/tld-knowledge-base/cctlds/vu), [.wf](/tld-knowledge-base/cctlds/wf), [.ws](/tld-knowledge-base/cctlds/ws), [.yt](/tld-knowledge-base/cctlds/yt).
 
-Each TLD links its page in the TLD Knowledge Base, with its transfer rules, such as its transfer lock and how long a transfer takes.
+A linked TLD has a page in the TLD Knowledge Base with its transfer rules, such as its transfer lock and how long a transfer takes.
 
 ## Registries
 
@@ -34,6 +34,7 @@ The registries of these TLDs:
 - [VeriSign, Inc.](https://www.verisign.com): [.com](/tld-knowledge-base/gtlds/com), [.name](/tld-knowledge-base/gtlds/name), [.net](/tld-knowledge-base/gtlds/net)
 - [DNS Belgium](https://www.dnsbelgium.be): [.brussels](/tld-knowledge-base/gtlds/brussels), [.vlaanderen](/tld-knowledge-base/gtlds/vlaanderen)
 - [dotKoeln GmbH](https://www.nic.koeln): [.cologne](/tld-knowledge-base/gtlds/cologne), [.koeln](/tld-knowledge-base/gtlds/koeln)
+- [Nominet UK](https://www.nominet.uk): [.cymru](/tld-knowledge-base/gtlds/cymru), [.wales](/tld-knowledge-base/gtlds/wales)
 - [TLD-BOX Registrydienstleistungen GmbH](https://www.nic.at/en/tldbox): [.berlin](/tld-knowledge-base/gtlds/berlin), [.hamburg](/tld-knowledge-base/gtlds/hamburg)
 - [Bayern Connect GmbH](https://domains.bayern): [.bayern](/tld-knowledge-base/gtlds/bayern)
 - [eNIC Cocos (Keeling) Islands Pty.](https://nic.cc/): [.cc](/tld-knowledge-base/cctlds/cc)
@@ -48,6 +49,7 @@ The registries of these TLDs:
 - [One.com A/S](https://get.one/): [.one](/tld-knowledge-base/gtlds/one)
 - [punkt Tirol GmbH](https://www.nic.tirol): [.tirol](/tld-knowledge-base/gtlds/tirol)
 - [punkt.wien GmbH](https://www.nic.wien): [.wien](/tld-knowledge-base/gtlds/wien)
+- [Registry .MX](https://www.registry.mx): [.mx](/tld-knowledge-base/cctlds/mx)
 - [TELE Greenland A/S](https://www.nic.gl/): [.gl](/tld-knowledge-base/cctlds/gl)
 - [Telecommunications Radiocommunications and Broadcasting Regulator (TRBR)](https://vunic.vu): [.vu](/tld-knowledge-base/cctlds/vu)
 - [Telecommunications Regulatory Commission of the Virgin Islands](https://nic.vg/): [.vg](/tld-knowledge-base/cctlds/vg)

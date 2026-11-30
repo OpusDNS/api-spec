@@ -7,16 +7,15 @@ Track notable updates to the OpusDNS API and developer documentation here.
 ### 26 November 2026
 
 - Added **[Connected registrars](/products/connected-registrars/connect)** to
-  the guides: how to connect an account at another registrar, follow its sync
-  and check the domains that didn't sync, and how to
+  the guides: how to connect an account at another registrar and follow its
+  sync, and how to
   [transfer a connected domain to OpusDNS](/products/connected-registrars/transfer-to-opusdns)
   with [`POST /v1/domains/transfer`](/api-reference#tag/domain/POST/v1/domains/transfer)
-  without its auth code.
-- Added the **[Transfers](/transfers/overview)** tab: how a gTLD transfer to
-  OpusDNS works, and for each registrar you can connect, which steps OpusDNS
-  takes for you and which you take at the registrar, the TLDs whose steps
-  differ, and what OpusDNS can do with a domain you hold there until you
-  transfer it.
+  without its auth code. [What OpusDNS can do per registrar](/products/connected-registrars/registrars)
+  lists what OpusDNS can change on a domain you still hold there.
+- Added the **[Transfers](/transfers/overview)** tab: how a transfer to OpusDNS
+  works, one page per transfer pattern, and one page per registrar with the
+  steps OpusDNS takes for you and the steps you take.
 
 ### 23 November 2026
 

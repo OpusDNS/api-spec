@@ -86,7 +86,7 @@
 | Transfer Extends Domain | ❌ No |
 | Transfer via AuthInfo | ✅ Yes |
 | Confirmation Required | ❌ No |
-| Transfer to OpusDNS | [Unlock and auth code set by the registry](/transfers/patterns/unlock-registry-auth-code) |
+| Transfer to OpusDNS | [Unlock and auth code sent to the holder](/transfers/patterns/unlock-holder-auth-code) |
 
 ## WHOIS & RDAP
 

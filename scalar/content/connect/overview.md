@@ -21,8 +21,8 @@ never returns them.
 - To connect a `NIC_DIRECT` account, OpusDNS has to enable it for your
   organization first. Until then, connecting one returns
   `403 ERROR_REGISTRAR_NOT_ENABLED`.
-- The sandbox supports only registrars with a test system: `INTERNETX`,
-  `CENTRALNIC`, `NICMANAGER`, `OPUSDNS` and `ENOM`. Other registrars return
+- The sandbox supports these registrars only: `INTERNETX`, `CENTRALNIC`,
+  `NICMANAGER`, `OPUSDNS` and `ENOM`. Other registrars return
   `403 ERROR_REGISTRAR_NOT_SUPPORTED_IN_ENVIRONMENT`.
 
 ## 1. Connect an account
