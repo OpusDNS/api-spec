@@ -13293,9 +13293,6 @@ components:
       - punktum_dk_terms_acceptance
       - punktum_dk_tracking_no
       - internet_ee_registrant_agreement
-      - https_support_confirmation
-      - no_false_affiliation_confirmation
-      - registry_rights_acknowledgement
       - promotion
       - promotion_eligibility
       - domain_contact_attributes
@@ -13688,9 +13685,7 @@ components:
             \ before that rule applied is ignored at renewal.\n- `music_registrant_attestation`:\
             \ `true`. `.music` registration.\n- `nic_it_compliance_confirmation`:\
             \ `true`. `.it` registration and transfer.\n- `travel_industry_acknowledgement`:\
-            \ `true`. `.travel` registration.\n- `https_support_confirmation`, `no_false_affiliation_confirmation`,\
-            \ `registry_rights_acknowledgement`: `true`.\n  Registration on TLDs whose\
-            \ specification requires them, e.g. `.web`.\n- `internet_ee_registrant_agreement`:\
+            \ `true`. `.travel` registration.\n- `internet_ee_registrant_agreement`:\
             \ `true`. `.ee` registration and registrant change.\n- `punktum_dk_terms_acceptance`:\
             \ `true`. `.dk` registration and registrant change.\n- `de_general_request_contact`,\
             \ `de_abuse_contact`: id of a contact whose `.de` attribute set has `DE_CONTACT_TYPE`\
@@ -13709,12 +13704,10 @@ components:
             \ and `yearly`. `.dk` also reads\n`punktum_dk_terms_acceptance` to confirm\
             \ a registrant change. An update cannot change what the registrant accepted\
             \ at\nregistration, so these are rejected on update: `music_registrant_attestation`,\
-            \ `nic_it_compliance_confirmation`,\n`travel_industry_acknowledgement`,\
-            \ `https_support_confirmation`, `no_false_affiliation_confirmation`,\n\
-            `registry_rights_acknowledgement` and the three `nor_id_applicant_*` keys.\
-            \ `punktum_dk_terms_acceptance` and\n`internet_ee_registrant_agreement`\
-            \ stay settable for a registrant change but cannot be removed with an\
-            \ empty value.\n"
+            \ `nic_it_compliance_confirmation`,\n`travel_industry_acknowledgement`\
+            \ and the three `nor_id_applicant_*` keys. `punktum_dk_terms_acceptance`\
+            \ and\n`internet_ee_registrant_agreement` stay settable for a registrant\
+            \ change but cannot be removed with an empty value.\n"
           examples:
           - auto_renew_period: monthly
           title: Attributes
@@ -13829,9 +13822,7 @@ components:
             \ update; a `monthly` stored before that rule applied is ignored at renewal.\n\
             - `music_registrant_attestation`: `true`. `.music` registration.\n- `nic_it_compliance_confirmation`:\
             \ `true`. `.it` registration and transfer.\n- `travel_industry_acknowledgement`:\
-            \ `true`. `.travel` registration.\n- `https_support_confirmation`, `no_false_affiliation_confirmation`,\
-            \ `registry_rights_acknowledgement`: `true`.\n  Registration on TLDs whose\
-            \ specification requires them, e.g. `.web`.\n- `internet_ee_registrant_agreement`:\
+            \ `true`. `.travel` registration.\n- `internet_ee_registrant_agreement`:\
             \ `true`. `.ee` registration and registrant change.\n- `punktum_dk_terms_acceptance`:\
             \ `true`. `.dk` registration and registrant change.\n- `de_general_request_contact`,\
             \ `de_abuse_contact`: id of a contact whose `.de` attribute set has `DE_CONTACT_TYPE`\
@@ -13850,12 +13841,10 @@ components:
             \ and `yearly`. `.dk` also reads\n`punktum_dk_terms_acceptance` to confirm\
             \ a registrant change. An update cannot change what the registrant accepted\
             \ at\nregistration, so these are rejected on update: `music_registrant_attestation`,\
-            \ `nic_it_compliance_confirmation`,\n`travel_industry_acknowledgement`,\
-            \ `https_support_confirmation`, `no_false_affiliation_confirmation`,\n\
-            `registry_rights_acknowledgement` and the three `nor_id_applicant_*` keys.\
-            \ `punktum_dk_terms_acceptance` and\n`internet_ee_registrant_agreement`\
-            \ stay settable for a registrant change but cannot be removed with an\
-            \ empty value.\n"
+            \ `nic_it_compliance_confirmation`,\n`travel_industry_acknowledgement`\
+            \ and the three `nor_id_applicant_*` keys. `punktum_dk_terms_acceptance`\
+            \ and\n`internet_ee_registrant_agreement` stay settable for a registrant\
+            \ change but cannot be removed with an empty value.\n"
           title: Attributes
         auth_code:
           anyOf:
@@ -13952,9 +13941,7 @@ components:
             \ before that rule applied is ignored at renewal.\n- `music_registrant_attestation`:\
             \ `true`. `.music` registration.\n- `nic_it_compliance_confirmation`:\
             \ `true`. `.it` registration and transfer.\n- `travel_industry_acknowledgement`:\
-            \ `true`. `.travel` registration.\n- `https_support_confirmation`, `no_false_affiliation_confirmation`,\
-            \ `registry_rights_acknowledgement`: `true`.\n  Registration on TLDs whose\
-            \ specification requires them, e.g. `.web`.\n- `internet_ee_registrant_agreement`:\
+            \ `true`. `.travel` registration.\n- `internet_ee_registrant_agreement`:\
             \ `true`. `.ee` registration and registrant change.\n- `punktum_dk_terms_acceptance`:\
             \ `true`. `.dk` registration and registrant change.\n- `de_general_request_contact`,\
             \ `de_abuse_contact`: id of a contact whose `.de` attribute set has `DE_CONTACT_TYPE`\
@@ -13973,12 +13960,10 @@ components:
             \ and `yearly`. `.dk` also reads\n`punktum_dk_terms_acceptance` to confirm\
             \ a registrant change. An update cannot change what the registrant accepted\
             \ at\nregistration, so these are rejected on update: `music_registrant_attestation`,\
-            \ `nic_it_compliance_confirmation`,\n`travel_industry_acknowledgement`,\
-            \ `https_support_confirmation`, `no_false_affiliation_confirmation`,\n\
-            `registry_rights_acknowledgement` and the three `nor_id_applicant_*` keys.\
-            \ `punktum_dk_terms_acceptance` and\n`internet_ee_registrant_agreement`\
-            \ stay settable for a registrant change but cannot be removed with an\
-            \ empty value.\n"
+            \ `nic_it_compliance_confirmation`,\n`travel_industry_acknowledgement`\
+            \ and the three `nor_id_applicant_*` keys. `punktum_dk_terms_acceptance`\
+            \ and\n`internet_ee_registrant_agreement` stay settable for a registrant\
+            \ change but cannot be removed with an empty value.\n"
           title: Attributes
         auth_code:
           anyOf:
@@ -14065,9 +14050,7 @@ components:
             \ before that rule applied is ignored at renewal.\n- `music_registrant_attestation`:\
             \ `true`. `.music` registration.\n- `nic_it_compliance_confirmation`:\
             \ `true`. `.it` registration and transfer.\n- `travel_industry_acknowledgement`:\
-            \ `true`. `.travel` registration.\n- `https_support_confirmation`, `no_false_affiliation_confirmation`,\
-            \ `registry_rights_acknowledgement`: `true`.\n  Registration on TLDs whose\
-            \ specification requires them, e.g. `.web`.\n- `internet_ee_registrant_agreement`:\
+            \ `true`. `.travel` registration.\n- `internet_ee_registrant_agreement`:\
             \ `true`. `.ee` registration and registrant change.\n- `punktum_dk_terms_acceptance`:\
             \ `true`. `.dk` registration and registrant change.\n- `de_general_request_contact`,\
             \ `de_abuse_contact`: id of a contact whose `.de` attribute set has `DE_CONTACT_TYPE`\
@@ -14086,12 +14069,10 @@ components:
             \ and `yearly`. `.dk` also reads\n`punktum_dk_terms_acceptance` to confirm\
             \ a registrant change. An update cannot change what the registrant accepted\
             \ at\nregistration, so these are rejected on update: `music_registrant_attestation`,\
-            \ `nic_it_compliance_confirmation`,\n`travel_industry_acknowledgement`,\
-            \ `https_support_confirmation`, `no_false_affiliation_confirmation`,\n\
-            `registry_rights_acknowledgement` and the three `nor_id_applicant_*` keys.\
-            \ `punktum_dk_terms_acceptance` and\n`internet_ee_registrant_agreement`\
-            \ stay settable for a registrant change but cannot be removed with an\
-            \ empty value.\n"
+            \ `nic_it_compliance_confirmation`,\n`travel_industry_acknowledgement`\
+            \ and the three `nor_id_applicant_*` keys. `punktum_dk_terms_acceptance`\
+            \ and\n`internet_ee_registrant_agreement` stay settable for a registrant\
+            \ change but cannot be removed with an empty value.\n"
           examples:
           - auto_renew_period: monthly
           title: Attributes
@@ -15653,7 +15634,7 @@ components:
           title: Matching Domain
         missing_confirmations:
           description: The keys of the TLD's `legal_requirements` confirmations not
-            yet given (with `confirmation_required`), e.g. `HTTPS_SUPPORT_CONFIRMATION`
+            yet given (with `confirmation_required`), e.g. `MUSIC_REGISTRANT_ATTESTATION`
           items:
             type: string
           title: Missing Confirmations
@@ -15878,8 +15859,7 @@ components:
             type: object
           - type: 'null'
           description: Additional attributes of the domain, as on `POST /v1/domains`.
-            Carries the confirmations the TLD's `legal_requirements` ask for, e.g.
-            `https_support_confirmation` = `true` for `.web`.
+            Carries the confirmations the TLD's `legal_requirements` ask for.
           title: Attributes
         contacts:
           anyOf:
@@ -17168,9 +17148,7 @@ components:
             \ update; a `monthly` stored before that rule applied is ignored at renewal.\n\
             - `music_registrant_attestation`: `true`. `.music` registration.\n- `nic_it_compliance_confirmation`:\
             \ `true`. `.it` registration and transfer.\n- `travel_industry_acknowledgement`:\
-            \ `true`. `.travel` registration.\n- `https_support_confirmation`, `no_false_affiliation_confirmation`,\
-            \ `registry_rights_acknowledgement`: `true`.\n  Registration on TLDs whose\
-            \ specification requires them, e.g. `.web`.\n- `internet_ee_registrant_agreement`:\
+            \ `true`. `.travel` registration.\n- `internet_ee_registrant_agreement`:\
             \ `true`. `.ee` registration and registrant change.\n- `punktum_dk_terms_acceptance`:\
             \ `true`. `.dk` registration and registrant change.\n- `de_general_request_contact`,\
             \ `de_abuse_contact`: id of a contact whose `.de` attribute set has `DE_CONTACT_TYPE`\
@@ -17189,12 +17167,10 @@ components:
             \ and `yearly`. `.dk` also reads\n`punktum_dk_terms_acceptance` to confirm\
             \ a registrant change. An update cannot change what the registrant accepted\
             \ at\nregistration, so these are rejected on update: `music_registrant_attestation`,\
-            \ `nic_it_compliance_confirmation`,\n`travel_industry_acknowledgement`,\
-            \ `https_support_confirmation`, `no_false_affiliation_confirmation`,\n\
-            `registry_rights_acknowledgement` and the three `nor_id_applicant_*` keys.\
-            \ `punktum_dk_terms_acceptance` and\n`internet_ee_registrant_agreement`\
-            \ stay settable for a registrant change but cannot be removed with an\
-            \ empty value.\n"
+            \ `nic_it_compliance_confirmation`,\n`travel_industry_acknowledgement`\
+            \ and the three `nor_id_applicant_*` keys. `punktum_dk_terms_acceptance`\
+            \ and\n`internet_ee_registrant_agreement` stay settable for a registrant\
+            \ change but cannot be removed with an empty value.\n"
           title: Attributes
         auth_code:
           anyOf:
@@ -17294,9 +17270,7 @@ components:
             \ before that rule applied is ignored at renewal.\n- `music_registrant_attestation`:\
             \ `true`. `.music` registration.\n- `nic_it_compliance_confirmation`:\
             \ `true`. `.it` registration and transfer.\n- `travel_industry_acknowledgement`:\
-            \ `true`. `.travel` registration.\n- `https_support_confirmation`, `no_false_affiliation_confirmation`,\
-            \ `registry_rights_acknowledgement`: `true`.\n  Registration on TLDs whose\
-            \ specification requires them, e.g. `.web`.\n- `internet_ee_registrant_agreement`:\
+            \ `true`. `.travel` registration.\n- `internet_ee_registrant_agreement`:\
             \ `true`. `.ee` registration and registrant change.\n- `punktum_dk_terms_acceptance`:\
             \ `true`. `.dk` registration and registrant change.\n- `de_general_request_contact`,\
             \ `de_abuse_contact`: id of a contact whose `.de` attribute set has `DE_CONTACT_TYPE`\
@@ -17315,12 +17289,10 @@ components:
             \ and `yearly`. `.dk` also reads\n`punktum_dk_terms_acceptance` to confirm\
             \ a registrant change. An update cannot change what the registrant accepted\
             \ at\nregistration, so these are rejected on update: `music_registrant_attestation`,\
-            \ `nic_it_compliance_confirmation`,\n`travel_industry_acknowledgement`,\
-            \ `https_support_confirmation`, `no_false_affiliation_confirmation`,\n\
-            `registry_rights_acknowledgement` and the three `nor_id_applicant_*` keys.\
-            \ `punktum_dk_terms_acceptance` and\n`internet_ee_registrant_agreement`\
-            \ stay settable for a registrant change but cannot be removed with an\
-            \ empty value.\n"
+            \ `nic_it_compliance_confirmation`,\n`travel_industry_acknowledgement`\
+            \ and the three `nor_id_applicant_*` keys. `punktum_dk_terms_acceptance`\
+            \ and\n`internet_ee_registrant_agreement` stay settable for a registrant\
+            \ change but cannot be removed with an empty value.\n"
           title: Attributes
         contacts:
           $ref: '#/components/schemas/DomainContactHandles'
@@ -17401,9 +17373,7 @@ components:
             \ before that rule applied is ignored at renewal.\n- `music_registrant_attestation`:\
             \ `true`. `.music` registration.\n- `nic_it_compliance_confirmation`:\
             \ `true`. `.it` registration and transfer.\n- `travel_industry_acknowledgement`:\
-            \ `true`. `.travel` registration.\n- `https_support_confirmation`, `no_false_affiliation_confirmation`,\
-            \ `registry_rights_acknowledgement`: `true`.\n  Registration on TLDs whose\
-            \ specification requires them, e.g. `.web`.\n- `internet_ee_registrant_agreement`:\
+            \ `true`. `.travel` registration.\n- `internet_ee_registrant_agreement`:\
             \ `true`. `.ee` registration and registrant change.\n- `punktum_dk_terms_acceptance`:\
             \ `true`. `.dk` registration and registrant change.\n- `de_general_request_contact`,\
             \ `de_abuse_contact`: id of a contact whose `.de` attribute set has `DE_CONTACT_TYPE`\
@@ -17422,12 +17392,10 @@ components:
             \ and `yearly`. `.dk` also reads\n`punktum_dk_terms_acceptance` to confirm\
             \ a registrant change. An update cannot change what the registrant accepted\
             \ at\nregistration, so these are rejected on update: `music_registrant_attestation`,\
-            \ `nic_it_compliance_confirmation`,\n`travel_industry_acknowledgement`,\
-            \ `https_support_confirmation`, `no_false_affiliation_confirmation`,\n\
-            `registry_rights_acknowledgement` and the three `nor_id_applicant_*` keys.\
-            \ `punktum_dk_terms_acceptance` and\n`internet_ee_registrant_agreement`\
-            \ stay settable for a registrant change but cannot be removed with an\
-            \ empty value.\n"
+            \ `nic_it_compliance_confirmation`,\n`travel_industry_acknowledgement`\
+            \ and the three `nor_id_applicant_*` keys. `punktum_dk_terms_acceptance`\
+            \ and\n`internet_ee_registrant_agreement` stay settable for a registrant\
+            \ change but cannot be removed with an empty value.\n"
           examples:
           - auto_renew_period: monthly
           title: Attributes
@@ -17513,9 +17481,7 @@ components:
             \ before that rule applied is ignored at renewal.\n- `music_registrant_attestation`:\
             \ `true`. `.music` registration.\n- `nic_it_compliance_confirmation`:\
             \ `true`. `.it` registration and transfer.\n- `travel_industry_acknowledgement`:\
-            \ `true`. `.travel` registration.\n- `https_support_confirmation`, `no_false_affiliation_confirmation`,\
-            \ `registry_rights_acknowledgement`: `true`.\n  Registration on TLDs whose\
-            \ specification requires them, e.g. `.web`.\n- `internet_ee_registrant_agreement`:\
+            \ `true`. `.travel` registration.\n- `internet_ee_registrant_agreement`:\
             \ `true`. `.ee` registration and registrant change.\n- `punktum_dk_terms_acceptance`:\
             \ `true`. `.dk` registration and registrant change.\n- `de_general_request_contact`,\
             \ `de_abuse_contact`: id of a contact whose `.de` attribute set has `DE_CONTACT_TYPE`\
@@ -17534,12 +17500,10 @@ components:
             \ and `yearly`. `.dk` also reads\n`punktum_dk_terms_acceptance` to confirm\
             \ a registrant change. An update cannot change what the registrant accepted\
             \ at\nregistration, so these are rejected on update: `music_registrant_attestation`,\
-            \ `nic_it_compliance_confirmation`,\n`travel_industry_acknowledgement`,\
-            \ `https_support_confirmation`, `no_false_affiliation_confirmation`,\n\
-            `registry_rights_acknowledgement` and the three `nor_id_applicant_*` keys.\
-            \ `punktum_dk_terms_acceptance` and\n`internet_ee_registrant_agreement`\
-            \ stay settable for a registrant change but cannot be removed with an\
-            \ empty value.\n"
+            \ `nic_it_compliance_confirmation`,\n`travel_industry_acknowledgement`\
+            \ and the three `nor_id_applicant_*` keys. `punktum_dk_terms_acceptance`\
+            \ and\n`internet_ee_registrant_agreement` stay settable for a registrant\
+            \ change but cannot be removed with an empty value.\n"
           examples:
           - auto_renew_period: monthly
           title: Attributes
@@ -17670,9 +17634,7 @@ components:
             \ before that rule applied is ignored at renewal.\n- `music_registrant_attestation`:\
             \ `true`. `.music` registration.\n- `nic_it_compliance_confirmation`:\
             \ `true`. `.it` registration and transfer.\n- `travel_industry_acknowledgement`:\
-            \ `true`. `.travel` registration.\n- `https_support_confirmation`, `no_false_affiliation_confirmation`,\
-            \ `registry_rights_acknowledgement`: `true`.\n  Registration on TLDs whose\
-            \ specification requires them, e.g. `.web`.\n- `internet_ee_registrant_agreement`:\
+            \ `true`. `.travel` registration.\n- `internet_ee_registrant_agreement`:\
             \ `true`. `.ee` registration and registrant change.\n- `punktum_dk_terms_acceptance`:\
             \ `true`. `.dk` registration and registrant change.\n- `de_general_request_contact`,\
             \ `de_abuse_contact`: id of a contact whose `.de` attribute set has `DE_CONTACT_TYPE`\
@@ -17691,12 +17653,10 @@ components:
             \ and `yearly`. `.dk` also reads\n`punktum_dk_terms_acceptance` to confirm\
             \ a registrant change. An update cannot change what the registrant accepted\
             \ at\nregistration, so these are rejected on update: `music_registrant_attestation`,\
-            \ `nic_it_compliance_confirmation`,\n`travel_industry_acknowledgement`,\
-            \ `https_support_confirmation`, `no_false_affiliation_confirmation`,\n\
-            `registry_rights_acknowledgement` and the three `nor_id_applicant_*` keys.\
-            \ `punktum_dk_terms_acceptance` and\n`internet_ee_registrant_agreement`\
-            \ stay settable for a registrant change but cannot be removed with an\
-            \ empty value.\n"
+            \ `nic_it_compliance_confirmation`,\n`travel_industry_acknowledgement`\
+            \ and the three `nor_id_applicant_*` keys. `punktum_dk_terms_acceptance`\
+            \ and\n`internet_ee_registrant_agreement` stay settable for a registrant\
+            \ change but cannot be removed with an empty value.\n"
           examples:
           - auto_renew_period: monthly
           title: Attributes
@@ -17798,9 +17758,7 @@ components:
             \ update; a `monthly` stored before that rule applied is ignored at renewal.\n\
             - `music_registrant_attestation`: `true`. `.music` registration.\n- `nic_it_compliance_confirmation`:\
             \ `true`. `.it` registration and transfer.\n- `travel_industry_acknowledgement`:\
-            \ `true`. `.travel` registration.\n- `https_support_confirmation`, `no_false_affiliation_confirmation`,\
-            \ `registry_rights_acknowledgement`: `true`.\n  Registration on TLDs whose\
-            \ specification requires them, e.g. `.web`.\n- `internet_ee_registrant_agreement`:\
+            \ `true`. `.travel` registration.\n- `internet_ee_registrant_agreement`:\
             \ `true`. `.ee` registration and registrant change.\n- `punktum_dk_terms_acceptance`:\
             \ `true`. `.dk` registration and registrant change.\n- `de_general_request_contact`,\
             \ `de_abuse_contact`: id of a contact whose `.de` attribute set has `DE_CONTACT_TYPE`\
@@ -17819,12 +17777,10 @@ components:
             \ and `yearly`. `.dk` also reads\n`punktum_dk_terms_acceptance` to confirm\
             \ a registrant change. An update cannot change what the registrant accepted\
             \ at\nregistration, so these are rejected on update: `music_registrant_attestation`,\
-            \ `nic_it_compliance_confirmation`,\n`travel_industry_acknowledgement`,\
-            \ `https_support_confirmation`, `no_false_affiliation_confirmation`,\n\
-            `registry_rights_acknowledgement` and the three `nor_id_applicant_*` keys.\
-            \ `punktum_dk_terms_acceptance` and\n`internet_ee_registrant_agreement`\
-            \ stay settable for a registrant change but cannot be removed with an\
-            \ empty value.\n"
+            \ `nic_it_compliance_confirmation`,\n`travel_industry_acknowledgement`\
+            \ and the three `nor_id_applicant_*` keys. `punktum_dk_terms_acceptance`\
+            \ and\n`internet_ee_registrant_agreement` stay settable for a registrant\
+            \ change but cannot be removed with an empty value.\n"
           title: Attributes
         auth_code:
           anyOf:
@@ -17922,9 +17878,7 @@ components:
             \ before that rule applied is ignored at renewal.\n- `music_registrant_attestation`:\
             \ `true`. `.music` registration.\n- `nic_it_compliance_confirmation`:\
             \ `true`. `.it` registration and transfer.\n- `travel_industry_acknowledgement`:\
-            \ `true`. `.travel` registration.\n- `https_support_confirmation`, `no_false_affiliation_confirmation`,\
-            \ `registry_rights_acknowledgement`: `true`.\n  Registration on TLDs whose\
-            \ specification requires them, e.g. `.web`.\n- `internet_ee_registrant_agreement`:\
+            \ `true`. `.travel` registration.\n- `internet_ee_registrant_agreement`:\
             \ `true`. `.ee` registration and registrant change.\n- `punktum_dk_terms_acceptance`:\
             \ `true`. `.dk` registration and registrant change.\n- `de_general_request_contact`,\
             \ `de_abuse_contact`: id of a contact whose `.de` attribute set has `DE_CONTACT_TYPE`\
@@ -17943,12 +17897,10 @@ components:
             \ and `yearly`. `.dk` also reads\n`punktum_dk_terms_acceptance` to confirm\
             \ a registrant change. An update cannot change what the registrant accepted\
             \ at\nregistration, so these are rejected on update: `music_registrant_attestation`,\
-            \ `nic_it_compliance_confirmation`,\n`travel_industry_acknowledgement`,\
-            \ `https_support_confirmation`, `no_false_affiliation_confirmation`,\n\
-            `registry_rights_acknowledgement` and the three `nor_id_applicant_*` keys.\
-            \ `punktum_dk_terms_acceptance` and\n`internet_ee_registrant_agreement`\
-            \ stay settable for a registrant change but cannot be removed with an\
-            \ empty value.\n"
+            \ `nic_it_compliance_confirmation`,\n`travel_industry_acknowledgement`\
+            \ and the three `nor_id_applicant_*` keys. `punktum_dk_terms_acceptance`\
+            \ and\n`internet_ee_registrant_agreement` stay settable for a registrant\
+            \ change but cannot be removed with an empty value.\n"
           title: Attributes
         contacts:
           anyOf:
@@ -18033,9 +17985,7 @@ components:
             \ before that rule applied is ignored at renewal.\n- `music_registrant_attestation`:\
             \ `true`. `.music` registration.\n- `nic_it_compliance_confirmation`:\
             \ `true`. `.it` registration and transfer.\n- `travel_industry_acknowledgement`:\
-            \ `true`. `.travel` registration.\n- `https_support_confirmation`, `no_false_affiliation_confirmation`,\
-            \ `registry_rights_acknowledgement`: `true`.\n  Registration on TLDs whose\
-            \ specification requires them, e.g. `.web`.\n- `internet_ee_registrant_agreement`:\
+            \ `true`. `.travel` registration.\n- `internet_ee_registrant_agreement`:\
             \ `true`. `.ee` registration and registrant change.\n- `punktum_dk_terms_acceptance`:\
             \ `true`. `.dk` registration and registrant change.\n- `de_general_request_contact`,\
             \ `de_abuse_contact`: id of a contact whose `.de` attribute set has `DE_CONTACT_TYPE`\
@@ -18054,12 +18004,10 @@ components:
             \ and `yearly`. `.dk` also reads\n`punktum_dk_terms_acceptance` to confirm\
             \ a registrant change. An update cannot change what the registrant accepted\
             \ at\nregistration, so these are rejected on update: `music_registrant_attestation`,\
-            \ `nic_it_compliance_confirmation`,\n`travel_industry_acknowledgement`,\
-            \ `https_support_confirmation`, `no_false_affiliation_confirmation`,\n\
-            `registry_rights_acknowledgement` and the three `nor_id_applicant_*` keys.\
-            \ `punktum_dk_terms_acceptance` and\n`internet_ee_registrant_agreement`\
-            \ stay settable for a registrant change but cannot be removed with an\
-            \ empty value.\n"
+            \ `nic_it_compliance_confirmation`,\n`travel_industry_acknowledgement`\
+            \ and the three `nor_id_applicant_*` keys. `punktum_dk_terms_acceptance`\
+            \ and\n`internet_ee_registrant_agreement` stay settable for a registrant\
+            \ change but cannot be removed with an empty value.\n"
           examples:
           - auto_renew_period: monthly
           title: Attributes
@@ -31465,7 +31413,7 @@ info:
     \n\n"
   summary: OpusDNS - your gateway to a seamless domain management experience.
   title: OpusDNS API
-  version: 2026-11-28-084035
+  version: 2026-11-30-200947
   x-logo:
     altText: OpusDNS API Reference
     url: https://d24lr4zqs1tgqh.cloudfront.net/c9505a20-5ae1-406c-b060-d392569caebf.jpg
@@ -48523,12 +48471,12 @@ paths:
                 Order Confirmations Required:
                   value:
                     code: ERROR_ORDER_CONFIRMATIONS_REQUIRED
-                    detail: The 'HTTPS_SUPPORT_CONFIRMATION' attestation is required
-                      to register .web domains. Set attributes['https_support_confirmation']
+                    detail: The 'MUSIC_REGISTRANT_ATTESTATION' attestation is required
+                      to register .music domains. Set attributes['music_registrant_attestation']
                       to 'true' to confirm.
-                    domain: example.web
+                    domain: example.music
                     missing_confirmations:
-                    - HTTPS_SUPPORT_CONFIRMATION
+                    - MUSIC_REGISTRANT_ATTESTATION
                     status: 422
                     title: Order Confirmations Required
                     type: order-confirmations-required
@@ -49410,12 +49358,12 @@ paths:
                 Order Confirmations Required:
                   value:
                     code: ERROR_ORDER_CONFIRMATIONS_REQUIRED
-                    detail: The 'HTTPS_SUPPORT_CONFIRMATION' attestation is required
-                      to register .web domains. Set attributes['https_support_confirmation']
+                    detail: The 'MUSIC_REGISTRANT_ATTESTATION' attestation is required
+                      to register .music domains. Set attributes['music_registrant_attestation']
                       to 'true' to confirm.
-                    domain: example.web
+                    domain: example.music
                     missing_confirmations:
-                    - HTTPS_SUPPORT_CONFIRMATION
+                    - MUSIC_REGISTRANT_ATTESTATION
                     status: 422
                     title: Order Confirmations Required
                     type: order-confirmations-required
@@ -55483,16 +55431,13 @@ tags:
     : \"acme.web\",\n      \"phase\": \"sunrise\",\n      \"registration\": {\n  \
     \      \"contacts\": {\"registrant\": \"contact_01h455vb4pex5vsknk084sn02q\"},\n\
     \        \"period\": {\"unit\": \"y\", \"value\": 1},\n        \"renewal_mode\"\
-    : \"renew\",\n        \"attributes\": {\n          \"https_support_confirmation\"\
-    : \"true\",\n          \"no_false_affiliation_confirmation\": \"true\",\n    \
-    \      \"registry_rights_acknowledgement\": \"true\"\n        }\n      },\n  \
-    \    \"signed_mark\": \"Marks: Acme\\n...-----BEGIN ENCODED SMD-----\\n...\\n-----END\
-    \ ENCODED SMD-----\",\n      \"expected_price\": null\n    }\n  ]\n}\n```\n\n\
-    - `type` is required for this item type.\n- `phase` is the launch phase to submit\
-    \ in: one of the TLD's `launch_phases.phases[].type` (`GET /v1/tlds/{tld}`) or\
-    \ `general_availability`. A phase that is already open may still be chosen (the\
-    \ item is submitted once complete); general availability only until it begins.\
-    \ A TLD that is not offered is refused with `422` `ERROR_ORDER_TLD_NOT_AVAILABLE`;\
+    : \"renew\"\n      },\n      \"signed_mark\": \"Marks: Acme\\n...-----BEGIN ENCODED\
+    \ SMD-----\\n...\\n-----END ENCODED SMD-----\",\n      \"expected_price\": null\n\
+    \    }\n  ]\n}\n```\n\n- `type` is required for this item type.\n- `phase` is\
+    \ the launch phase to submit in: one of the TLD's `launch_phases.phases[].type`\
+    \ (`GET /v1/tlds/{tld}`) or `general_availability`. A phase that is already open\
+    \ may still be chosen (the item is submitted once complete); general availability\
+    \ only until it begins. A TLD that is not offered is refused with `422` `ERROR_ORDER_TLD_NOT_AVAILABLE`;\
     \ a phase the TLD does not offer with `ERROR_ORDER_PHASE_NOT_OFFERED`, one OpusDNS\
     \ does not take pre-registrations for yet with `ERROR_ORDER_PHASE_NOT_ORDERABLE_YET`,\
     \ and one that is too late with `ERROR_ORDER_PHASE_TOO_LATE`. An item that fails\
