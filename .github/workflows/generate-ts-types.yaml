@@ -4,6 +4,14 @@ on:
   repository_dispatch:
     types: [openapi_spec_update]
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'scripts/generate-schema.ts'
+      - 'scripts/generate-all-helpers.ts'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
