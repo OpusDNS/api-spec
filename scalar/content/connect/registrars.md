@@ -23,7 +23,7 @@ Until you transfer a domain to OpusDNS, it stays at your current registrar. Opus
 | [InterNetX](#internetx) | ✅ | ✅ | ✅ |
 | [Moniker](#moniker) | ✅ | ✅ | ↗️ |
 | [NIC Direct](#nic-direct) | ↗️ | ↗️ | ↗️ |
-| [NICManager](#nicmanager) | ✅ | ✅ | ↗️ |
+| [NICManager](#nicmanager) | ↗️ | ✅ | ↗️ |
 | [Openprovider](#openprovider) | ✅ | ✅ | ✅ |
 | [OpenSRS](#opensrs) | ✅ | ✅ | ✅ |
 | [PartnerGate](#partnergate) | ↗️ | ✅ | ✅ |
@@ -196,14 +196,14 @@ To transfer a domain from NICManager, see [Transfer from NICManager](/transfers/
 
 | Action | Note |
 | --- | --- |
-| ✅ See the transfer lock | OpusDNS reads the transfer lock at NICManager. |
+| ↗️ See the transfer lock | OpusDNS doesn't read the lock at NICManager. Check it at NICManager. |
 | ✅ Set or remove the transfer lock | OpusDNS sets and removes the lock through the NICManager API. |
 
 TLDs where this differs:
 
 | TLDs | What differs |
 | --- | --- |
-| [.at](/tld-knowledge-base/cctlds/at), [.ch](/tld-knowledge-base/cctlds/ch), [.co.za](/tld-knowledge-base/cctlds/co.za), [.cz](/tld-knowledge-base/cctlds/cz), [.de](/tld-knowledge-base/cctlds/de), [.dk](/tld-knowledge-base/cctlds/dk), [.eu](/tld-knowledge-base/cctlds/eu), [.gr](/tld-knowledge-base/cctlds/gr), .is, [.it](/tld-knowledge-base/cctlds/it), [.li](/tld-knowledge-base/cctlds/li), [.lt](/tld-knowledge-base/cctlds/lt), [.lu](/tld-knowledge-base/cctlds/lu), [.mx](/tld-knowledge-base/cctlds/mx), [.net.za](/tld-knowledge-base/cctlds/net.za), [.nl](/tld-knowledge-base/cctlds/nl), [.no](/tld-knowledge-base/cctlds/no), [.nu](/tld-knowledge-base/cctlds/nu), [.org.za](/tld-knowledge-base/cctlds/org.za), [.pl](/tld-knowledge-base/cctlds/pl), [.pt](/tld-knowledge-base/cctlds/pt), [.ro](/tld-knowledge-base/cctlds/ro), [.se](/tld-knowledge-base/cctlds/se), [.si](/tld-knowledge-base/cctlds/si), [.web.za](/tld-knowledge-base/cctlds/web.za) | ➖ No transfer lock |
+| [.at](/tld-knowledge-base/cctlds/at), [.ch](/tld-knowledge-base/cctlds/ch), [.co.za](/tld-knowledge-base/cctlds/co.za), [.cz](/tld-knowledge-base/cctlds/cz), [.de](/tld-knowledge-base/cctlds/de), [.dk](/tld-knowledge-base/cctlds/dk), [.eu](/tld-knowledge-base/cctlds/eu), [.gr](/tld-knowledge-base/cctlds/gr), .is, [.it](/tld-knowledge-base/cctlds/it), [.li](/tld-knowledge-base/cctlds/li), [.lt](/tld-knowledge-base/cctlds/lt), [.lu](/tld-knowledge-base/cctlds/lu), [.mx](/tld-knowledge-base/cctlds/mx), [.net.za](/tld-knowledge-base/cctlds/net.za), [.nl](/tld-knowledge-base/cctlds/nl), [.no](/tld-knowledge-base/cctlds/no), [.nu](/tld-knowledge-base/cctlds/nu), [.org.za](/tld-knowledge-base/cctlds/org.za), [.pl](/tld-knowledge-base/cctlds/pl), [.pt](/tld-knowledge-base/cctlds/pt), [.ro](/tld-knowledge-base/cctlds/ro), [.se](/tld-knowledge-base/cctlds/se), [.si](/tld-knowledge-base/cctlds/si), [.web.za](/tld-knowledge-base/cctlds/web.za) | ➖ Set or remove the transfer lock: no transfer lock |
 
 **Nameservers**
 

@@ -67,7 +67,7 @@ See [Transfer a connected domain to OpusDNS](/products/connected-registrars/tran
 
 ## Your registrar
 
-Each registrar has its own page in these docs. It shows which steps OpusDNS takes there and at which TLDs they differ. [What OpusDNS can do per registrar](/products/connected-registrars/registrars) shows what OpusDNS can do with your domain there until you transfer it.
+Each registrar has its own page in these docs. It shows which steps OpusDNS takes there and at which TLDs they differ. These steps follow the registrar's API documentation. Not every step has been tested with a real domain at every registrar yet. [What OpusDNS can do per registrar](/products/connected-registrars/registrars) shows what OpusDNS can do with your domain there until you transfer it.
 
 - [CentralNic Reseller](/transfers/registrars/centralnic)
 - [eNom](/transfers/registrars/enom)

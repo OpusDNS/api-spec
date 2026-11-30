@@ -350,6 +350,7 @@ def test_the_overview_explains_gtlds_cctlds_and_the_connected_account():
     assert "(/images/gtld-transfer.svg)" in text
     assert "## ccTLDs" in text and "## With a connected account" in text
     assert "> [!WARNING]" in text and "[page for your registrar](#your-registrar)" in text and "## Your registrar" in text
+    assert "Not every step has been tested with a real domain at every registrar yet." in text
     assert "- [eNom](/transfers/registrars/enom)" in text and "- [OpenSRS](/transfers/registrars/opensrs)" in text
     assert "## Transfer patterns" in text and "- [gTLDs and most ccTLDs](/transfers/patterns/gtlds): 1 TLD\n" in text
     assert ".xx has no transfer at its registry. To move such a domain to OpusDNS, contact [OpusDNS support](https://support.opusdns.com/)." in text

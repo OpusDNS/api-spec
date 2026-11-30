@@ -878,7 +878,9 @@ def render_overview(data: dict, facts: dict[str, RegistrySide]) -> str:
         "## Your registrar",
         "",
         "Each registrar has its own page in these docs. It shows which steps OpusDNS takes there and at "
-        "which TLDs they differ. [What OpusDNS can do per registrar](/products/connected-registrars/registrars) "
+        "which TLDs they differ. These steps follow the registrar's API documentation. Not every step has "
+        "been tested with a real domain at every registrar yet. "
+        "[What OpusDNS can do per registrar](/products/connected-registrars/registrars) "
         "shows what OpusDNS can do with your domain there until you transfer it.",
         "",
         *[f"- [{REGISTRARS[k].name}]({REGISTRAR_ROUTE}/{REGISTRARS[k].slug})" for k in keys],
