@@ -34,6 +34,7 @@ jobs:
         with:
           workflow: generate-openapi-spec.yaml
           repo: OpusDNS/opusdns-api
+          branch: main
           name: openapi-spec
           github_token: ${{secrets.GH_PAT_OPENAPI_OPUSDNS_API}}
 
