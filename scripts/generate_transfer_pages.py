@@ -596,8 +596,10 @@ def render_registrar(key: str, rows: list[dict], tld_types: dict[str, str]) -> s
     table, differing = [], defaultdict(list)
     for i, (key, tlds) in enumerate(by_size(by_pattern)):
         pattern, row_cells = PATTERNS[key], most_common(cells[t] for t in tlds)
+        # A TLD that differs is listed only under the table, so a search finds one row for it.
+        usual = [t for t in tlds if cells[t] == row_cells]
         # Every other row lists its TLDs, so the first can stand for the rest.
-        shown = f"Every other TLD, such as {examples(tlds, link)}" if i == 0 and len(by_pattern) > 1 else tlds_of(tlds)
+        shown = f"Every other TLD, such as {examples(usual, link)}" if i == 0 and len(by_pattern) > 1 else tlds_of(usual)
         table.append(f"| [{pattern.title}]({PATTERN_ROUTE}/{pattern.slug}) | {shown} | " + " | ".join(row_cells) + " |")
         for tld in tlds:
             if cells[tld] != row_cells:

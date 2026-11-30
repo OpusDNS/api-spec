@@ -56,8 +56,8 @@
     "path": "/transfers/patterns/gtlds"
   },
   "at": {
-    "title": "Auth code and approval",
-    "path": "/transfers/patterns/auth-code-approval"
+    "title": "Auth code only",
+    "path": "/transfers/patterns/auth-code"
   },
   "attorney": {
     "title": "gTLDs and most ccTLDs",
@@ -1464,8 +1464,8 @@
     "path": "/transfers/patterns/gtlds"
   },
   "pl": {
-    "title": "Auth code only",
-    "path": "/transfers/patterns/auth-code"
+    "title": "Auth code and approval",
+    "path": "/transfers/patterns/auth-code-approval"
   },
   "place": {
     "title": "gTLDs and most ccTLDs",

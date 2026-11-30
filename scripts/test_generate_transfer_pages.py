@@ -130,6 +130,28 @@ def test_an_auth_code_you_get_only_at_a_differing_tld_brings_the_auth_code_sente
     assert differing.count("Where you get the auth code yourself, send it as `auth_code` in the transfer request.") == 1
 
 
+def test_a_differing_tld_is_listed_only_under_the_table():
+    xx = [step("read_auth_code", "opusdns", "OpusDNS reads the auth code at OpenSRS."), *se_steps("xx")[1:]]
+    matrix = section(page([row("com", usual_steps("com")), row("net", usual_steps("net")), row("org", usual_steps("org")),
+                           row("se", se_steps(), lock=False), row("nu", se_steps("nu"), lock=False),
+                           row("xx", xx, lock=False)]), *MATRIX)
+    main, differing = matrix.split("These TLDs differ from their pattern's row:")
+    assert ("| [Auth code and approval](/transfers/patterns/auth-code-approval) | .nu, .se "
+            "| ➖ Not needed | ↗️ You, at OpenSRS (a new one) | ➖ Not needed |") in main
+    assert ".xx" not in main
+    assert ("| [Auth code and approval](/transfers/patterns/auth-code-approval) | .xx "
+            "| ➖ Not needed | ✅ OpusDNS | ➖ Not needed |") in differing
+
+
+def test_the_first_rows_examples_leave_out_a_differing_tld():
+    com = [{**s, "executing_entity": "customer"} if s["action"] == "read_auth_code" else s for s in usual_steps("com")]
+    matrix = section(page([row("com", com), row("net", usual_steps("net")), row("org", usual_steps("org")),
+                           row("se", se_steps(), lock=False)]), *MATRIX)
+    main, differing = matrix.split("These TLDs differ from their pattern's row:")
+    assert "| Every other TLD, such as .net and .org |" in main and ".com" not in main
+    assert "| .com |" in differing
+
+
 def test_a_registrar_with_one_pattern_lists_its_tlds():
     text = page([row("com", usual_steps("com")), row("net", usual_steps("net"))])
     assert "| .com, .net |" in section(text, *MATRIX)

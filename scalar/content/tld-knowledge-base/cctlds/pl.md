@@ -85,8 +85,8 @@
 | Transfer Duration | 5 days |
 | Transfer Extends Domain | ❌ No |
 | Transfer via AuthInfo | ❌ No |
-| Confirmation Required | ❌ No |
-| Transfer to OpusDNS | [Auth code only](/transfers/patterns/auth-code) |
+| Confirmation Required | ✅ Yes (Registrant) |
+| Transfer to OpusDNS | [Auth code and approval](/transfers/patterns/auth-code-approval) |
 
 ## WHOIS & RDAP
 
