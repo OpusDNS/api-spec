@@ -70,9 +70,10 @@ the transfer goes to the registry, OpusDNS:
    locked, remove the lock at the registrar yourself, because a registry
    refuses to transfer a locked domain.
 3. **Fetches the auth code, where the TLD needs one.** If you send `auth_code`,
-   OpusDNS uses yours and doesn't fetch one. Where the registrar doesn't hand
-   the code out, or only the registry issues it, as at [.se](/tld-knowledge-base/cctlds/se) and [.nu](/tld-knowledge-base/cctlds/nu), send it
-   yourself. Otherwise the transfer stops with
+   OpusDNS uses yours and doesn't fetch one. Send it yourself where the
+   registrar doesn't hand the code out, or emails it only to the domain's holder,
+   as eNom does. The same applies where only the registry issues it, as at [.se](/tld-knowledge-base/cctlds/se) and [.nu](/tld-knowledge-base/cctlds/nu),
+   or gives it only to the holder, as at [.be](/tld-knowledge-base/cctlds/be). Otherwise the transfer stops with
    `409 ERROR_DOMAIN_TRANSFER_NOT_ALLOWED`.
 
 Once the registry has transferred the domain, OpusDNS completes the transfer in
@@ -88,7 +89,7 @@ rejected or cancelled later leaves the lock off: set it again at the registrar.
 | Step | Depends on |
 | --- | --- |
 | Remove the transfer lock | The TLD: not every registry has a transfer lock. The registrar: OpusDNS removes only a lock the registrar reports. |
-| Fetch the auth code | The TLD: some need none, such as [.uk](/tld-knowledge-base/cctlds/uk), and at [.se](/tld-knowledge-base/cctlds/se) and [.nu](/tld-knowledge-base/cctlds/nu) only the registry issues codes. The registrar: whether OpusDNS can read the code there. |
+| Fetch the auth code | The TLD: some need none, such as [.uk](/tld-knowledge-base/cctlds/uk). At [.se](/tld-knowledge-base/cctlds/se) and [.nu](/tld-knowledge-base/cctlds/nu) only the registry issues codes, and at [.be](/tld-knowledge-base/cctlds/be), [.gr](/tld-knowledge-base/cctlds/gr), [.pt](/tld-knowledge-base/cctlds/pt) and [.ro](/tld-knowledge-base/cctlds/ro) only the holder gets the code from the registry. The registrar: whether OpusDNS can read the code there, or the registrar emails it to the holder. |
 | Approve the transfer | The TLD: some complete a transfer without approval. The registrar: whether it can approve through OpusDNS. |
 | Push the domain ([.uk](/tld-knowledge-base/cctlds/uk)) | The TLD: [.uk](/tld-knowledge-base/cctlds/uk) transfers by push instead of request and approval. The registrar: whether it can push through OpusDNS. |
 

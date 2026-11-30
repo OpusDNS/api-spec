@@ -120,6 +120,7 @@ CCTLD_TEXT = "\n".join([
     "- `.de` and `.se` complete a transfer at once, without an approval.",
     "- At `.lu`, the domain's holder approves the transfer by email.",
     "- At `.se` and `.nu`, only the registry issues auth codes.",
+    "- At `.be`, `.gr`, `.pt` and `.ro`, only the domain's holder gets the auth code, from the registry.",
     "- Until 9 February 2027, a `.uk` domain is pushed to the new registrar's tag instead of requested.",
     "",
     "The [TLD Knowledge Base](/tld-knowledge-base) describes each TLD's rules, and each registrar's "
@@ -173,6 +174,10 @@ SENTENCES = {
     "OpusDNS reads the auth code at {r}.": ("OpusDNS reads the auth code at {r}.", ""),
     "Get the auth code at {r}.": ("Get the auth code at {r} and send it as `auth_code`.", ""),
     "Get a new auth code at {r}.": ("Get a new auth code at {r} and send it as `auth_code`.", ""),
+    "At {tld}, the holder gets the auth code from the registry.": (
+        "The domain's holder gets the auth code from the registry. Send it as `auth_code`.", ""),
+    "At {r}, the auth code goes to the domain's registrant by email.": (
+        "{r} sends the auth code to the domain's holder by email. Send it as `auth_code`.", ""),
     "OpusDNS sends the transfer to the {tld} registry.": ("OpusDNS sends the transfer to the registry.", ""),
     "OpusDNS books the domain and has it pushed. The {tld} registry gets no transfer request.": (
         "OpusDNS records the transfer and has the domain pushed to its tag. The registry gets no transfer request.", ""),
@@ -446,6 +451,7 @@ def legend(symbols: set[str]) -> str:
 class Step:
     action: str
     entity: str
+    method: str
     template: str
     gtld: bool
 
@@ -463,6 +469,8 @@ class Flow:
         if step is None:
             return "➖ Not needed"
         symbol, words = WHO[step.entity]
+        if step.entity == "registrant" and step.method == "registry":
+            words = "The holder, from the registry"
         if step.optional():
             return f"{symbol} You, optional"
         words = words.replace("{r}", reg.name)
@@ -482,7 +490,8 @@ class Flow:
 def flow_of(row: dict, reg: Registrar, tld_types: dict[str, str]) -> Flow:
     flow = row["flows"]["transfer_to_opusdns"]
     gtld = tld_types.get(row["tld"]) == "gTLD"
-    steps = tuple(Step(s["action"], s["executing_entity"], template(s["detail"], row["tld"], reg), gtld) for s in flow["steps"])
+    steps = tuple(Step(s["action"], s["executing_entity"], s["execution_method"], template(s["detail"], row["tld"], reg), gtld)
+                  for s in flow["steps"])
     return Flow(steps, template(flow["detail"], row["tld"], reg))
 
 
@@ -634,8 +643,8 @@ def render_registrar(key: str, rows: list[dict], tld_types: dict[str, str]) -> s
                   *(f"| [{PATTERNS[key].title}]({PATTERN_ROUTE}/{PATTERNS[key].slug}) | {tlds_of(tlds)} | " + " | ".join(found) + " |"
                     for (key, found), tlds in by_size(differing))]
     code = [label for label, _ in MATRIX_COLUMNS].index("Get the auth code")
-    if any(c[code].startswith(WHO["customer"][0]) for c in cells.values()):
-        lines += ["", "Where you get the auth code yourself, send it as `auth_code` in the transfer request."]
+    if any(c[code].startswith((WHO["customer"][0], WHO["registrant"][0])) for c in cells.values()):
+        lines += ["", "Where the auth code doesn't come from OpusDNS, send it as `auth_code` in the transfer request."]
     for detail, tlds in by_size(no_transfers):
         reason = say(detail, reg, short=True)
         if not reason:

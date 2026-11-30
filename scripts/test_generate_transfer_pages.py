@@ -118,7 +118,7 @@ def test_every_tld_is_on_the_registrar_page():
     assert ("| [Auth code and approval](/transfers/patterns/auth-code-approval) | .se "
             "| ➖ Not needed | ↗️ You, at OpenSRS (a new one) | ➖ Not needed |") in matrix
     assert "These TLDs differ" not in matrix and "WHOIS privacy" not in matrix
-    assert matrix.count("Where you get the auth code yourself, send it as `auth_code` in the transfer request.") == 1
+    assert matrix.count("Where the auth code doesn't come from OpusDNS, send it as `auth_code` in the transfer request.") == 1
 
 
 def test_an_auth_code_you_get_only_at_a_differing_tld_brings_the_auth_code_sentence():
@@ -127,7 +127,7 @@ def test_an_auth_code_you_get_only_at_a_differing_tld_brings_the_auth_code_sente
                            row("org", usual_steps("org")), row("fr", fr)]), *MATRIX)
     main, differing = matrix.split("These TLDs differ from their pattern's row:")
     assert "↗️ You, at OpenSRS |" not in main and "| ↗️ You, at OpenSRS |" in differing
-    assert differing.count("Where you get the auth code yourself, send it as `auth_code` in the transfer request.") == 1
+    assert differing.count("Where the auth code doesn't come from OpusDNS, send it as `auth_code` in the transfer request.") == 1
 
 
 def test_a_differing_tld_is_listed_only_under_the_table():
@@ -152,11 +152,27 @@ def test_the_first_rows_examples_leave_out_a_differing_tld():
     assert "| .com |" in differing
 
 
+def test_the_holder_gets_the_code_by_email_or_from_the_registry():
+    def holder(tld, method, detail):
+        out = []
+        for s in usual_steps(tld):
+            if s["action"] == "read_auth_code":
+                s = {**step("read_auth_code", "registrant", detail), "execution_method": method}
+            out.append(s)
+        return out
+    matrix = section(page([row("com", holder("com", "email", "At OpenSRS, the auth code goes to the domain's registrant by email.")),
+                           row("net", usual_steps("net")), row("org", usual_steps("org")),
+                           row("fr", holder("fr", "registry", "At .fr, the holder gets the auth code from the registry."))]), *MATRIX)
+    assert "| 👤 The holder, by email |" in matrix
+    assert "| 👤 The holder, from the registry |" in matrix
+    assert matrix.count("Where the auth code doesn't come from OpusDNS, send it as `auth_code` in the transfer request.") == 1
+
+
 def test_a_registrar_with_one_pattern_lists_its_tlds():
     text = page([row("com", usual_steps("com")), row("net", usual_steps("net"))])
     assert "| .com, .net |" in section(text, *MATRIX)
     assert "Every other TLD" not in text
-    assert "Where you get the auth code yourself" not in text
+    assert "send it as `auth_code` in the transfer request" not in text
 
 
 def test_the_intro_is_short_and_the_table_explains_itself():
