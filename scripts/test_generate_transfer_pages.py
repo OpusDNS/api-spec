@@ -160,7 +160,7 @@ def test_the_holder_gets_the_code_by_email_or_from_the_registry():
                 s = {**step("read_auth_code", "registrant", detail), "execution_method": method}
             out.append(s)
         return out
-    matrix = section(page([row("com", holder("com", "email", "At OpenSRS, the auth code goes to the domain's registrant by email.")),
+    matrix = section(page([row("com", holder("com", "email", "At OpenSRS, the auth code goes only to the domain's registrant by email. Request it at OpenSRS.")),
                            row("net", usual_steps("net")), row("org", usual_steps("org")),
                            row("fr", holder("fr", "registry", "At .fr, the holder gets the auth code from the registry."))]), *MATRIX)
     assert "| 👤 The holder, by email |" in matrix

@@ -120,7 +120,7 @@ CCTLD_TEXT = "\n".join([
     "- `.de` and `.se` complete a transfer at once, without an approval.",
     "- At `.lu`, the domain's holder approves the transfer by email.",
     "- At `.se` and `.nu`, only the registry issues auth codes.",
-    "- At `.be`, `.gr`, `.pt` and `.ro`, only the domain's holder gets the auth code, from the registry.",
+    "- At `.be`, `.gr` and `.ro`, only the domain's holder gets the auth code, from the registry.",
     "- Until 9 February 2027, a `.uk` domain is pushed to the new registrar's tag instead of requested.",
     "",
     "The [TLD Knowledge Base](/tld-knowledge-base) describes each TLD's rules, and each registrar's "
@@ -176,8 +176,8 @@ SENTENCES = {
     "Get a new auth code at {r}.": ("Get a new auth code at {r} and send it as `auth_code`.", ""),
     "At {tld}, the holder gets the auth code from the registry.": (
         "The domain's holder gets the auth code from the registry. Send it as `auth_code`.", ""),
-    "At {r}, the auth code goes to the domain's registrant by email.": (
-        "{r} sends the auth code to the domain's holder by email. Send it as `auth_code`.", ""),
+    "At {r}, the auth code goes only to the domain's registrant by email. Request it at {r}.": (
+        "At {r}, the auth code goes only to the domain's holder by email. Request it at {r} and send it as `auth_code`.", ""),
     "OpusDNS sends the transfer to the {tld} registry.": ("OpusDNS sends the transfer to the registry.", ""),
     "OpusDNS books the domain and has it pushed. The {tld} registry gets no transfer request.": (
         "OpusDNS records the transfer and has the domain pushed to its tag. The registry gets no transfer request.", ""),

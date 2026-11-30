@@ -21,7 +21,7 @@ ccTLD registries don't follow ICANN's Transfer Policy. Each sets its own rules, 
 - [.de](/tld-knowledge-base/cctlds/de) and [.se](/tld-knowledge-base/cctlds/se) complete a transfer at once, without an approval.
 - At [.lu](/tld-knowledge-base/cctlds/lu), the domain's holder approves the transfer by email.
 - At [.se](/tld-knowledge-base/cctlds/se) and [.nu](/tld-knowledge-base/cctlds/nu), only the registry issues auth codes.
-- At [.be](/tld-knowledge-base/cctlds/be), [.gr](/tld-knowledge-base/cctlds/gr), [.pt](/tld-knowledge-base/cctlds/pt) and [.ro](/tld-knowledge-base/cctlds/ro), only the domain's holder gets the auth code, from the registry.
+- At [.be](/tld-knowledge-base/cctlds/be), [.gr](/tld-knowledge-base/cctlds/gr) and [.ro](/tld-knowledge-base/cctlds/ro), only the domain's holder gets the auth code, from the registry.
 - Until 9 February 2027, a [.uk](/tld-knowledge-base/cctlds/uk) domain is pushed to the new registrar's tag instead of requested.
 
 The [TLD Knowledge Base](/tld-knowledge-base) describes each TLD's rules, and each registrar's page lists the TLDs whose steps differ.
