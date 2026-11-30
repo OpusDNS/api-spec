@@ -161,45 +161,8 @@ MANAGE_ACTIONS = [
 # Every sentence of the export, with the registrar as {r} and the TLD as
 # {tld}: (the sentence as published, the short reason a differing TLD shows).
 SENTENCES = {
-    # flows
-    "OpusDNS transfers the domain in. Unless it is rejected, the registry completes it within the transfer time.": (
-        "OpusDNS transfers the domain in. Unless it is rejected, the registry completes it within the transfer time.", ""),
-    "The domain moves to OpusDNS's tag once it is pushed.": ("The domain goes to OpusDNS's tag once it is pushed.", ""),
+    # a flow without steps: its short reason is shown
     "{tld} has no transfers.": ("The TLD has no transfers.", "no transfers"),
-    # steps
-    "{r} refuses to remove the lock while WHOIS privacy is on. Turn it off at {r} first.": (
-        "{r} refuses to remove the lock while WHOIS privacy is on. Turn it off at {r} first.", ""),
-    "OpusDNS removes the transfer lock at {r}.": ("OpusDNS removes the transfer lock at {r}.", ""),
-    "Remove the transfer lock at {r}.": ("Remove the transfer lock at {r}.", ""),
-    "OpusDNS cannot see the lock at {r}, so it leaves it. Remove it at {r}.": (
-        "OpusDNS can't see the lock at {r}, so it doesn't remove it. Remove it at {r} before you request the transfer.", ""),
-    "OpusDNS reads the auth code at {r}.": ("OpusDNS reads the auth code at {r}.", ""),
-    "Get the auth code at {r}.": ("Get the auth code at {r} and send it as `auth_code`.", ""),
-    "Get a new auth code at {r}.": ("Get a new auth code at {r} and send it as `auth_code`.", ""),
-    "At {tld}, the holder gets the auth code from the registry.": (
-        "The domain's holder gets the auth code from the registry. Send it as `auth_code`.", ""),
-    "At {r}, the auth code goes only to the domain's registrant by email. Request it at {r}.": (
-        "{r} sends the auth code only to the domain's holder by email. Request it at {r}.", ""),
-    "OpusDNS sends the transfer to the {tld} registry.": ("OpusDNS sends the transfer to the registry.", ""),
-    "OpusDNS books the domain and has it pushed. The {tld} registry gets no transfer request.": (
-        "OpusDNS records the transfer and has the domain pushed to its tag. The registry gets no transfer request.", ""),
-    "The {tld} registry tells {r} about the transfer.": ("The registry tells {r} about the transfer.", ""),
-    "OpusDNS approves the transfer at {r}.": ("OpusDNS approves the transfer at {r}.", ""),
-    "Approve the transfer at {r}.": ("Approve the transfer at {r}.", ""),
-    "The holder of the {tld} domain approves the transfer.": ("The holder of the domain approves the transfer by email.", ""),
-    "The administrative contact of the {tld} domain approves the transfer.": (
-        "The administrative contact of the domain approves the transfer by email.", ""),
-    "{r} emails the domain's owner contact, who approves or declines the transfer. Without an answer, the registry completes it after the transfer time.": (
-        "{r} emails the domain's holder, who approves or declines the transfer. Without an answer, the registry "
-        "completes it after the pending period. At gTLDs, that is five days.", ""),
-    "OpusDNS pushes the domain to its tag at {r}.": ("OpusDNS pushes the domain to its tag at {r}.", ""),
-    "Push the domain to OpusDNS's tag at {r}.": ("Push the domain to OpusDNS's tag at {r}.", ""),
-    "The {tld} registry moves the domain to OpusDNS.": ("The registry transfers the domain to OpusDNS.", ""),
-    "The {tld} registry moves the domain to OpusDNS's tag.": ("The registry transfers the domain to OpusDNS's tag.", ""),
-    "OpusDNS books the transfer and stops mirroring the domain from {r}.": (
-        "OpusDNS completes the transfer in your account and stops syncing the domain from {r}.", ""),
-    "OpusDNS books the transfer, sets the transfer lock and stops mirroring the domain from {r}.": (
-        "OpusDNS completes the transfer in your account, sets the transfer lock and stops syncing the domain from {r}.", ""),
     # managing a connected domain
     "OpusDNS reads the transfer lock at {r}.": ("OpusDNS reads the transfer lock at {r}.", ""),
     "OpusDNS does not read the lock at {r}. Check it at {r}.": ("OpusDNS doesn't read the lock at {r}. Check it at {r}.", ""),
@@ -237,10 +200,41 @@ SENTENCES = {
     "{tld} has no privacy service.": ("The TLD has no WHOIS privacy service.", "no WHOIS privacy service"),
 }
 
-# Step sentences that explain a cell, so a registrar page says them under its table.
+# Step and flow sentences the export may hold. The registrar pages show none of them, only
+# who takes each step, so they have no published wording. A sentence outside this set, NOTES
+# and SENTENCES fails the run, so a new one gets reviewed before it can change a page.
+KNOWN_STEPS = frozenset({
+    "OpusDNS transfers the domain in. Unless it is rejected, the registry completes it within the transfer time.",
+    "The domain moves to OpusDNS's tag once it is pushed.",
+    "{r} refuses to remove the lock while WHOIS privacy is on. Turn it off at {r} first.",
+    "OpusDNS removes the transfer lock at {r}.",
+    "Remove the transfer lock at {r}.",
+    "OpusDNS reads the auth code at {r}.",
+    "Get the auth code at {r}.",
+    "Get a new auth code at {r}.",
+    "At {tld}, the holder gets the auth code from the registry.",
+    "OpusDNS sends the transfer to the {tld} registry.",
+    "OpusDNS books the domain and has it pushed. The {tld} registry gets no transfer request.",
+    "The {tld} registry tells {r} about the transfer.",
+    "OpusDNS approves the transfer at {r}.",
+    "Approve the transfer at {r}.",
+    "The holder of the {tld} domain approves the transfer.",
+    "The administrative contact of the {tld} domain approves the transfer.",
+    "{r} emails the domain's owner contact, who approves or declines the transfer. Without an answer, the registry completes it after the transfer time.",
+    "OpusDNS pushes the domain to its tag at {r}.",
+    "Push the domain to OpusDNS's tag at {r}.",
+    "The {tld} registry moves the domain to OpusDNS.",
+    "The {tld} registry moves the domain to OpusDNS's tag.",
+    "OpusDNS books the transfer and stops mirroring the domain from {r}.",
+    "OpusDNS books the transfer, sets the transfer lock and stops mirroring the domain from {r}.",
+})
+
+# Step sentences that explain a cell, so a registrar page says them under its table, in these words.
 NOTES = {
-    "OpusDNS cannot see the lock at {r}, so it leaves it. Remove it at {r}.",
-    "At {r}, the auth code goes only to the domain's registrant by email. Request it at {r}.",
+    "OpusDNS cannot see the lock at {r}, so it leaves it. Remove it at {r}.":
+        "OpusDNS can't see the lock at {r}, so it doesn't remove it. Remove it at {r} before you request the transfer.",
+    "At {r}, the auth code goes only to the domain's registrant by email. Request it at {r}.":
+        "{r} sends the auth code only to the domain's holder by email. Request it at {r}.",
 }
 
 # --- transfer patterns -------------------------------------------------------
@@ -474,6 +468,11 @@ def say(tmpl: str, reg: Registrar, *, short: bool = False) -> str:
     return SENTENCES[tmpl][1 if short else 0].replace("{r}", reg.name)
 
 
+def known(sentence: str) -> None:
+    if sentence not in KNOWN_STEPS and sentence not in NOTES and sentence not in SENTENCES:
+        raise SystemExit(f"unknown sentence {sentence!r}: add it to KNOWN_STEPS, NOTES or SENTENCES")
+
+
 def legend(symbols: set[str]) -> str:
     return " · ".join(f"{symbol} {text}" for symbol, text in LEGEND_WORDS.items() if symbol in symbols)
 
@@ -622,8 +621,8 @@ def render_registrar(key: str, rows: list[dict], tld_types: dict[str, str]) -> s
     flows = {row["tld"]: flow_of(row, reg, tld_types) for row in rows}
     for flow in flows.values():
         for step in flow.steps:
-            say(step.template, reg)
-        say(flow.detail, reg)
+            known(step.template)
+        known(flow.detail)
     with_steps = {tld: flow for tld, flow in flows.items() if flow.steps}
     if not with_steps:
         raise SystemExit(f"{reg.name}: no TLD has transfer steps")
@@ -693,7 +692,7 @@ def render_registrar(key: str, rows: list[dict], tld_types: dict[str, str]) -> s
     if any(c[code].startswith((WHO["customer"][0], WHO["registrant"][0])) for c in cells.values()):
         lines += ["", "Where the auth code doesn't come from OpusDNS, send it as `auth_code` in the transfer request."]
     for detail, tlds in by_size(no_transfers):
-        reason = say(detail, reg, short=True)
+        reason = say(detail, reg, short=True) if detail in SENTENCES else ""
         if not reason:
             raise SystemExit(f"{detail!r}: a flow without steps needs a short reason in SENTENCES")
         lines += ["", no_transfer_line(reason, tlds_of(tlds), len(tlds))
@@ -701,7 +700,7 @@ def render_registrar(key: str, rows: list[dict], tld_types: dict[str, str]) -> s
     # A note names its TLDs only where the table lists them and the note doesn't cover every TLD with that step.
     named = {t for t in with_steps if t not in first_row}
     for note, tlds in sorted(notes.items()):
-        sentence = say(note, reg)
+        sentence = NOTES[note].replace("{r}", reg.name)
         limited = tlds != with_action[actions[note]] and tlds <= named
         lines += ["", f"At {tlds_of(sorted(tlds))}, {sentence}" if limited else sentence]
     if any(s.action == "update_privacy" for flow in flows.values() for s in flow.steps):

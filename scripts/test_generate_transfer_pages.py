@@ -378,7 +378,7 @@ def test_a_sentence_without_published_wording_fails_the_run(where):
         rows[0]["actions"]["dns"]["update_nameservers"]["detail"] = "Something internal happened."
     else:
         rows[0]["flows"]["transfer_to_opusdns"]["detail"] = "A new flow sentence."
-    with pytest.raises(SystemExit, match="add it to SENTENCES"):
+    with pytest.raises(SystemExit, match="add it to"):
         managing(rows) if where == "action" else page(rows)
 
 
