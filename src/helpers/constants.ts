@@ -815,7 +815,26 @@ export const DNS_ZONE_RANK_VALUES = [
   'nxdomain_ratio',
 ] as const satisfies ReadonlyArray<DnsZoneRank>;
 
-export const DNSSEC_ALGORITHM = [
+export const DNSSEC_ALGORITHM = {
+  RSA_MD5: 1,
+  DH: 2,
+  DSA: 3,
+  ECC: 4,
+  RSA_SHA1: 5,
+  DSA_NSEC3_SHA1: 6,
+  RSA_SHA1_NSEC3_SHA1: 7,
+  RSA_SHA256: 8,
+  RSA_SHA512: 10,
+  ECC_GOST: 12,
+  ECDSAP256_SHA256: 13,
+  ECDSAP384_SHA384: 14,
+  ED25519: 15,
+  ED448: 16,
+  SM2SM3: 17,
+  ECC_GOST128: 23,
+} as const satisfies Record<string, DnssecAlgorithm>;
+
+export const DNSSEC_ALGORITHM_VALUES = [
   1,
   2,
   3,
@@ -834,7 +853,16 @@ export const DNSSEC_ALGORITHM = [
   23,
 ] as const satisfies ReadonlyArray<DnssecAlgorithm>;
 
-export const DNSSEC_DIGEST_TYPE = [
+export const DNSSEC_DIGEST_TYPE = {
+  SHA1: 1,
+  SHA256: 2,
+  GOST94: 3,
+  SHA384: 4,
+  GOST2012: 5,
+  SM3: 6,
+} as const satisfies Record<string, DnssecDigestType>;
+
+export const DNSSEC_DIGEST_TYPE_VALUES = [
   1,
   2,
   3,
@@ -4495,7 +4523,14 @@ export const PUBLIC_SCOPE_VALUES = [
   'delete',
 ] as const satisfies ReadonlyArray<PublicScope>;
 
-export const REDIRECT_CODE = [
+export const REDIRECT_CODE = {
+  MOVED_PERMANENTLY: 301,
+  FOUND: 302,
+  TEMPORARY_REDIRECT: 307,
+  PERMANENT_REDIRECT: 308,
+} as const satisfies Record<string, RedirectCode>;
+
+export const REDIRECT_CODE_VALUES = [
   301,
   302,
   307,

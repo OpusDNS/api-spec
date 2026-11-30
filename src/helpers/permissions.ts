@@ -2,6 +2,7 @@ import type { PublicPermission } from './schemas';
 import { PUBLIC_RESOURCE, PUBLIC_SCOPE } from './constants';
 import {
   type Endpoint,
+  isEndpoint,
   AI_CONCIERGE_CONTEXTS_BY_CONTEXT_ID_ENDPOINT,
   AI_CONCIERGE_CONVERSATIONS_BY_CONVERSATION_ID_CONTEXTS_ENDPOINT,
   AI_CONCIERGE_CONVERSATIONS_BY_CONVERSATION_ID_ENDPOINT,
@@ -181,7 +182,15 @@ import {
   WHITELABEL_BRANDING_TIER_ENDPOINT,
 } from './endpoints';
 
-export type HttpMethod = 'get' | 'post' | 'put' | 'patch' | 'delete';
+export const OPERATION_METHOD_VALUES = ['get', 'post', 'put', 'patch', 'delete'] as const;
+
+export type HttpMethod = (typeof OPERATION_METHOD_VALUES)[number];
+
+const OPERATION_METHODS: ReadonlySet<string> = new Set(OPERATION_METHOD_VALUES);
+
+export function isOperationMethod(method: string): method is HttpMethod {
+  return OPERATION_METHODS.has(method);
+}
 
 export const PUBLIC_PERMISSION = {
   AI_CONCIERGE_DELETE: `${PUBLIC_RESOURCE.AI_CONCIERGE}:${PUBLIC_SCOPE.DELETE}`,
@@ -1496,3 +1505,11 @@ export const REQUIRED_PERMISSIONS = {
     delete: [],
   },
 } as const satisfies Record<Endpoint, Record<HttpMethod, readonly PublicPermission[]>>;
+
+export function getRequiredPermissions(path: string, method: string): readonly PublicPermission[] {
+  const normalizedMethod = method.toLowerCase();
+  if (!isEndpoint(path) || !isOperationMethod(normalizedMethod)) {
+    return [];
+  }
+  return REQUIRED_PERMISSIONS[path][normalizedMethod];
+}
