@@ -19753,6 +19753,11 @@ components:
       - ERROR_ORGANIZATION_NOT_EMPTY
       - ERROR_ORGANIZATION_NOT_FOUND
       - ERROR_ORGANIZATION_NOT_INDEPENDENT
+      - ERROR_ORGANIZATION_NOT_SUSPENDED
+      - ERROR_ORGANIZATION_SUSPENDED
+      - ERROR_ORGANIZATION_SUSPEND_ROOT
+      - ERROR_ORGANIZATION_SUSPENSION_DISABLED
+      - ERROR_ORGANIZATION_TOO_OLD_TO_SUSPEND
       - ERROR_ORGANIZATION_UPDATE_PROHIBITED
       - ERROR_ORG_CHILD_RELATIONSHIPS
       - ERROR_OWNERSHIP_TRANSFER
@@ -19863,6 +19868,7 @@ components:
       - ERROR_SSO_SCIM_GROUP_NOT_FOUND
       - ERROR_SSO_SCIM_IDENTITY_PROVIDER_NOT_ACTIVE
       - ERROR_SSO_SCIM_INVALID_VALUE
+      - ERROR_SSO_SCIM_ORGANIZATION_SUSPENDED
       - ERROR_SSO_SCIM_OWNER_PROTECTED
       - ERROR_SSO_SCIM_TOKEN_NOT_FOUND
       - ERROR_SSO_SCIM_UNAUTHORIZED
@@ -25539,6 +25545,7 @@ components:
       - cannot-deactivate-owner
       - cannot-delete-owner
       - cannot-modify-owner-role
+      - cannot-suspend-root-organization
       - claims
       - claims-notice-hash-mismatch
       - claims-notice-not-found
@@ -25839,6 +25846,10 @@ components:
       - organization-not-empty
       - organization-not-found
       - organization-not-independent
+      - organization-not-suspended
+      - organization-suspended
+      - organization-suspension-disabled
+      - organization-too-old-to-suspend
       - organization-update-prohibited
       - ownership-transfer
       - ownership-transfer-conflict
@@ -25919,6 +25930,7 @@ components:
       - scim-group-not-found
       - scim-identity-provider-not-active
       - scim-invalid-value
+      - scim-organization-suspended
       - scim-owner-protected
       - scim-token-not-found
       - scim-unauthorized
@@ -31436,7 +31448,7 @@ info:
     \n\n"
   summary: OpusDNS - your gateway to a seamless domain management experience.
   title: OpusDNS API
-  version: 2026-12-01-171148
+  version: 2026-12-01-172057
   x-logo:
     altText: OpusDNS API Reference
     url: https://d24lr4zqs1tgqh.cloudfront.net/c9505a20-5ae1-406c-b060-d392569caebf.jpg
