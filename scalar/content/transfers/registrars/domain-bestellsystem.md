@@ -31,7 +31,7 @@ These TLDs differ from their pattern's row:
 
 The first row also covers [.co.nl](/tld-knowledge-base/cctlds/co.nl), [.co.no](/tld-knowledge-base/cctlds/co.no), [.com.de](/tld-knowledge-base/cctlds/com.de) and [.com.se](/tld-knowledge-base/cctlds/com.se).
 
-Where *Remove the lock* shows **↗️ You, at PartnerGate**, OpusDNS can't see the lock at PartnerGate, so it doesn't remove it. Remove it at PartnerGate before you request the transfer.
+Where *Remove the lock* shows **↗️ You, at PartnerGate**, OpusDNS doesn't read the lock at PartnerGate, so it doesn't remove it. Remove it at PartnerGate before you request the transfer.
 
 Where *Get the auth code* shows **↗️ You, at PartnerGate: a new code**, an older code may no longer be valid. Ask PartnerGate for a new one.
 

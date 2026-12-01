@@ -1,9 +1,9 @@
 # Push to a tag
 
-Your current registrar pushes the domain to OpusDNS's registrar tag. There is no auth code and no approval.
+Your current registrar pushes the domain to OpusDNS's registrar tag. There is no auth code and no approval. Remove the transfer lock at your current registrar first.
 
 <scalar-callout type="info">
-<a href="/tld-knowledge-base/cctlds/uk">.uk</a>: From 11 May 2027, Nominet replaces the push with an auth code. Your current registrar then gives you a Transfer Authorisation Code, valid for 14 days. With it, the transfer completes at once. See <a href="https://registrars.nominet.uk/registry/dot-uk/faq/">Nominet's FAQ</a>.
+<a href="/tld-knowledge-base/cctlds/uk">.uk</a>: From 11 May 2027, Nominet replaces the push with an auth code. Your current registrar then gives you a Transfer Authorisation Code, valid for 14 days. With it, an unlocked domain transfers at once. See <a href="https://registrars.nominet.uk/registry/dot-uk/faq/">Nominet's FAQ</a>.
 </scalar-callout>
 
 ![Swimlane in three lanes: your current registrar, the registry and OpusDNS. You unlock the domain at your current registrar. OpusDNS records the transfer. Your current registrar pushes the domain to OpusDNS's tag. The registry transfers the domain. The domain is in your OpusDNS account.](/images/transfer-patterns/push.svg)

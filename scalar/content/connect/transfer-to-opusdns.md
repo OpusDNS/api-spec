@@ -110,8 +110,8 @@ connected registrar to push the domain to OpusDNS's Nominet tag, `OPUSDNS`. If
 that registrar can't push it through OpusDNS, push it to `OPUSDNS` there
 yourself. See [.uk operations](/products/tld-operations/uk).
 
-From 11 May 2027, Nominet replaces the push with an auth code, and [.uk](/tld-knowledge-base/cctlds/uk)
-transfers work like those of other TLDs. See
+From 11 May 2027, Nominet replaces the push with an auth code. A [.uk](/tld-knowledge-base/cctlds/uk)
+transfer then needs an unlocked domain and the auth code, and completes at once. See
 [Nominet's FAQ](https://registrars.nominet.uk/registry/dot-uk/faq/).
 
 ## When the connected registrar refuses

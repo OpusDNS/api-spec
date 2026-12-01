@@ -633,7 +633,8 @@ def test_a_tld_that_joins_or_leaves_a_worded_pattern_fails_the_run():
     vote = row("xx", [], lock=False, policies={"authinfo_required": False, "transfer_ack": "both"})
     za_with_a_code = row("co.za", [], lock=False, policies={"authinfo_required": True, "transfer_ack": "both"})
     it_with_a_lock = row("it", [], policies={"authinfo_required": True, "transfer_ack": "both"})
-    for rows in ([vote], [za_with_a_code], [it_with_a_lock]):
+    like_lv = row("xx", [], lock=False, policies={"authinfo_required": True, "transfer_ack": "both"})
+    for rows in ([vote], [za_with_a_code], [it_with_a_lock], [like_lv]):
         with pytest.raises(SystemExit, match="word their rules in WORDED_FOR"):
             gen.registry_facts(export(rows))
 
@@ -650,7 +651,18 @@ def test_a_pattern_row_takes_the_cells_most_of_its_tlds_have():
 def test_a_gtld_says_the_registry_completes_after_five_days():
     data = export([row("com", usual_steps("com")), row("net", usual_steps("net"))])
     facts = gen.registry_facts(data)
-    assert "At gTLDs, the registry completes it after five days without an answer." in gen.render_pattern(*gen.ordered_patterns(facts)[0], data, facts)
+    text = gen.render_pattern(*gen.ordered_patterns(facts)[0], data, facts)
+    # ICANN Transfer Policy I.A.3.1, I.A.3.4 and I.A.6.2.
+    assert ("At gTLDs, it must notify the domain's holder of the transfer within 24 hours, and the registry completes "
+            "the transfer after five days without an answer. At other TLDs, some registrars ask the holder by email.") in text
+
+
+def test_the_push_pattern_says_to_unlock_first():
+    data = export([row("com", usual_steps("com")), row("xx", [], push=True)])
+    facts = gen.registry_facts(data)
+    pattern, tlds = next((p, t) for p, t in gen.ordered_patterns(facts) if p.slug == "push")
+    assert "There is no auth code and no approval. Remove the transfer lock at your current registrar first." in \
+        gen.render_pattern(pattern, tlds, data, facts)
 
 
 def test_a_null_lock_policy_reads_as_no_lock():
@@ -714,6 +726,9 @@ def test_a_pattern_swimlane_draws_its_steps():
     assert boxes(svg_text)[4:8] == ["Holder can", "approve", "Can", "approve"] and ">either is enough</text>" in svg_text
     assert "Your current registrar can approve it too. Either approval is enough." in alt and "deny" not in alt
     assert "or after five days if only your current registrar does. Without an approval, it rejects the transfer after five days." in alt
+    svg_text, alt = swimlane(gen.LV_KEY, lock=False)
+    assert boxes(svg_text)[6:8] == ["Approve", "or deny"] and ">or 5 days pass</text>" in svg_text
+    assert "Your current registrar approves or denies it." in alt and "or after five days without an answer." in alt
     svg_text, alt = swimlane(gen.IT_KEY, lock=False)
     assert boxes(svg_text)[6:8] == ["Can", "approve"] and ">or a day passes</text>" in svg_text
     assert ("Your current registrar can approve it. The registry transfers the domain once your current registrar "
@@ -780,14 +795,14 @@ def test_whois_privacy_stays_in_the_list_of_what_is_the_same_everywhere():
 
 def test_a_cell_that_cant_say_why_gets_its_sentence_under_the_table():
     def unseen(tld):
-        return [step("update_transfer_lock", "customer", "OpusDNS cannot see the lock at OpenSRS, so it leaves it. Remove it at OpenSRS."),
+        return [step("update_transfer_lock", "customer", "OpusDNS doesn't read the lock at OpenSRS, so it leaves it. Remove it at OpenSRS."),
                 *usual_steps(tld)[1:]]
     fr = unseen("fr")
     fr[1] = {**step("read_auth_code", "registrant", "At OpenSRS, the auth code goes only to the domain's registrant by email. "
                                                     "Request it at OpenSRS."), "execution_method": "email"}
     text = page([row("com", unseen("com")), row("net", unseen("net")), row("org", unseen("org")), row("fr", fr)])
     # Each sentence follows the table, under the cell it explains.
-    assert ("\nWhere *Remove the lock* shows **↗️ You, at OpenSRS**, OpusDNS can't see the lock at OpenSRS, so it doesn't "
+    assert ("\nWhere *Remove the lock* shows **↗️ You, at OpenSRS**, OpusDNS doesn't read the lock at OpenSRS, so it doesn't "
             "remove it. Remove it at OpenSRS before you request the transfer.\n") in text
     assert "\nWhere *Get the auth code* shows **👤 The holder, by email**, the auth code goes only to the domain's holder. Request it at OpenSRS.\n" in text
 
@@ -922,7 +937,7 @@ def test_what_explains_a_column_follows_the_table_in_column_order():
     pt[0] = {**step("read_auth_code", "registrant", "OpenSRS hands out no .pt auth code. The holder gets it from the registry."),
              "execution_method": "registry"}
     def unseen(tld):
-        return [step("update_transfer_lock", "customer", "OpusDNS cannot see the lock at OpenSRS, so it leaves it. Remove it at OpenSRS."),
+        return [step("update_transfer_lock", "customer", "OpusDNS doesn't read the lock at OpenSRS, so it leaves it. Remove it at OpenSRS."),
                 *usual_steps(tld)[1:]]
     text = page([row("com", unseen("com")), row("net", unseen("net")), row("pt", pt, lock=False)])
     # The .pt cell can't say why it differs from its pattern: its sentence is said as it is.
@@ -931,3 +946,18 @@ def test_what_explains_a_column_follows_the_table_in_column_order():
     order = [text.index(part) for part in ("Where *Remove the lock*", spelled, "send it as `auth_code`",
                                            "Where *Approve or push* ends in")]
     assert order == sorted(order)
+
+
+def test_a_timed_pattern_that_can_deny_has_no_refusal():
+    with pytest.raises(ValueError):
+        gen.Timed("one day", "or a day passes", "It can deny it only on a notice.", deny=True)
+
+
+def test_a_customer_action_some_tlds_lack_says_so_on_the_managing_page():
+    rows = [row("com", usual_steps("com")), row("net", usual_steps("net")), row("se", se_steps(), lock=False)]
+    for r in rows[:2]:
+        r["actions"]["status"]["update_transfer_lock"] = action("customer", "OpusDNS cannot change the transfer lock at OpenSRS. Change it at OpenSRS.")
+    text = managing(rows)
+    # .se has no lock, and matters() lists no TLD where OpusDNS acts at neither.
+    assert ("| ↗️ Set or remove the transfer lock | OpusDNS can't change the transfer lock at OpenSRS. Change it at OpenSRS. "
+            "Not every TLD allows it. See the [TLD Knowledge Base](/tld-knowledge-base). |") in text

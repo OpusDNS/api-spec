@@ -60,7 +60,7 @@ TLDs where this differs:
 | --- | --- |
 | ✅ See the contacts | OpusDNS reads the contacts in each sync. |
 | ↗️ Change the registrant | OpusDNS can't change the registrant of a connected domain. Change it at CentralNic Reseller. |
-| ↗️ Change the other contacts | OpusDNS can't change the other contacts of a connected domain. Change them at CentralNic Reseller. |
+| ↗️ Change the other contacts | OpusDNS can't change the other contacts of a connected domain. Change them at CentralNic Reseller. Not every TLD allows it. See the [TLD Knowledge Base](/tld-knowledge-base). |
 | ↗️ Remove a contact role | OpusDNS can't remove a contact from a connected domain. Remove it at CentralNic Reseller. Not every TLD allows it. See the [TLD Knowledge Base](/tld-knowledge-base). |
 
 ## eNom
@@ -93,7 +93,7 @@ TLDs where this differs:
 | --- | --- |
 | ✅ See the contacts | OpusDNS reads the contacts in each sync. |
 | ↗️ Change the registrant | OpusDNS can't change the registrant of a connected domain. Change it at eNom. |
-| ↗️ Change the other contacts | OpusDNS can't change the other contacts at eNom. Change them at eNom. |
+| ↗️ Change the other contacts | OpusDNS can't change the other contacts at eNom. Change them at eNom. Not every TLD allows it. See the [TLD Knowledge Base](/tld-knowledge-base). |
 | ↗️ Remove a contact role | OpusDNS can't remove a contact from a connected domain. Remove it at eNom. Not every TLD allows it. See the [TLD Knowledge Base](/tld-knowledge-base). |
 
 ## InterNetX
@@ -126,7 +126,7 @@ TLDs where this differs:
 | --- | --- |
 | ✅ See the contacts | OpusDNS reads the contacts in each sync. |
 | ↗️ Change the registrant | OpusDNS can't change the registrant of a connected domain. Change it at InterNetX. |
-| ↗️ Change the other contacts | OpusDNS can't change the other contacts of a connected domain. Change them at InterNetX. |
+| ↗️ Change the other contacts | OpusDNS can't change the other contacts of a connected domain. Change them at InterNetX. Not every TLD allows it. See the [TLD Knowledge Base](/tld-knowledge-base). |
 | ↗️ Remove a contact role | OpusDNS can't remove a contact from a connected domain. Remove it at InterNetX. Not every TLD allows it. See the [TLD Knowledge Base](/tld-knowledge-base). |
 
 ## Moniker
@@ -159,7 +159,7 @@ TLDs where this differs:
 | --- | --- |
 | ✅ See the contacts | OpusDNS reads the contacts in each sync. |
 | ↗️ Change the registrant | OpusDNS can't change the registrant at Moniker. Change it at Moniker. |
-| ↗️ Change the other contacts | OpusDNS can't change the other contacts at Moniker. Change them at Moniker. |
+| ↗️ Change the other contacts | OpusDNS can't change the other contacts at Moniker. Change them at Moniker. Not every TLD allows it. See the [TLD Knowledge Base](/tld-knowledge-base). |
 | ↗️ Remove a contact role | OpusDNS can't remove a contact from a connected domain. Remove it at Moniker. Not every TLD allows it. See the [TLD Knowledge Base](/tld-knowledge-base). |
 
 ## NIC Direct
@@ -170,8 +170,8 @@ To transfer a domain from NIC Direct, see [Transfer from NIC Direct](/transfers/
 
 | Action | Note |
 | --- | --- |
-| ↗️ See the transfer lock | Check the transfer lock at NIC Direct. |
-| ↗️ Set or remove the transfer lock | OpusDNS can't change the transfer lock at NIC Direct. Change it at NIC Direct. |
+| ↗️ See the transfer lock | Check the transfer lock at NIC Direct. Not every TLD allows it. See the [TLD Knowledge Base](/tld-knowledge-base). |
+| ↗️ Set or remove the transfer lock | OpusDNS can't change the transfer lock at NIC Direct. Change it at NIC Direct. Not every TLD allows it. See the [TLD Knowledge Base](/tld-knowledge-base). |
 
 **Nameservers**
 
@@ -186,7 +186,7 @@ To transfer a domain from NIC Direct, see [Transfer from NIC Direct](/transfers/
 | --- | --- |
 | ✅ See the contacts | OpusDNS reads the contacts in each sync. |
 | ↗️ Change the registrant | OpusDNS can't change the registrant at NIC Direct. Change it at NIC Direct. |
-| ↗️ Change the other contacts | OpusDNS can't change the other contacts at NIC Direct. Change them at NIC Direct. |
+| ↗️ Change the other contacts | OpusDNS can't change the other contacts at NIC Direct. Change them at NIC Direct. Not every TLD allows it. See the [TLD Knowledge Base](/tld-knowledge-base). |
 | ↗️ Remove a contact role | OpusDNS can't remove a contact from a connected domain. Remove it at NIC Direct. Not every TLD allows it. See the [TLD Knowledge Base](/tld-knowledge-base). |
 
 ## NICManager
@@ -197,8 +197,8 @@ To transfer a domain from NICManager, see [Transfer from NICManager](/transfers/
 
 | Action | Note |
 | --- | --- |
-| ↗️ See the transfer lock | Check the transfer lock at NICManager. |
-| ↗️ Set or remove the transfer lock | OpusDNS can't change the transfer lock at NICManager. Change it at NICManager. |
+| ↗️ See the transfer lock | Check the transfer lock at NICManager. Not every TLD allows it. See the [TLD Knowledge Base](/tld-knowledge-base). |
+| ↗️ Set or remove the transfer lock | OpusDNS can't change the transfer lock at NICManager. Change it at NICManager. Not every TLD allows it. See the [TLD Knowledge Base](/tld-knowledge-base). |
 
 **Nameservers**
 
@@ -213,7 +213,7 @@ To transfer a domain from NICManager, see [Transfer from NICManager](/transfers/
 | --- | --- |
 | ↗️ See the contacts | OpusDNS reads only the contacts' handles at NICManager, not their names or emails. Check the contacts at NICManager. |
 | ↗️ Change the registrant | OpusDNS can't change the registrant at NICManager. Change it at NICManager. |
-| ↗️ Change the other contacts | OpusDNS can't change the other contacts at NICManager. Change them at NICManager. |
+| ↗️ Change the other contacts | OpusDNS can't change the other contacts at NICManager. Change them at NICManager. Not every TLD allows it. See the [TLD Knowledge Base](/tld-knowledge-base). |
 | ↗️ Remove a contact role | OpusDNS can't remove a contact from a connected domain. Remove it at NICManager. Not every TLD allows it. See the [TLD Knowledge Base](/tld-knowledge-base). |
 
 ## Openprovider
@@ -246,7 +246,7 @@ TLDs where this differs:
 | --- | --- |
 | ✅ See the contacts | OpusDNS reads the contacts in each sync. |
 | ↗️ Change the registrant | OpusDNS can't change the registrant at Openprovider. Change it at Openprovider. |
-| ↗️ Change the other contacts | OpusDNS can't change the other contacts at Openprovider. Change them at Openprovider. |
+| ↗️ Change the other contacts | OpusDNS can't change the other contacts at Openprovider. Change them at Openprovider. Not every TLD allows it. See the [TLD Knowledge Base](/tld-knowledge-base). |
 | ↗️ Remove a contact role | OpusDNS can't remove a contact from a connected domain. Remove it at Openprovider. Not every TLD allows it. See the [TLD Knowledge Base](/tld-knowledge-base). |
 
 ## OpenSRS
@@ -285,7 +285,7 @@ TLDs where this differs:
 | --- | --- |
 | ✅ See the contacts | OpusDNS reads the contacts in each sync. |
 | ↗️ Change the registrant | OpusDNS can't change the registrant of a connected domain. Change it at OpenSRS. |
-| ↗️ Change the other contacts | OpusDNS can't change the other contacts at OpenSRS. Change them at OpenSRS. |
+| ↗️ Change the other contacts | OpusDNS can't change the other contacts at OpenSRS. Change them at OpenSRS. Not every TLD allows it. See the [TLD Knowledge Base](/tld-knowledge-base). |
 | ↗️ Remove a contact role | OpusDNS can't remove a contact from a connected domain. Remove it at OpenSRS. Not every TLD allows it. See the [TLD Knowledge Base](/tld-knowledge-base). |
 
 ## PartnerGate
@@ -296,8 +296,8 @@ To transfer a domain from PartnerGate, see [Transfer from PartnerGate](/transfer
 
 | Action | Note |
 | --- | --- |
-| ↗️ See the transfer lock | OpusDNS doesn't read the lock at PartnerGate. Check it at PartnerGate. |
-| ↗️ Set or remove the transfer lock | OpusDNS can't see the lock at PartnerGate. Set and remove it at PartnerGate. |
+| ↗️ See the transfer lock | OpusDNS doesn't read the lock at PartnerGate. Check it at PartnerGate. Not every TLD allows it. See the [TLD Knowledge Base](/tld-knowledge-base). |
+| ↗️ Set or remove the transfer lock | OpusDNS doesn't read the lock at PartnerGate. Set and remove it at PartnerGate. Not every TLD allows it. See the [TLD Knowledge Base](/tld-knowledge-base). |
 
 **Nameservers**
 
@@ -312,7 +312,7 @@ To transfer a domain from PartnerGate, see [Transfer from PartnerGate](/transfer
 | --- | --- |
 | ✅ See the contacts | OpusDNS reads the contacts in each sync. |
 | ↗️ Change the registrant | OpusDNS can't change the registrant at PartnerGate. Change it at PartnerGate. |
-| ↗️ Change the other contacts | OpusDNS can't change the other contacts of a connected domain. Change them at PartnerGate. |
+| ↗️ Change the other contacts | OpusDNS can't change the other contacts of a connected domain. Change them at PartnerGate. Not every TLD allows it. See the [TLD Knowledge Base](/tld-knowledge-base). |
 | ↗️ Remove a contact role | OpusDNS can't remove a contact from a connected domain. Remove it at PartnerGate. Not every TLD allows it. See the [TLD Knowledge Base](/tld-knowledge-base). |
 
 ## Realtime Register
@@ -323,8 +323,8 @@ To transfer a domain from Realtime Register, see [Transfer from Realtime Registe
 
 | Action | Note |
 | --- | --- |
-| ↗️ See the transfer lock | Check the transfer lock at Realtime Register. |
-| ↗️ Set or remove the transfer lock | OpusDNS can't change the transfer lock at Realtime Register. Change it at Realtime Register. |
+| ↗️ See the transfer lock | Check the transfer lock at Realtime Register. Not every TLD allows it. See the [TLD Knowledge Base](/tld-knowledge-base). |
+| ↗️ Set or remove the transfer lock | OpusDNS can't change the transfer lock at Realtime Register. Change it at Realtime Register. Not every TLD allows it. See the [TLD Knowledge Base](/tld-knowledge-base). |
 
 **Nameservers**
 
@@ -339,5 +339,5 @@ To transfer a domain from Realtime Register, see [Transfer from Realtime Registe
 | --- | --- |
 | ✅ See the contacts | OpusDNS reads the contacts in each sync. |
 | ↗️ Change the registrant | OpusDNS can't change the registrant at Realtime Register. Change it at Realtime Register. |
-| ↗️ Change the other contacts | OpusDNS can't change the other contacts at Realtime Register. Change them at Realtime Register. |
+| ↗️ Change the other contacts | OpusDNS can't change the other contacts at Realtime Register. Change them at Realtime Register. Not every TLD allows it. See the [TLD Knowledge Base](/tld-knowledge-base). |
 | ↗️ Remove a contact role | OpusDNS can't remove a contact from a connected domain. Remove it at Realtime Register. Not every TLD allows it. See the [TLD Knowledge Base](/tld-knowledge-base). |
