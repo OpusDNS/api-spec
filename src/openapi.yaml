@@ -19453,6 +19453,7 @@ components:
       - ERROR_ACCOUNT_NOT_IMPORT_TARGET
       - ERROR_AI_CONCIERGE
       - ERROR_AI_CONCIERGE_TOKEN_EXPIRES_SOON
+      - ERROR_API_KEY_SUSPENSION_DISABLED
       - ERROR_AUTHENTICATION
       - ERROR_AUTHENTICATION_CONTEXT
       - ERROR_AUTH_CODE
@@ -19741,7 +19742,13 @@ components:
       - ERROR_ORGANIZATION
       - ERROR_ORGANIZATION_ATTRIBUTE_VALUE_INVALID
       - ERROR_ORGANIZATION_CONTEXT_REQUIRED
+      - ERROR_ORGANIZATION_CREDENTIAL_CONFLICT
       - ERROR_ORGANIZATION_CREDENTIAL_NOT_FOUND
+      - ERROR_ORGANIZATION_CREDENTIAL_NOT_SUSPENDED
+      - ERROR_ORGANIZATION_CREDENTIAL_REVOKED
+      - ERROR_ORGANIZATION_CREDENTIAL_SUSPENDED
+      - ERROR_ORGANIZATION_CREDENTIAL_SUSPENSION_NOT_ALLOWED
+      - ERROR_ORGANIZATION_CREDENTIAL_SUSPENSION_TEXT_INVALID
       - ERROR_ORGANIZATION_NOT_ACTIVE
       - ERROR_ORGANIZATION_NOT_EMPTY
       - ERROR_ORGANIZATION_NOT_FOUND
@@ -23595,6 +23602,7 @@ components:
     OrganizationCredentialStatus:
       enum:
       - active
+      - suspended
       - expired
       - revoked
       title: OrganizationCredentialStatus
@@ -25501,6 +25509,7 @@ components:
       - ai-concierge-memory-not-found
       - ai-concierge-service
       - ai-concierge-token-expires-soon
+      - api-key-suspension-disabled
       - authentication
       - authorization-unavailable
       - auto-top-up
@@ -25819,7 +25828,13 @@ components:
       - organization
       - organization-attribute-value-invalid
       - organization-context-required
+      - organization-credential-conflict
       - organization-credential-not-found
+      - organization-credential-not-suspended
+      - organization-credential-revoked
+      - organization-credential-suspended
+      - organization-credential-suspension-not-allowed
+      - organization-credential-suspension-text
       - organization-not-active
       - organization-not-empty
       - organization-not-found
@@ -31421,7 +31436,7 @@ info:
     \n\n"
   summary: OpusDNS - your gateway to a seamless domain management experience.
   title: OpusDNS API
-  version: 2026-12-01-104758
+  version: 2026-12-01-171148
   x-logo:
     altText: OpusDNS API Reference
     url: https://d24lr4zqs1tgqh.cloudfront.net/c9505a20-5ae1-406c-b060-d392569caebf.jpg
