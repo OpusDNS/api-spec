@@ -224,8 +224,8 @@ why, in the form `<step>: <reason>`:
 | `reading the domain at the current registrar` | The other registrar refused the request or the connection. |
 | `copying the domain's contacts` | The other registrar reports no contact for a role the TLD requires, or a contact lacks a required field (first name, last name, email, phone, street, city or postal code). |
 | `unlocking the domain at the current registrar` | The other registrar refused to remove the transfer lock. |
-| `fetching the auth code` | The other registrar did not provide an auth code. |
-| `requesting the transfer` | The transfer was refused, for example for insufficient funds or a registry rule. |
+| `fetching the auth code` | The other registrar refused to give out the auth code. |
+| `requesting the transfer` | The transfer was refused, for example for insufficient funds, a registry rule or an auth code the registry did not accept. |
 | `transferring the domain` | The transfer was cancelled or did not complete, the domain could not be checked at the other registrar, or it is no longer held through a registrar connection. |
 
 If the domain could not be locked again at the other registrar, the reason
