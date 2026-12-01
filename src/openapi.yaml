@@ -22658,6 +22658,14 @@ components:
           title: Api Key
           type: string
           writeOnly: true
+        api_url:
+          anyOf:
+          - type: string
+          - type: 'null'
+          description: API URL of your OpenSRS Hosted Registrar Services (HRS) system
+          examples:
+          - https://hrs.example.com:55443
+          title: Api Url
         username:
           description: Reseller user name at OpenSRS
           title: Username
@@ -31413,7 +31421,7 @@ info:
     \n\n"
   summary: OpusDNS - your gateway to a seamless domain management experience.
   title: OpusDNS API
-  version: 2026-11-30-200947
+  version: 2026-12-01-104758
   x-logo:
     altText: OpusDNS API Reference
     url: https://d24lr4zqs1tgqh.cloudfront.net/c9505a20-5ae1-406c-b060-d392569caebf.jpg

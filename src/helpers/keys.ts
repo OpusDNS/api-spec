@@ -5446,10 +5446,12 @@ export const KEYS_OPEN_SRS_CREDENTIAL_UPDATE = [
 ] as const satisfies (keyof OpenSrsCredentialUpdate)[];
 
 export const KEY_OPEN_SRS_CREDENTIALS_API_KEY = 'api_key' satisfies keyof OpenSrsCredentials;
+export const KEY_OPEN_SRS_CREDENTIALS_API_URL = 'api_url' satisfies keyof OpenSrsCredentials;
 export const KEY_OPEN_SRS_CREDENTIALS_USERNAME = 'username' satisfies keyof OpenSrsCredentials;
 
 export const KEYS_OPEN_SRS_CREDENTIALS = [
   KEY_OPEN_SRS_CREDENTIALS_API_KEY,
+  KEY_OPEN_SRS_CREDENTIALS_API_URL,
   KEY_OPEN_SRS_CREDENTIALS_USERNAME,
 ] as const satisfies (keyof OpenSrsCredentials)[];
 

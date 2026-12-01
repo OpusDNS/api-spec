@@ -19317,6 +19317,12 @@ export interface components {
              */
             api_key: string;
             /**
+             * Api Url
+             * @description API URL of your OpenSRS Hosted Registrar Services (HRS) system
+             * @example https://hrs.example.com:55443
+             */
+            api_url?: string | null;
+            /**
              * Username
              * @description Reseller user name at OpenSRS
              */
