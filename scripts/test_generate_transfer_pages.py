@@ -901,3 +901,14 @@ def test_a_new_code_and_an_optional_approval_are_explained_under_the_table():
     assert ("\nWhere *Approve or push* ends in **, optional**, the approval only speeds the transfer up. Without an answer, "
             "a gTLD registry completes it after five days.\n") in text
     assert "ends in **, optional**" not in page([row("se", se_steps(), lock=False)])
+
+
+def test_a_registry_with_six_tlds_lists_them_all(knowledge_base):
+    types = {f"k{i}": "ccTLD" for i in range(6)}
+    for tld in types:
+        kb_page(knowledge_base, tld, "Kappa", None)
+    data = {"tld_types": types, "registrars": {"opensrs": [row(t, usual_steps(t)) for t in types]}}
+    facts = gen.registry_facts(data)
+    pattern, tlds = gen.ordered_patterns(facts)[0]
+    text = gen.render_pattern(pattern, tlds, data, facts)
+    assert "[.k5](/tld-knowledge-base/cctlds/k5)" in text and "more" not in section(text, "## Registry")
