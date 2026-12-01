@@ -1020,8 +1020,8 @@
     "path": "/transfers/patterns/unlock-auth-code-approval"
   },
   "it": {
-    "title": "Auth code and approval",
-    "path": "/transfers/patterns/auth-code-approval"
+    "title": "Auth code and a waiting period",
+    "path": "/transfers/patterns/auth-code-waiting-period"
   },
   "je": {
     "title": "Unlock and auth code",
@@ -1180,8 +1180,8 @@
     "path": "/transfers/patterns/unlock-auth-code-approval"
   },
   "lv": {
-    "title": "Unlock, auth code and approval",
-    "path": "/transfers/patterns/unlock-auth-code-approval"
+    "title": "Auth code and approval",
+    "path": "/transfers/patterns/auth-code-approval"
   },
   "maison": {
     "title": "Unlock, auth code and approval",

@@ -4107,16 +4107,22 @@
                 "filepath": "content/transfers/patterns/unlock-holder-auth-code.md",
                 "showInSidebar": true
               },
-              "/auth-code-approval": {
+              "/auth-code-waiting-period": {
                 "type": "page",
-                "title": "Auth code and approval",
-                "filepath": "content/transfers/patterns/auth-code-approval.md",
+                "title": "Auth code and a waiting period",
+                "filepath": "content/transfers/patterns/auth-code-waiting-period.md",
                 "showInSidebar": true
               },
               "/no-auth-code-admin-approval": {
                 "type": "page",
                 "title": "No auth code, the admin contact approves",
                 "filepath": "content/transfers/patterns/no-auth-code-admin-approval.md",
+                "showInSidebar": true
+              },
+              "/auth-code-approval": {
+                "type": "page",
+                "title": "Auth code and approval",
+                "filepath": "content/transfers/patterns/auth-code-approval.md",
                 "showInSidebar": true
               },
               "/auth-code-holder-approval": {

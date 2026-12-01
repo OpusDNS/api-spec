@@ -512,28 +512,36 @@ def test_the_pattern_steps_of_the_holders_code_and_of_no_approval():
 
 def test_the_lock_splits_patterns_and_a_pattern_page_shows_the_registrys_side_only(knowledge_base):
     kb_page(knowledge_base, "it", "Registro .it", "https://www.nic.it")
-    rows = [row("com", usual_steps("com")), row("it", usual_steps("it")[1:], lock=False)]
+    it_rules = {"authinfo_required": True, "transfer_ack": "registrar", "transfer_nack": "none"}
+    rows = [row("com", usual_steps("com")), row("it", usual_steps("it")[1:], lock=False, policies=it_rules),
+            row("xx", usual_steps("xx")[1:], lock=False)]
     data = export(rows, rows)
     facts = gen.registry_facts(data)
-    assert [(p.slug, tlds) for p, tlds in gen.ordered_patterns(facts)] == [("unlock-auth-code-approval", ["com"]), ("auth-code-approval", ["it"])]
+    assert [(p.slug, tlds) for p, tlds in gen.ordered_patterns(facts)] == [("unlock-auth-code-approval", ["com"]), ("auth-code-waiting-period", ["it"]),
+                                                                              ("auth-code-approval", ["xx"])]
+    # Without its registry's rules, a TLD without a lock whose registrar approves gets the general wording.
+    general = gen.render_pattern(*gen.ordered_patterns(facts)[2], data, facts)
+    assert "Your current registrar can approve or deny the transfer. The registry has no transfer lock." in general
+    assert "3. Your current registrar approves or denies the transfer." in general and "At gTLDs" not in general
     pattern, tlds = gen.ordered_patterns(facts)[1]
     text = gen.render_pattern(pattern, tlds, data, facts)
     # Registro .it's rules: a veto only on a notice from the authorities, and the registry approves after one day.
-    assert ("Your current registrar can approve the transfer. Otherwise, the registry completes it after one day. Your "
-            "current registrar can lock the domain against a transfer only on a notice from the authorities.") in text
-    assert ("3. Your current registrar can approve the transfer. It can deny it only on a notice from the authorities about "
-            "the domain. Some registrars ask the domain's holder by email first.\n"
-            "4. Without an answer, the registry completes the transfer after one day.") in text
+    assert ("Your current registrar can approve the transfer. Without an answer, the registry completes it after one day. "
+            "Your current registrar can deny it only on a notice from the authorities about the domain. There is no transfer "
+            "lock to remove.") in text
+    assert ("3. Your current registrar can approve the transfer. Some registrars ask the domain's holder by email first.\n"
+            "4. Without an answer, the registry completes the transfer after one day. Your current registrar can deny it only "
+            "on a notice from the authorities about the domain.") in text
     assert "Remove the transfer lock" not in text and "| Registrar |" not in text and "or deny" not in text
     assert "With a connected account, OpusDNS takes some of these steps for you. Which ones depends on your registrar." in text
     assert "## TLD\n" in text and "The TLD's page in the TLD Knowledge Base has its transfer rules" in text
     assert "At gTLDs" not in text  # only ccTLDs here
-    assert "Who runs the registry of this TLD:\n\n- [Registro .it](https://www.nic.it): [.it]" in section(text, "## Registries")
+    assert "## Registry\n\nWho runs the registry of this TLD:\n\n- [Registro .it](https://www.nic.it): [.it]" in text
 
 
 def test_registries_show_once_each_by_size_then_name_with_their_usual_website(knowledge_base):
     pages = [("aa", "Alpha", "https://other.example"), ("ab", "Alpha", "https://a.example"), ("ac", "Alpha", "https://a.example"),
-             ("dd", "beta", None), ("ee", "Delta", None), *[(f"g{i}", "Gamma", "https://g.example") for i in range(6)]]
+             ("dd", "beta", None), ("ee", "Delta", None), *[(f"g{i}", "Gamma", "https://g.example") for i in range(7)]]
     for tld, registry, site in pages:
         kb_page(knowledge_base, tld, registry, site)
     types = {tld: "ccTLD" for tld, _, _ in pages}
@@ -544,7 +552,8 @@ def test_registries_show_once_each_by_size_then_name_with_their_usual_website(kn
     assert "zz" in tlds and ".zz" not in section(gen.render_pattern(pattern, tlds, data, facts), "## Registries")
     registries = [line for line in section(gen.render_pattern(pattern, tlds, data, facts), "## Registries").splitlines() if line.startswith("- ")]
     assert [line.split("]")[0].split(":")[0] for line in registries] == ["- [Gamma", "- [Alpha", "- beta", "- Delta"]
-    assert registries[0].endswith("[.g4](/tld-knowledge-base/cctlds/g4) and 1 more")
+    # A list is cut only where that saves more than one name.
+    assert registries[0].endswith("[.g4](/tld-knowledge-base/cctlds/g4) and 2 more")
     assert registries[1].startswith("- [Alpha](https://a.example): [.aa]")
 
 
@@ -689,12 +698,12 @@ def boxes(svg_text):
 
 def test_a_pattern_swimlane_draws_its_steps():
     svg_text, alt = swimlane(("registrar", "registrar", True), gtld=True)
-    assert boxes(svg_text) == ["Unlock the", "domain", "Get the", "auth code", "Request the", "transfer", "Transfer", "pending",
+    assert boxes(svg_text) == ["Unlock the", "domain", "Get the", "auth code", "Request", "transfer", "Transfer", "pending",
                                "Approve", "or deny", "Transfer", "the domain", "In your", "account"]
     assert ">within 5 days at gTLDs</text>" in svg_text and alt.startswith("Swimlane in three lanes")
     assert "The transfer is pending at the registry." in alt
     svg_text, alt = swimlane(("registrar", None, False), lock=False)
-    assert boxes(svg_text)[:4] == ["Get the", "auth code", "Request the", "transfer"] and "pending" not in alt
+    assert boxes(svg_text)[:4] == ["Get the", "auth code", "Request", "transfer"] and "pending" not in alt
     assert "Your current registrar</text>" not in svg_text  # no purple box, so not in the legend
     svg_text, alt = swimlane(("registrar", "holder", False), lock=False)
     assert boxes(svg_text)[6:8] == ["Holder", "approves"] and ">You or the domain's holder</text>" in svg_text
@@ -706,7 +715,7 @@ def test_a_pattern_swimlane_draws_its_steps():
     svg_text, alt = swimlane(gen.IT_KEY, lock=False)
     assert boxes(svg_text)[6:8] == ["Can", "approve"] and ">or a day passes</text>" in svg_text
     assert ("Your current registrar can approve it. The registry transfers the domain once your current registrar "
-            "approves it, or after one day.") in alt and "deny" not in alt
+            "approves it, or after one day without an answer.") in alt
     svg_text, alt = swimlane(("holder", None, True))
     assert "Holder gets" in boxes(svg_text) and "The domain's holder gets the auth code from the registry." in alt
     svg_text, _ = swimlane(("none", "admin", False), lock=False)
@@ -874,11 +883,11 @@ def test_afnic_registrars_approve_but_cannot_stop_a_transfer():
     assert facts["fr"].key == gen.AFNIC_KEY
     pattern, tlds = next((p, t) for p, t in gen.ordered_patterns(facts) if t == ["fr"])
     text = gen.render_pattern(pattern, tlds, data, facts)
-    assert "Your current registrar can approve the transfer. Otherwise, the registry completes it after eight days." in text
-    assert ("Your current registrar can approve the transfer. If it objects, the registry completes the transfer after 22 "
-            "days instead.") in text and "deny" not in text
+    assert ("Your current registrar can approve the transfer. Without an answer, the registry completes it after eight days. "
+            "If your current registrar objects, the registry completes it after 22 days instead.") in text
+    assert "deny" not in text
     svg_text, alt = gen.pattern_swimlane(pattern, gen.AFNIC_KEY, True, False)
-    assert ">or 8 days pass</text>" in svg_text and "or after eight days." in alt
+    assert ">or 8 days pass</text>" in svg_text and "or after eight days without an answer. If your current registrar objects" in alt
     # Another TLD with Afnic's rules is not worded yet.
     xx = row("xx", usual_steps("xx"), policies={"authinfo_required": True, "transfer_ack": "registrar", "transfer_nack": "none"})
     with pytest.raises(SystemExit, match="WORDED_FOR"):
@@ -889,6 +898,6 @@ def test_a_new_code_and_an_optional_approval_are_explained_under_the_table():
     text = page([row("com", usual_steps("com")), row("net", usual_steps("net")), row("se", se_steps(), lock=False)])
     assert ("\nWhere *Get the auth code* shows **↗️ You, at OpenSRS: a new code**, an older code may no longer be valid. "
             "Ask OpenSRS for a new one.\n") in text
-    assert ("\nAn optional approval only speeds the transfer up. Without an answer, a gTLD registry completes it after five "
-            "days.\n") in text
-    assert "An optional approval" not in page([row("se", se_steps(), lock=False)])
+    assert ("\nWhere *Approve or push* ends in **, optional**, the approval only speeds the transfer up. Without an answer, "
+            "a gTLD registry completes it after five days.\n") in text
+    assert "ends in **, optional**" not in page([row("se", se_steps(), lock=False)])

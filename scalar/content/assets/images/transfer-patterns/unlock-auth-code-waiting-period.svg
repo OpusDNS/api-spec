@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="850" height="330" viewBox="0 0 850 330" role="img" aria-labelledby="t d" font-family="-apple-system, BlinkMacSystemFont, &apos;Segoe UI&apos;, Helvetica, Arial, sans-serif">
 <title id="t">Unlock, auth code and a waiting period: a transfer to OpusDNS</title>
-<desc id="d">Swimlane in three lanes: your current registrar, the registry and OpusDNS. You unlock the domain at your current registrar. You get the auth code at your current registrar. OpusDNS requests the transfer at the registry. The transfer is pending at the registry. Your current registrar can approve it. The registry transfers the domain once your current registrar approves it, or after eight days. The domain is in your OpusDNS account.</desc>
+<desc id="d">Swimlane in three lanes: your current registrar, the registry and OpusDNS. You unlock the domain at your current registrar. You get the auth code at your current registrar. OpusDNS requests the transfer at the registry. The transfer is pending at the registry. Your current registrar can approve it. The registry transfers the domain once your current registrar approves it, or after eight days without an answer. If your current registrar objects, the registry completes it after 22 days instead. The domain is in your OpusDNS account.</desc>
 <defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5f6370"/></marker></defs>
 <rect width="850" height="330" rx="12" fill="#ffffff"/>
 <rect x="2" y="30.0" width="846" height="80" rx="10" fill="#eef0f4"/>
@@ -26,7 +26,7 @@
 <text x="272" y="84" text-anchor="middle" font-size="13" font-weight="600" fill="#ffffff">auth code</text>
 <text x="376" y="20" text-anchor="middle" font-size="13" font-weight="600" fill="#5f6370">3</text>
 <rect x="336.0" y="216.0" width="80" height="52" rx="8" fill="#2547c9"/>
-<text x="376" y="239" text-anchor="middle" font-size="13" font-weight="600" fill="#ffffff">Request the</text>
+<text x="376" y="239" text-anchor="middle" font-size="13" font-weight="600" fill="#ffffff">Request</text>
 <text x="376" y="256" text-anchor="middle" font-size="13" font-weight="600" fill="#ffffff">transfer</text>
 <text x="480" y="20" text-anchor="middle" font-size="13" font-weight="600" fill="#5f6370">4</text>
 <rect x="440.0" y="130.0" width="80" height="52" rx="8" fill="#0e7c78"/>

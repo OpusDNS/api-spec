@@ -84,7 +84,7 @@
 | Transfer Lock Enabled | ❌ No |
 | Transfer Duration | 1 day |
 | Transfer Extends Domain | ❌ No |
-| Transfer to OpusDNS | [Auth code and approval](/transfers/patterns/auth-code-approval) |
+| Transfer to OpusDNS | [Auth code and a waiting period](/transfers/patterns/auth-code-waiting-period) |
 
 ## WHOIS & RDAP
 

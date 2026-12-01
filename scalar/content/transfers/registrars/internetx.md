@@ -17,8 +17,9 @@ This page covers every TLD with a page in the [TLD Knowledge Base](/tld-knowledg
 | [No auth code, with approval](/transfers/patterns/no-auth-code-approval) | [.co.za](/tld-knowledge-base/cctlds/co.za), [.net.za](/tld-knowledge-base/cctlds/net.za), [.org.za](/tld-knowledge-base/cctlds/org.za), [.web.za](/tld-knowledge-base/cctlds/web.za) | ➖ Not needed | ➖ Not needed | ✅ OpusDNS |
 | [Auth code sent to the holder](/transfers/patterns/holder-auth-code) | [.gr](/tld-knowledge-base/cctlds/gr), [.ro](/tld-knowledge-base/cctlds/ro) | ➖ Not needed | 👤 The holder, from the registry | ➖ Not needed |
 | [Unlock and auth code sent to the holder](/transfers/patterns/unlock-holder-auth-code) | [.be](/tld-knowledge-base/cctlds/be) | ✅ OpusDNS | 👤 The holder, from the registry | ➖ Not needed |
-| [Auth code and approval](/transfers/patterns/auth-code-approval) | [.it](/tld-knowledge-base/cctlds/it) | ➖ Not needed | ✅ OpusDNS | ✅ OpusDNS |
+| [Auth code and a waiting period](/transfers/patterns/auth-code-waiting-period) | [.it](/tld-knowledge-base/cctlds/it) | ➖ Not needed | ✅ OpusDNS | ✅ OpusDNS |
 | [No auth code, the admin contact approves](/transfers/patterns/no-auth-code-admin-approval) | [.lu](/tld-knowledge-base/cctlds/lu) | ➖ Not needed | ➖ Not needed | 👤 The admin contact, by email |
+| [Auth code and approval](/transfers/patterns/auth-code-approval) | [.lv](/tld-knowledge-base/cctlds/lv) | ➖ Not needed | ✅ OpusDNS | ✅ OpusDNS |
 | [Auth code and the holder's approval](/transfers/patterns/auth-code-holder-approval) | [.pl](/tld-knowledge-base/cctlds/pl) | ➖ Not needed | ✅ OpusDNS | 👤 The holder, by email |
 | [Push to a tag](/transfers/patterns/push) | [.uk](/tld-knowledge-base/cctlds/uk) | ✅ OpusDNS | ➖ Not needed | ✅ OpusDNS (push) |
 
@@ -27,7 +28,7 @@ These TLDs differ from their pattern's row:
 | Transfer pattern | TLDs | Remove the lock | Get the auth code | Approve or push |
 | --- | --- | :---: | :---: | :---: |
 | [Auth code only](/transfers/patterns/auth-code) | [.nu](/tld-knowledge-base/cctlds/nu), [.se](/tld-knowledge-base/cctlds/se) | ➖ Not needed | ↗️ You, at InterNetX: a new code | ➖ Not needed |
-| [Auth code only](/transfers/patterns/auth-code) | [.pt](/tld-knowledge-base/cctlds/pt) | ➖ Not needed | ↗️ You, at InterNetX | ➖ Not needed |
+| [Auth code only](/transfers/patterns/auth-code) | [.pt](/tld-knowledge-base/cctlds/pt) | ➖ Not needed | 👤 The holder, from the registry | ➖ Not needed |
 
 The first row also covers [.co.nl](/tld-knowledge-base/cctlds/co.nl), [.co.no](/tld-knowledge-base/cctlds/co.no), [.com.de](/tld-knowledge-base/cctlds/com.de) and [.com.se](/tld-knowledge-base/cctlds/com.se).
 

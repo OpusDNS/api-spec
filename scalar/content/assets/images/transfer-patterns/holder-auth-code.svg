@@ -19,7 +19,7 @@
 <text x="168" y="170" text-anchor="middle" font-size="13" font-weight="600" fill="#ffffff">auth code</text>
 <text x="272" y="20" text-anchor="middle" font-size="13" font-weight="600" fill="#5f6370">2</text>
 <rect x="232.0" y="216.0" width="80" height="52" rx="8" fill="#2547c9"/>
-<text x="272" y="239" text-anchor="middle" font-size="13" font-weight="600" fill="#ffffff">Request the</text>
+<text x="272" y="239" text-anchor="middle" font-size="13" font-weight="600" fill="#ffffff">Request</text>
 <text x="272" y="256" text-anchor="middle" font-size="13" font-weight="600" fill="#ffffff">transfer</text>
 <text x="376" y="20" text-anchor="middle" font-size="13" font-weight="600" fill="#5f6370">3</text>
 <rect x="336.0" y="130.0" width="80" height="52" rx="8" fill="#0e7c78"/>

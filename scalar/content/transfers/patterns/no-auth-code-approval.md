@@ -18,8 +18,8 @@ With a connected account, OpusDNS takes some of these steps for you. Which ones 
 
 Each TLD's page in the TLD Knowledge Base has its transfer rules, such as its transfer lock and how long a transfer takes.
 
-## Registries
+## Registry
 
-Who runs the registries of these TLDs:
+Who runs the registry of these TLDs:
 
 - [ZARC](https://zarc.web.za): [.co.za](/tld-knowledge-base/cctlds/co.za), [.net.za](/tld-knowledge-base/cctlds/net.za), [.org.za](/tld-knowledge-base/cctlds/org.za), [.web.za](/tld-knowledge-base/cctlds/web.za)

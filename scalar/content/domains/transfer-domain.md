@@ -150,7 +150,7 @@ curl "$OPUSDNS_API_BASE/v1/domains/example.com" \
 | --- | --- | --- |
 | Initiated | Immediate | OpusDNS sends the transfer request to the registry. |
 | Pending | Up to 5 days at gTLDs | The losing registrar can approve or reject. Without an answer, a gTLD registry completes the transfer after five days ([ICANN Transfer Policy, I.A.6.2](https://www.icann.org/resources/pages/transfer-policy-2024-02-21-en#I.A.6.2)). ccTLDs set their own rules: see the TLD's page in the [TLD Knowledge Base](/tld-knowledge-base). |
-| Completed | After approval | The domain moves to OpusDNS. Status changes to `ok`. |
+| Completed | After approval or the pending period | The domain moves to OpusDNS. Status changes to `ok`. |
 | Failed | Varies | Auth code invalid, domain locked, or losing registrar rejected. |
 
 <scalar-callout type="success">
@@ -246,14 +246,12 @@ A few things to know:
 | Invalid auth code | The code is wrong or has expired. | Get a fresh auth code from the current registrar. |
 | Domain is locked | `clientTransferProhibited` is set at the losing registrar. | Ask the current registrar to unlock the domain. |
 | Transfer rejected | The losing registrar or registrant rejected the transfer. | Confirm consent with the domain owner and retry. |
-| Domain too new | The domain was registered less than 60 days ago. | Wait until the 60-day period has passed. |
-| Recent transfer | The domain was transferred within the last 60 days. | Wait until 60 days have passed since the last transfer. |
+| Domain too new | At gTLDs, the domain was registered less than 60 days ago. | Wait until the 60-day period has passed. |
+| Recent transfer | At gTLDs, the domain was transferred within the last 60 days. | Wait until 60 days have passed since the last transfer. |
 
 ### TLD-specific transfer mechanisms
 
-Not all TLDs follow the standard auth-code-based transfer process:
-
-- **.uk domains** require a registrar tag change (release) until 11 May 2027. See [.uk operations](/products/tld-operations/uk).
+[Transfer patterns](/transfers/overview#transfer-patterns) lists the steps for each TLD.
 
 ## Next steps
 

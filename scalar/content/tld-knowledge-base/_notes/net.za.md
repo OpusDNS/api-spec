@@ -36,7 +36,7 @@ Renew up to a new expiry date **at most 5 years away**; a longer period is refus
 ## Transfers
 
 - A transfer needs **no auth code**, and it is refused during the **first 7 days** after registration.
-- The registry asks the registrant by email and the sponsoring registrar to approve the transfer. If the registrant approves, it completes at once. If only the registrar approves, it completes after the 5-day pending period. **A transfer that neither approves is rejected** after those 5 days, and the domain stays where it is.
+- The registry emails the registrant and asks both the registrant and the sponsoring registrar to approve the transfer. If the registrant approves, it completes at once. If only the registrar approves, it completes after the 5-day pending period. **If neither approves, the registry rejects the transfer** after those 5 days, and the domain stays where it is.
 - The expiry date does not change.
 - A transfer takes no contacts, and any supplied are refused. The domain arrives with **copies of its current contacts**, which can be replaced afterwards through a domain update. A change of registrant is then subject to the 5 days described above.
 - The name servers are kept unless the request names new ones. They are checked as described above once the transfer completes.
