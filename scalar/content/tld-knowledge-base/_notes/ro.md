@@ -1,6 +1,6 @@
 ## Auth codes
 
-A `.ro` domain has no auth code in OpusDNS. Its `auth_code` is always `null`: after a registration, after a transfer and after a change of registrant.
+A `.ro` domain has no auth code in OpusDNS. Its `auth_code` is always `null`: after a registration and after a transfer.
 
 The transfer key of a `.ro` domain is issued to the domain holder, never to the registrar. The holder logs in to the registry's domain portal with the domain name and the domain password, and requests the key there. The key is sent to the holder by email. A holder who does not know the domain password resets it in the portal.
 
@@ -13,10 +13,9 @@ Every `.ro` registration sets the domain password used in the registry's domain 
 
 A domain password has **6 to 40 characters** and no spaces, with at least one uppercase letter, one lowercase letter and one of `.,:;[]{}_+=@#$^*?!|~-`. A registration with a password that does not meet these rules is refused.
 
-The domain password cannot be changed through OpusDNS after the registration. A change of registrant gives the domain a new password that is not kept either, so the new holder resets it in the portal.
+The domain password cannot be changed through OpusDNS after the registration.
 
 ## Transfers
 
 - An `auth_code` is required on [`POST /v1/domains/transfer`](/api-reference#tag/domain/POST/v1/domains/transfer). Send the transfer key the holder requested in the registry's domain portal, as described under Auth codes. The key is used for the transfer only, and the `auth_code` of the domain remains `null`.
 - The **holder does not change**. A transfer takes no contacts, and a contact supplied in any role is refused with `422`. The domain carries a copy of its current registrant, imported as a contact in your organization.
-- To move the domain to a different holder, change the registrant after the transfer has completed.

@@ -65,8 +65,8 @@ Track notable updates to the OpusDNS API and developer documentation here.
   on the `.eu` TLD Knowledge Base page.
 
 - Changed **[`.ro`](/tld-knowledge-base/cctlds/ro) domains to keep no auth
-  code**. A registration, a transfer and a change of registrant no longer
-  store an `auth_code`, so it is `null` on the domain. An `auth_code` supplied
+  code**. Registrations and transfers no longer store an `auth_code`, so it
+  is `null` on the domain. An `auth_code` supplied
   on [`POST /v1/domains`](/api-reference#tag/domain/POST/v1/domains) sets the
   domain password used in the registry's domain portal, and is neither stored
   nor returned. The domain holder requests the transfer key in that portal.
