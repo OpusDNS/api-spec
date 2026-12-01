@@ -48,9 +48,9 @@ Contacts, period, nameservers and monitoring work as described in
 
 ## What OpusDNS does at the connected registrar
 
-![Swimlane in three lanes: your current registrar, the registry and OpusDNS. You send the transfer request. OpusDNS then checks the statuses, removes the transfer lock and gets the auth code at your current registrar, requests the transfer at the registry and approves it at your current registrar. The registry transfers the domain, and it is in your OpusDNS account.](/images/connected-domain-transfer.svg)
+![Swimlane in three lanes: your current registrar, the registry and OpusDNS. You send the transfer request. OpusDNS then checks the statuses, removes the transfer lock and gets the auth code at your current registrar, requests the transfer at the registry and approves it at your current registrar. The registry transfers the domain, and it is in your OpusDNS account. Where OpusDNS can't take a step at your registrar, you take it there yourself.](/images/connected-domain-transfer.svg)
 
-The swimlane shows a gTLD transfer, such as one of [.com](/tld-knowledge-base/gtlds/com).
+The swimlane shows a gTLD transfer, such as a [.com](/tld-knowledge-base/gtlds/com) transfer.
 Which steps apply depends on the TLD and your registrar:
 [Transfers](/transfers/overview) lists them for every registrar and TLD.
 
@@ -85,17 +85,22 @@ rejected or cancelled later leaves the lock off: set it again at the registrar.
 | Step | Depends on |
 | --- | --- |
 | Remove the lock | The TLD: not every registry has a transfer lock. The registrar: OpusDNS removes only a lock the registrar reports. |
-| Get the auth code | The TLD: some need none, such as [.uk](/tld-knowledge-base/cctlds/uk). At [.se](/tld-knowledge-base/cctlds/se) and [.nu](/tld-knowledge-base/cctlds/nu) only the registry issues codes, and at [.be](/tld-knowledge-base/cctlds/be), [.gr](/tld-knowledge-base/cctlds/gr) and [.ro](/tld-knowledge-base/cctlds/ro) only the holder gets the code from the registry. The registrar: whether OpusDNS can read the code there, or the registrar emails it to the holder. |
+| Get the auth code | The TLD: some need none, such as [.lu](/tld-knowledge-base/cctlds/lu). At some, only the registry or the domain's holder gets it. The registrar: whether OpusDNS can read the code there, or the registrar emails it to the holder. |
 | Approve the transfer | The TLD: some complete a transfer without approval. The registrar: whether it can approve through OpusDNS. |
 | Push the domain ([.uk](/tld-knowledge-base/cctlds/uk)) | The TLD: [.uk](/tld-knowledge-base/cctlds/uk) transfers by push instead of request and approval. The registrar: whether it can push through OpusDNS. |
 
 ### Approval
 
 For TLDs where the losing registrar can approve a transfer, OpusDNS then asks
-the connected registrar to approve it, so the transfer doesn't have to wait for
-the pending period to end. If that registrar can't approve it through OpusDNS,
-the transfer completes as any other: see the
+the connected registrar to approve it. At gTLDs, the transfer then doesn't have
+to wait for the pending period to end. If that registrar can't approve it
+through OpusDNS, the transfer completes as any other: see the
 [transfer timeline](/products/domains/transfer#transfer-timeline).
+
+At [.co.za](/tld-knowledge-base/cctlds/co.za) and the other `.za` zones, the
+registry also emails the domain's holder. If the holder approves, the transfer
+completes at once. If only the registrar approves, it completes after five
+days. Without an approval, the registry rejects it.
 
 ### .uk domains
 

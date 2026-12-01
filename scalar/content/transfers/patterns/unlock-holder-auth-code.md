@@ -11,16 +11,16 @@ The registry gives the auth code only to the domain's holder. The transfer needs
 3. OpusDNS requests the transfer at the registry with the auth code.
 4. The registry completes the transfer without an approval.
 
-Which of these steps OpusDNS takes for you depends on your registrar. Its page shows them: see [Your registrar](/transfers/overview#your-registrar).
+With a connected account, OpusDNS takes some of these steps for you. Which ones depends on your registrar. Its page shows them: see [Your registrar](/transfers/overview#your-registrar).
 
 ## TLDs
 
 [.be](/tld-knowledge-base/cctlds/be).
 
-A linked TLD has a page in the TLD Knowledge Base with its transfer rules, such as its transfer lock and how long a transfer takes.
+Each TLD's page in the TLD Knowledge Base has its transfer rules, such as its transfer lock and how long a transfer takes.
 
 ## Registries
 
-The registries of these TLDs:
+Who runs the registries of these TLDs:
 
 - [DNS Belgium](https://www.dnsbelgium.be): [.be](/tld-knowledge-base/cctlds/be)

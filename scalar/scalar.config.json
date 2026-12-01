@@ -4067,7 +4067,7 @@
             "children": {
               "/gtlds": {
                 "type": "page",
-                "title": "gTLDs and most ccTLDs",
+                "title": "Unlock, auth code and approval",
                 "filepath": "content/transfers/patterns/gtlds.md",
                 "showInSidebar": true
               },
@@ -4075,12 +4075,6 @@
                 "type": "page",
                 "title": "Auth code only",
                 "filepath": "content/transfers/patterns/auth-code.md",
-                "showInSidebar": true
-              },
-              "/registry-auth-code": {
-                "type": "page",
-                "title": "Auth code set by the registry",
-                "filepath": "content/transfers/patterns/registry-auth-code.md",
                 "showInSidebar": true
               },
               "/unlock-auth-code": {

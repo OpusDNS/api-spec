@@ -7,7 +7,7 @@ transfer of a domain away from OpusDNS.
 
 ## Flow overview
 
-1. Prepare the domain at the current registrar (unlock, get auth code).
+1. Prepare the domain at the current registrar (unlock, get auth code), unless OpusDNS does it at your [connected registrar account](/products/connected-registrars/transfer-to-opusdns).
 2. Create or select contacts.
 3. Start the transfer with `POST /v1/domains/transfer`.
 4. Monitor the transfer status.
@@ -19,20 +19,19 @@ Transferring a domain involves coordination between the losing registrar (where
 the domain currently lives) and OpusDNS (the gaining registrar). A few things
 must be true before you can start:
 
-- The domain must be **unlocked** at the current registrar (no `clientTransferProhibited` status).
-- You need the **auth code** (also called EPP code or transfer key) from the current registrar.
-- The domain must have been registered for at least **60 days** (ICANN policy for most gTLDs).
-- The domain must not have been transferred within the last **60 days**.
+- The domain must be **unlocked** at the current registrar (no `clientTransferProhibited` status), where the TLD has a transfer lock.
+- You need the **auth code** (also called EPP code or transfer key) from the current registrar, where the TLD uses one.
+- At gTLDs, the current registrar can deny a transfer within **60 days** of the domain's registration or its last transfer ([ICANN Transfer Policy, I.A.3.7](https://www.icann.org/resources/pages/transfer-policy-2024-02-21-en#I.A.3.7)).
 - The domain must not be in a **redemption** or **pending delete** state.
 
 <scalar-callout type="info">
-Transfer policies vary by TLD. Some ccTLDs (country-code domains) have different requirements. Check the <a href="/products/tlds/specifications">TLD specifications</a> for specifics.
+Transfer policies vary by TLD. Some ccTLDs (country-code domains) have different requirements. Check the <a href="/products/tlds/specifications">TLD specifications</a> for specifics. <a href="/transfers/overview">Transfers</a> shows the steps for each TLD and registrar.
 </scalar-callout>
 
 ## 1. Collect the auth code
 
-Contact your current registrar to obtain the domain's authorization code. This
-code proves you have the right to transfer the domain.
+Where the TLD uses an auth code, get it from your current registrar. This code
+proves you have the right to transfer the domain.
 
 - Most registrars provide this through their control panel or support team.
 - Auth codes typically expire after a set period (often 5–14 days).

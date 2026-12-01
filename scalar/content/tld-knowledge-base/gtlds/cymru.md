@@ -86,7 +86,7 @@
 | Transfer Extends Domain | ❌ No |
 | Transfer via AuthInfo | ❌ No |
 | Confirmation Required | ✅ Yes (registrar) |
-| Transfer to OpusDNS | [gTLDs and most ccTLDs](/transfers/patterns/gtlds) |
+| Transfer to OpusDNS | [Unlock, auth code and approval](/transfers/patterns/gtlds) |
 
 ## WHOIS & RDAP
 
