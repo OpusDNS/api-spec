@@ -9,7 +9,7 @@ You get the auth code from your current registrar. Your current registrar can ap
 1. Remove the transfer lock at your current registrar.
 2. Get the auth code from your current registrar.
 3. OpusDNS requests the transfer at the registry with the auth code.
-4. Your current registrar approves or denies the transfer. At gTLDs, it must notify the domain's holder of the transfer within 24 hours. Without an answer, the registry completes the transfer after five days. At other TLDs, some registrars ask the holder by email. See [How a gTLD transfer works](/transfers/overview#how-a-gtld-transfer-works).
+4. Your current registrar approves or denies the transfer. At gTLDs, it must notify the domain's holder of the transfer within 24 hours. Without an answer, a gTLD registry completes the transfer after five days. At other TLDs, some registrars ask the holder by email. See [How a gTLD transfer works](/transfers/overview#how-a-gtld-transfer-works).
 
 With a connected account, OpusDNS takes some of these steps for you. Which ones depends on your registrar. Its page shows them: see [Your registrar](/transfers/overview#your-registrar).
 

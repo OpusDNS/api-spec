@@ -476,7 +476,7 @@ def pattern_steps(key: object, lock: bool, gtld: bool, cctld: bool = True) -> li
     if gtld and approval == "registrar":
         # ICANN Transfer Policy I.A.3.1 and I.A.3.4: the registrar of record notifies the holder within 24 hours.
         approve = ("Your current registrar approves or denies the transfer. At gTLDs, it must notify the domain's holder "
-                   "of the transfer within 24 hours. Without an answer, the registry completes the transfer after five "
+                   "of the transfer within 24 hours. Without an answer, a gTLD registry completes the transfer after five "
                    "days." + (" At other TLDs, some registrars ask the holder by email." if cctld else ""))
     if gtld:
         approve += f" See [How a gTLD transfer works]({OVERVIEW_ROUTE}#{anchor('How a gTLD transfer works')})."
@@ -763,9 +763,6 @@ def render_registrar(key: str, rows: list[dict], tld_types: dict[str, str]) -> s
         "[`POST /v1/connect/registrars`](/api-reference#tag/connect/POST/v1/connect/registrars).",
         "",
         "## By transfer pattern",
-        "",
-        f"For each TLD, the table shows the steps of a transfer from {reg.name} and who takes each one. OpusDNS "
-        f"takes the ✅ steps if you have connected your {reg.name} account. Otherwise, you take them at {reg.name}.",
         "",
         "This page covers every TLD with a page in the [TLD Knowledge Base](/tld-knowledge-base). Search this page for "
         "the ending of your domain, such as `.co.uk`. If it isn't listed, search for its last part, such as `.uk`. If "

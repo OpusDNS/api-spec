@@ -191,9 +191,8 @@ def test_the_intro_is_short_and_the_table_explains_itself():
                      "with `registrar` set to `OPENSRS`, using [`POST /v1/connect/registrars`](/api-reference#tag/connect/POST/v1/connect/registrars).")
     # No symbol legend: every cell says in words who acts, or that the step isn't needed.
     assert " · " not in text.split("## By transfer pattern")[0]
-    assert section(text, *MATRIX).split("\n\n")[1] == (
-        "For each TLD, the table shows the steps of a transfer from OpenSRS and who takes each one. OpusDNS takes the ✅ "
-        "steps if you have connected your OpenSRS account. Otherwise, you take them at OpenSRS.")
+    assert section(text, *MATRIX).split("\n\n")[1].startswith("This page covers every TLD with a page in the")
+    assert "takes the ✅ steps" not in text
 
 
 def test_approval_is_optional_at_gtlds_only():
@@ -655,7 +654,7 @@ def test_a_gtld_says_the_registry_completes_after_five_days():
     facts = gen.registry_facts(data)
     text = gen.render_pattern(*gen.ordered_patterns(facts)[0], data, facts)
     # ICANN Transfer Policy I.A.3.1, I.A.3.4 and I.A.6.2.
-    assert ("At gTLDs, it must notify the domain's holder of the transfer within 24 hours. Without an answer, the "
+    assert ("At gTLDs, it must notify the domain's holder of the transfer within 24 hours. Without an answer, a gTLD "
             "registry completes the transfer after five days.") in text and "At other TLDs" not in text
     # A ccTLD on the page brings the other TLDs' holder email.
     data = export([row("com", usual_steps("com")), row("xx", usual_steps("xx"))])

@@ -4,8 +4,6 @@ To transfer a domain from NICManager, [connect](/products/connected-registrars/c
 
 ## By transfer pattern
 
-For each TLD, the table shows the steps of a transfer from NICManager and who takes each one. OpusDNS takes the ✅ steps if you have connected your NICManager account. Otherwise, you take them at NICManager.
-
 This page covers every TLD with a page in the [TLD Knowledge Base](/tld-knowledge-base). Search this page for the ending of your domain, such as `.co.uk`. If it isn't listed, search for its last part, such as `.uk`. If neither is listed, it is in the first row.
 
 | Transfer pattern | TLDs | Remove the lock | Get the auth code | Approve or push |

@@ -63,9 +63,9 @@ the transfer goes to the registry, OpusDNS:
    `409 ERROR_DOMAIN_TRANSFER_NOT_ALLOWED`, and `prohibiting_statuses` lists
    them. Nothing has changed at the registrar at that point.
 2. **Removes the transfer lock, where it sees one.** If OpusDNS doesn't read
-   the lock at the registrar, it changes nothing. If the domain is locked,
-   remove the lock at the registrar yourself, because a registry refuses to
-   transfer a locked domain.
+   the lock at the registrar, it changes nothing. There, if the domain is
+   locked, remove the lock yourself, because a registry refuses to transfer a
+   locked domain.
 3. **Gets the auth code, where the TLD needs one.** If you send `auth_code`,
    OpusDNS uses yours and doesn't get one. Where the page for your registrar
    under [Transfers](/transfers/overview#your-registrar) shows that OpusDNS
