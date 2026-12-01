@@ -374,6 +374,8 @@ def test_the_overview_explains_gtlds_cctlds_and_the_connected_account():
     text = gen.render_overview(data, gen.registry_facts(data))
     assert "](/images/transfer-patterns/unlock-auth-code-approval.svg)" in text and "The transfer is pending at the registry." in text
     assert "## ccTLDs" in text and "## With a connected account" in text
+    assert ("Your current registrar must notify the domain's holder of the transfer within 24 hours "
+            "([section I.A.3.4](https://www.icann.org/resources/pages/transfer-policy-2024-02-21-en#I.A.3.4))") in text
     assert '<scalar-callout type="warning">\n**Some steps stay with you' in text
     assert '<a href="#your-registrar">page for your registrar</a>' in text and "## Your registrar" in text
     assert "Not every step has been tested with a real domain at every registrar yet." in text
