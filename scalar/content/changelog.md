@@ -4,6 +4,21 @@ Track notable updates to the OpusDNS API and developer documentation here.
 
 ## 2026
 
+<!-- Del: set the publication date in the heading below before merging. -->
+### DD Month 2026
+
+- Added **transfer on renew**: renewing a domain mirrored from a connected
+  external registrar with
+  [`POST /v1/domains/{domain_reference}/renew`](/api-reference#tag/domain/POST/v1/domains/{domain_reference}/renew)
+  transfers it into OpusDNS, with the renewal period included, instead of
+  renewing it at that registrar. OpusDNS fetches the auth code and contacts
+  from the registrar through your connection and answers `202` with
+  `status: "transfer_pending"`. The mirrored domain carries the new
+  `TRANSFER_ON_RENEW_PENDING` status tag until the attempt ends; a failed
+  attempt is reported as an `INBOUND_TRANSFER` failure event with code
+  `ERROR_TRANSFER_ON_RENEW_FAILED`. The renewal is charged at the transfer
+  price. See [Transfer on renew](/products/domains/transfer-on-renew).
+
 ### 3 December 2026
 
 - Changed **the answer to a request refused by your IP restrictions**. It is

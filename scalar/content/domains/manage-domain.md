@@ -148,6 +148,9 @@ per request. See [Domains at another registrar](/products/domains/external-regis
 for the rules, the asynchronous `202` path and the registrars that support
 each change.
 
+Renewing such a domain transfers it into OpusDNS. See
+[Transfer on renew](/products/domains/transfer-on-renew).
+
 ## Rotate auth code
 
 Generate a new authorization code for a domain:
