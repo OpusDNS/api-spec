@@ -78,7 +78,7 @@ def se_steps(tld="se"):
     ]
 
 
-TYPES = {"com": "gTLD", "net": "gTLD", "org": "gTLD", "se": "ccTLD", "nu": "ccTLD", "xx": "ccTLD", "fr": "ccTLD"}
+TYPES = {"com": "gTLD", "net": "gTLD", "org": "gTLD", "se": "ccTLD", "nu": "ccTLD", "xx": "ccTLD", "fr": "ccTLD", "it": "ccTLD", "com.se": "ccTLD"}
 
 
 @pytest.fixture(autouse=True)
@@ -117,14 +117,14 @@ def test_every_tld_is_on_the_registrar_page():
                  row("se", se_steps(), lock=False)])
     assert "At most" not in text and "## The steps at most TLDs" not in text
     matrix = section(text, *MATRIX)
-    assert ("Search this page for the ending of your domain, such as `.co.uk`. If it isn't listed, search for its last "
-            "part, such as `.uk`. If neither is listed, it is in the first row. This page covers the TLDs in the "
-            "[TLD Knowledge Base](/tld-knowledge-base).") in matrix
+    assert ("This page covers every TLD with a page in the [TLD Knowledge Base](/tld-knowledge-base). Search this page for "
+            "the ending of your domain, such as `.co.uk`. If it isn't listed, search for its last part, such as `.uk`. If "
+            "neither is listed, it is in the first row.") in matrix
     # The largest pattern stands for every TLD the other rows don't list.
-    assert ("| [Unlock, auth code and approval](/transfers/patterns/gtlds) | Every other TLD, such as .com, "
+    assert ("| [Unlock, auth code and approval](/transfers/patterns/unlock-auth-code-approval) | Every other TLD, such as .com, "
             ".net and .org | ✅ OpusDNS | ✅ OpusDNS | ↗️ You, at OpenSRS, optional |") in matrix
     assert ("| [Auth code and approval](/transfers/patterns/auth-code-approval) | .se "
-            "| ➖ Not needed | ↗️ You, at OpenSRS (a new one) | ➖ Not needed |") in matrix
+            "| ➖ Not needed | ↗️ You, at OpenSRS: a new code | ➖ Not needed |") in matrix
     assert "These TLDs differ" not in matrix and "WHOIS privacy" not in matrix
     assert matrix.count("Where the auth code doesn't come from OpusDNS, send it as `auth_code` in the transfer request.") == 1
 
@@ -145,7 +145,7 @@ def test_a_differing_tld_is_listed_only_under_the_table():
                            row("xx", xx, lock=False)]), *MATRIX)
     main, differing = matrix.split("These TLDs differ from their pattern's row:")
     assert ("| [Auth code and approval](/transfers/patterns/auth-code-approval) | .nu, .se "
-            "| ➖ Not needed | ↗️ You, at OpenSRS (a new one) | ➖ Not needed |") in main
+            "| ➖ Not needed | ↗️ You, at OpenSRS: a new code | ➖ Not needed |") in main
     assert ".xx" not in main
     assert ("| [Auth code and approval](/transfers/patterns/auth-code-approval) | .xx "
             "| ➖ Not needed | ✅ OpusDNS | ➖ Not needed |") in differing
@@ -199,7 +199,7 @@ def test_the_intro_is_short_and_the_table_explains_itself():
 def test_approval_is_optional_at_gtlds_only():
     text = page([row("com", usual_steps("com")), row("net", usual_steps("net")), row("fr", usual_steps("fr"))])
     differing = section(text, "These TLDs differ from their pattern's row:", "Until you transfer a domain")
-    assert ("| [Unlock, auth code and approval](/transfers/patterns/gtlds) | .fr "
+    assert ("| [Unlock, auth code and approval](/transfers/patterns/unlock-auth-code-approval) | .fr "
             "| ✅ OpusDNS | ✅ OpusDNS | ↗️ You, at OpenSRS |") in differing
 
 
@@ -222,8 +222,8 @@ def test_the_privacy_step_lists_no_tld_and_is_said_under_the_matrix():
 def test_tlds_with_the_same_cells_share_a_row():
     rows = [row("com", usual_steps("com")), row("net", usual_steps("net")), row("org", usual_steps("org")), row("se", se_steps(), lock=False), row("nu", se_steps("nu"), lock=False)]
     matrix = section(page(rows), *MATRIX)
-    assert matrix.count("(a new one)") == 1
-    shared = next(line for line in matrix.splitlines() if "(a new one)" in line)
+    assert matrix.count(": a new code") == 1
+    shared = next(line for line in matrix.splitlines() if ": a new code" in line)
     assert ".nu" in shared and ".se" in shared
 
 
@@ -345,6 +345,9 @@ def test_the_managing_page_lists_what_is_the_same_everywhere_and_a_matrix_of_the
     assert "| Registrar | Change the nameservers |" in matrix
     assert "| [eNom](#enom) | ↗️ |" in matrix and "| [OpenSRS](#opensrs) | ✅ |" in matrix
     assert text.index("## eNom") < text.index("## OpenSRS")
+    # A change goes through the ordinary domain update, which OpusDNS passes on.
+    assert ("You request a change as for any other domain, with [`PATCH /v1/domains/{domain_reference}`]"
+            "(/api-reference#tag/domain/PATCH/v1/domains/{domain_reference}), and OpusDNS passes it on to the registrar.") in text
 
 
 def test_the_registrar_page_links_its_section_on_the_managing_page():
@@ -368,13 +371,13 @@ def test_the_overview_explains_gtlds_cctlds_and_the_connected_account():
     rows = [row("com", usual_steps("com")), row("xx", [], flow_detail=".xx has no transfers.", policies={"supported": False})]
     data = {"tld_types": TYPES, "registrars": {"opensrs": rows, "enom": rows}}
     text = gen.render_overview(data, gen.registry_facts(data))
-    assert "](/images/transfer-patterns/gtlds.svg)" in text and "The transfer is pending at the registry." in text
+    assert "](/images/transfer-patterns/unlock-auth-code-approval.svg)" in text and "The transfer is pending at the registry." in text
     assert "## ccTLDs" in text and "## With a connected account" in text
     assert '<scalar-callout type="warning">\n**Some steps stay with you' in text
     assert '<a href="#your-registrar">page for your registrar</a>' in text and "## Your registrar" in text
     assert "Not every step has been tested with a real domain at every registrar yet." in text
     assert "- [eNom](/transfers/registrars/enom)" in text and "- [OpenSRS](/transfers/registrars/opensrs)" in text
-    assert "## Transfer patterns" in text and "- [Unlock, auth code and approval](/transfers/patterns/gtlds): 1 TLD\n" in text
+    assert "## Transfer patterns" in text and "- [Unlock, auth code and approval](/transfers/patterns/unlock-auth-code-approval): 1 TLD\n" in text
     assert ".xx has no transfer at its registry. To transfer such a domain to OpusDNS, contact [OpusDNS support](https://support.opusdns.com/)." in text
     assert "ISNIC" not in text
     assert ";" not in text
@@ -413,9 +416,9 @@ def test_main_skips_excluded_registrars_and_reports_stale_pages(tmp_path, knowle
             "--managing-page", str(tmp_path / "managing.md"), "--swimlanes", str(swimlanes)]
     gen.main(args)
     assert sorted(str(p.relative_to(out)) for p in out.rglob("*.md")) == [
-        "index.md", "patterns/gtlds.md", "registrars/opensrs.md"]
-    assert json.loads(pages.read_text(encoding="utf-8")) == {"com": {"title": "Unlock, auth code and approval", "path": "/transfers/patterns/gtlds"}}
-    assert sorted(p.name for p in swimlanes.glob("*.svg")) == ["gtlds.svg"]
+        "index.md", "patterns/unlock-auth-code-approval.md", "registrars/opensrs.md"]
+    assert json.loads(pages.read_text(encoding="utf-8")) == {"com": {"title": "Unlock, auth code and approval", "path": "/transfers/patterns/unlock-auth-code-approval"}}
+    assert sorted(p.name for p in swimlanes.glob("*.svg")) == ["unlock-auth-code-approval.svg"]
     (swimlanes / "gone.svg").write_text("<svg/>\n", encoding="utf-8")
     with pytest.raises(SystemExit, match="gone.svg"):
         gen.main(args)
@@ -441,9 +444,9 @@ def test_config_gets_the_tab_after_tld_info_and_is_idempotent(tmp_path):
     children = written["navigation"]["routes"]["/transfers"]["children"]
     assert list(children) == ["/overview", "/patterns", "/registrars"]
     by_pattern = children["/patterns"]["children"]
-    assert list(by_pattern) == ["/gtlds", "/push"]
-    assert by_pattern["/gtlds"] == {"type": "page", "title": "Unlock, auth code and approval",
-                                    "filepath": "content/transfers/patterns/gtlds.md", "showInSidebar": True}
+    assert list(by_pattern) == ["/unlock-auth-code-approval", "/push"]
+    assert by_pattern["/unlock-auth-code-approval"] == {"type": "page", "title": "Unlock, auth code and approval",
+                                                        "filepath": "content/transfers/patterns/unlock-auth-code-approval.md", "showInSidebar": True}
     assert list(children["/registrars"]["children"]) == ["/enom", "/opensrs"]
     assert gen.update_config(path, ["opensrs", "enom"], patterns) is False
 
@@ -472,7 +475,7 @@ def test_patterns_come_most_common_first_and_push_wins_over_the_auth_code():
     rows = [row("com", usual_steps("com")), row("net", usual_steps("net")), row("se", se_steps(), lock=False, policies=no_approval),
             row("xx", [], push=True), row("fr", [], flow_detail=".fr has no transfers.", policies={"supported": False})]
     facts = gen.registry_facts(export(rows))
-    assert [(p.slug, tlds) for p, tlds in gen.ordered_patterns(facts)] == [("gtlds", ["com", "net"]), ("auth-code", ["se"]), ("push", ["xx"])]
+    assert [(p.slug, tlds) for p, tlds in gen.ordered_patterns(facts)] == [("unlock-auth-code-approval", ["com", "net"]), ("auth-code", ["se"]), ("push", ["xx"])]
     assert facts["fr"].key is None
 
 
@@ -507,21 +510,24 @@ def test_the_pattern_steps_of_the_holders_code_and_of_no_approval():
 
 
 def test_the_lock_splits_patterns_and_a_pattern_page_shows_the_registrys_side_only(knowledge_base):
-    kb_page(knowledge_base, "fr", "AFNIC", "https://www.afnic.fr")
-    rows = [row("com", usual_steps("com")), row("fr", usual_steps("fr")[1:], lock=False), row("xx", usual_steps("xx")[1:], lock=False)]
+    kb_page(knowledge_base, "it", "Registro .it", "https://www.nic.it")
+    rows = [row("com", usual_steps("com")), row("it", usual_steps("it")[1:], lock=False)]
     data = export(rows, rows)
     facts = gen.registry_facts(data)
-    assert [(p.slug, tlds) for p, tlds in gen.ordered_patterns(facts)] == [("auth-code-approval", ["fr", "xx"]), ("gtlds", ["com"])]
-    pattern, tlds = gen.ordered_patterns(facts)[0]
+    assert [(p.slug, tlds) for p, tlds in gen.ordered_patterns(facts)] == [("unlock-auth-code-approval", ["com"]), ("auth-code-approval", ["it"])]
+    pattern, tlds = gen.ordered_patterns(facts)[1]
     text = gen.render_pattern(pattern, tlds, data, facts)
-    assert "Your current registrar can approve or deny the transfer. The registry has no transfer lock." in text
-    assert "Remove the transfer lock" not in text and "| Registrar |" not in text
+    # Registro .it's rules: a veto only on a notice from the authorities, and the registry approves after one day.
+    assert ("Your current registrar can approve the transfer. Otherwise, the registry completes it after one day. "
+            "The registry has no transfer lock.") in text
+    assert ("3. Your current registrar can approve the transfer. It can deny it only on a notice from the authorities about "
+            "the domain. Some registrars ask the domain's holder by email first.\n"
+            "4. Without an answer, the registry completes the transfer after one day.") in text
+    assert "Remove the transfer lock" not in text and "| Registrar |" not in text and "or deny" not in text
     assert "With a connected account, OpusDNS takes some of these steps for you. Which ones depends on your registrar." in text
     assert "Each TLD's page in the TLD Knowledge Base has its transfer rules" in text
     assert "At gTLDs" not in text  # only ccTLDs here
-    # .fr has a Knowledge Base page with its registry, .xx has none.
-    registries = section(text, "## Registries")
-    assert ".fr" in registries and ".xx" not in registries
+    assert "Who runs the registry of this TLD:\n\n- [Registro .it](https://www.nic.it): [.it]" in section(text, "## Registries")
 
 
 def test_registries_show_once_each_by_size_then_name_with_their_usual_website(knowledge_base):
@@ -530,9 +536,11 @@ def test_registries_show_once_each_by_size_then_name_with_their_usual_website(kn
     for tld, registry, site in pages:
         kb_page(knowledge_base, tld, registry, site)
     types = {tld: "ccTLD" for tld, _, _ in pages}
+    types["zz"] = "ccTLD"  # no Knowledge Base page, so no registry to name
     data = {"tld_types": types, "registrars": {"opensrs": [row(t, usual_steps(t)) for t in types]}}
     facts = gen.registry_facts(data)
     pattern, tlds = gen.ordered_patterns(facts)[0]
+    assert "zz" in tlds and ".zz" not in section(gen.render_pattern(pattern, tlds, data, facts), "## Registries")
     registries = [line for line in section(gen.render_pattern(pattern, tlds, data, facts), "## Registries").splitlines() if line.startswith("- ")]
     assert [line.split("]")[0].split(":")[0] for line in registries] == ["- [Gamma", "- [Alpha", "- beta", "- Delta"]
     assert registries[0].endswith("[.g4](/tld-knowledge-base/cctlds/g4) and 1 more")
@@ -601,17 +609,21 @@ def test_who_approves_gives_each_pattern_its_own_page():
     assert {facts[t].key for t in ("lu", "pl", "co.za")} == {("none", "admin", False), ("registrar", "holder", False), ("none", "vote", False)}
     assert "The domain's holder approves the transfer through a link the registry emails." in pages["auth-code-holder-approval"]
     assert "The domain's admin contact approves the transfer through a link the registry emails." in pages["no-auth-code-admin-approval"]
+    assert pages["no-auth-code-admin-approval"].startswith("# No auth code, the admin contact approves\n\nThis TLD needs no auth code.")
     # ZARC: the holder's yes completes it at once, the registrar's alone after five days, no answer rejects it.
-    assert ("2. The registry emails the domain's holder and your current registrar. Each can approve or deny the transfer.\n"
+    assert ("2. The registry emails the domain's holder, who can approve the transfer. Your current registrar can approve it too.\n"
             "3. If the holder approves, the registry transfers the domain at once. If only your current registrar approves, "
             "it does so after five days. Without an approval, it rejects the transfer after five days.") in pages["no-auth-code"]
     assert "depending on the TLD" not in "".join(pages.values()) and "confirms" not in "".join(pages.values())
 
 
-def test_a_vote_outside_zarc_fails_the_run():
-    xx = row("xx", [], lock=False, policies={"authinfo_required": False, "transfer_ack": "both"})
-    with pytest.raises(SystemExit, match="add them to VOTE_TLDS"):
-        gen.registry_facts(export([xx]))
+def test_a_tld_that_joins_or_leaves_a_worded_pattern_fails_the_run():
+    vote = row("xx", [], lock=False, policies={"authinfo_required": False, "transfer_ack": "both"})
+    za_with_a_code = row("co.za", [], lock=False, policies={"authinfo_required": True, "transfer_ack": "both"})
+    it_with_a_lock = row("it", [], policies={"authinfo_required": True, "transfer_ack": "both"})
+    for rows in ([vote], [za_with_a_code], [it_with_a_lock]):
+        with pytest.raises(SystemExit, match="word their rules in WORDED_FOR"):
+            gen.registry_facts(export(rows))
 
 
 def test_a_pattern_row_takes_the_cells_most_of_its_tlds_have():
@@ -687,8 +699,13 @@ def test_a_pattern_swimlane_draws_its_steps():
     assert boxes(svg_text)[6:8] == ["Holder", "approves"] and ">You or the domain's holder</text>" in svg_text
     assert "The domain's holder approves it by email." in alt
     svg_text, alt = swimlane(("none", "vote", False), lock=False)
-    assert boxes(svg_text)[4:8] == ["Holder", "approves", "Approve", "or deny"]
+    assert boxes(svg_text)[4:8] == ["Holder can", "approve", "Can", "approve"] and ">either is enough</text>" in svg_text
+    assert "Your current registrar can approve it too. Either approval is enough." in alt and "deny" not in alt
     assert "or after five days if only your current registrar does. Without an approval, it rejects the transfer." in alt
+    svg_text, alt = swimlane(gen.IT_KEY, lock=False)
+    assert boxes(svg_text)[6:8] == ["Can", "approve"] and ">or a day passes</text>" in svg_text
+    assert ("Your current registrar can approve it. The registry transfers the domain once your current registrar "
+            "approves it, or after one day.") in alt and "deny" not in alt
     svg_text, alt = swimlane(("holder", None, True))
     assert "Holder gets" in boxes(svg_text) and "The domain's holder gets the auth code from the registry." in alt
     svg_text, _ = swimlane(("none", "admin", False), lock=False)
@@ -702,7 +719,7 @@ def test_a_pattern_page_shows_its_swimlane():
     data = export([row("com", usual_steps("com")), row("net", usual_steps("net"))])
     facts = gen.registry_facts(data)
     text = gen.render_pattern(*gen.ordered_patterns(facts)[0], data, facts)
-    assert "](/images/transfer-patterns/gtlds.svg)" in text and "![Swimlane in three lanes" in text
+    assert "](/images/transfer-patterns/unlock-auth-code-approval.svg)" in text and "![Swimlane in three lanes" in text
     svg_text, alt = gen.pattern_swimlane(gen.PATTERNS[("registrar", "registrar", True)], *gen.pattern_context(["com", "net"], data, facts))
     assert f"![{alt}](" in text and f"<desc id=\"d\">{alt}</desc>" in svg_text
     assert "Your current registrar approves or denies it, within five days at gTLDs." in alt
@@ -757,10 +774,11 @@ def test_a_cell_that_cant_say_why_gets_its_sentence_under_the_table():
     fr[1] = {**step("read_auth_code", "registrant", "At OpenSRS, the auth code goes only to the domain's registrant by email. "
                                                     "Request it at OpenSRS."), "execution_method": "email"}
     text = page([row("com", unseen("com")), row("net", unseen("net")), row("org", unseen("org")), row("fr", fr)])
-    # The lock applies everywhere, so its sentence names no TLD. The code goes by email at .fr only.
-    assert ("\nOpusDNS can't see the lock at OpenSRS, so it doesn't remove it. Remove it before you request the transfer, "
-            "at OpenSRS or [through OpusDNS](/products/connected-registrars/registrars#opensrs).\n") in text
-    assert "\nAt .fr, the auth code goes only to the domain's holder, by email. Request it at OpenSRS.\n" in text
+    # Each sentence follows the table, under the cell it explains.
+    assert ("\nWhere *Remove the lock* shows **↗️ You, at OpenSRS**, OpusDNS can't see the lock at OpenSRS, so it doesn't "
+            "remove it. Remove it before you request the transfer, at OpenSRS or "
+            "[through OpusDNS](/products/domains/manage#transfer-lock).\n") in text
+    assert "\nWhere *Get the auth code* shows **👤 The holder, by email**, the auth code goes only to the domain's holder. Request it at OpenSRS.\n" in text
 
 
 def by_email(tld):
@@ -770,14 +788,17 @@ def by_email(tld):
     return steps
 
 
-def test_a_note_for_most_tlds_names_the_ones_it_leaves_out():
-    # The code goes by email everywhere but .nu and .se, which the table lists.
+def test_a_note_explains_its_cell_wherever_the_cell_shows():
+    # The code goes by email everywhere but .nu and .se: the note names the cell, not TLDs.
     text = page([row(t, by_email(t)) for t in ("com", "net", "org")] + [row(t, se_steps(t), lock=False) for t in ("se", "nu")])
-    assert "\nExcept at .nu and .se, the auth code goes only to the domain's holder, by email. Request it at OpenSRS.\n" in text
-    text = page([row(t, by_email(t)) for t in ("com", "net")])
-    assert "\nThe auth code goes only to the domain's holder, by email. Request it at OpenSRS.\n" in text
-    text = page([row(t, usual_steps(t)) for t in ("com", "net", "org")] + [row(t, by_email(t)) for t in ("fr", "it")])
-    assert "\nAt .fr and .it, the auth code goes only to the domain's holder, by email. Request it at OpenSRS.\n" in text
+    assert text.count("the auth code goes only to the domain's holder") == 1
+    assert "\nWhere *Get the auth code* shows **👤 The holder, by email**, the auth code goes only" in text
+    assert "Except at" not in text and "\nAt ." not in text
+    # The same cell without the note somewhere would make the note claim too much.
+    fr = usual_steps("fr")
+    fr[1] = {**step("read_auth_code", "registrant", "Get the auth code at OpenSRS."), "execution_method": "email"}
+    with pytest.raises(SystemExit, match="explains"):
+        page([row(t, by_email(t)) for t in ("com", "net")] + [row("fr", fr)])
 
 
 def test_the_lock_note_offers_opusdns_only_where_it_sets_the_lock():
@@ -797,10 +818,12 @@ def test_the_holders_approval_is_optional_at_gtlds():
     assert "| 👤 The holder, by email, optional |" in text
 
 
-def test_the_hand_drawn_swimlanes_and_their_pages_share_one_text_alternative():
-    from transfer_swimlanes import CONNECTED_ALT
+def test_the_hand_drawn_swimlane_is_drawn_and_shares_its_text_alternative():
+    from transfer_swimlanes import CONNECTED_ALT, CONNECTED_SVG, connected_svg
     guide = (gen.REPO_ROOT / "scalar/content/connect/transfer-to-opusdns.md").read_text(encoding="utf-8")
-    assert f"![{CONNECTED_ALT}](/images/connected-domain-transfer.svg)" in guide
+    assert f"![{CONNECTED_ALT}](/images/{CONNECTED_SVG})" in guide
+    drawn = gen.REPO_ROOT / "scalar/content/assets/images" / CONNECTED_SVG
+    assert drawn.read_text(encoding="utf-8") == connected_svg(), "run scripts/transfer_swimlanes.py scalar/content/assets/images"
 
 
 def test_main_covers_only_tlds_with_a_knowledge_base_page(tmp_path, knowledge_base, capsys):
@@ -822,3 +845,29 @@ def test_a_registry_website_the_script_cant_read_fails_the_run(knowledge_base):
     (knowledge_base / "cctlds" / "aa.md").write_text("| Registry | A |\n| Registry Website | a.example |\n", encoding="utf-8")
     with pytest.raises(SystemExit, match="can't read"):
         gen.registry_of("aa", {"aa": "ccTLD"})
+
+
+def test_the_first_row_names_a_zone_a_search_for_its_last_part_would_miss():
+    def approved(tld):
+        steps = usual_steps(tld)
+        steps[3] = step("approve_transfer_out", "opusdns", "OpusDNS approves the transfer at OpenSRS.")
+        return row(tld, steps)
+
+    # .com.se has the first row's steps, but a search for .se lands on the .se row.
+    text = page([approved(t) for t in ("com", "net", "org", "com.se")] + [row("se", se_steps(), lock=False)])
+    assert "| Every other TLD, such as .com, .net and .org. This row also covers .com.se |" in section(text, *MATRIX)
+    text = page([approved(t) for t in ("com", "net", "org", "com.se")])
+    assert "also covers" not in text
+
+
+def test_a_symbol_without_legend_words_fails_the_run():
+    assert gen.legend({"✅", "➖"}) == "✅ OpusDNS does it for you · ➖ the TLD doesn't have it"
+    with pytest.raises(SystemExit, match="LEGEND_WORDS"):
+        gen.legend({"👤"})
+
+
+def test_a_row_whose_tld_has_no_type_is_left_out_and_reported(knowledge_base, capsys):
+    kb_page(knowledge_base, "com", "Verisign", None, folder="gtlds")
+    data = gen.public({"tld_types": {"com": "gTLD"}, "registrars": {"opensrs": [row("com", usual_steps("com")), row("yy", usual_steps("yy"))]}})
+    assert [r["tld"] for r in data["registrars"]["opensrs"]] == ["com"]
+    assert "left out 1 TLDs without a Knowledge Base page: yy" in capsys.readouterr().out

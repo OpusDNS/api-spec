@@ -6,11 +6,11 @@ To transfer a domain from NICManager, [connect](/products/connected-registrars/c
 
 For each TLD, the table shows the steps of a transfer from NICManager and who takes each one. OpusDNS takes the ✅ steps if you have connected your NICManager account. Otherwise, you take them at NICManager.
 
-Search this page for the ending of your domain, such as `.co.uk`. If it isn't listed, search for its last part, such as `.uk`. If neither is listed, it is in the first row. This page covers the TLDs in the [TLD Knowledge Base](/tld-knowledge-base).
+This page covers every TLD with a page in the [TLD Knowledge Base](/tld-knowledge-base). Search this page for the ending of your domain, such as `.co.uk`. If it isn't listed, search for its last part, such as `.uk`. If neither is listed, it is in the first row.
 
 | Transfer pattern | TLDs | Remove the lock | Get the auth code | Approve or push |
 | --- | --- | :---: | :---: | :---: |
-| [Unlock, auth code and approval](/transfers/patterns/gtlds) | Every other TLD, such as [.com](/tld-knowledge-base/gtlds/com), [.net](/tld-knowledge-base/gtlds/net) and [.org](/tld-knowledge-base/gtlds/org) | ↗️ You, at NICManager | ↗️ You, at NICManager | ✅ OpusDNS |
+| [Unlock, auth code and approval](/transfers/patterns/unlock-auth-code-approval) | Every other TLD, such as [.com](/tld-knowledge-base/gtlds/com), [.net](/tld-knowledge-base/gtlds/net) and [.org](/tld-knowledge-base/gtlds/org). This row also covers [.co.nl](/tld-knowledge-base/cctlds/co.nl), [.co.no](/tld-knowledge-base/cctlds/co.no), [.com.de](/tld-knowledge-base/cctlds/com.de) and [.com.se](/tld-knowledge-base/cctlds/com.se) | ↗️ You, at NICManager | ↗️ You, at NICManager | ✅ OpusDNS |
 | [Auth code only](/transfers/patterns/auth-code) | [.at](/tld-knowledge-base/cctlds/at), [.ch](/tld-knowledge-base/cctlds/ch), [.cz](/tld-knowledge-base/cctlds/cz), [.de](/tld-knowledge-base/cctlds/de), [.dk](/tld-knowledge-base/cctlds/dk), [.eu](/tld-knowledge-base/cctlds/eu), [.li](/tld-knowledge-base/cctlds/li), [.lt](/tld-knowledge-base/cctlds/lt), [.nl](/tld-knowledge-base/cctlds/nl), [.no](/tld-knowledge-base/cctlds/no), [.pt](/tld-knowledge-base/cctlds/pt), [.si](/tld-knowledge-base/cctlds/si) | ➖ Not needed | ↗️ You, at NICManager | ➖ Not needed |
 | [Unlock and auth code](/transfers/patterns/unlock-auth-code) | [.ca](/tld-knowledge-base/cctlds/ca), [.gg](/tld-knowledge-base/cctlds/gg), [.je](/tld-knowledge-base/cctlds/je), [.sk](/tld-knowledge-base/cctlds/sk) | ↗️ You, at NICManager | ↗️ You, at NICManager | ➖ Not needed |
 | [No auth code, with approval](/transfers/patterns/no-auth-code) | [.co.za](/tld-knowledge-base/cctlds/co.za), [.net.za](/tld-knowledge-base/cctlds/net.za), [.org.za](/tld-knowledge-base/cctlds/org.za), [.web.za](/tld-knowledge-base/cctlds/web.za) | ➖ Not needed | ➖ Not needed | ✅ OpusDNS |
@@ -25,7 +25,7 @@ These TLDs differ from their pattern's row:
 
 | Transfer pattern | TLDs | Remove the lock | Get the auth code | Approve or push |
 | --- | --- | :---: | :---: | :---: |
-| [Auth code only](/transfers/patterns/auth-code) | [.nu](/tld-knowledge-base/cctlds/nu), [.se](/tld-knowledge-base/cctlds/se) | ➖ Not needed | ↗️ You, at NICManager (a new one) | ➖ Not needed |
+| [Auth code only](/transfers/patterns/auth-code) | [.nu](/tld-knowledge-base/cctlds/nu), [.se](/tld-knowledge-base/cctlds/se) | ➖ Not needed | ↗️ You, at NICManager: a new code | ➖ Not needed |
 
 Where the auth code doesn't come from OpusDNS, send it as `auth_code` in the transfer request.
 

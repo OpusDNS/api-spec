@@ -20,6 +20,6 @@ Each TLD's page in the TLD Knowledge Base has its transfer rules, such as its tr
 
 ## Registries
 
-Who runs the registries of these TLDs:
+Who runs the registry of this TLD:
 
 - [NASK - Naukowa i Akademicka Siec Komputerowa](https://www.dns.pl): [.pl](/tld-knowledge-base/cctlds/pl)

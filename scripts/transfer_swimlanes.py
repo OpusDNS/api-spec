@@ -82,8 +82,11 @@ def svg(title: str, desc: str, lanes: list, steps: list, legend: list, footer: s
     return "\n".join(o) + "\n"
 
 
-def main(images: Path) -> None:
-    (images / "connected-domain-transfer.svg").write_text(svg(
+CONNECTED_SVG = "connected-domain-transfer.svg"
+
+
+def connected_svg() -> str:
+    return svg(
         "Transferring a connected domain to OpusDNS",
         CONNECTED_ALT,
         LANES,
@@ -91,7 +94,11 @@ def main(images: Path) -> None:
          ("reg", BLUE, ["Get the", "auth code"]), ("ry", BLUE, ["Request", "transfer"]), ("reg", BLUE, ["Approve", "transfer"]),
          ("ry", TEAL, ["Transfer", "the domain"]), ("op", BLUE, ["In your", "account"])],
         [(BLUE, "OpusDNS"), (AMBER, "You"), (TEAL, "The registry")],
-        CONNECTED_FOOTER), encoding="utf-8")
+        CONNECTED_FOOTER)
+
+
+def main(images: Path) -> None:
+    (images / CONNECTED_SVG).write_text(connected_svg(), encoding="utf-8")
 
 
 if __name__ == "__main__":

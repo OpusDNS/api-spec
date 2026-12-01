@@ -1,6 +1,6 @@
 # No auth code, the admin contact approves
 
-These TLDs need no auth code. The domain's admin contact approves the transfer by email, not the holder. The registry has no transfer lock.
+This TLD needs no auth code. The domain's admin contact approves the transfer by email, not the holder. The registry has no transfer lock.
 
 ![Swimlane in three lanes: your current registrar, the registry and OpusDNS. OpusDNS requests the transfer at the registry. The transfer is pending at the registry. The domain's admin contact approves it by email. The registry transfers the domain. The domain is in your OpusDNS account.](/images/transfer-patterns/no-auth-code-admin-approval.svg)
 
@@ -19,6 +19,6 @@ Each TLD's page in the TLD Knowledge Base has its transfer rules, such as its tr
 
 ## Registries
 
-Who runs the registries of these TLDs:
+Who runs the registry of this TLD:
 
 - [Fondation RESTENA (DNS-LU)](https://www.dns.lu): [.lu](/tld-knowledge-base/cctlds/lu)

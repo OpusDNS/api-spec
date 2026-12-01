@@ -4,7 +4,7 @@ Transferring a domain from another registrar to OpusDNS takes a few steps at tha
 
 ## How a gTLD transfer works
 
-![Swimlane in three lanes: your current registrar, the registry and OpusDNS. You unlock the domain at your current registrar. You get the auth code at your current registrar. OpusDNS requests the transfer at the registry. The transfer is pending at the registry. Your current registrar approves or denies it, within five days at gTLDs. The registry transfers the domain. The domain is in your OpusDNS account.](/images/transfer-patterns/gtlds.svg)
+![Swimlane in three lanes: your current registrar, the registry and OpusDNS. You unlock the domain at your current registrar. You get the auth code at your current registrar. OpusDNS requests the transfer at the registry. The transfer is pending at the registry. Your current registrar approves or denies it, within five days at gTLDs. The registry transfers the domain. The domain is in your OpusDNS account.](/images/transfer-patterns/unlock-auth-code-approval.svg)
 
 For gTLDs such as [.com](/tld-knowledge-base/gtlds/com), ICANN's [Transfer Policy](https://www.icann.org/resources/pages/transfer-policy-2024-02-21-en) sets the rules. All registrars accredited by ICANN and all gTLD registries must follow it.
 
@@ -20,7 +20,7 @@ ccTLD registries aren't bound by ICANN's Transfer Policy. Each sets its own rule
 - [.de](/tld-knowledge-base/cctlds/de) and [.ch](/tld-knowledge-base/cctlds/ch) have no transfer lock.
 - [.de](/tld-knowledge-base/cctlds/de) and [.se](/tld-knowledge-base/cctlds/se) complete a transfer at once, without an approval.
 - At [.lu](/tld-knowledge-base/cctlds/lu), the domain's admin contact approves the transfer through a link the registry emails.
-- At [.se](/tld-knowledge-base/cctlds/se) and [.nu](/tld-knowledge-base/cctlds/nu), only the registry issues auth codes.
+- At [.se](/tld-knowledge-base/cctlds/se) and [.nu](/tld-knowledge-base/cctlds/nu), the registry generates each auth code when your current registrar requests one.
 - At [.be](/tld-knowledge-base/cctlds/be), [.gr](/tld-knowledge-base/cctlds/gr) and [.ro](/tld-knowledge-base/cctlds/ro), only the domain's holder (its registrant) gets the auth code, from the registry.
 - Until 11 May 2027, a [.uk](/tld-knowledge-base/cctlds/uk) domain is pushed to the new registrar's tag instead of being requested.
 
@@ -30,7 +30,7 @@ The [TLD Knowledge Base](/tld-knowledge-base) describes each TLD's rules, and ea
 
 TLDs with the same steps share a transfer pattern:
 
-- [Unlock, auth code and approval](/transfers/patterns/gtlds): 493 TLDs
+- [Unlock, auth code and approval](/transfers/patterns/unlock-auth-code-approval): 493 TLDs
 - [Auth code only](/transfers/patterns/auth-code): 14 TLDs
 - [Unlock and auth code](/transfers/patterns/unlock-auth-code): 4 TLDs
 - [No auth code, with approval](/transfers/patterns/no-auth-code): 4 TLDs

@@ -28,9 +28,11 @@ def test_without_idn_limit_domain_length_is_unchanged() -> None:
 
 
 def test_the_transfer_policy_links_the_tlds_transfer_page(monkeypatch) -> None:
-    pages = {"xn--q9jyb4c": {"title": "gTLDs and most ccTLDs", "path": "/transfers/patterns/gtlds"}}
+    pages = {"xn--q9jyb4c": {"title": "Unlock, auth code and approval", "path": "/transfers/patterns/unlock-auth-code-approval"}}
     monkeypatch.setattr(render, "_transfer_pages", lambda: pages)
     page = render.render(_spec({"min": 1, "max": 63}))
-    assert "| Transfer to OpusDNS | [gTLDs and most ccTLDs](/transfers/patterns/gtlds) |" in page
+    assert "| Transfer to OpusDNS | [Unlock, auth code and approval](/transfers/patterns/unlock-auth-code-approval) |" in page
+    # The pattern says whether a code is needed and who approves, so no row says it otherwise.
+    assert "Transfer via AuthInfo" not in page and "Confirmation Required" not in page
     monkeypatch.setattr(render, "_transfer_pages", lambda: {})
     assert "Transfer to OpusDNS" not in render.render(_spec({"min": 1, "max": 63}))

@@ -5,7 +5,7 @@ If your organization holds a domain through a
 prepares the domain at that registrar itself when the transfer runs. At most
 registrars it also gets the auth code there, so you can leave `auth_code` out
 of the transfer request. Where it can't, send the code yourself:
-[Transfers](/transfers/overview) lists where that is.
+[Transfers](/transfers/overview#your-registrar) lists where that is.
 
 ## When this applies
 
@@ -16,8 +16,8 @@ OpusDNS prepares the domain at the connected registrar when:
 - OpusDNS isn't the domain's registrar yet: no transfer of it to OpusDNS is
   under way or done.
 
-Otherwise the request is an ordinary [transfer](/products/domains/transfer): a
-TLD that needs an auth code refuses a request without one with
+Otherwise the request is an ordinary [transfer](/products/domains/transfer). At
+a TLD that needs an auth code, OpusDNS refuses it without one, with
 `422 ERROR_POLICY_VALIDATION`. If the domain shows up in two connected accounts,
 send the auth code yourself.
 
@@ -52,7 +52,7 @@ Contacts, period, nameservers and monitoring work as described in
 
 The swimlane shows a gTLD transfer, such as a [.com](/tld-knowledge-base/gtlds/com) transfer.
 Which steps apply depends on the TLD and your registrar:
-[Transfers](/transfers/overview) lists them for every registrar and TLD.
+[Transfers](/transfers/overview#your-registrar) lists them for every registrar and TLD.
 
 Once the request has passed every check and the price is reserved, and before
 the transfer goes to the registry, OpusDNS:
@@ -76,8 +76,8 @@ Once the registry has transferred the domain, OpusDNS completes the transfer in
 your account, sets the transfer lock where the TLD has one, and stops syncing the
 domain from the connected registrar.
 
-If the transfer request fails and the registry is known to hold no transfer of
-the domain, OpusDNS sets the transfer lock it removed again. A transfer that is
+If the transfer request fails, and OpusDNS knows that the registry holds no
+transfer of the domain, it sets the transfer lock it removed again. A transfer that is
 rejected or cancelled later leaves the lock off: set it again at the registrar.
 
 ## What depends on the registrar and the TLD
@@ -85,19 +85,20 @@ rejected or cancelled later leaves the lock off: set it again at the registrar.
 | Step | Depends on |
 | --- | --- |
 | Remove the lock | The TLD: not every registry has a transfer lock. The registrar: OpusDNS removes only a lock the registrar reports. |
-| Get the auth code | The TLD: some need none, such as [.lu](/tld-knowledge-base/cctlds/lu). At some, only the registry or the domain's holder gets it. The registrar: whether OpusDNS can read the code there, or the registrar emails it to the holder. |
+| Get the auth code | The TLD: some need none, such as [.lu](/tld-knowledge-base/cctlds/lu). At some, the registry generates it, or sends it only to the domain's holder. The registrar: whether OpusDNS can read the code there, or the registrar emails it to the holder. |
 | Approve the transfer | The TLD: some complete a transfer without approval. The registrar: whether it can approve through OpusDNS. |
 | Push the domain ([.uk](/tld-knowledge-base/cctlds/uk)) | The TLD: [.uk](/tld-knowledge-base/cctlds/uk) transfers by push instead of request and approval. The registrar: whether it can push through OpusDNS. |
 
 ### Approval
 
-For TLDs where the losing registrar can approve a transfer, OpusDNS then asks
-the connected registrar to approve it. At gTLDs, the transfer then doesn't have
-to wait for the pending period to end. If that registrar can't approve it
+Where the TLD lets your current registrar approve a transfer, OpusDNS asks the
+connected registrar to approve it once the transfer is requested. At gTLDs, the
+transfer then doesn't wait for the five days to pass. If that registrar can't approve it
 through OpusDNS, the transfer completes as any other: see the
 [transfer timeline](/products/domains/transfer#transfer-timeline).
 
-At [.co.za](/tld-knowledge-base/cctlds/co.za) and the other `.za` zones, the
+At [.co.za](/tld-knowledge-base/cctlds/co.za), [.net.za](/tld-knowledge-base/cctlds/net.za),
+[.org.za](/tld-knowledge-base/cctlds/org.za) and [.web.za](/tld-knowledge-base/cctlds/web.za), the
 registry also emails the domain's holder. If the holder approves, the transfer
 completes at once. If only the registrar approves, it completes after five
 days. Without an approval, the registry rejects it.

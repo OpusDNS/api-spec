@@ -84,8 +84,6 @@
 | Transfer Lock Enabled | ❌ No |
 | Transfer Duration | 0 days |
 | Transfer Extends Domain | ❌ No |
-| Transfer via AuthInfo | ✅ Yes |
-| Confirmation Required | ❌ No |
 | Transfer to OpusDNS | [Auth code sent to the holder](/transfers/patterns/holder-auth-code) |
 
 ## Dispute Resolution

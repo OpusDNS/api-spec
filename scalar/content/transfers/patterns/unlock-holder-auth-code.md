@@ -21,6 +21,6 @@ Each TLD's page in the TLD Knowledge Base has its transfer rules, such as its tr
 
 ## Registries
 
-Who runs the registries of these TLDs:
+Who runs the registry of this TLD:
 
 - [DNS Belgium](https://www.dnsbelgium.be): [.be](/tld-knowledge-base/cctlds/be)

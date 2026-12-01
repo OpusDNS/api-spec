@@ -2,12 +2,12 @@
 
 These TLDs need no auth code. The registry asks the domain's holder and your current registrar to approve the transfer. The registry has no transfer lock.
 
-![Swimlane in three lanes: your current registrar, the registry and OpusDNS. OpusDNS requests the transfer at the registry. The transfer is pending at the registry. The registry emails the domain's holder, who can approve it. Your current registrar can approve or deny it. The registry transfers the domain at once if the holder approves, or after five days if only your current registrar does. Without an approval, it rejects the transfer. The domain is in your OpusDNS account.](/images/transfer-patterns/no-auth-code.svg)
+![Swimlane in three lanes: your current registrar, the registry and OpusDNS. OpusDNS requests the transfer at the registry. The transfer is pending at the registry. The registry emails the domain's holder, who can approve it. Your current registrar can approve it too. Either approval is enough. The registry transfers the domain at once if the holder approves, or after five days if only your current registrar does. Without an approval, it rejects the transfer. The domain is in your OpusDNS account.](/images/transfer-patterns/no-auth-code.svg)
 
 ## Steps
 
 1. OpusDNS requests the transfer at the registry.
-2. The registry emails the domain's holder and your current registrar. Each can approve or deny the transfer.
+2. The registry emails the domain's holder, who can approve the transfer. Your current registrar can approve it too.
 3. If the holder approves, the registry transfers the domain at once. If only your current registrar approves, it does so after five days. Without an approval, it rejects the transfer after five days.
 
 With a connected account, OpusDNS takes some of these steps for you. Which ones depends on your registrar. Its page shows them: see [Your registrar](/transfers/overview#your-registrar).

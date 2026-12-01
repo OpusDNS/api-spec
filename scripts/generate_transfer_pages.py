@@ -91,7 +91,6 @@ WHO = {
 LEGEND_WORDS = {
     "✅": "OpusDNS does it for you",
     "↗️": "you do it at your registrar",
-    "👤": "the domain's holder approves by email",
     "⚙️": "the registry does it on its own",
     "➖": "the TLD doesn't have it",
 }
@@ -123,7 +122,7 @@ CCTLD_TEXT = "\n".join([
     "- `.de` and `.ch` have no transfer lock.",
     "- `.de` and `.se` complete a transfer at once, without an approval.",
     "- At `.lu`, the domain's admin contact approves the transfer through a link the registry emails.",
-    "- At `.se` and `.nu`, only the registry issues auth codes.",
+    "- At `.se` and `.nu`, the registry generates each auth code when your current registrar requests one.",
     "- At `.be`, `.gr` and `.ro`, only the domain's holder (its registrant) gets the auth code, from the registry.",
     "- Until 11 May 2027, a `.uk` domain is pushed to the new registrar's tag instead of being requested.",
     "",
@@ -222,7 +221,7 @@ KNOWN_STEPS = frozenset({
     "The holder of the {tld} domain approves the transfer.",
     "The administrative contact of the {tld} domain approves the transfer.",
     "{r} emails the domain's owner contact, who approves or declines the transfer. Without an answer, the registry completes it after the transfer time.",
-    "The {tld} registry emails the domain's holder, who approves or declines the transfer. Without an approval, the registry rejects it after five days.",
+    "The {tld} registry emails the domain's holder, who can approve the transfer. Without an approval from the holder or {r}, the registry rejects it after five days.",
     "OpusDNS pushes the domain to its tag at {r}.",
     "Push the domain to OpusDNS's tag at {r}.",
     "The {tld} registry moves the domain to OpusDNS.",
@@ -232,14 +231,13 @@ KNOWN_STEPS = frozenset({
 })
 
 # Step sentences that explain a cell, so a registrar page says them under its table, in these
-# words. A page names the TLDs a note is limited to ("At .cz, the auth code …"), so each starts
-# as it reads after a comma. {managing} is the registrar's section on the managing page.
+# words. A note follows "Where <column> shows <cell>,", so each starts as it reads after a comma.
 LOCK_NOTE = "OpusDNS cannot see the lock at {r}, so it leaves it. Remove it at {r}."
 NOTES = {
     LOCK_NOTE: "OpusDNS can't see the lock at {r}, so it doesn't remove it. Remove it before you request the "
-               "transfer, at {r} or [through OpusDNS]({managing}).",
+               "transfer, at {r} or [through OpusDNS](/products/domains/manage#transfer-lock).",
     "At {r}, the auth code goes only to the domain's registrant by email. Request it at {r}.":
-        "the auth code goes only to the domain's holder, by email. Request it at {r}.",
+        "the auth code goes only to the domain's holder. Request it at {r}.",
 }
 
 # --- transfer patterns -------------------------------------------------------
@@ -259,23 +257,28 @@ class Pattern:
 # the registry has a transfer lock. The intro and the steps follow from the key. A key without a
 # name fails the run.
 GTLD_KEY = ("registrar", "registrar", True)
+IT_KEY = ("registrar", "registrar", False)
+VOTE_KEY = ("none", "vote", False)
 PATTERNS = {
-    GTLD_KEY: Pattern("gtlds", "Unlock, auth code and approval",
+    GTLD_KEY: Pattern("unlock-auth-code-approval", "Unlock, auth code and approval",
                       "gTLDs follow ICANN's rules for this, and most ccTLDs work the same way."),
-    ("registrar", "registrar", False): Pattern("auth-code-approval", "Auth code and approval"),
+    IT_KEY: Pattern("auth-code-approval", "Auth code and approval"),
     ("registrar", "holder", False): Pattern("auth-code-holder-approval", "Auth code and the holder's approval"),
     ("registrar", None, True): Pattern("unlock-auth-code", "Unlock and auth code"),
     ("registrar", None, False): Pattern("auth-code", "Auth code only"),
     ("holder", None, False): Pattern("holder-auth-code", "Auth code sent to the holder"),
     ("holder", None, True): Pattern("unlock-holder-auth-code", "Unlock and auth code sent to the holder"),
-    ("none", "vote", False): Pattern("no-auth-code", "No auth code, with approval"),
+    VOTE_KEY: Pattern("no-auth-code", "No auth code, with approval"),
     ("none", "admin", False): Pattern("no-auth-code-admin-approval", "No auth code, the admin contact approves"),
     "push": Pattern("push", "Push to a tag"),
 }
 
-# The vote's wording is ZARC's rule (Published Policies and Procedures 2025_01, 9.2.6.2 and the
-# truth table in 9.3). Another TLD with that key fails the run until its rules are worded.
-VOTE_TLDS = ("co.za", "net.za", "org.za", "web.za")
+# Patterns worded from their registry's rules rather than from the key alone, with the TLDs those
+# rules are for: ZARC's (Published Policies and Procedures 2025_01, 9.2.6.2 and the truth table in
+# 9.3) and Registro .it's (Technical Guidelines 3.2, 3.4: the losing registrar may veto only on a
+# notice from the authorities, and the registry approves a transfer after one day). A TLD that
+# joins or leaves one fails the run until its rules are worded.
+WORDED_FOR = {VOTE_KEY: ("co.za", "net.za", "org.za", "web.za"), IT_KEY: ("it",)}
 
 # A registry's announced change, by TLD: the pattern it has until then, and the note its
 # pages show. Once the export shows the change, the run fails until the note goes.
@@ -349,9 +352,11 @@ def registry_facts(data: dict) -> dict[str, RegistrySide]:
     done = sorted(tld for tld, (until, _) in UPCOMING.items() if tld in facts and facts[tld].key != until)
     if done:
         raise SystemExit(f"the export shows the announced change of {done}: remove it from UPCOMING")
-    vote = sorted(tld for tld, side in facts.items() if isinstance(side.key, tuple) and side.key[1] == "vote" and tld not in VOTE_TLDS)
-    if vote:
-        raise SystemExit(f"the approval of {vote} would read as ZARC's: word their rules and add them to VOTE_TLDS")
+    for key, worded in WORDED_FOR.items():
+        moved = sorted(t for t, side in facts.items() if (side.key == key) != (t in worded))
+        if moved:
+            raise SystemExit(f"{moved} joined or left the {PATTERNS[key].title!r} pattern, whose wording is the rules of "
+                             f"{', '.join(worded)}: word their rules in WORDED_FOR")
     unknown = {side.key for side in facts.values() if side.key is not None and side.key not in PATTERNS}
     if unknown:
         raise SystemExit(f"no pattern wording for {sorted(map(str, unknown))}: add it to PATTERNS")
@@ -367,7 +372,7 @@ def ordered_patterns(facts: dict[str, RegistrySide]) -> list[tuple[Pattern, list
     return [(PATTERNS[key], found) for key, found in by_size(tlds)]
 
 
-def pattern_intro(key: object, pattern: Pattern) -> str:
+def pattern_intro(key: object, pattern: Pattern, count: int) -> str:
     """What sets the pattern apart. The steps under the swimlane say who does what."""
     if key == "push":
         return "Your current registrar pushes the domain to OpusDNS's registrar tag. There is no auth code and no approval."
@@ -375,10 +380,11 @@ def pattern_intro(key: object, pattern: Pattern) -> str:
     sentences = [{
         "registrar": "You get the auth code from your current registrar.",
         "holder": "The registry gives the auth code only to the domain's holder.",
-        "none": "These TLDs need no auth code.",
+        "none": "These TLDs need no auth code." if count > 1 else "This TLD needs no auth code.",
     }[code], {
         None: "The transfer needs no approval.",
-        "registrar": "Your current registrar can approve or deny the transfer.",
+        "registrar": "Your current registrar can approve the transfer. Otherwise, the registry completes it after one day."
+                     if key == IT_KEY else "Your current registrar can approve or deny the transfer.",
         "vote": "The registry asks the domain's holder and your current registrar to approve the transfer.",
         "holder": "The domain's holder approves the transfer by email.",
         "admin": "The domain's admin contact approves the transfer by email, not the holder.",
@@ -405,9 +411,13 @@ def pattern_steps(key: object, lock: bool, gtld: bool) -> list[str]:
     if approval is None:
         return steps + ["The registry completes the transfer without an approval."]
     if approval == "vote":
-        return steps + ["The registry emails the domain's holder and your current registrar. Each can approve or deny the transfer.",
+        return steps + ["The registry emails the domain's holder, who can approve the transfer. Your current registrar can approve it too.",
                         "If the holder approves, the registry transfers the domain at once. If only your current registrar "
                         "approves, it does so after five days. Without an approval, it rejects the transfer after five days."]
+    if key == IT_KEY:
+        return steps + [("Your current registrar can approve the transfer. It can deny it only on a notice from the authorities "
+                         "about the domain. Some registrars ask the domain's holder by email first."),
+                        "Without an answer, the registry completes the transfer after one day."]
     approve = {
         "registrar": "Your current registrar approves or denies the transfer. Some registrars ask the domain's holder by email.",
         "holder": "The domain's holder approves the transfer through a link the registry emails.",
@@ -481,6 +491,9 @@ def known(sentence: str) -> None:
 
 
 def legend(symbols: set[str]) -> str:
+    unknown = symbols - LEGEND_WORDS.keys()
+    if unknown:
+        raise SystemExit(f"no legend words for {sorted(unknown)}: add them to LEGEND_WORDS")
     return " · ".join(f"{symbol} {text}" for symbol, text in LEGEND_WORDS.items() if symbol in symbols)
 
 
@@ -521,7 +534,7 @@ class Flow:
         if step.optional():
             return f"{symbol} {words}, optional"
         if step.action == "reset_auth_code":
-            return f"{symbol} {words} (a new one)"
+            return f"{symbol} {words}: a new code"
         if step.action == "push_transfer_out":
             return f"{symbol} {words} (push)"
         return f"{symbol} {words}"
@@ -648,31 +661,42 @@ def render_registrar(key: str, rows: list[dict], tld_types: dict[str, str]) -> s
     for row in sorted(rows, key=lambda r: r["tld"]):
         if row["tld"] in with_steps:
             by_pattern[pattern_key(row)].append(row["tld"])
-    table, differing, first_row = [], defaultdict(list), set()
-    for i, (key, tlds) in enumerate(by_size(by_pattern)):
+    rows_of = by_size(by_pattern)
+    first_cells = most_common(cells[t] for t in rows_of[0][1])
+    # Every other row lists its TLDs, so the first can stand for the rest.
+    first_row = {t for t in rows_of[0][1] if cells[t] == first_cells} if len(rows_of) > 1 else set()
+    listed = set(with_steps) - first_row
+    table, differing = [], defaultdict(list)
+    for key, tlds in rows_of:
         pattern, row_cells = PATTERNS[key], most_common(cells[t] for t in tlds)
         # A TLD that differs is listed only under the table, so a search finds one row for it.
         usual = [t for t in tlds if cells[t] == row_cells]
-        # Every other row lists its TLDs, so the first can stand for the rest.
-        shown = f"Every other TLD, such as {examples(usual, link)}" if i == 0 and len(by_pattern) > 1 else tlds_of(usual)
-        if i == 0 and len(by_pattern) > 1:
-            first_row = set(usual)
+        shown = tlds_of(usual)
+        if first_row and usual[0] in first_row:
+            shown = f"Every other TLD, such as {examples(usual, link)}"
+            # A search for the last part of these would find another row.
+            astray = [t for t in usual if "." in t and t.rsplit(".", 1)[1] in listed]
+            if astray:
+                shown += f". This row also covers {and_join([link(t) for t in astray])}"
         table.append(f"| [{pattern.title}]({PATTERN_ROUTE}/{pattern.slug}) | {shown} | " + " | ".join(row_cells) + " |")
         for tld in tlds:
             if cells[tld] != row_cells:
                 differing[(key, cells[tld])].append(tld)
-    # Steps whose cell can't say why: their sentence follows the table, scoped to their TLDs.
+    # Steps whose cell can't say why: their sentence follows the table, under the cell it explains.
+    labels = [label for label, _ in MATRIX_COLUMNS]
     column_of = {action: label for label, actions in MATRIX_COLUMNS for action in actions}
     notes: dict[str, set[str]] = defaultdict(set)
-    in_column: dict[str, set[str]] = defaultdict(set)
-    note_column: dict[str, str] = {}
+    explained: dict[tuple[str, str, str], set[str]] = defaultdict(set)
     for tld, flow in with_steps.items():
         for step in flow.steps:
-            if step.action in column_of:
-                in_column[column_of[step.action]].add(tld)
             if step.template in NOTES:
                 notes[step.template].add(tld)
-                note_column[step.template] = column_of[step.action]
+                label = column_of[step.action]
+                explained[(label, cells[tld][labels.index(label)], step.template)].add(tld)
+    for (label, cell, note), tlds in explained.items():
+        unexplained = sorted(t for t in with_steps if cells[t][labels.index(label)] == cell and t not in tlds)
+        if unexplained:
+            raise SystemExit(f"{reg.name}: the note {note!r} explains {cell!r} under {label!r} except at {unexplained}")
     unlocked_by_opusdns = {row["tld"] for row in rows if row["actions"]["status"]["update_transfer_lock"]["executing_entity"] == "opusdns"}
     if not notes.get(LOCK_NOTE, set()) <= unlocked_by_opusdns:
         raise SystemExit(f"{reg.name}: the lock note offers removing the lock through OpusDNS, which "
@@ -695,9 +719,9 @@ def render_registrar(key: str, rows: list[dict], tld_types: dict[str, str]) -> s
         f"For each TLD, the table shows the steps of a transfer from {reg.name} and who takes each one. OpusDNS "
         f"takes the ✅ steps if you have connected your {reg.name} account. Otherwise, you take them at {reg.name}.",
         "",
-        "Search this page for the ending of your domain, such as `.co.uk`. If it isn't listed, search for its last "
-        "part, such as `.uk`. If neither is listed, it is in the first row. This page covers the TLDs in the "
-        "[TLD Knowledge Base](/tld-knowledge-base).",
+        "This page covers every TLD with a page in the [TLD Knowledge Base](/tld-knowledge-base). Search this page for "
+        "the ending of your domain, such as `.co.uk`. If it isn't listed, search for its last part, such as `.uk`. If "
+        "neither is listed, it is in the first row.",
         "",
         "| Transfer pattern | TLDs | " + " | ".join(label for label, _ in MATRIX_COLUMNS) + " |",
         "| --- | --- | " + " | ".join(":---:" for _ in MATRIX_COLUMNS) + " |",
@@ -718,26 +742,14 @@ def render_registrar(key: str, rows: list[dict], tld_types: dict[str, str]) -> s
             raise SystemExit(f"{detail!r}: a flow without steps needs a short reason in SENTENCES")
         lines += ["", no_transfer_line(reason, tlds_of(tlds), len(tlds))
                   + f" See [Transfer to OpusDNS]({OVERVIEW_ROUTE}#{anchor('Transfer patterns')}) for what to do instead."]
-    # A note names the TLDs it is limited to, or the ones it leaves out, where the table lists them.
-    named = {t for t in with_steps if t not in first_row}
-    managing = f"{MANAGING_ROUTE}#{anchor(reg.name)}"
-    for note, tlds in sorted(notes.items()):
-        sentence = NOTES[note].replace("{r}", reg.name).replace("{managing}", managing)
-        others = in_column[note_column[note]] - tlds
-        if not others:
-            lines += ["", sentence_case(sentence)]
-        elif tlds <= named:
-            lines += ["", f"At {and_join([link(t) for t in sorted(tlds)])}, {sentence}"]
-        elif others <= named:
-            lines += ["", f"Except at {and_join([link(t) for t in sorted(others)])}, {sentence}"]
-        else:
-            raise SystemExit(f"{reg.name}: the note {note!r} can name neither its TLDs nor the ones it leaves out")
+    for label, cell, note in sorted(explained):
+        lines += ["", f"Where *{label}* shows **{cell}**, {NOTES[note].replace('{r}', reg.name)}"]
     if any(s.action == "update_privacy" for flow in flows.values() for s in flow.steps):
         lines += ["", f"At TLDs with a WHOIS privacy service, {reg.name} refuses to remove the lock while privacy "
                   f"is on. Turn it off at {reg.name} first."]
 
     lines += ["", f"Until you transfer a domain, OpusDNS can make some changes to it at {reg.name}. See "
-              f"[What OpusDNS can do at {reg.name}]({managing})."]
+              f"[What OpusDNS can do at {reg.name}]({MANAGING_ROUTE}#{anchor(reg.name)})."]
     lines.append("")
     return "\n".join(lines)
 
@@ -784,9 +796,14 @@ def pattern_swimlane(pattern: Pattern, key: object, lock: bool, gtld: bool) -> t
             steps.append(("ry", swim.TEAL, ["Transfer", "pending"]))
             said.append("The transfer is pending at the registry.")
             if approval == "vote":
-                amber("ry", ["Holder", "approves"], "The registry emails the domain's holder, who can approve it.", "holder")
-                steps.append(("reg", swim.PURPLE, ["Approve", "or deny"]))
-                said.append("Your current registrar can approve or deny it.")
+                amber("ry", ["Holder can", "approve"], "The registry emails the domain's holder, who can approve it.", "holder")
+                steps.append(("reg", swim.PURPLE, ["Can", "approve"]))
+                labels[len(steps) - 1] = "either is enough"
+                said.append("Your current registrar can approve it too. Either approval is enough.")
+            elif key == IT_KEY:
+                steps.append(("reg", swim.PURPLE, ["Can", "approve"]))
+                labels[len(steps) - 1] = "or a day passes"
+                said.append("Your current registrar can approve it.")
             elif approval == "registrar":
                 steps.append(("reg", swim.PURPLE, ["Approve", "or deny"]))
                 said.append("Your current registrar approves or denies it.")
@@ -801,7 +818,8 @@ def pattern_swimlane(pattern: Pattern, key: object, lock: bool, gtld: bool) -> t
         said.append({None: "The registry transfers the domain without an approval.",
                      "vote": "The registry transfers the domain at once if the holder approves, or after five days if only "
                              "your current registrar does. Without an approval, it rejects the transfer."}
-                    .get(approval, "The registry transfers the domain."))
+                    .get(approval, "The registry transfers the domain once your current registrar approves it, or after one day."
+                         if key == IT_KEY else "The registry transfers the domain."))
     steps.append(("op", swim.BLUE, ["In your", "account"]))
     said.append("The domain is in your OpusDNS account.")
     who = " or ".join(name for actor, name in AMBER_ACTORS.items() if actor in actors)
@@ -825,7 +843,7 @@ def render_pattern(pattern: Pattern, tlds: list[str], data: dict, facts: dict[st
     named = [f"{len(gtlds)} gTLDs, such as {examples(gtlds, link)}" if len(gtlds) > 20 else ", ".join(map(link, gtlds))] if gtlds else []
     if cctlds:
         named.append(("these ccTLDs: " if gtlds else "") + ", ".join(map(link, cctlds)))
-    lines = [f"# {pattern.title}", "", pattern_intro(key, pattern)]
+    lines = [f"# {pattern.title}", "", pattern_intro(key, pattern, len(tlds))]
     for tld in (t for t in tlds if t in UPCOMING):
         lines += ["", *callout("info", f"{link(tld)}: {UPCOMING[tld][1]}")]
     _, alt = pattern_swimlane(pattern, key, lock, gtld)
@@ -846,7 +864,7 @@ def render_pattern(pattern: Pattern, tlds: list[str], data: dict, facts: dict[st
             if registry[1]:
                 sites[registry[0]].append(registry[1])
     if by_registry:
-        lines += ["", "## Registries", "", "Who runs the registries of these TLDs:", ""]
+        lines += ["", "## Registries", "", "Who runs the registries of these TLDs:" if len(tlds) > 1 else "Who runs the registry of this TLD:", ""]
         for name, found in sorted(by_registry.items(), key=lambda item: (-len(item[1]), item[0].lower())):
             shown = ", ".join(map(link, found[:5])) + (f" and {len(found) - 5} more" if len(found) > 5 else "")
             # One registry can name a website per TLD: the one most of them name.
@@ -873,7 +891,9 @@ def render_managing(data: dict) -> str:
         "# What OpusDNS can do per registrar",
         "",
         "Until you transfer a domain to OpusDNS, it stays at your current registrar. OpusDNS syncs it from there "
-        "and makes some changes there for you. This page shows which ones, for each registrar.",
+        "and makes some changes there for you. This page shows which ones, for each registrar. You request a change "
+        "as for any other domain, with [`PATCH /v1/domains/{domain_reference}`](/api-reference#tag/domain/PATCH/v1/domains/{domain_reference}), "
+        "and OpusDNS passes it on to the registrar. See [Manage a domain](/products/domains/manage).",
         "",
         legend({shown[k][a][0] for k in keys for _, a, _ in MANAGE_ACTIONS}
                | {WHO[c[a].entity][0] for k in keys for c in per[k].values() for _, a, _ in MANAGE_ACTIONS} | {"↗️"}),
@@ -999,7 +1019,8 @@ def public(data: dict) -> dict:
     """The export's TLDs with a TLD Knowledge Base page. The others are disabled, provisioned
     by hand, or not published yet (scripts/tld_knowledge_base/excluded_tlds.txt)."""
     types = {tld: kind for tld, kind in data["tld_types"].items() if kb_path(tld, data["tld_types"])}
-    left_out = sorted(set(data["tld_types"]) - set(types))
+    every = set(data["tld_types"]).union(*({row["tld"] for row in rows} for rows in data["registrars"].values()))
+    left_out = sorted(every - set(types))
     if left_out:
         print(f"left out {len(left_out)} TLDs without a Knowledge Base page: {', '.join(left_out)}")
     return {"tld_types": types,

@@ -20,7 +20,7 @@ the domain currently lives) and OpusDNS (the gaining registrar). A few things
 must be true before you can start:
 
 - The domain must be **unlocked** at the current registrar (no `clientTransferProhibited` status), where the TLD has a transfer lock.
-- You need the **auth code** (also called EPP code or transfer key) from the current registrar, where the TLD uses one.
+- You need the **auth code** (also called EPP code or transfer key), where the TLD uses one. It usually comes from the current registrar. At some TLDs, such as [.be](/tld-knowledge-base/cctlds/be), the registry sends it only to the domain's holder.
 - At gTLDs, the current registrar can deny a transfer within **60 days** of the domain's registration or its last transfer ([ICANN Transfer Policy, I.A.3.7](https://www.icann.org/resources/pages/transfer-policy-2024-02-21-en#I.A.3.7)).
 - The domain must not be in a **redemption** or **pending delete** state.
 
@@ -30,11 +30,13 @@ Transfer policies vary by TLD. Some ccTLDs (country-code domains) have different
 
 ## 1. Collect the auth code
 
-Where the TLD uses an auth code, get it from your current registrar. This code
-proves you have the right to transfer the domain.
+Where the TLD uses an auth code, get it from your current registrar. At some
+TLDs, such as [.be](/tld-knowledge-base/cctlds/be), the registry sends it to the
+domain's holder instead: see [Transfer patterns](/transfers/overview#transfer-patterns).
+This code proves you have the right to transfer the domain.
 
 - Most registrars provide this through their control panel or support team.
-- Auth codes typically expire after a set period (often 5–14 days).
+- Some auth codes expire, such as `.se` codes after 14 days.
 - Some TLDs use alternative transfer mechanisms — see
   [.uk operations](/products/tld-operations/uk) for `.uk` releases
   and [.eu operations](/products/tld-operations/eu) / [.be operations](/products/tld-operations/be) for auth code requests.

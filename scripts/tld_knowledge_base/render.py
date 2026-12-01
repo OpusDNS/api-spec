@@ -341,29 +341,10 @@ def _transfer_policy(config: dict[str, Any], tld: str) -> list[str]:
         ("Transfer Lock Enabled", lock_value),
         ("Transfer Duration", f.humanize_duration(transfer.get("transfer_time"))),
         ("Transfer Extends Domain", extends_value),
-        ("Transfer via AuthInfo", f.yes_no(transfer.get("info_domain_authinfo"))),
-        (
-            "Confirmation Required",
-            _confirmation_label(transfer.get("transfer_ack"), transfer.get("transfer_nack")),
-        ),
+        # Whether a transfer needs an auth code and who approves it: the transfer pattern says both.
         ("Transfer to OpusDNS", _transfer_page(tld)),
     ]
     return _section("Transfer Policy", rows)
-
-
-def _confirmation_label(ack: Any, nack: Any) -> str:
-    ack = (str(ack or "").lower() or "none")
-    nack = (str(nack or "").lower() or "none")
-    if ack == "none" and nack == "none":
-        return f.NO
-    labels = {
-        "both": "Both parties",
-        "losing": "Losing registrar",
-        "gaining": "Gaining registrar",
-        "registrant": "Registrant",
-        "none": "None",
-    }
-    return f"{f.YES} ({labels.get(ack, ack)})"
 
 
 def _whois_and_rdap(config: dict[str, Any]) -> list[str]:
