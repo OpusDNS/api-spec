@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="746" height="330" viewBox="0 0 746 330" role="img" aria-labelledby="t d" font-family="-apple-system, BlinkMacSystemFont, &apos;Segoe UI&apos;, Helvetica, Arial, sans-serif">
 <title id="t">Auth code and approval: a transfer to OpusDNS</title>
-<desc id="d">Swimlane in three lanes: your current registrar, the registry and OpusDNS. You get the auth code at your current registrar. OpusDNS requests the transfer at the registry. The transfer is pending at the registry. Your current registrar approves or denies it. The registry transfers the domain. The domain is in your OpusDNS account.</desc>
+<desc id="d">Swimlane in three lanes: your current registrar, the registry and OpusDNS. You get the auth code at your current registrar. OpusDNS requests the transfer at the registry. The transfer is pending at the registry. Your current registrar approves or denies it. The registry transfers the domain once your current registrar approves it, or after five days without an answer. The domain is in your OpusDNS account.</desc>
 <defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5f6370"/></marker></defs>
 <rect width="746" height="330" rx="12" fill="#ffffff"/>
 <rect x="2" y="30.0" width="742" height="80" rx="10" fill="#eef0f4"/>
@@ -39,6 +39,7 @@
 <rect x="648.0" y="216.0" width="80" height="52" rx="8" fill="#2547c9"/>
 <text x="688" y="239" text-anchor="middle" font-size="13" font-weight="600" fill="#ffffff">In your</text>
 <text x="688" y="256" text-anchor="middle" font-size="13" font-weight="600" fill="#ffffff">account</text>
+<text x="528.0" y="48.0" font-size="12" font-weight="600" fill="#5f6370">or 5 days pass</text>
 <rect x="16" y="303" width="15" height="15" rx="3" fill="#9a5c00"/>
 <text x="38" y="315" font-size="13" fill="#5f6370">You</text>
 <rect x="86.2" y="303" width="15" height="15" rx="3" fill="#6d3fc0"/>

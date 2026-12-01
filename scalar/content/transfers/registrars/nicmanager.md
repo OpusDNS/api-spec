@@ -31,8 +31,8 @@ These TLDs differ from their pattern's row:
 
 The first row also covers [.co.nl](/tld-knowledge-base/cctlds/co.nl), [.co.no](/tld-knowledge-base/cctlds/co.no), [.com.de](/tld-knowledge-base/cctlds/com.de) and [.com.se](/tld-knowledge-base/cctlds/com.se).
 
-Where the auth code doesn't come from OpusDNS, send it as `auth_code` in the transfer request.
-
 Where *Get the auth code* shows **↗️ You, at NICManager: a new code**, an older code may no longer be valid. Ask NICManager for a new one.
+
+Where the auth code doesn't come from OpusDNS, send it as `auth_code` in the transfer request.
 
 Until you transfer a domain, OpusDNS can make some changes to it at NICManager. See [What OpusDNS can do at NICManager](/products/connected-registrars/registrars#nicmanager).

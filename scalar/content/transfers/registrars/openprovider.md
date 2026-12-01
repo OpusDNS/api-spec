@@ -33,11 +33,11 @@ These TLDs differ from their pattern's row:
 | [Auth code only](/transfers/patterns/auth-code) | [.dk](/tld-knowledge-base/cctlds/dk) | ➖ Not needed | ↗️ You, at Openprovider | ➖ Not needed |
 | [Unlock, auth code and approval](/transfers/patterns/unlock-auth-code-approval) | [.to](/tld-knowledge-base/cctlds/to) | ✅ OpusDNS | ↗️ You, at Openprovider | ↗️ You, at Openprovider |
 
-Where the auth code doesn't come from OpusDNS, send it as `auth_code` in the transfer request.
-
 Where *Get the auth code* shows **↗️ You, at Openprovider: a new code**, an older code may no longer be valid. Ask Openprovider for a new one.
 
 Where *Get the auth code* shows **👤 The holder, by email**, the auth code goes only to the domain's holder. Request it at Openprovider.
+
+Where the auth code doesn't come from OpusDNS, send it as `auth_code` in the transfer request.
 
 Where *Approve or push* ends in **, optional**, the approval only speeds the transfer up. Without an answer, a gTLD registry completes it after five days.
 

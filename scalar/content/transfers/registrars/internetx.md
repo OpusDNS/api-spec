@@ -32,10 +32,12 @@ These TLDs differ from their pattern's row:
 
 The first row also covers [.co.nl](/tld-knowledge-base/cctlds/co.nl), [.co.no](/tld-knowledge-base/cctlds/co.no), [.com.de](/tld-knowledge-base/cctlds/com.de) and [.com.se](/tld-knowledge-base/cctlds/com.se).
 
-Where the auth code doesn't come from OpusDNS, send it as `auth_code` in the transfer request.
+At TLDs with a WHOIS privacy service, InterNetX refuses to remove the lock while privacy is on. Turn it off at InterNetX first.
 
 Where *Get the auth code* shows **↗️ You, at InterNetX: a new code**, an older code may no longer be valid. Ask InterNetX for a new one.
 
-At TLDs with a WHOIS privacy service, InterNetX refuses to remove the lock while privacy is on. Turn it off at InterNetX first.
+InterNetX hands out no [.pt](/tld-knowledge-base/cctlds/pt) auth code. The holder gets it from the registry.
+
+Where the auth code doesn't come from OpusDNS, send it as `auth_code` in the transfer request.
 
 Until you transfer a domain, OpusDNS can make some changes to it at InterNetX. See [What OpusDNS can do at InterNetX](/products/connected-registrars/registrars#internetx).

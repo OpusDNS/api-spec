@@ -1,6 +1,6 @@
 # Auth code only
 
-You get the auth code from your current registrar. The transfer needs no approval. The registry has no transfer lock.
+You get the auth code from your current registrar. The transfer needs no approval. There is no transfer lock to remove.
 
 ![Swimlane in three lanes: your current registrar, the registry and OpusDNS. You get the auth code at your current registrar. OpusDNS requests the transfer at the registry. The registry transfers the domain without an approval. The domain is in your OpusDNS account.](/images/transfer-patterns/auth-code.svg)
 

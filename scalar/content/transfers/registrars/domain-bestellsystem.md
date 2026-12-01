@@ -31,10 +31,10 @@ These TLDs differ from their pattern's row:
 
 The first row also covers [.co.nl](/tld-knowledge-base/cctlds/co.nl), [.co.no](/tld-knowledge-base/cctlds/co.no), [.com.de](/tld-knowledge-base/cctlds/com.de) and [.com.se](/tld-knowledge-base/cctlds/com.se).
 
-Where the auth code doesn't come from OpusDNS, send it as `auth_code` in the transfer request.
-
 Where *Remove the lock* shows **↗️ You, at PartnerGate**, OpusDNS can't see the lock at PartnerGate, so it doesn't remove it. Remove it at PartnerGate before you request the transfer.
 
 Where *Get the auth code* shows **↗️ You, at PartnerGate: a new code**, an older code may no longer be valid. Ask PartnerGate for a new one.
+
+Where the auth code doesn't come from OpusDNS, send it as `auth_code` in the transfer request.
 
 Until you transfer a domain, OpusDNS can make some changes to it at PartnerGate. See [What OpusDNS can do at PartnerGate](/products/connected-registrars/registrars#partnergate).

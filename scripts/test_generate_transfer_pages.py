@@ -78,7 +78,7 @@ def se_steps(tld="se"):
     ]
 
 
-TYPES = {"com": "gTLD", "net": "gTLD", "org": "gTLD", "se": "ccTLD", "nu": "ccTLD", "xx": "ccTLD", "fr": "ccTLD", "it": "ccTLD", "com.se": "ccTLD"}
+TYPES = {"com": "gTLD", "net": "gTLD", "org": "gTLD", "se": "ccTLD", "nu": "ccTLD", "xx": "ccTLD", "fr": "ccTLD", "it": "ccTLD", "com.se": "ccTLD", "lv": "ccTLD"}
 
 
 @pytest.fixture(autouse=True)
@@ -514,15 +514,17 @@ def test_the_lock_splits_patterns_and_a_pattern_page_shows_the_registrys_side_on
     kb_page(knowledge_base, "it", "Registro .it", "https://www.nic.it")
     it_rules = {"authinfo_required": True, "transfer_ack": "registrar", "transfer_nack": "none"}
     rows = [row("com", usual_steps("com")), row("it", usual_steps("it")[1:], lock=False, policies=it_rules),
-            row("xx", usual_steps("xx")[1:], lock=False)]
+            row("lv", usual_steps("lv")[1:], lock=False)]
     data = export(rows, rows)
     facts = gen.registry_facts(data)
     assert [(p.slug, tlds) for p, tlds in gen.ordered_patterns(facts)] == [("unlock-auth-code-approval", ["com"]), ("auth-code-waiting-period", ["it"]),
-                                                                              ("auth-code-approval", ["xx"])]
-    # Without its registry's rules, a TLD without a lock whose registrar approves gets the general wording.
-    general = gen.render_pattern(*gen.ordered_patterns(facts)[2], data, facts)
-    assert "Your current registrar can approve or deny the transfer. The registry has no transfer lock." in general
-    assert "3. Your current registrar approves or denies the transfer." in general and "At gTLDs" not in general
+                                                                              ("auth-code-approval", ["lv"])]
+    # NIC.LV: the losing registrar approves or denies, and no answer completes the transfer after five days.
+    lv = gen.render_pattern(*gen.ordered_patterns(facts)[2], data, facts)
+    assert ("Your current registrar can approve or deny the transfer. Without an answer, the registry completes it after "
+            "five days. There is no transfer lock to remove.") in lv
+    assert ("3. Your current registrar can approve or deny the transfer. Some registrars ask the domain's holder by email "
+            "first.\n4. Without an answer, the registry completes the transfer after five days.") in lv and "At gTLDs" not in lv
     pattern, tlds = gen.ordered_patterns(facts)[1]
     text = gen.render_pattern(pattern, tlds, data, facts)
     # Registro .it's rules: a veto only on a notice from the authorities, and the registry approves after one day.
@@ -747,7 +749,7 @@ def test_the_overviews_written_tlds_link_their_knowledge_base_pages(knowledge_ba
     data = {"tld_types": {**TYPES, "de": "ccTLD", "uk": "ccTLD"}, "registrars": {"opensrs": [row("com", usual_steps("com"))]}}
     text = gen.render_overview(data, gen.registry_facts(data))
     assert "For gTLDs such as [.com](/tld-knowledge-base/gtlds/com)," in text
-    assert "- [.de](/tld-knowledge-base/cctlds/de) and `.ch` have no transfer lock." in text
+    assert "- At [.de](/tld-knowledge-base/cctlds/de) and `.ch`, there is no transfer lock to remove." in text
     assert "a [.uk](/tld-knowledge-base/cctlds/uk) domain is pushed" in text
 
 
@@ -911,4 +913,21 @@ def test_a_registry_with_six_tlds_lists_them_all(knowledge_base):
     facts = gen.registry_facts(data)
     pattern, tlds = gen.ordered_patterns(facts)[0]
     text = gen.render_pattern(pattern, tlds, data, facts)
-    assert "[.k5](/tld-knowledge-base/cctlds/k5)" in text and "more" not in section(text, "## Registry")
+    registry = section(text, "## Registry")
+    assert "[.k5](/tld-knowledge-base/cctlds/k5)" in registry and "more" not in registry
+
+
+def test_what_explains_a_column_follows_the_table_in_column_order():
+    pt = usual_steps("pt")[1:]
+    pt[0] = {**step("read_auth_code", "registrant", "OpenSRS hands out no .pt auth code. The holder gets it from the registry."),
+             "execution_method": "registry"}
+    def unseen(tld):
+        return [step("update_transfer_lock", "customer", "OpusDNS cannot see the lock at OpenSRS, so it leaves it. Remove it at OpenSRS."),
+                *usual_steps(tld)[1:]]
+    text = page([row("com", unseen("com")), row("net", unseen("net")), row("pt", pt, lock=False)])
+    # The .pt cell can't say why it differs from its pattern: its sentence is said as it is.
+    spelled = "\nOpenSRS hands out no .pt auth code. The holder gets it from the registry.\n"
+    assert spelled in text
+    order = [text.index(part) for part in ("Where *Remove the lock*", spelled, "send it as `auth_code`",
+                                           "Where *Approve or push* ends in")]
+    assert order == sorted(order)

@@ -17,7 +17,7 @@ For gTLDs such as [.com](/tld-knowledge-base/gtlds/com), ICANN's [Transfer Polic
 
 ccTLD registries aren't bound by ICANN's Transfer Policy. Each sets its own rules, so the steps often differ from the ones above. For example:
 
-- [.de](/tld-knowledge-base/cctlds/de) and [.ch](/tld-knowledge-base/cctlds/ch) have no transfer lock.
+- At [.de](/tld-knowledge-base/cctlds/de) and [.ch](/tld-knowledge-base/cctlds/ch), there is no transfer lock to remove.
 - [.de](/tld-knowledge-base/cctlds/de) and [.se](/tld-knowledge-base/cctlds/se) complete a transfer at once, without an approval.
 - At [.lu](/tld-knowledge-base/cctlds/lu), the domain's admin contact approves the transfer through a link the registry emails.
 - At [.se](/tld-knowledge-base/cctlds/se) and [.nu](/tld-knowledge-base/cctlds/nu), the registry generates each auth code when your current registrar requests one.

@@ -1,6 +1,6 @@
 # No auth code, with approval
 
-These TLDs need no auth code. The registry asks the domain's holder and your current registrar to approve the transfer. The registry has no transfer lock.
+These TLDs need no auth code. The registry asks the domain's holder and your current registrar to approve the transfer. There is no transfer lock to remove.
 
 ![Swimlane in three lanes: your current registrar, the registry and OpusDNS. OpusDNS requests the transfer at the registry. The transfer is pending at the registry. The registry emails the domain's holder, who can approve it. Your current registrar can approve it too. Either approval is enough. The registry transfers the domain at once if the holder approves, or after five days if only your current registrar does. Without an approval, it rejects the transfer after five days. The domain is in your OpusDNS account.](/images/transfer-patterns/no-auth-code-approval.svg)
 
