@@ -96,7 +96,7 @@ LEGEND_WORDS = {
 }
 
 # ICANN Transfer Policy, version of 21 February 2024 (I.A.5.2, I.A.2.2, I.A.6.1,
-# I.A.3.7, I.A.3.5, I.A.6.2). The revised policy from the Transfer Policy Review
+# I.A.3.4, I.A.3.7, I.A.3.5, I.A.6.2). The revised policy from the Transfer Policy Review
 # renames the code (TAC), turns the 60 days into a mandatory 30 days and may
 # renumber the sections: revisit the text and its section links when it takes effect.
 ICANN_POLICY = "https://www.icann.org/resources/pages/transfer-policy-2024-02-21-en"
@@ -108,6 +108,8 @@ ICANN_TEXT = "\n".join([
     "do both yourself in your account there, it has five calendar days to do so after you ask "
     f"([section I.A.5.2]({ICANN_POLICY}#I.A.5.2)).",
     "- OpusDNS requests the transfer at the registry with the auth code. The registry checks the code.",
+    "- Your current registrar must notify the domain's holder of the transfer within 24 hours "
+    f"([section I.A.3.4]({ICANN_POLICY}#I.A.3.4)).",
     "- Your current registrar can deny the transfer, but only for the reasons the policy lists "
     f"([section I.A.3.7]({ICANN_POLICY}#I.A.3.7)). Examples are fraud or a registration or transfer in the "
     "last 60 days.",
@@ -165,7 +167,7 @@ SENTENCES = {
     "{tld} has no transfers.": ("The TLD has no transfers.", "no transfers"),
     # managing a connected domain
     "OpusDNS reads the transfer lock at {r}.": ("OpusDNS reads the transfer lock at {r}.", ""),
-    "OpusDNS does not read the lock at {r}. Check it at {r}.": ("OpusDNS doesn't read the lock at {r}. Check it at {r}.", ""),
+    "OpusDNS doesn't read the lock at {r}. Check it at {r}.": ("OpusDNS doesn't read the lock at {r}. Check it at {r}.", ""),
     "Reading the transfer lock through OpusDNS isn't verified at {r} yet. Check it at {r}.": (
         "Check the transfer lock at {r}.", ""),
     "OpusDNS changes the lock through the {r} API.": ("OpusDNS sets and removes the lock through the {r} API.", ""),
@@ -424,7 +426,7 @@ def pattern_intro(key: object, pattern: Pattern, count: int, lock: bool) -> str:
     if key == "push":
         return ("Your current registrar pushes the domain to OpusDNS's registrar tag. There is no auth code and no approval."
                 + (" Remove the transfer lock at your current registrar first." if lock else ""))
-    code, approval, lock = key
+    code, approval, _ = key
     sentences = [{
         "registrar": "You get the auth code from your current registrar.",
         "holder": "The registry gives the auth code only to the domain's holder.",
@@ -444,7 +446,7 @@ def pattern_intro(key: object, pattern: Pattern, count: int, lock: bool) -> str:
     return " ".join(sentences)
 
 
-def pattern_steps(key: object, lock: bool, gtld: bool) -> list[str]:
+def pattern_steps(key: object, lock: bool, gtld: bool, cctld: bool = True) -> list[str]:
     steps = ["Remove the transfer lock at your current registrar."] if lock else []
     if key == "push":
         return steps + ["OpusDNS records the transfer.",
@@ -474,8 +476,8 @@ def pattern_steps(key: object, lock: bool, gtld: bool) -> list[str]:
     if gtld and approval == "registrar":
         # ICANN Transfer Policy I.A.3.1 and I.A.3.4: the registrar of record notifies the holder within 24 hours.
         approve = ("Your current registrar approves or denies the transfer. At gTLDs, it must notify the domain's holder "
-                   "of the transfer within 24 hours, and the registry completes the transfer after five days without an "
-                   "answer. At other TLDs, some registrars ask the holder by email.")
+                   "of the transfer within 24 hours. Without an answer, the registry completes the transfer after five "
+                   "days." + (" At other TLDs, some registrars ask the holder by email." if cctld else ""))
     if gtld:
         approve += f" See [How a gTLD transfer works]({OVERVIEW_ROUTE}#{anchor('How a gTLD transfer works')})."
     return steps + [approve]
@@ -635,9 +637,10 @@ def usual_cell(per_tld: dict[str, dict[str, Cell]], action: str, usual: Cell, re
     if {c[action].entity for c in per_tld.values()} == {"customer", None}:
         # OpusDNS does it at no TLD: where the TLD has it, at the registrar. matters() lists no TLD
         # here, so the note says that not every TLD has it.
-        at_registrar = next(c[action] for c in per_tld.values() if c[action].entity == "customer")
+        at_registrar = usual if usual.entity == "customer" else next(c[action] for c in per_tld.values() if c[action].entity == "customer")
         symbol = WHO["customer"][0]
-        note = say(at_registrar.template, reg) + " Not every TLD allows it. See the [TLD Knowledge Base](/tld-knowledge-base)."
+        lacks = "Not every TLD has a transfer lock." if action in ("read_transfer_lock", "update_transfer_lock") else "Not every TLD allows it."
+        note = say(at_registrar.template, reg) + f" {lacks} See the [TLD Knowledge Base](/tld-knowledge-base)."
     return symbol, note
 
 
@@ -907,7 +910,7 @@ def render_pattern(pattern: Pattern, tlds: list[str], data: dict, facts: dict[st
         lines += ["", *callout("info", f"{link(tld)}: {UPCOMING[tld][1]}")]
     _, alt = pattern_swimlane(pattern, key, lock, gtld)
     lines += ["", f"![{alt}](/images/{SWIMLANES.name}/{pattern.slug}.svg)"]
-    steps = pattern_steps(key, lock, gtld)
+    steps = pattern_steps(key, lock, gtld, bool(cctlds))
     lines += ["", "## Steps", "", *[f"{i}. {step}" for i, step in enumerate(steps, 1)]]
     lines += ["", "With a connected account, OpusDNS takes some of these steps for you. Which ones depends on your "
               f"registrar. Its page shows them: see [Your registrar]({OVERVIEW_ROUTE}#{anchor('Your registrar')})."]

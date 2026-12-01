@@ -248,6 +248,7 @@ A few things to know:
 | Transfer rejected | The losing registrar or registrant rejected the transfer. | Confirm consent with the domain owner and retry. |
 | Domain too new | At gTLDs, the domain was registered less than 60 days ago. | Wait until the 60-day period has passed. |
 | Recent transfer | At gTLDs, the domain was transferred within the last 60 days. | Wait until 60 days have passed since the last transfer. |
+| Recent change of registrant | At gTLDs, the current registrar locked the domain for 60 days after a change of registrant, and the holder didn't opt out of that lock ([ICANN Transfer Policy, I.A.3.8](https://www.icann.org/resources/pages/transfer-policy-2024-02-21-en#I.A.3.8)). | Wait until 60 days have passed since the change. |
 
 ### TLD-specific transfer mechanisms
 

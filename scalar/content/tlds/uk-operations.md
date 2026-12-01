@@ -14,7 +14,7 @@ OpusDNS's Nominet tag is <strong>OPUSDNS</strong>.
 
 To transfer a `.uk` domain into OpusDNS, the process works differently from
 other TLDs. You must first create the transfer request in OpusDNS, then have
-the current registrar release the domain to OpusDNS's Nominet tag.
+the current registrar push (release) the domain to OpusDNS's Nominet tag.
 
 ### Step 1: Submit the transfer request
 

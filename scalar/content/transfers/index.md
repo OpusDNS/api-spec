@@ -10,6 +10,7 @@ For gTLDs such as [.com](/tld-knowledge-base/gtlds/com), ICANN's [Transfer Polic
 
 - Your current registrar must remove the transfer lock and give you the auth code. Where you can't do both yourself in your account there, it has five calendar days to do so after you ask ([section I.A.5.2](https://www.icann.org/resources/pages/transfer-policy-2024-02-21-en#I.A.5.2)).
 - OpusDNS requests the transfer at the registry with the auth code. The registry checks the code.
+- Your current registrar must notify the domain's holder of the transfer within 24 hours ([section I.A.3.4](https://www.icann.org/resources/pages/transfer-policy-2024-02-21-en#I.A.3.4)).
 - Your current registrar can deny the transfer, but only for the reasons the policy lists ([section I.A.3.7](https://www.icann.org/resources/pages/transfer-policy-2024-02-21-en#I.A.3.7)). Examples are fraud or a registration or transfer in the last 60 days.
 - If your current registrar doesn't deny the transfer within five calendar days, the registry completes it. Your current registrar can also approve it earlier.
 

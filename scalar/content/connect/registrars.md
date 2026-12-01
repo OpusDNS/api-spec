@@ -170,8 +170,8 @@ To transfer a domain from NIC Direct, see [Transfer from NIC Direct](/transfers/
 
 | Action | Note |
 | --- | --- |
-| ↗️ See the transfer lock | Check the transfer lock at NIC Direct. Not every TLD allows it. See the [TLD Knowledge Base](/tld-knowledge-base). |
-| ↗️ Set or remove the transfer lock | OpusDNS can't change the transfer lock at NIC Direct. Change it at NIC Direct. Not every TLD allows it. See the [TLD Knowledge Base](/tld-knowledge-base). |
+| ↗️ See the transfer lock | Check the transfer lock at NIC Direct. Not every TLD has a transfer lock. See the [TLD Knowledge Base](/tld-knowledge-base). |
+| ↗️ Set or remove the transfer lock | OpusDNS can't change the transfer lock at NIC Direct. Change it at NIC Direct. Not every TLD has a transfer lock. See the [TLD Knowledge Base](/tld-knowledge-base). |
 
 **Nameservers**
 
@@ -197,8 +197,8 @@ To transfer a domain from NICManager, see [Transfer from NICManager](/transfers/
 
 | Action | Note |
 | --- | --- |
-| ↗️ See the transfer lock | Check the transfer lock at NICManager. Not every TLD allows it. See the [TLD Knowledge Base](/tld-knowledge-base). |
-| ↗️ Set or remove the transfer lock | OpusDNS can't change the transfer lock at NICManager. Change it at NICManager. Not every TLD allows it. See the [TLD Knowledge Base](/tld-knowledge-base). |
+| ↗️ See the transfer lock | Check the transfer lock at NICManager. Not every TLD has a transfer lock. See the [TLD Knowledge Base](/tld-knowledge-base). |
+| ↗️ Set or remove the transfer lock | OpusDNS can't change the transfer lock at NICManager. Change it at NICManager. Not every TLD has a transfer lock. See the [TLD Knowledge Base](/tld-knowledge-base). |
 
 **Nameservers**
 
@@ -296,8 +296,8 @@ To transfer a domain from PartnerGate, see [Transfer from PartnerGate](/transfer
 
 | Action | Note |
 | --- | --- |
-| ↗️ See the transfer lock | OpusDNS doesn't read the lock at PartnerGate. Check it at PartnerGate. Not every TLD allows it. See the [TLD Knowledge Base](/tld-knowledge-base). |
-| ↗️ Set or remove the transfer lock | OpusDNS doesn't read the lock at PartnerGate. Set and remove it at PartnerGate. Not every TLD allows it. See the [TLD Knowledge Base](/tld-knowledge-base). |
+| ↗️ See the transfer lock | OpusDNS doesn't read the lock at PartnerGate. Check it at PartnerGate. Not every TLD has a transfer lock. See the [TLD Knowledge Base](/tld-knowledge-base). |
+| ↗️ Set or remove the transfer lock | OpusDNS doesn't read the lock at PartnerGate. Set and remove it at PartnerGate. Not every TLD has a transfer lock. See the [TLD Knowledge Base](/tld-knowledge-base). |
 
 **Nameservers**
 
@@ -323,8 +323,8 @@ To transfer a domain from Realtime Register, see [Transfer from Realtime Registe
 
 | Action | Note |
 | --- | --- |
-| ↗️ See the transfer lock | Check the transfer lock at Realtime Register. Not every TLD allows it. See the [TLD Knowledge Base](/tld-knowledge-base). |
-| ↗️ Set or remove the transfer lock | OpusDNS can't change the transfer lock at Realtime Register. Change it at Realtime Register. Not every TLD allows it. See the [TLD Knowledge Base](/tld-knowledge-base). |
+| ↗️ See the transfer lock | Check the transfer lock at Realtime Register. Not every TLD has a transfer lock. See the [TLD Knowledge Base](/tld-knowledge-base). |
+| ↗️ Set or remove the transfer lock | OpusDNS can't change the transfer lock at Realtime Register. Change it at Realtime Register. Not every TLD has a transfer lock. See the [TLD Knowledge Base](/tld-knowledge-base). |
 
 **Nameservers**
 

@@ -653,8 +653,13 @@ def test_a_gtld_says_the_registry_completes_after_five_days():
     facts = gen.registry_facts(data)
     text = gen.render_pattern(*gen.ordered_patterns(facts)[0], data, facts)
     # ICANN Transfer Policy I.A.3.1, I.A.3.4 and I.A.6.2.
-    assert ("At gTLDs, it must notify the domain's holder of the transfer within 24 hours, and the registry completes "
-            "the transfer after five days without an answer. At other TLDs, some registrars ask the holder by email.") in text
+    assert ("At gTLDs, it must notify the domain's holder of the transfer within 24 hours. Without an answer, the "
+            "registry completes the transfer after five days.") in text and "At other TLDs" not in text
+    # A ccTLD on the page brings the other TLDs' holder email.
+    data = export([row("com", usual_steps("com")), row("xx", usual_steps("xx"))])
+    facts = gen.registry_facts(data)
+    text = gen.render_pattern(*gen.ordered_patterns(facts)[0], data, facts)
+    assert "after five days. At other TLDs, some registrars ask the holder by email." in text
 
 
 def test_the_push_pattern_says_to_unlock_first():
@@ -960,4 +965,4 @@ def test_a_customer_action_some_tlds_lack_says_so_on_the_managing_page():
     text = managing(rows)
     # .se has no lock, and matters() lists no TLD where OpusDNS acts at neither.
     assert ("| ↗️ Set or remove the transfer lock | OpusDNS can't change the transfer lock at OpenSRS. Change it at OpenSRS. "
-            "Not every TLD allows it. See the [TLD Knowledge Base](/tld-knowledge-base). |") in text
+            "Not every TLD has a transfer lock. See the [TLD Knowledge Base](/tld-knowledge-base). |") in text

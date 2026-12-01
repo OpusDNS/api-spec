@@ -62,10 +62,10 @@ the transfer goes to the registry, OpusDNS:
    `pendingRestore` or `pendingTransfer`, the transfer stops with
    `409 ERROR_DOMAIN_TRANSFER_NOT_ALLOWED`, and `prohibiting_statuses` lists
    them. Nothing has changed at the registrar at that point.
-2. **Removes the transfer lock, where it sees one.** If the registrar doesn't
-   report whether the domain is locked, OpusDNS changes nothing. If it is
-   locked, remove the lock at the registrar yourself, because a registry
-   refuses to transfer a locked domain.
+2. **Removes the transfer lock, where it sees one.** If OpusDNS doesn't read
+   the lock at the registrar, it changes nothing. If the domain is locked,
+   remove the lock at the registrar yourself, because a registry refuses to
+   transfer a locked domain.
 3. **Gets the auth code, where the TLD needs one.** If you send `auth_code`,
    OpusDNS uses yours and doesn't get one. Where the page for your registrar
    under [Transfers](/transfers/overview#your-registrar) shows that OpusDNS
@@ -84,7 +84,7 @@ rejected or cancelled later leaves the lock off: set it again at the registrar.
 
 | Step | Depends on |
 | --- | --- |
-| Remove the lock | The TLD: not every registry has a transfer lock. The registrar: OpusDNS removes only a lock the registrar reports. |
+| Remove the lock | The TLD: not every registry has a transfer lock. The registrar: OpusDNS removes only a lock it reads there. |
 | Get the auth code | The TLD: some need none, such as [.lu](/tld-knowledge-base/cctlds/lu). At some, the registry generates it, or sends it only to the domain's holder. The registrar: whether OpusDNS can read the code there, or the registrar emails it to the holder. |
 | Approve the transfer | The TLD: some complete a transfer without approval. The registrar: whether it can approve through OpusDNS. |
 | Push the domain ([.uk](/tld-knowledge-base/cctlds/uk)) | The TLD: [.uk](/tld-knowledge-base/cctlds/uk) transfers by push instead of request and approval. The registrar: whether it can push through OpusDNS. |
