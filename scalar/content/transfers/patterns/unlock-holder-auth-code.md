@@ -13,11 +13,11 @@ The registry gives the auth code only to the domain's holder. The transfer needs
 
 With a connected account, OpusDNS takes some of these steps for you. Which ones depends on your registrar. Its page shows them: see [Your registrar](/transfers/overview#your-registrar).
 
-## TLDs
+## TLD
 
 [.be](/tld-knowledge-base/cctlds/be).
 
-Each TLD's page in the TLD Knowledge Base has its transfer rules, such as its transfer lock and how long a transfer takes.
+The TLD's page in the TLD Knowledge Base has its transfer rules, such as its transfer lock and how long a transfer takes.
 
 ## Registries
 

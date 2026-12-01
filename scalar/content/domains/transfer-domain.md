@@ -37,9 +37,8 @@ This code proves you have the right to transfer the domain.
 
 - Most registrars provide this through their control panel or support team.
 - Some auth codes expire, such as `.se` codes after 14 days.
-- Some TLDs use alternative transfer mechanisms — see
-  [.uk operations](/products/tld-operations/uk) for `.uk` releases
-  and [.eu operations](/products/tld-operations/eu) / [.be operations](/products/tld-operations/be) for auth code requests.
+- Until 11 May 2027, a `.uk` domain is pushed to OpusDNS's tag instead: see
+  [.uk operations](/products/tld-operations/uk).
 - If your organization holds the domain through a connected registrar account,
   OpusDNS gets the auth code there at most registrars, and you can leave it
   out: see
@@ -112,7 +111,7 @@ curl "$OPUSDNS_API_BASE/v1/domains/transfer" \
 | Field | Required | Description |
 | --- | --- | --- |
 | `name` | Yes | The fully qualified domain name to transfer (e.g., `example.com`). |
-| `auth_code` | Conditional | The authorization code from the current registrar. Not needed where the TLD has no auth code, such as `.uk` (see [Transfer patterns](/transfers/overview#transfer-patterns)), or where OpusDNS gets it at your [connected registrar account](/products/connected-registrars/transfer-to-opusdns). |
+| `auth_code` | Conditional | The authorization code from the current registrar. Not needed where the TLD has no auth code, such as `.uk` until 11 May 2027 (see [Transfer patterns](/transfers/overview#transfer-patterns)), or where OpusDNS gets it at your [connected registrar account](/products/connected-registrars/transfer-to-opusdns). |
 | `contacts` | Conditional | Contact IDs keyed by role. Required for most TLDs (a `registrant` is the minimum). Optional for TLDs where every supported contact role has a minimum of `0` (e.g. `.ca`, `.ch`). |
 | `renewal_mode` | Yes | `"renew"` for automatic renewal or `"expire"` to let the domain expire. |
 | `period` | No | Additional registration period added on transfer completion. If omitted, the registry default policy applies. |
@@ -150,7 +149,7 @@ curl "$OPUSDNS_API_BASE/v1/domains/example.com" \
 | Phase | Duration | What happens |
 | --- | --- | --- |
 | Initiated | Immediate | OpusDNS sends the transfer request to the registry. |
-| Pending | 1–5 days | The losing registrar can approve or reject. If no action, auto-approval kicks in (for most gTLDs). |
+| Pending | Up to 5 days at gTLDs | The losing registrar can approve or reject. Without an answer, a gTLD registry completes the transfer after five days ([ICANN Transfer Policy, I.A.6.2](https://www.icann.org/resources/pages/transfer-policy-2024-02-21-en#I.A.6.2)). ccTLDs set their own rules: see the TLD's page in the [TLD Knowledge Base](/tld-knowledge-base). |
 | Completed | After approval | The domain moves to OpusDNS. Status changes to `ok`. |
 | Failed | Varies | Auth code invalid, domain locked, or losing registrar rejected. |
 
@@ -230,8 +229,8 @@ A few things to know:
   transfer has completed; only then is it removed and its subscription ended.
 - **Rejecting** denies the request and the domain stays in your account
   unchanged.
-- **If you do nothing**, most gTLD registries auto-approve the transfer after
-  the pending period (typically 5 days).
+- **If you do nothing**, a gTLD registry completes the transfer after five
+  calendar days. A ccTLD registry follows its own rules.
 - The domain must currently have a **pending outbound transfer**; otherwise the
   request fails with `400`.
 - Explicit resolution is only available for TLDs whose registry allows the
@@ -254,8 +253,7 @@ A few things to know:
 
 Not all TLDs follow the standard auth-code-based transfer process:
 
-- **.uk domains** require a registrar tag change (release). See [.uk operations](/products/tld-operations/uk).
-- **.eu / .be domains** have specific auth code request endpoints. See [.eu operations](/products/tld-operations/eu) and [.be operations](/products/tld-operations/be).
+- **.uk domains** require a registrar tag change (release) until 11 May 2027. See [.uk operations](/products/tld-operations/uk).
 
 ## Next steps
 

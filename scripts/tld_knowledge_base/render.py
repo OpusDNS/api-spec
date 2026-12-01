@@ -320,8 +320,8 @@ def _transfer_policy(config: dict[str, Any], tld: str) -> list[str]:
 
     lock_value = f.yes_no(lock_supported)
     if lock_supported:
-        post_reg = f.humanize_duration(lock_duration.get("post_registration"))
-        post_xfer = f.humanize_duration(lock_duration.get("post_transfer"))
+        post_reg = f.humanize_duration(lock_duration.get("post_registration"), zero="")
+        post_xfer = f.humanize_duration(lock_duration.get("post_transfer"), zero="")
         if post_reg or post_xfer:
             parts = []
             if post_reg:
@@ -339,7 +339,7 @@ def _transfer_policy(config: dict[str, Any], tld: str) -> list[str]:
 
     rows: list[tuple[str, str]] = [
         ("Transfer Lock Enabled", lock_value),
-        ("Transfer Duration", f.humanize_duration(transfer.get("transfer_time"))),
+        ("Transfer Duration", f.humanize_duration(transfer.get("transfer_time"), zero="At once")),
         ("Transfer Extends Domain", extends_value),
         # Whether a transfer needs an auth code and who approves it: the transfer pattern says both.
         ("Transfer to OpusDNS", _transfer_page(tld)),

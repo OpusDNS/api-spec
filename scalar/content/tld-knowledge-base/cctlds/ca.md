@@ -82,7 +82,7 @@
 | Property | Value |
 | --- | --- |
 | Transfer Lock Enabled | ✅ Yes (60 days after registration; 60 days after transfer) |
-| Transfer Duration | 0 days |
+| Transfer Duration | At once |
 | Transfer Extends Domain | ✅ Yes (+1 year) |
 | Transfer to OpusDNS | [Unlock and auth code](/transfers/patterns/unlock-auth-code) |
 

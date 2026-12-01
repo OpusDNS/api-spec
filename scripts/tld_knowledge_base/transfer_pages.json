@@ -369,7 +369,7 @@
   },
   "co.za": {
     "title": "No auth code, with approval",
-    "path": "/transfers/patterns/no-auth-code"
+    "path": "/transfers/patterns/no-auth-code-approval"
   },
   "coach": {
     "title": "Unlock, auth code and approval",
@@ -752,8 +752,8 @@
     "path": "/transfers/patterns/unlock-auth-code-approval"
   },
   "fr": {
-    "title": "Unlock, auth code and approval",
-    "path": "/transfers/patterns/unlock-auth-code-approval"
+    "title": "Unlock, auth code and a waiting period",
+    "path": "/transfers/patterns/unlock-auth-code-waiting-period"
   },
   "frl": {
     "title": "Unlock, auth code and approval",
@@ -1313,7 +1313,7 @@
   },
   "net.za": {
     "title": "No auth code, with approval",
-    "path": "/transfers/patterns/no-auth-code"
+    "path": "/transfers/patterns/no-auth-code-approval"
   },
   "network": {
     "title": "Unlock, auth code and approval",
@@ -1381,7 +1381,7 @@
   },
   "org.za": {
     "title": "No auth code, with approval",
-    "path": "/transfers/patterns/no-auth-code"
+    "path": "/transfers/patterns/no-auth-code-approval"
   },
   "organic": {
     "title": "Unlock, auth code and approval",
@@ -1452,8 +1452,8 @@
     "path": "/transfers/patterns/unlock-auth-code-approval"
   },
   "pm": {
-    "title": "Unlock, auth code and approval",
-    "path": "/transfers/patterns/unlock-auth-code-approval"
+    "title": "Unlock, auth code and a waiting period",
+    "path": "/transfers/patterns/unlock-auth-code-waiting-period"
   },
   "poker": {
     "title": "Unlock, auth code and approval",
@@ -1516,8 +1516,8 @@
     "path": "/transfers/patterns/unlock-auth-code-approval"
   },
   "re": {
-    "title": "Unlock, auth code and approval",
-    "path": "/transfers/patterns/unlock-auth-code-approval"
+    "title": "Unlock, auth code and a waiting period",
+    "path": "/transfers/patterns/unlock-auth-code-waiting-period"
   },
   "recipes": {
     "title": "Unlock, auth code and approval",
@@ -1804,8 +1804,8 @@
     "path": "/transfers/patterns/unlock-auth-code-approval"
   },
   "tf": {
-    "title": "Unlock, auth code and approval",
-    "path": "/transfers/patterns/unlock-auth-code-approval"
+    "title": "Unlock, auth code and a waiting period",
+    "path": "/transfers/patterns/unlock-auth-code-waiting-period"
   },
   "theater": {
     "title": "Unlock, auth code and approval",
@@ -1993,7 +1993,7 @@
   },
   "web.za": {
     "title": "No auth code, with approval",
-    "path": "/transfers/patterns/no-auth-code"
+    "path": "/transfers/patterns/no-auth-code-approval"
   },
   "website": {
     "title": "Unlock, auth code and approval",
@@ -2004,8 +2004,8 @@
     "path": "/transfers/patterns/unlock-auth-code-approval"
   },
   "wf": {
-    "title": "Unlock, auth code and approval",
-    "path": "/transfers/patterns/unlock-auth-code-approval"
+    "title": "Unlock, auth code and a waiting period",
+    "path": "/transfers/patterns/unlock-auth-code-waiting-period"
   },
   "wien": {
     "title": "Unlock, auth code and approval",
@@ -2072,8 +2072,8 @@
     "path": "/transfers/patterns/unlock-auth-code-approval"
   },
   "yt": {
-    "title": "Unlock, auth code and approval",
-    "path": "/transfers/patterns/unlock-auth-code-approval"
+    "title": "Unlock, auth code and a waiting period",
+    "path": "/transfers/patterns/unlock-auth-code-waiting-period"
   },
   "za.com": {
     "title": "Unlock, auth code and approval",

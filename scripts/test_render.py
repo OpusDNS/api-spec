@@ -36,3 +36,15 @@ def test_the_transfer_policy_links_the_tlds_transfer_page(monkeypatch) -> None:
     assert "Transfer via AuthInfo" not in page and "Confirmation Required" not in page
     monkeypatch.setattr(render, "_transfer_pages", lambda: {})
     assert "Transfer to OpusDNS" not in render.render(_spec({"min": 1, "max": 63}))
+
+
+def test_zero_durations_read_as_none_and_at_once() -> None:
+    spec = _spec({"min": 1, "max": 63})
+    spec["tld_configuration"]["transfer_policies"] = {
+        "transfer_lock_policy": {"supported_by_registry": True},
+        "transfer_lock_duration": {"post_registration": "0D", "post_transfer": "60D"},
+        "transfer_time": "0D",
+    }
+    page = render.render(spec)
+    assert "| Transfer Lock Enabled | ✅ Yes (60 days after transfer) |" in page
+    assert "| Transfer Duration | At once |" in page

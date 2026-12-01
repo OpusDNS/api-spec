@@ -81,8 +81,8 @@
 
 | Property | Value |
 | --- | --- |
-| Transfer Lock Enabled | ✅ Yes (0 days after registration; 0 days after transfer) |
-| Transfer Duration | 0 days |
+| Transfer Lock Enabled | ✅ Yes |
+| Transfer Duration | At once |
 | Transfer Extends Domain | ❌ No |
 | Transfer to OpusDNS | [Push to a tag](/transfers/patterns/push) |
 

@@ -4077,16 +4077,22 @@
                 "filepath": "content/transfers/patterns/auth-code.md",
                 "showInSidebar": true
               },
+              "/unlock-auth-code-waiting-period": {
+                "type": "page",
+                "title": "Unlock, auth code and a waiting period",
+                "filepath": "content/transfers/patterns/unlock-auth-code-waiting-period.md",
+                "showInSidebar": true
+              },
               "/unlock-auth-code": {
                 "type": "page",
                 "title": "Unlock and auth code",
                 "filepath": "content/transfers/patterns/unlock-auth-code.md",
                 "showInSidebar": true
               },
-              "/no-auth-code": {
+              "/no-auth-code-approval": {
                 "type": "page",
                 "title": "No auth code, with approval",
-                "filepath": "content/transfers/patterns/no-auth-code.md",
+                "filepath": "content/transfers/patterns/no-auth-code-approval.md",
                 "showInSidebar": true
               },
               "/holder-auth-code": {

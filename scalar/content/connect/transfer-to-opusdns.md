@@ -101,7 +101,7 @@ At [.co.za](/tld-knowledge-base/cctlds/co.za), [.net.za](/tld-knowledge-base/cct
 [.org.za](/tld-knowledge-base/cctlds/org.za) and [.web.za](/tld-knowledge-base/cctlds/web.za), the
 registry also emails the domain's holder. If the holder approves, the transfer
 completes at once. If only the registrar approves, it completes after five
-days. Without an approval, the registry rejects it.
+days. Without an approval, the registry rejects it after five days.
 
 ### .uk domains
 

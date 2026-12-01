@@ -30,10 +30,11 @@ The [TLD Knowledge Base](/tld-knowledge-base) describes each TLD's rules, and ea
 
 TLDs with the same steps share a transfer pattern:
 
-- [Unlock, auth code and approval](/transfers/patterns/unlock-auth-code-approval): 493 TLDs
+- [Unlock, auth code and approval](/transfers/patterns/unlock-auth-code-approval): 487 TLDs
 - [Auth code only](/transfers/patterns/auth-code): 14 TLDs
+- [Unlock, auth code and a waiting period](/transfers/patterns/unlock-auth-code-waiting-period): 6 TLDs
 - [Unlock and auth code](/transfers/patterns/unlock-auth-code): 4 TLDs
-- [No auth code, with approval](/transfers/patterns/no-auth-code): 4 TLDs
+- [No auth code, with approval](/transfers/patterns/no-auth-code-approval): 4 TLDs
 - [Auth code sent to the holder](/transfers/patterns/holder-auth-code): 2 TLDs
 - [Unlock and auth code sent to the holder](/transfers/patterns/unlock-holder-auth-code): 1 TLD
 - [Auth code and approval](/transfers/patterns/auth-code-approval): 1 TLD

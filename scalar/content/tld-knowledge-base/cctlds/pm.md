@@ -84,7 +84,7 @@
 | Transfer Lock Enabled | ✅ Yes (60 days after registration; 60 days after transfer) |
 | Transfer Duration | 8 days |
 | Transfer Extends Domain | ✅ Yes (+1 year) |
-| Transfer to OpusDNS | [Unlock, auth code and approval](/transfers/patterns/unlock-auth-code-approval) |
+| Transfer to OpusDNS | [Unlock, auth code and a waiting period](/transfers/patterns/unlock-auth-code-waiting-period) |
 
 ## WHOIS & RDAP
 

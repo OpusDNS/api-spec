@@ -17,11 +17,11 @@ Your current registrar pushes the domain to OpusDNS's registrar tag. There is no
 
 With a connected account, OpusDNS takes some of these steps for you. Which ones depends on your registrar. Its page shows them: see [Your registrar](/transfers/overview#your-registrar).
 
-## TLDs
+## TLD
 
 [.uk](/tld-knowledge-base/cctlds/uk).
 
-Each TLD's page in the TLD Knowledge Base has its transfer rules, such as its transfer lock and how long a transfer takes.
+The TLD's page in the TLD Knowledge Base has its transfer rules, such as its transfer lock and how long a transfer takes.
 
 ## Registries
 

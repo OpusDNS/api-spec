@@ -82,7 +82,7 @@
 | Property | Value |
 | --- | --- |
 | Transfer Lock Enabled | ❌ No |
-| Transfer Duration | 0 days |
+| Transfer Duration | At once |
 | Transfer Extends Domain | ❌ No |
 | Transfer to OpusDNS | [Auth code only](/transfers/patterns/auth-code) |
 

@@ -83,7 +83,7 @@
 | Transfer Lock Enabled | ❌ No |
 | Transfer Duration | 5 days |
 | Transfer Extends Domain | ❌ No |
-| Transfer to OpusDNS | [No auth code, with approval](/transfers/patterns/no-auth-code) |
+| Transfer to OpusDNS | [No auth code, with approval](/transfers/patterns/no-auth-code-approval) |
 
 ## Dispute Resolution
 
@@ -129,7 +129,7 @@ Renew up to a new expiry date **at most 5 years away**; a longer period is refus
 ## Transfers
 
 - A transfer needs **no auth code**, and it is refused during the **first 7 days** after registration.
-- The transfer stays pending until the transfer period ends. The sponsoring registrar approves or rejects it, and the registrant can vote by email. **A transfer that nobody approves is cancelled**, and the domain stays where it is.
+- The registry asks the registrant by email and the sponsoring registrar to approve the transfer. If the registrant approves, it completes at once. If only the registrar approves, it completes after the 5-day pending period. **A transfer that neither approves is rejected** after those 5 days, and the domain stays where it is.
 - The expiry date does not change.
 - A transfer takes no contacts, and any supplied are refused. The domain arrives with **copies of its current contacts**, which can be replaced afterwards through a domain update. A change of registrant is then subject to the 5 days described above.
 - The name servers are kept unless the request names new ones. They are checked as described above once the transfer completes.
