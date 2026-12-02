@@ -82,10 +82,9 @@
 | Property | Value |
 | --- | --- |
 | Transfer Lock Enabled | ❌ No |
-| Transfer Duration | 0 days |
+| Transfer Duration | At once |
 | Transfer Extends Domain | ❌ No |
-| Transfer via AuthInfo | ❌ No |
-| Confirmation Required | ✅ Yes (Both parties) |
+| Transfer to OpusDNS | [Auth code only](/transfers/patterns/auth-code) |
 
 ## WHOIS & RDAP
 

@@ -36,9 +36,10 @@ curl "$OPUSDNS_API_BASE/v1/domains/tld-specific/eu/example.eu/auth_code/request"
 
 ## Transfer behavior
 
-`.eu` transfers follow the standard EPP transfer process once you have the auth
-code. The losing registrar has 5 days to approve or reject the transfer. If no
-action is taken, the transfer is auto-approved.
+A `.eu` transfer needs the auth code and no approval. With a valid code, neither
+the current registrar nor EURid can stop it
+([EURid](https://help.eurid.eu/hc/en-gb/articles/25997185437597-Who-handles-the-transfer-of-a-domain-name)).
+See [Auth code only](/transfers/patterns/auth-code).
 
 ## Related API Reference
 

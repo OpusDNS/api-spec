@@ -4,6 +4,19 @@ Track notable updates to the OpusDNS API and developer documentation here.
 
 ## 2026
 
+### 26 November 2026
+
+- Added **[Connected registrars](/products/connected-registrars/connect)** to
+  the guides: how to connect an account at another registrar and follow its
+  sync, and how to
+  [transfer a connected domain to OpusDNS](/products/connected-registrars/transfer-to-opusdns)
+  with [`POST /v1/domains/transfer`](/api-reference#tag/domain/POST/v1/domains/transfer)
+  without its auth code. [What OpusDNS can do per registrar](/products/connected-registrars/registrars)
+  lists what OpusDNS can change on a domain you still hold there.
+- Added the **[Transfers](/transfers/overview)** tab: how a transfer to OpusDNS
+  works, one page per transfer pattern, and one page per registrar with the
+  steps OpusDNS takes for you and the steps you take.
+
 ### 23 November 2026
 
 - Removed **the `/v1/domain-forwards/metrics` routes**: `/metrics`,
