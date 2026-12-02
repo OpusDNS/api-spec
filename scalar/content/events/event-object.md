@@ -164,6 +164,38 @@ expiration date under `event_data.details`.
 | `detail_type` | `string`   | Always `domain_renewal` for renewal details.            |
 | `expires_on`  | `datetime` | The new registration expiration date after the renewal. |
 
+### Modification details
+
+When a change to a [connected domain](/products/connected-registrars/update)
+was answered with `202`, its outcome is a `MODIFICATION` event. `details`
+holds the `request_id` from the `202` and the change.
+
+```json
+{
+  "event_data": {
+    "version": "1.0",
+    "message": "Domain updated successfully",
+    "details": {
+      "detail_type": "domain_modification",
+      "request_id": "job_01h45ytscbebyvny4gc8cr8ma2",
+      "part": {
+        "fields": ["transfer_lock"],
+        "status": "verified",
+        "before": true,
+        "after": false,
+        "message": null
+      }
+    }
+  }
+}
+```
+
+| Details field | Type     | Description                                                          |
+|---------------|----------|----------------------------------------------------------------------|
+| `detail_type` | `string` | Always `domain_modification` for modification details.               |
+| `request_id`  | `string` | The `request_id` of the `202` answer.                                |
+| `part`        | `object` | The change: `fields`, `status` (`verified` or `unconfirmed`), `before`, `after` and `message`. See [The outcome event](/products/connected-registrars/update#the-outcome-event). |
+
 ### Verification details
 
 Domain verification events (`object_type` `DOMAIN`, `type` `VERIFICATION`) follow a [verification case](/products/contacts/verification-cases): one event when the case opens or changes (`NOTIFICATION`), and one when it ends (`SUCCESS`, `FAILURE`, `CANCELED`) or its deadline passes (`OVERDUE`).

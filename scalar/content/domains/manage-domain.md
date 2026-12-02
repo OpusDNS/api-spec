@@ -140,7 +140,8 @@ API. To find affected domains, filter with the `read_only` query parameter on
 
 A domain held at another registrar normally has `read_only: false`. OpusDNS
 accepts only the changes it can pass on to that registrar: see
-[What OpusDNS can do per registrar](/products/connected-registrars/registrars).
+[What OpusDNS can do per registrar](/products/connected-registrars/registrars)
+and [Update a connected domain](/products/connected-registrars/update).
 Other operations, such as a delete, answer `403` with `ERROR_DOMAIN_READ_ONLY`.
 
 ## Rotate auth code
