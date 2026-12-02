@@ -164,6 +164,14 @@ expiration date under `event_data.details`.
 | `detail_type` | `string`   | Always `domain_renewal` for renewal details.            |
 | `expires_on`  | `datetime` | The new registration expiration date after the renewal. |
 
+### Modification details
+
+When a change to a domain held at another registrar completes after the
+request was answered with `202`, the `MODIFICATION` event carries
+`detail_type` `domain_modification` with the request's `request_id` and the
+outcome of the change. See
+[Changes completed in the background](/products/domains/external-registrar#changes-completed-in-the-background).
+
 ### Verification details
 
 Domain verification events (`object_type` `DOMAIN`, `type` `VERIFICATION`) follow a [verification case](/products/contacts/verification-cases): one event when the case opens or changes (`NOTIFICATION`), and one when it ends (`SUCCESS`, `FAILURE`, `CANCELED`) or its deadline passes (`OVERDUE`).

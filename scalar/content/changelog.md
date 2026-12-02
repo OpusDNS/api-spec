@@ -17,6 +17,19 @@ Track notable updates to the OpusDNS API and developer documentation here.
   token, keeps its answer. See
   [IP restrictions](/account/organizations/ip-restrictions).
 
+- Added **changes to domains held at another registrar**.
+  [`PATCH /v1/domains/{domain_reference}`](/api-reference#tag/domain/PATCH/v1/domains/{domain_reference})
+  on a domain with the `EXTERNAL` status tag sets or removes its transfer lock
+  (`clientTransferProhibited` in `status_changes`) or replaces its
+  nameservers, one of the two per request, at the registrar that holds it.
+  Other fields are refused with `422`
+  (`ERROR_DOMAIN_UPDATE_NOT_SUPPORTED_BY_REGISTRAR`). If the registrar
+  finishes the change later, the response is `202`, the domain carries the
+  `UPDATE_PENDING` status tag, and the outcome is reported as a `MODIFICATION`
+  domain event. See
+  [Domains at another registrar](/products/domains/external-registrar), which
+  lists the changes each registrar supports.
+
 ### 23 November 2026
 
 - Removed **the `/v1/domain-forwards/metrics` routes**: `/metrics`,

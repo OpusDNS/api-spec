@@ -295,6 +295,13 @@
                     "filepath": "content/domains/manage-domain.md",
                     "showInSidebar": true
                   },
+                  "/external-registrar": {
+                    "type": "page",
+                    "title": "Domains at another registrar",
+                    "icon": "phosphor/regular/plugs",
+                    "filepath": "content/domains/external-registrar-domains.md",
+                    "showInSidebar": true
+                  },
                   "/renew": {
                     "type": "page",
                     "title": "Renew a domain",
