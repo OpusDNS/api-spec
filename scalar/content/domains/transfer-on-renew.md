@@ -293,6 +293,11 @@ with a failure event at the step `requesting the transfer`.
 - The TLD must accept inbound transfers at OpusDNS, and the period must be one
   of its transfer periods. Domains of TLDs that OpusDNS does not offer to your
   organization cannot be transferred this way.
+- Domains at eNom or NICManager cannot be transferred on renew: neither registrar
+  hands out the auth code, so the attempt fails at the step `fetching the auth code`.
+  The same applies to `.be`, `.gr` and `.ro` domains at any registrar, where only
+  the domain holder receives the code from the registry. Transfer these domains
+  with an auth code you obtain yourself; see [Transfer a domain](/products/domains/transfer).
 - Contacts are matched or created automatically; you cannot choose them. To
   use other contacts, change them on the OpusDNS domain once the transfer has
   completed.
