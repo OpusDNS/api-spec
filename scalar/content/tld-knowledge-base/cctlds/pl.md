@@ -85,7 +85,7 @@
 | Transfer Duration | 5 days |
 | Transfer Extends Domain | ❌ No |
 | Transfer via AuthInfo | ❌ No |
-| Confirmation Required | ❌ No |
+| Confirmation Required | ✅ Yes (Registrant) |
 
 ## WHOIS & RDAP
 
