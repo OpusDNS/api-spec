@@ -142,10 +142,11 @@ MATRIX_COLUMNS = [
 ]
 MATRIX_ACTIONS = set().union(*(actions for _, actions in MATRIX_COLUMNS))
 
-# The groups of the capabilities response, in its order, without its transfer group. A registrar's
+# The groups of the capabilities response, in its order, without its transfer group and without
+# WHOIS privacy, which OpusDNS doesn't offer for connected domains for now. A registrar's
 # section on the managing page shows a group only where an action of it differs between registrars:
 # the page's list of what is the same at every registrar says the rest.
-MANAGE_GROUPS = {"status": "Transfer lock", "dns": "Nameservers", "contacts": "Contacts", "privacy": "WHOIS privacy"}
+MANAGE_GROUPS = {"status": "Transfer lock", "dns": "Nameservers", "contacts": "Contacts"}
 
 MANAGE_ACTIONS = [
     ("status", "read_transfer_lock", "See the transfer lock"),
@@ -156,8 +157,6 @@ MANAGE_ACTIONS = [
     ("contacts", "update_registrant", "Change the registrant"),
     ("contacts", "update_contacts", "Change the other contacts"),
     ("contacts", "delete_contacts", "Remove a contact role"),
-    ("privacy", "read_privacy", "See WHOIS privacy"),
-    ("privacy", "update_privacy", "Turn WHOIS privacy on or off"),
 ]
 
 # Every sentence of the export, with the registrar as {r} and the TLD as
@@ -197,11 +196,6 @@ SENTENCES = {
         "OpusDNS can't remove a contact from a connected domain. Remove it at {r}.", ""),
     "{tld} requires every contact it has.": ("The TLD requires every contact it has.", "every contact is required"),
     "{tld} has only the registrant, and it is required.": ("The TLD has only the registrant, and it is required.", "only the registrant, which is required"),
-    "OpusDNS has no access to WHOIS privacy at {r} yet. Check it at {r}.": (
-        "OpusDNS has no access to WHOIS privacy at {r}. Check it at {r}.", ""),
-    "OpusDNS has no access to WHOIS privacy at {r} yet. Change it at {r}.": (
-        "OpusDNS has no access to WHOIS privacy at {r}. Change it at {r}.", ""),
-    "{tld} has no privacy service.": ("The TLD has no WHOIS privacy service.", "no WHOIS privacy service"),
 }
 
 # Step and flow sentences the export may hold. The registrar pages show none of them, only

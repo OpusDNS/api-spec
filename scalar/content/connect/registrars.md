@@ -12,8 +12,6 @@ You request a change with [`PATCH /v1/domains/{domain_reference}`](/api-referenc
 - ↗️ Change the registrant
 - ↗️ Change the other contacts
 - ↗️ Remove a contact role
-- ↗️ See WHOIS privacy
-- ↗️ Turn WHOIS privacy on or off
 
 ## Depends on the registrar
 

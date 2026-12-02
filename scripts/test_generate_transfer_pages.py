@@ -794,9 +794,9 @@ def test_a_swimlane_escapes_its_text():
     assert "<title id=\"t\">A &amp; B: a transfer to OpusDNS</title>" in svg_text
 
 
-def test_whois_privacy_stays_in_the_list_of_what_is_the_same_everywhere():
+def test_the_managing_page_leaves_out_whois_privacy():
     text = managing([row("com", usual_steps("com")), row("net", usual_steps("net"))])
-    assert "- ↗️ See WHOIS privacy" in section(text, "## At every registrar", "## OpenSRS")
+    assert "WHOIS privacy" not in text
 
 
 def test_a_cell_that_cant_say_why_gets_its_sentence_under_the_table():
