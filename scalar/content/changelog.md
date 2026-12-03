@@ -64,6 +64,18 @@ Track notable updates to the OpusDNS API and developer documentation here.
   [Registrant eligibility](/tld-knowledge-base/cctlds/eu#registrant-eligibility)
   on the `.eu` TLD Knowledge Base page.
 
+- Changed **[`.ro`](/tld-knowledge-base/cctlds/ro) domains to keep no auth
+  code**. Registrations and transfers no longer store an `auth_code`, so it
+  is `null` on the domain, and one supplied on
+  [`POST /v1/domains`](/api-reference#tag/domain/POST/v1/domains) is ignored.
+  The domain holder requests the transfer key in the registry's domain portal.
+
+- Changed **[`.ro`](/tld-knowledge-base/cctlds/ro) transfers to take no
+  contacts**. A registrant is no longer required on
+  [`POST /v1/domains/transfer`](/api-reference#tag/domain/POST/v1/domains/transfer),
+  and a contact supplied in any role is refused with `422`. The domain keeps
+  its current holder.
+
 ### 23 November 2026
 
 - Removed **the `/v1/domain-forwards/metrics` routes**: `/metrics`,
