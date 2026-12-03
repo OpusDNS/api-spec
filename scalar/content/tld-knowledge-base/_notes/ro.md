@@ -2,18 +2,11 @@
 
 A `.ro` domain has no auth code in OpusDNS. Its `auth_code` is always `null`: after a registration and after a transfer.
 
-The transfer key of a `.ro` domain is issued to the domain holder, never to the registrar. The holder logs in to the registry's domain portal with the domain name and the domain password, and requests the key there. The key is sent to the holder by email. A holder who does not know the domain password resets it in the portal.
+The transfer key of a `.ro` domain is issued to the domain holder, never to the registrar. The holder logs in to the registry's domain portal with the domain name and the domain password, and requests the key there. The key is sent to the holder by email. OpusDNS registers the domain with a random domain password that it does not keep, so the holder sets their own through the password reset in the portal.
 
+- An `auth_code` supplied on [`POST /v1/domains`](/api-reference#tag/domain/POST/v1/domains) is ignored.
 - [`POST /v1/domains/{domain_reference}/auth-code`](/api-reference#tag/domain/POST/v1/domains/{domain_reference}/auth-code) is refused with `422` and the code `ERROR_DOMAIN_AUTH_CODE_NOT_SUPPORTED`.
 - An `auth_code` supplied on [`PATCH /v1/domains/{domain_reference}`](/api-reference#tag/domain/PATCH/v1/domains/{domain_reference}) is refused with `422` and the code `ERROR_REGISTRY_POLICY`.
-
-## Domain password
-
-Every `.ro` registration sets the domain password used in the registry's domain portal. To choose it, supply it in `auth_code` on [`POST /v1/domains`](/api-reference#tag/domain/POST/v1/domains). The value is sent to the registry and is neither stored nor returned by OpusDNS. Without it, the domain is registered with a random password that is not kept, and the holder sets a new one through the password reset in the portal.
-
-A domain password has **6 to 40 characters** and no spaces, with at least one uppercase letter, one lowercase letter and one of `.,:;[]{}_+=@#$^*?!|~-`. A registration with a password that does not meet these rules is refused.
-
-The domain password cannot be changed through OpusDNS after the registration.
 
 ## Transfers
 
