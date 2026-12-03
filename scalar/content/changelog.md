@@ -30,6 +30,11 @@ Track notable updates to the OpusDNS API and developer documentation here.
   [Domains at another registrar](/products/domains/external-registrar), which
   lists the changes each registrar supports.
 
+- Changed **[`.it`](/tld-knowledge-base/cctlds/it) contacts**.
+  `.it` domains now have a registrant only: `admin`, `tech` and `billing` contacts sent on a create, an update or an inbound transfer are ignored rather than refused, and [`GET /v1/tlds/it`](/api-reference#tag/tld/GET/v1/tlds/{tld}) lists the registrant as the only supported role.
+  Domains registered before keep their admin and tech contacts.
+  The registrant is registered under a single name, the organization for a legal entity and the full name for a natural person, and without a fax number.
+
 ### 23 November 2026
 
 - Removed **the `/v1/domain-forwards/metrics` routes**: `/metrics`,
