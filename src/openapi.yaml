@@ -19697,6 +19697,7 @@ components:
       - ERROR_INVALID_TOKEN
       - ERROR_INVALID_USER_CREDENTIALS
       - ERROR_INVALID_VERIFICATION_TOKEN
+      - ERROR_IP_NOT_ALLOWED
       - ERROR_JOB_NOT_FOUND
       - ERROR_JOB_SERVICE_UNAVAILABLE
       - ERROR_JOB_STATUS_CONFLICT
@@ -25784,6 +25785,7 @@ components:
       - invalid-organization-credentials
       - invalid-token-authentication
       - invalid-user-credentials
+      - ip-not-allowed
       - job-not-found
       - job-service-unavailable
       - job-status-conflict
@@ -31448,7 +31450,7 @@ info:
     \n\n"
   summary: OpusDNS - your gateway to a seamless domain management experience.
   title: OpusDNS API
-  version: 2026-12-01-172057
+  version: 2026-12-03-140515
   x-logo:
     altText: OpusDNS API Reference
     url: https://d24lr4zqs1tgqh.cloudfront.net/c9505a20-5ae1-406c-b060-d392569caebf.jpg
@@ -33508,12 +33510,22 @@ paths:
         '401':
           content:
             application/problem+json:
-              example:
-                code: ERROR_AUTHENTICATION
-                detail: Additional error context.
-                status: 401
-                title: Authentication Error
-                type: authentication
+              examples:
+                Authentication Error:
+                  value:
+                    code: ERROR_AUTHENTICATION
+                    detail: Additional error context.
+                    status: 401
+                    title: Authentication Error
+                    type: authentication
+                IP Not Allowed:
+                  value:
+                    code: ERROR_IP_NOT_ALLOWED
+                    detail: IP not whitelisted for this organization
+                    request_ip: 198.51.100.7
+                    status: 401
+                    title: IP Not Allowed
+                    type: ip-not-allowed
               schema:
                 $ref: '#/components/schemas/Problem'
           description: Unauthorized
@@ -33637,12 +33649,22 @@ paths:
         '401':
           content:
             application/problem+json:
-              example:
-                code: ERROR_AUTHENTICATION
-                detail: Additional error context.
-                status: 401
-                title: Authentication Error
-                type: authentication
+              examples:
+                Authentication Error:
+                  value:
+                    code: ERROR_AUTHENTICATION
+                    detail: Additional error context.
+                    status: 401
+                    title: Authentication Error
+                    type: authentication
+                IP Not Allowed:
+                  value:
+                    code: ERROR_IP_NOT_ALLOWED
+                    detail: IP not whitelisted for this organization
+                    request_ip: 198.51.100.7
+                    status: 401
+                    title: IP Not Allowed
+                    type: ip-not-allowed
               schema:
                 $ref: '#/components/schemas/Problem'
           description: Unauthorized
