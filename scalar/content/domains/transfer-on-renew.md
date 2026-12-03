@@ -313,7 +313,7 @@ with a failure event at the step `requesting the transfer`.
 
 - [Renew a domain](/products/domains/renew)
 - [Transfer a domain](/products/domains/transfer)
-- [Domains held at another registrar](/products/domains/manage#domains-held-at-another-registrar)
+- [Domains at another registrar](/products/domains/external-registrar)
 - [Status tags](/automation/tags/status-tags)
 - [Events overview](/automation/events/overview)
 
