@@ -17584,6 +17584,11 @@ export interface components {
         /** GeneralAvailabilityBase */
         GeneralAvailabilityBase: {
             /**
+             * Required Roles
+             * @description Contact roles a domain needs in general availability. When absent, the roles with a `min` above 0 in `contacts.supported_roles`; an empty list means no contact is required
+             */
+            required_roles?: components["schemas"]["DomainContactType"][] | null;
+            /**
              * Start Date
              * Format: date-time
              * @description Start date of general availability
@@ -18466,6 +18471,11 @@ export interface components {
              * @description End date of the phase
              */
             end_date?: Date | null;
+            /**
+             * Required Roles
+             * @description Contact roles a domain needs in this phase. When absent, the roles with a `min` above 0 in `contacts.supported_roles`; an empty list means no contact is required
+             */
+            required_roles?: components["schemas"]["DomainContactType"][] | null;
             /**
              * Smd Required
              * @description Whether an SMD file is required for participation

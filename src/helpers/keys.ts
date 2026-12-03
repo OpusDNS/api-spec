@@ -4587,9 +4587,11 @@ export const KEYS_FOOTER = [
   KEY_FOOTER_VAT_ID,
 ] as const satisfies (keyof Footer)[];
 
+export const KEY_GENERAL_AVAILABILITY_BASE_REQUIRED_ROLES = 'required_roles' satisfies keyof GeneralAvailabilityBase;
 export const KEY_GENERAL_AVAILABILITY_BASE_START_DATE = 'start_date' satisfies keyof GeneralAvailabilityBase;
 
 export const KEYS_GENERAL_AVAILABILITY_BASE = [
+  KEY_GENERAL_AVAILABILITY_BASE_REQUIRED_ROLES,
   KEY_GENERAL_AVAILABILITY_BASE_START_DATE,
 ] as const satisfies (keyof GeneralAvailabilityBase)[];
 
@@ -4993,6 +4995,7 @@ export const KEYS_JOB = [
 
 export const KEY_LAUNCH_PHASE_BASE_ALLOCATION = 'allocation' satisfies keyof LaunchPhaseBase;
 export const KEY_LAUNCH_PHASE_BASE_END_DATE = 'end_date' satisfies keyof LaunchPhaseBase;
+export const KEY_LAUNCH_PHASE_BASE_REQUIRED_ROLES = 'required_roles' satisfies keyof LaunchPhaseBase;
 export const KEY_LAUNCH_PHASE_BASE_SMD_REQUIRED = 'smd_required' satisfies keyof LaunchPhaseBase;
 export const KEY_LAUNCH_PHASE_BASE_START_DATE = 'start_date' satisfies keyof LaunchPhaseBase;
 export const KEY_LAUNCH_PHASE_BASE_SUBMIT_MODE = 'submit_mode' satisfies keyof LaunchPhaseBase;
@@ -5002,6 +5005,7 @@ export const KEY_LAUNCH_PHASE_BASE_TYPE = 'type' satisfies keyof LaunchPhaseBase
 export const KEYS_LAUNCH_PHASE_BASE = [
   KEY_LAUNCH_PHASE_BASE_ALLOCATION,
   KEY_LAUNCH_PHASE_BASE_END_DATE,
+  KEY_LAUNCH_PHASE_BASE_REQUIRED_ROLES,
   KEY_LAUNCH_PHASE_BASE_SMD_REQUIRED,
   KEY_LAUNCH_PHASE_BASE_START_DATE,
   KEY_LAUNCH_PHASE_BASE_SUBMIT_MODE,
