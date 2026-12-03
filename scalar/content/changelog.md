@@ -4,6 +4,19 @@ Track notable updates to the OpusDNS API and developer documentation here.
 
 ## 2026
 
+### 3 December 2026
+
+- Changed **the answer to a request refused by your IP restrictions**. It is
+  still `401`, now with the `code` `ERROR_IP_NOT_ALLOWED` and the `type`
+  `ip-not-allowed` in place of `ERROR_INVALID_TOKEN` and
+  `invalid-token-authentication`, so it can be told apart from a wrong or
+  expired API key or token. `request_ip` still names the refused address.
+  This holds for an API key, a token request
+  ([`POST /v1/auth/token`](/api-reference#tag/authentication/POST/v1/auth/token))
+  and an organization token. A wrong secret, or an expired or inactive key or
+  token, keeps its answer. See
+  [IP restrictions](/account/organizations/ip-restrictions).
+
 ### 23 November 2026
 
 - Removed **the `/v1/domain-forwards/metrics` routes**: `/metrics`,
