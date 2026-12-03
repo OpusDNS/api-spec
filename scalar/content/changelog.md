@@ -4,7 +4,7 @@ Track notable updates to the OpusDNS API and developer documentation here.
 
 ## 2026
 
-### 2 December 2026
+### 3 December 2026
 
 - Changed **the answer to a request refused by your IP restrictions**. It is
   still `401`, now with the `code` `ERROR_IP_NOT_ALLOWED` and the `type`
