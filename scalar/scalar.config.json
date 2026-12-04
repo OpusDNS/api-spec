@@ -309,6 +309,13 @@
                     "filepath": "content/domains/renew-domain.md",
                     "showInSidebar": true
                   },
+                  "/transfer-on-renew": {
+                    "type": "page",
+                    "title": "Transfer on renew",
+                    "icon": "line/arrow-right",
+                    "filepath": "content/domains/transfer-on-renew.md",
+                    "showInSidebar": true
+                  },
                   "/delete": {
                     "type": "page",
                     "title": "Delete a domain",
