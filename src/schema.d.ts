@@ -2503,7 +2503,7 @@ export interface paths {
         head?: never;
         /**
          * Change an order item
-         * @description Changes a `domain_pre_registration` item while it is `requested` (including `needs_action`): another launch `phase`, a new `registration` (replaced as a whole), the SMD file (`signed_mark`, `null` removes it) or the `expected_price`. Fields left out keep their value. The changed item is checked again as on creation, with the same errors, and gets a new `needs_action` and `hold_on`; a refused change leaves the item as it was. The item keeps the price it locked; another `phase` or `registration.period`, or an `expected_price`, is priced again, and a different price is refused with 409 `ERROR_ORDER_PRICE_CHANGED` carrying the new one, to confirm with `expected_price`.
+         * @description Changes a `domain_pre_registration` item while it is `requested` (including `needs_action`): another launch `phase`, fields of its `registration`, the SMD file (`signed_mark`, `null` removes it) or the `expected_price`. Fields left out keep their value. Inside `registration`, as on `PATCH /v1/domains/{domain_reference}`, a field left out or `null` keeps its value and a field sent replaces that field as a whole (every role of `contacts`, every name server; `[]` removes the name servers). The changed item is checked again as on creation, with the same errors, and gets a new `needs_action` and `hold_on`; a refused change leaves the item as it was. The item keeps the price it locked; another `phase` or `registration.period`, or an `expected_price`, is priced again, and a different price is refused with 409 `ERROR_ORDER_PRICE_CHANGED` carrying the new one, to confirm with `expected_price`.
          *
          *     Other item types and items past `requested` cannot be changed (409 `ERROR_ORDER_ITEM_NOT_EDITABLE`). 409 `ERROR_ORDER_ITEM_BUSY` means the item is being processed at that moment: retry after `Retry-After`.
          */
@@ -14914,8 +14914,8 @@ export interface components {
             expected_price?: components["schemas"]["StrictMoneyDecimal"] | null;
             /** @description Another launch phase to submit in */
             phase?: components["schemas"]["DomainPreRegistrationPhase"] | null;
-            /** @description Replaces the stored registration as a whole */
-            registration?: components["schemas"]["DomainPreRegistrationRegistration"] | null;
+            /** @description The registration fields to change; the others keep their value */
+            registration?: components["schemas"]["DomainPreRegistrationRegistrationUpdate"] | null;
             /**
              * Signed Mark
              * @description The SMD file from the Trademark Clearinghouse; `null` removes the stored one
@@ -14977,6 +14977,40 @@ export interface components {
             period: components["schemas"]["DomainPeriod"];
             /** @description The renewal mode of the domain */
             renewal_mode: components["schemas"]["RenewalMode"];
+        };
+        /**
+         * DomainPreRegistrationRegistrationUpdate
+         * @description Changes to the stored registration, as on `PATCH /v1/domains/{domain_reference}`: a field left out or `null`
+         *     keeps its value, and a field sent replaces it as a whole, so `contacts` carries every role to keep and
+         *     `nameservers` every name server.
+         */
+        DomainPreRegistrationRegistrationUpdate: {
+            /**
+             * Attributes
+             * @description Additional attributes of the domain, as on `POST /v1/domains`, replacing the stored ones. Carries the confirmations the TLD's `legal_requirements` ask for.
+             */
+            attributes?: {
+                [key: string]: string;
+            } | null;
+            /**
+             * Contacts
+             * @description The contacts of the domain, replacing the stored ones. Ignored for Priority Access (`limited_registration`), which takes the matching domain's contacts.
+             */
+            contacts?: components["schemas"]["DomainContactHandles"] | components["schemas"]["ContactIdList"] | null;
+            /**
+             * Create Zone
+             * @description Create a zone for the domain on OpusDNS nameserver infrastructure
+             */
+            create_zone?: boolean | null;
+            /**
+             * Nameservers
+             * @description The name servers for the domain, replacing the stored ones; `[]` removes them
+             */
+            nameservers?: components["schemas"]["Nameserver"][] | null;
+            /** @description The registration period of the domain */
+            period?: components["schemas"]["DomainPeriod"] | null;
+            /** @description The renewal mode of the domain */
+            renewal_mode?: components["schemas"]["RenewalMode"] | null;
         };
         /**
          * DomainPreRegistrationSignedMarkStatus

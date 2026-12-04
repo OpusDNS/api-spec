@@ -214,6 +214,7 @@ import type {
   DomainPreRegistrationItemCreate,
   DomainPreRegistrationItemUpdate,
   DomainPreRegistrationRegistration,
+  DomainPreRegistrationRegistrationUpdate,
   DomainRecommendationsContext,
   DomainRecommendationsContextCreate,
   DomainRegistrantChange,
@@ -3352,6 +3353,22 @@ export const KEYS_DOMAIN_PRE_REGISTRATION_REGISTRATION = [
   KEY_DOMAIN_PRE_REGISTRATION_REGISTRATION_PERIOD,
   KEY_DOMAIN_PRE_REGISTRATION_REGISTRATION_RENEWAL_MODE,
 ] as const satisfies (keyof DomainPreRegistrationRegistration)[];
+
+export const KEY_DOMAIN_PRE_REGISTRATION_REGISTRATION_UPDATE_ATTRIBUTES = 'attributes' satisfies keyof DomainPreRegistrationRegistrationUpdate;
+export const KEY_DOMAIN_PRE_REGISTRATION_REGISTRATION_UPDATE_CONTACTS = 'contacts' satisfies keyof DomainPreRegistrationRegistrationUpdate;
+export const KEY_DOMAIN_PRE_REGISTRATION_REGISTRATION_UPDATE_CREATE_ZONE = 'create_zone' satisfies keyof DomainPreRegistrationRegistrationUpdate;
+export const KEY_DOMAIN_PRE_REGISTRATION_REGISTRATION_UPDATE_NAMESERVERS = 'nameservers' satisfies keyof DomainPreRegistrationRegistrationUpdate;
+export const KEY_DOMAIN_PRE_REGISTRATION_REGISTRATION_UPDATE_PERIOD = 'period' satisfies keyof DomainPreRegistrationRegistrationUpdate;
+export const KEY_DOMAIN_PRE_REGISTRATION_REGISTRATION_UPDATE_RENEWAL_MODE = 'renewal_mode' satisfies keyof DomainPreRegistrationRegistrationUpdate;
+
+export const KEYS_DOMAIN_PRE_REGISTRATION_REGISTRATION_UPDATE = [
+  KEY_DOMAIN_PRE_REGISTRATION_REGISTRATION_UPDATE_ATTRIBUTES,
+  KEY_DOMAIN_PRE_REGISTRATION_REGISTRATION_UPDATE_CONTACTS,
+  KEY_DOMAIN_PRE_REGISTRATION_REGISTRATION_UPDATE_CREATE_ZONE,
+  KEY_DOMAIN_PRE_REGISTRATION_REGISTRATION_UPDATE_NAMESERVERS,
+  KEY_DOMAIN_PRE_REGISTRATION_REGISTRATION_UPDATE_PERIOD,
+  KEY_DOMAIN_PRE_REGISTRATION_REGISTRATION_UPDATE_RENEWAL_MODE,
+] as const satisfies (keyof DomainPreRegistrationRegistrationUpdate)[];
 
 export const KEY_DOMAIN_RECOMMENDATIONS_CONTEXT_CONTEXT_ID = 'context_id' satisfies keyof DomainRecommendationsContext;
 export const KEY_DOMAIN_RECOMMENDATIONS_CONTEXT_CONVERSATION_ID = 'conversation_id' satisfies keyof DomainRecommendationsContext;
