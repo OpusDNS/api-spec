@@ -3275,6 +3275,7 @@ export const KEYS_DOMAIN_PERIOD = [
   KEY_DOMAIN_PERIOD_VALUE,
 ] as const satisfies (keyof DomainPeriod)[];
 
+export const KEY_DOMAIN_PRE_REGISTRATION_DETAIL_CONTACTS = 'contacts' satisfies keyof DomainPreRegistrationDetail;
 export const KEY_DOMAIN_PRE_REGISTRATION_DETAIL_DOMAIN = 'domain' satisfies keyof DomainPreRegistrationDetail;
 export const KEY_DOMAIN_PRE_REGISTRATION_DETAIL_ELIGIBLE_FROM = 'eligible_from' satisfies keyof DomainPreRegistrationDetail;
 export const KEY_DOMAIN_PRE_REGISTRATION_DETAIL_HOLD_ON = 'hold_on' satisfies keyof DomainPreRegistrationDetail;
@@ -3286,11 +3287,11 @@ export const KEY_DOMAIN_PRE_REGISTRATION_DETAIL_NEW_PRICE = 'new_price' satisfie
 export const KEY_DOMAIN_PRE_REGISTRATION_DETAIL_PHASE = 'phase' satisfies keyof DomainPreRegistrationDetail;
 export const KEY_DOMAIN_PRE_REGISTRATION_DETAIL_PHASE_STARTS_ON = 'phase_starts_on' satisfies keyof DomainPreRegistrationDetail;
 export const KEY_DOMAIN_PRE_REGISTRATION_DETAIL_PREMIUM = 'premium' satisfies keyof DomainPreRegistrationDetail;
-export const KEY_DOMAIN_PRE_REGISTRATION_DETAIL_REGISTRANT = 'registrant' satisfies keyof DomainPreRegistrationDetail;
 export const KEY_DOMAIN_PRE_REGISTRATION_DETAIL_SIGNED_MARK_STATUS = 'signed_mark_status' satisfies keyof DomainPreRegistrationDetail;
 export const KEY_DOMAIN_PRE_REGISTRATION_DETAIL_STAGE = 'stage' satisfies keyof DomainPreRegistrationDetail;
 
 export const KEYS_DOMAIN_PRE_REGISTRATION_DETAIL = [
+  KEY_DOMAIN_PRE_REGISTRATION_DETAIL_CONTACTS,
   KEY_DOMAIN_PRE_REGISTRATION_DETAIL_DOMAIN,
   KEY_DOMAIN_PRE_REGISTRATION_DETAIL_ELIGIBLE_FROM,
   KEY_DOMAIN_PRE_REGISTRATION_DETAIL_HOLD_ON,
@@ -3302,7 +3303,6 @@ export const KEYS_DOMAIN_PRE_REGISTRATION_DETAIL = [
   KEY_DOMAIN_PRE_REGISTRATION_DETAIL_PHASE,
   KEY_DOMAIN_PRE_REGISTRATION_DETAIL_PHASE_STARTS_ON,
   KEY_DOMAIN_PRE_REGISTRATION_DETAIL_PREMIUM,
-  KEY_DOMAIN_PRE_REGISTRATION_DETAIL_REGISTRANT,
   KEY_DOMAIN_PRE_REGISTRATION_DETAIL_SIGNED_MARK_STATUS,
   KEY_DOMAIN_PRE_REGISTRATION_DETAIL_STAGE,
 ] as const satisfies (keyof DomainPreRegistrationDetail)[];

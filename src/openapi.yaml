@@ -15607,6 +15607,14 @@ components:
     DomainPreRegistrationDetail:
       description: The `domain_pre_registration` part of an item.
       properties:
+        contacts:
+          description: 'The contacts the domain is registered with, as on a domain.
+            Priority Access: the matching domain''s, taken once it qualifies and kept
+            in step with it until the item is submitted'
+          items:
+            $ref: '#/components/schemas/DomainContactResponse'
+          title: Contacts
+          type: array
         domain:
           description: Domain name (ASCII form)
           title: Domain
@@ -15679,18 +15687,6 @@ components:
             premium price
           title: Premium
           type: boolean
-        registrant:
-          anyOf:
-          - examples:
-            - contact_01h45ytscbebyvny4gc8cr8ma2
-            format: typeid
-            pattern: ^contact_[0-7][0-9a-hjkmnpq-tv-z]{25}$
-            type: string
-            x-typeid-prefix: contact
-          - type: 'null'
-          description: 'Priority Access: the contact the domain is registered for,
-            the matching domain''s registrant, taken once the matching domain qualifies'
-          title: Registrant
         signed_mark_status:
           anyOf:
           - $ref: '#/components/schemas/DomainPreRegistrationSignedMarkStatus'
@@ -15720,6 +15716,7 @@ components:
       - needs_action
       - missing_confirmations
       - missing_contacts
+      - contacts
       title: DomainPreRegistrationDetail
       type: object
     DomainPreRegistrationItemCreate:
@@ -15878,7 +15875,8 @@ components:
           - $ref: '#/components/schemas/ContactIdList'
           description: The contacts of the domain, within the `min` and `max` of each
             role the phase supports. A role the phase requires that is missing is
-            listed in `missing_contacts`.
+            listed in `missing_contacts`. Ignored for Priority Access (`limited_registration`),
+            which takes the matching domain's contacts.
           title: Contacts
         create_zone:
           default: false
@@ -19747,7 +19745,6 @@ components:
       - ERROR_ORDER_PREMIUM_PRICE_REQUIRED
       - ERROR_ORDER_PRICE_CHANGED
       - ERROR_ORDER_PRICE_UNAVAILABLE
-      - ERROR_ORDER_REGISTRANT_NOT_ALLOWED
       - ERROR_ORDER_SERVICE_UNAVAILABLE
       - ERROR_ORDER_SUBJECT_IN_PROGRESS
       - ERROR_ORDER_TLD_NOT_AVAILABLE
@@ -22874,7 +22871,6 @@ components:
       - ERROR_ORDER_CONFIRMATIONS_REQUIRED
       - ERROR_ORDER_TOO_MANY_CONTACTS
       - ERROR_ORDER_MATCHING_DOMAIN_TOO_NEW
-      - ERROR_ORDER_REGISTRANT_NOT_ALLOWED
       - ERROR_ORDER_ITEM_BUSY
       - ERROR_ORDER_ITEM_NOT_EDITABLE
       - ERROR_ORDER_NOT_CANCELABLE
@@ -25858,7 +25854,6 @@ components:
       - order-premium-price-required
       - order-price-changed
       - order-price-unavailable
-      - order-registrant-not-allowed
       - order-service-unavailable
       - order-subject-in-progress
       - order-tld-not-available
@@ -31482,7 +31477,7 @@ info:
     \n\n"
   summary: OpusDNS - your gateway to a seamless domain management experience.
   title: OpusDNS API
-  version: 2026-12-04-020911
+  version: 2026-12-04-021829
   x-logo:
     altText: OpusDNS API Reference
     url: https://d24lr4zqs1tgqh.cloudfront.net/c9505a20-5ae1-406c-b060-d392569caebf.jpg
@@ -48634,16 +48629,6 @@ paths:
                     status: 422
                     title: Order Premium Period Not Supported
                     type: order-premium-period-not-supported
-                Order Registrant Not Allowed:
-                  value:
-                    code: ERROR_ORDER_REGISTRANT_NOT_ALLOWED
-                    detail: 'example.web is registered for the registrant of example.com:
-                      leave the registrant out of registration.contacts'
-                    domain: example.web
-                    matching_domain: example.com
-                    status: 422
-                    title: Order Registrant Not Allowed
-                    type: order-registrant-not-allowed
                 Order TLD Not Available:
                   value:
                     code: ERROR_ORDER_TLD_NOT_AVAILABLE
@@ -49514,16 +49499,6 @@ paths:
                     status: 422
                     title: Order Premium Period Not Supported
                     type: order-premium-period-not-supported
-                Order Registrant Not Allowed:
-                  value:
-                    code: ERROR_ORDER_REGISTRANT_NOT_ALLOWED
-                    detail: 'example.web is registered for the registrant of example.com:
-                      leave the registrant out of registration.contacts'
-                    domain: example.web
-                    matching_domain: example.com
-                    status: 422
-                    title: Order Registrant Not Allowed
-                    type: order-registrant-not-allowed
                 Order TLD Not Available:
                   value:
                     code: ERROR_ORDER_TLD_NOT_AVAILABLE
@@ -55590,58 +55565,61 @@ tags:
     domain\": \"acme.web\",\n    \"phase\": \"sunrise\",\n    \"phase_starts_on\"\
     : \"2026-12-10T00:00:00Z\",\n    \"premium\": false,\n    \"hold_on\": \"2026-12-09T00:00:00Z\"\
     ,\n    \"stage\": \"needs_action\",\n    \"needs_action\": [\"signed_mark_required\"\
-    ],\n    \"missing_confirmations\": [],\n    \"missing_contacts\": []\n  }\n}\n\
-    ```\n\n`stage` is `requested` (the request is recorded, not yet executed) or `needs_action`\
-    \ until the funds are held, then `held`, `submitting` and finally `registered`,\
-    \ `failed` or `canceled`.\n\nEach organization may hold one open pre-registration\
-    \ per domain; several organizations may pre-register the same domain, and the\
-    \ first created is submitted first, whether or not it was complete when created.\
-    \ An organization may hold up to 10000 open pre-registrations.\n\n### SMD file\
-    \ validation\n\nFor a phase with `smd_required`, `domain_pre_registration.signed_mark_status`\
-    \ shows how the SMD file validated; it is null without a file.\nA file that does\
-    \ not validate is not refused: the item is created with `signed_mark_invalid`\
-    \ in `needs_action`, and `signed_mark_status` says why.\nReplace the file with\
-    \ `PATCH /v1/orders/{order_id}/items/{item_id}` by `hold_on`.\n\n| `signed_mark_status`\
-    \ | The SMD file |\n| --- | --- |\n| `valid` | Validates for the domain, now and\
-    \ when the phase opens |\n| `not_verified` | Could not be validated yet; it is\
-    \ validated again within the hour, and the item is not held up meanwhile |\n|\
-    \ `malformed` | Is not an SMD file |\n| `bad_signature` | Its signature does not\
-    \ verify |\n| `untrusted_issuer` | Is not signed by the Trademark Clearinghouse\
-    \ |\n| `cert_revoked` | Is signed with a certificate the Trademark Clearinghouse\
-    \ revoked |\n| `revoked` | Was revoked by the Trademark Clearinghouse |\n| `not_yet_valid`\
-    \ | Is not valid yet |\n| `expired` | Has expired, or expires before the phase\
-    \ opens |\n| `label_mismatch` | Does not cover the domain's name (its leftmost\
-    \ label, e.g. `acme` for `acme.web`) |\n\nWhen the recheck cannot validate a file\
-    \ that was validated before and did not change, the file keeps that result.\n\
-    Values can be added: `needs_action` says whether the file holds the item up.\n\
-    \n### Pre-registering a list of domains\n\nSend up to 100 `domain_pre_registration`\
-    \ items in one request, each domain once (`422` otherwise); they may be for different\
-    \ phases.\nEvery item is checked as if it were ordered alone. The order holds\
-    \ the items that pass, each with its own lifecycle, and lists the others in `refused`,\
-    \ with the error each would get alone:\n\n```json\n\"refused\": [\n  {\n    \"\
-    index\": 2,\n    \"type\": \"domain_pre_registration\",\n    \"domain\": \"taken.web\"\
-    ,\n    \"error\": {\"code\": \"ERROR_ORDER_ITEM_UNAVAILABLE\", \"status\": 409,\
-    \ \"title\": \"Order Item Unavailable\", \"detail\": \"taken.web is not available\"\
-    }\n  }\n]\n```\n\n`index` is the item's position in the request. `refused` is\
-    \ kept on the order, so reading the order or repeating the request with the same\
-    \ `idempotency_key` shows it again; fix the refused domains and order them in\
-    \ a new request.\nWhen no item can be ordered, a one-item request gets that item's\
-    \ error, and a longer one `422` `ERROR_ORDER_ITEMS_REFUSED` with the same `refused`\
-    \ list; nothing is stored.\nA failure of the request as a whole refuses all items:\
-    \ `403`; `503`, which a repeat of the same request can clear; and `409` `ERROR_ORDER_OPEN_LIMIT_REACHED`,\
-    \ counted with every item that passed the open pre-registration check, with `limit`\
-    \ and `requested` in the body.\nA premium name whose price billing cannot answer\
-    \ right now fails the request with `503`; one with a price OpusDNS cannot use\
-    \ is refused alone (`409` `ERROR_ORDER_PRICE_UNAVAILABLE`).\nKey on `code`: request\
-    \ validation errors are `422` too.\n\n### Priority Access (`limited_registration`)\n\
-    \nDuring `.web`'s Priority Access phase (`limited_registration` in the TLD's `launch_phases`,\
-    \ `GET /v1/tlds/web`) only the registrant of the exact-match `.com` may register\
-    \ the `.web` name, through the `.com`'s registrar. Pre-register it with `\"phase\"\
-    : \"limited_registration\"`; the item is checked against the matching `.com` in\
-    \ your organization's own portfolio (`acme.com` for `acme.web`; not a parent or\
-    \ sub-organization).\nThe registrant is always the `.com`'s registrant contact:\
-    \ leave it out of `registration.contacts`, or the item is refused with `422` `ERROR_ORDER_REGISTRANT_NOT_ALLOWED`.\n\
-    \nThe item is accepted even when the `.com` does not qualify yet, e.g. while you\
+    ],\n    \"missing_confirmations\": [],\n    \"missing_contacts\": [],\n    \"\
+    contacts\": [{\"contact_id\": \"contact_01h455vb4pex5vsknk084sn02q\", \"contact_type\"\
+    : \"registrant\"}]\n  }\n}\n```\n\n`contacts` lists the contacts the domain is\
+    \ registered with, as `contacts` on a domain.\n\n`stage` is `requested` (the request\
+    \ is recorded, not yet executed) or `needs_action` until the funds are held, then\
+    \ `held`, `submitting` and finally `registered`, `failed` or `canceled`.\n\nEach\
+    \ organization may hold one open pre-registration per domain; several organizations\
+    \ may pre-register the same domain, and the first created is submitted first,\
+    \ whether or not it was complete when created. An organization may hold up to\
+    \ 10000 open pre-registrations.\n\n### SMD file validation\n\nFor a phase with\
+    \ `smd_required`, `domain_pre_registration.signed_mark_status` shows how the SMD\
+    \ file validated; it is null without a file.\nA file that does not validate is\
+    \ not refused: the item is created with `signed_mark_invalid` in `needs_action`,\
+    \ and `signed_mark_status` says why.\nReplace the file with `PATCH /v1/orders/{order_id}/items/{item_id}`\
+    \ by `hold_on`.\n\n| `signed_mark_status` | The SMD file |\n| --- | --- |\n| `valid`\
+    \ | Validates for the domain, now and when the phase opens |\n| `not_verified`\
+    \ | Could not be validated yet; it is validated again within the hour, and the\
+    \ item is not held up meanwhile |\n| `malformed` | Is not an SMD file |\n| `bad_signature`\
+    \ | Its signature does not verify |\n| `untrusted_issuer` | Is not signed by the\
+    \ Trademark Clearinghouse |\n| `cert_revoked` | Is signed with a certificate the\
+    \ Trademark Clearinghouse revoked |\n| `revoked` | Was revoked by the Trademark\
+    \ Clearinghouse |\n| `not_yet_valid` | Is not valid yet |\n| `expired` | Has expired,\
+    \ or expires before the phase opens |\n| `label_mismatch` | Does not cover the\
+    \ domain's name (its leftmost label, e.g. `acme` for `acme.web`) |\n\nWhen the\
+    \ recheck cannot validate a file that was validated before and did not change,\
+    \ the file keeps that result.\nValues can be added: `needs_action` says whether\
+    \ the file holds the item up.\n\n### Pre-registering a list of domains\n\nSend\
+    \ up to 100 `domain_pre_registration` items in one request, each domain once (`422`\
+    \ otherwise); they may be for different phases.\nEvery item is checked as if it\
+    \ were ordered alone. The order holds the items that pass, each with its own lifecycle,\
+    \ and lists the others in `refused`, with the error each would get alone:\n\n\
+    ```json\n\"refused\": [\n  {\n    \"index\": 2,\n    \"type\": \"domain_pre_registration\"\
+    ,\n    \"domain\": \"taken.web\",\n    \"error\": {\"code\": \"ERROR_ORDER_ITEM_UNAVAILABLE\"\
+    , \"status\": 409, \"title\": \"Order Item Unavailable\", \"detail\": \"taken.web\
+    \ is not available\"}\n  }\n]\n```\n\n`index` is the item's position in the request.\
+    \ `refused` is kept on the order, so reading the order or repeating the request\
+    \ with the same `idempotency_key` shows it again; fix the refused domains and\
+    \ order them in a new request.\nWhen no item can be ordered, a one-item request\
+    \ gets that item's error, and a longer one `422` `ERROR_ORDER_ITEMS_REFUSED` with\
+    \ the same `refused` list; nothing is stored.\nA failure of the request as a whole\
+    \ refuses all items: `403`; `503`, which a repeat of the same request can clear;\
+    \ and `409` `ERROR_ORDER_OPEN_LIMIT_REACHED`, counted with every item that passed\
+    \ the open pre-registration check, with `limit` and `requested` in the body.\n\
+    A premium name whose price billing cannot answer right now fails the request with\
+    \ `503`; one with a price OpusDNS cannot use is refused alone (`409` `ERROR_ORDER_PRICE_UNAVAILABLE`).\n\
+    Key on `code`: request validation errors are `422` too.\n\n### Priority Access\
+    \ (`limited_registration`)\n\nDuring `.web`'s Priority Access phase (`limited_registration`\
+    \ in the TLD's `launch_phases`, `GET /v1/tlds/web`) only the registrant of the\
+    \ exact-match `.com` may register the `.web` name, through the `.com`'s registrar.\
+    \ Pre-register it with `\"phase\": \"limited_registration\"`; the item is checked\
+    \ against the matching `.com` in your organization's own portfolio (`acme.com`\
+    \ for `acme.web`; not a parent or sub-organization).\nThe `.web` is registered\
+    \ with every contact of the `.com`: `registration.contacts` may be left out, and\
+    \ contacts sent there, the registrant included, are accepted and ignored.\n\n\
+    The item is accepted even when the `.com` does not qualify yet, e.g. while you\
     \ register it or transfer it to OpusDNS.\n`domain_pre_registration.matching_domain`\
     \ names the `.com`, and `needs_action` says what keeps it from qualifying:\n\n\
     | `needs_action` | The `.com` |\n| --- | --- |\n| `matching_domain_not_found`\
@@ -55654,9 +55632,9 @@ tags:
     \ |\n| `matching_domain_too_new` | Was registered after the phase started, so\
     \ it never qualifies |\n\nA `.com` registered after the phase started refuses\
     \ the item at creation with `422` `ERROR_ORDER_MATCHING_DOMAIN_TOO_NEW`.\nOnce\
-    \ the `.com` qualifies, `domain_pre_registration.registrant` names its registrant\
-    \ contact, the one the `.web` is registered for.\n\nTo see which of your `.com`\
-    \ domains open Priority Access, list them with `GET /v1/orders/pre-registrations/priority-access?tld=web`\
+    \ the `.com` qualifies, `domain_pre_registration.contacts` lists its contacts,\
+    \ the ones the `.web` is registered with.\n\nTo see which of your `.com` domains\
+    \ open Priority Access, list them with `GET /v1/orders/pre-registrations/priority-access?tld=web`\
     \ (paginated with `page` and `page_size`, by name; `search` narrows it like the\
     \ domain list):\n\n```json\n{\n  \"results\": [\n    {\n      \"domain\": \"acme.web\"\
     ,\n      \"matching_domain\": \"acme.com\",\n      \"matching_domain_id\": \"\
@@ -55697,35 +55675,35 @@ tags:
     \ changed: cancel the order and pre-register the other domain.\n- The changed\
     \ item is checked again as on creation, with the same errors, and returned with\
     \ its new `needs_action`, `missing_contacts`, `hold_on`, `signed_mark_status`\
-    \ and, for Priority Access, `registrant`. A refused change leaves the item as\
-    \ it was.\n- The item keeps the price it locked, and a change that leaves the\
-    \ price alone checks neither price nor availability again.\n- Another `phase`\
-    \ or `registration.period` is priced again as on creation: a different price is\
-    \ refused with `409` `ERROR_ORDER_PRICE_CHANGED` carrying the new one, which you\
-    \ confirm by sending it as `expected_price`. Sending `expected_price` alone confirms\
-    \ a new price the same way.\n- The item keeps its place in the queue.\n- An item\
-    \ past `requested` or a marketplace order cannot be changed (`409` `ERROR_ORDER_ITEM_NOT_EDITABLE`).\
-    \ `409` `ERROR_ORDER_ITEM_BUSY` with `Retry-After` means the item is being processed\
-    \ at that moment.\n\n### Checking a pre-registration again\n\nFrom `hold_on` on\
-    \ OpusDNS holds the funds of an item that lacks nothing, and the item becomes\
-    \ `held`: it can no longer be changed or canceled.\nIf the funds cannot be held,\
-    \ the item stays `requested` and `needs_action` says why:\n\n| `needs_action`\
-    \ | What to do |\n|---|---|\n| `price_changed` | The price is no longer the one\
-    \ you confirmed. `new_price` is the current one: send it as `expected_price` in\
-    \ a change of the item to confirm it. |\n| `insufficient_funds` | Top up your\
-    \ account. OpusDNS tries again every hour, until one day after the phase opened,\
-    \ and at once when you check the order again. |\n| `registration_invalid` | The\
-    \ registration was refused as it is, e.g. a contact that no longer exists: change\
-    \ the item. |\n\nA change of the item, and for `insufficient_funds` a recheck,\
-    \ makes OpusDNS hold the funds again right away.\n\nOpusDNS checks every `requested`\
-    \ item again every hour, and at `eligible_from` when a code clears by itself:\
-    \ `needs_action`, `eligible_from` and `registrant` follow the `.com`, so a `.com`\
-    \ transferred away or deleted since no longer counts.\nThe SMD file is validated\
-    \ again each time, so a file revoked or expired since gets `signed_mark_invalid`.\n\
-    An item with `matching_domain_too_new`, which never clears, is not checked again:\
-    \ cancel it.\nTo check at once, e.g. right after the `.com` was registered or\
-    \ transferred to OpusDNS, call `POST /v1/orders/{order_id}/recheck` (every requested\
-    \ item of the order; one being processed at that moment is skipped) or `POST /v1/orders/{order_id}/items/{item_id}/recheck`\
+    \ and `contacts`. A refused change leaves the item as it was.\n- The item keeps\
+    \ the price it locked, and a change that leaves the price alone checks neither\
+    \ price nor availability again.\n- Another `phase` or `registration.period` is\
+    \ priced again as on creation: a different price is refused with `409` `ERROR_ORDER_PRICE_CHANGED`\
+    \ carrying the new one, which you confirm by sending it as `expected_price`. Sending\
+    \ `expected_price` alone confirms a new price the same way.\n- The item keeps\
+    \ its place in the queue.\n- An item past `requested` or a marketplace order cannot\
+    \ be changed (`409` `ERROR_ORDER_ITEM_NOT_EDITABLE`). `409` `ERROR_ORDER_ITEM_BUSY`\
+    \ with `Retry-After` means the item is being processed at that moment.\n\n###\
+    \ Checking a pre-registration again\n\nFrom `hold_on` on OpusDNS holds the funds\
+    \ of an item that lacks nothing, and the item becomes `held`: it can no longer\
+    \ be changed or canceled.\nIf the funds cannot be held, the item stays `requested`\
+    \ and `needs_action` says why:\n\n| `needs_action` | What to do |\n|---|---|\n\
+    | `price_changed` | The price is no longer the one you confirmed. `new_price`\
+    \ is the current one: send it as `expected_price` in a change of the item to confirm\
+    \ it. |\n| `insufficient_funds` | Top up your account. OpusDNS tries again every\
+    \ hour, until one day after the phase opened, and at once when you check the order\
+    \ again. |\n| `registration_invalid` | The registration was refused as it is,\
+    \ e.g. a contact that no longer exists: change the item. |\n\nA change of the\
+    \ item, and for `insufficient_funds` a recheck, makes OpusDNS hold the funds again\
+    \ right away.\n\nOpusDNS checks every `requested` item again every hour, and at\
+    \ `eligible_from` when a code clears by itself: `needs_action`, `eligible_from`\
+    \ and `contacts` follow the `.com`, so a `.com` transferred away or deleted since\
+    \ no longer counts.\nThe SMD file is validated again each time, so a file revoked\
+    \ or expired since gets `signed_mark_invalid`.\nAn item with `matching_domain_too_new`,\
+    \ which never clears, is not checked again: cancel it.\nTo check at once, e.g.\
+    \ right after the `.com` was registered or transferred to OpusDNS, call `POST\
+    \ /v1/orders/{order_id}/recheck` (every requested item of the order; one being\
+    \ processed at that moment is skipped) or `POST /v1/orders/{order_id}/items/{item_id}/recheck`\
     \ (one item): both return the order with the items checked again.\nAn item past\
     \ `requested` or whose phase is over, and a marketplace order, cannot be checked\
     \ again (`409` `ERROR_ORDER_NOT_RECHECKABLE`).\n\n### Canceling a pre-registration\n\
@@ -55893,12 +55871,10 @@ tags:
     \ |\n| 422 | `ERROR_ORDER_TOO_MANY_CONTACTS` | More contacts for a role than the\
     \ phase takes; `roles` lists the roles |\n| 422 | `ERROR_ORDER_MATCHING_DOMAIN_TOO_NEW`\
     \ | Priority Access: the matching `.com` was registered after the phase started\
-    \ |\n| 422 | `ERROR_ORDER_REGISTRANT_NOT_ALLOWED` | Priority Access: the registrant\
-    \ is the matching `.com`'s; leave it out of `registration.contacts` |\n| 500 |\
-    \ `ERROR_ORDER_DELIVERY_UNREADABLE` | The stored delivery could not be read; contact\
-    \ support |\n| 500 | `ERROR_ORDER_UNREADABLE` | The order's stored data cannot\
-    \ be shown; contact support |\n| 503 | `ERROR_AUTHORIZATION_UNAVAILABLE` | The\
-    \ permission check could not be completed; retry later |\n| 503 | `ERROR_ORDER_SERVICE_UNAVAILABLE`\
+    \ |\n| 500 | `ERROR_ORDER_DELIVERY_UNREADABLE` | The stored delivery could not\
+    \ be read; contact support |\n| 500 | `ERROR_ORDER_UNREADABLE` | The order's stored\
+    \ data cannot be shown; contact support |\n| 503 | `ERROR_AUTHORIZATION_UNAVAILABLE`\
+    \ | The permission check could not be completed; retry later |\n| 503 | `ERROR_ORDER_SERVICE_UNAVAILABLE`\
     \ | Temporary failure; retry after the `Retry-After` seconds, with the same `idempotency_key`\
     \ |\n\n### History\n\nChanges to an order are recorded in the archive. Query `GET\
     \ /v1/archive/object-logs` with `object_type=Order` (and `object_id` set to the\
