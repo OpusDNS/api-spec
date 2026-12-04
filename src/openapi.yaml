@@ -31477,7 +31477,7 @@ info:
     \n\n"
   summary: OpusDNS - your gateway to a seamless domain management experience.
   title: OpusDNS API
-  version: 2026-12-04-151138
+  version: 2026-12-04-152016
   x-logo:
     altText: OpusDNS API Reference
     url: https://d24lr4zqs1tgqh.cloudfront.net/c9505a20-5ae1-406c-b060-d392569caebf.jpg
@@ -55536,8 +55536,9 @@ tags:
     \ is optional. Each role takes at most the `max` of the phase's `supported_roles`\
     \ (the phase in `launch_phases` of `GET /v1/tlds/{tld}`, else `contacts.supported_roles`):\
     \ more is refused with `422` `ERROR_ORDER_TOO_MANY_CONTACTS`, which lists the\
-    \ roles in `roles` (e.g. any `billing` contact on `.web`).\n- `signed_mark` is\
-    \ the SMD file from the Trademark Clearinghouse, needed for a phase with `smd_required`\
+    \ roles in `roles`. A role the phase takes none of (`max` 0, e.g. `billing` on\
+    \ `.web`) is dropped instead: not stored, not shown and not registered.\n- `signed_mark`\
+    \ is the SMD file from the Trademark Clearinghouse, needed for a phase with `smd_required`\
     \ (Sunrise). OpusDNS validates it for the domain's name, now and for the moment\
     \ the phase opens.\n- `expected_price` is the price for the registration period,\
     \ as on `POST /v1/domains`: the price `GET /v1/domains/check` shows (the registry's\
