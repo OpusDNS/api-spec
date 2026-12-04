@@ -4,6 +4,19 @@ Track notable updates to the OpusDNS API and developer documentation here.
 
 ## 2026
 
+### DATE: set when renewal at another registrar is on in production
+
+- Added **renewal of domains held at another registrar**.
+  [`POST /v1/domains/{domain_reference}/renew`](/api-reference#tag/domain/POST/v1/domains/{domain_reference}/renew)
+  on a domain with the `EXTERNAL` status tag renews it at the registrar that
+  holds it, which charges your account there. The registrar renews only when
+  its expiry date falls on `current_expiry_date`. The answer is `200` with
+  the new expiry date (`renewed: false` when the registrar had already
+  renewed the domain), or `202` with `status: renewal_pending` when the
+  registrar has not completed the renewal yet; do not send that renewal
+  again. See
+  [Domains at another registrar](/products/domains/external-registrar#renew-a-domain).
+
 ### 3 December 2026
 
 - Changed **the answer to a request refused by your IP restrictions**. It is
