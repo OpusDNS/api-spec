@@ -16615,7 +16615,7 @@ export interface components {
          * DomainVerificationCloseReason
          * @enum {string}
          */
-        DomainVerificationCloseReason: "EVIDENCE_VERIFIED" | "REGISTRY_CLEARED" | "REGISTRY_REJECTED" | "SUPERSEDED" | "DOMAIN_DELETED" | "TRANSFERRED_OUT" | "TRANSFER_ABORTED";
+        DomainVerificationCloseReason: "EVIDENCE_VERIFIED" | "REGISTRY_CLEARED" | "REGISTRY_REJECTED" | "SUPERSEDED" | "DOMAIN_DELETED" | "TRANSFERRED_OUT" | "TRANSFER_ABORTED" | "POLICY_WITHDRAWN";
         /** DomainVerificationDetails */
         DomainVerificationDetails: {
             /**
