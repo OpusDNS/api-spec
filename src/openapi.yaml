@@ -31477,7 +31477,7 @@ info:
     \n\n"
   summary: OpusDNS - your gateway to a seamless domain management experience.
   title: OpusDNS API
-  version: 2026-12-04-021829
+  version: 2026-12-04-151138
   x-logo:
     altText: OpusDNS API Reference
     url: https://d24lr4zqs1tgqh.cloudfront.net/c9505a20-5ae1-406c-b060-d392569caebf.jpg
@@ -55618,9 +55618,9 @@ tags:
     \ against the matching `.com` in your organization's own portfolio (`acme.com`\
     \ for `acme.web`; not a parent or sub-organization).\nThe `.web` is registered\
     \ with every contact of the `.com`: `registration.contacts` may be left out, and\
-    \ contacts sent there, the registrant included, are accepted and ignored.\n\n\
-    The item is accepted even when the `.com` does not qualify yet, e.g. while you\
-    \ register it or transfer it to OpusDNS.\n`domain_pre_registration.matching_domain`\
+    \ contacts sent there, the registrant included, are ignored once they are within\
+    \ the phase's `max`.\n\nThe item is accepted even when the `.com` does not qualify\
+    \ yet, e.g. while you register it or transfer it to OpusDNS.\n`domain_pre_registration.matching_domain`\
     \ names the `.com`, and `needs_action` says what keeps it from qualifying:\n\n\
     | `needs_action` | The `.com` |\n| --- | --- |\n| `matching_domain_not_found`\
     \ | Is not registered through OpusDNS in your organization, or is deleted. A `.com`\
