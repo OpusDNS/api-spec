@@ -20149,21 +20149,20 @@ components:
       type: object
     GeneralAvailabilityBase:
       properties:
-        required_roles:
-          anyOf:
-          - items:
-              $ref: '#/components/schemas/DomainContactType'
-            type: array
-          - type: 'null'
-          description: Contact roles a domain needs in general availability. When
-            absent, the roles with a `min` above 0 in `contacts.supported_roles`;
-            an empty list means no contact is required
-          title: Required Roles
         start_date:
           description: Start date of general availability
           format: date-time
           title: Start Date
           type: string
+        supported_roles:
+          anyOf:
+          - items:
+              $ref: '#/components/schemas/ContactConfigBase'
+            type: array
+          - type: 'null'
+          description: Supported contact roles in general availability. When absent,
+            `contacts.supported_roles`
+          title: Supported Roles
       required:
       - start_date
       title: GeneralAvailabilityBase
@@ -21457,16 +21456,6 @@ components:
           - type: 'null'
           description: End date of the phase
           title: End Date
-        required_roles:
-          anyOf:
-          - items:
-              $ref: '#/components/schemas/DomainContactType'
-            type: array
-          - type: 'null'
-          description: Contact roles a domain needs in this phase. When absent, the
-            roles with a `min` above 0 in `contacts.supported_roles`; an empty list
-            means no contact is required
-          title: Required Roles
         smd_required:
           anyOf:
           - type: boolean
@@ -21491,6 +21480,14 @@ components:
           description: Whether this phase is supported
           title: Supported
           type: boolean
+        supported_roles:
+          anyOf:
+          - items:
+              $ref: '#/components/schemas/ContactConfigBase'
+            type: array
+          - type: 'null'
+          description: Supported contact roles in this phase. When absent, `contacts.supported_roles`
+          title: Supported Roles
         type:
           $ref: '#/components/schemas/LaunchPhaseType'
           description: Type of launch phase
@@ -31470,7 +31467,7 @@ info:
     \n\n"
   summary: OpusDNS - your gateway to a seamless domain management experience.
   title: OpusDNS API
-  version: 2026-12-03-234403
+  version: 2026-12-04-011018
   x-logo:
     altText: OpusDNS API Reference
     url: https://d24lr4zqs1tgqh.cloudfront.net/c9505a20-5ae1-406c-b060-d392569caebf.jpg

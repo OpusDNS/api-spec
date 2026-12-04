@@ -17584,16 +17584,16 @@ export interface components {
         /** GeneralAvailabilityBase */
         GeneralAvailabilityBase: {
             /**
-             * Required Roles
-             * @description Contact roles a domain needs in general availability. When absent, the roles with a `min` above 0 in `contacts.supported_roles`; an empty list means no contact is required
-             */
-            required_roles?: components["schemas"]["DomainContactType"][] | null;
-            /**
              * Start Date
              * Format: date-time
              * @description Start date of general availability
              */
             start_date: Date;
+            /**
+             * Supported Roles
+             * @description Supported contact roles in general availability. When absent, `contacts.supported_roles`
+             */
+            supported_roles?: components["schemas"]["ContactConfigBase"][] | null;
         };
         /** GetPricesResponse */
         GetPricesResponse: {
@@ -18472,11 +18472,6 @@ export interface components {
              */
             end_date?: Date | null;
             /**
-             * Required Roles
-             * @description Contact roles a domain needs in this phase. When absent, the roles with a `min` above 0 in `contacts.supported_roles`; an empty list means no contact is required
-             */
-            required_roles?: components["schemas"]["DomainContactType"][] | null;
-            /**
              * Smd Required
              * @description Whether an SMD file is required for participation
              */
@@ -18493,6 +18488,11 @@ export interface components {
              * @description Whether this phase is supported
              */
             supported: boolean;
+            /**
+             * Supported Roles
+             * @description Supported contact roles in this phase. When absent, `contacts.supported_roles`
+             */
+            supported_roles?: components["schemas"]["ContactConfigBase"][] | null;
             /** @description Type of launch phase */
             type: components["schemas"]["LaunchPhaseType"];
         };
