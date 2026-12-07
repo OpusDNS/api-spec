@@ -19978,7 +19978,10 @@ components:
       - ERROR_USER_IDENTITY_MANAGED_BY_SSO
       - ERROR_USER_INACTIVE
       - ERROR_USER_NOT_FOUND
+      - ERROR_USER_NO_SIGN_IN_ACCOUNT
       - ERROR_USER_ROLE_MANAGED_BY_SSO
+      - ERROR_USER_TWO_FACTOR_ACTOR_REQUIRED
+      - ERROR_USER_TWO_FACTOR_MANAGED_BY_IDENTITY_PROVIDER
       - ERROR_VANITY_NS_FEATURE_DISABLED
       - ERROR_VANITY_NS_OWNER_REPAIR_UNAVAILABLE
       - ERROR_VANITY_NS_SET_DELETE_BLOCKED
@@ -26109,8 +26112,11 @@ components:
       - user-id-not-found
       - user-identity-managed-by-sso
       - user-inactive
+      - user-no-sign-in-account
       - user-not-found
       - user-role-managed-by-sso
+      - user-two-factor-actor-required
+      - user-two-factor-managed-by-identity-provider
       - username-not-found
       - vanity-nameserver-feature-disabled
       - vanity-nameserver-owner-repair-unavailable
@@ -31536,7 +31542,7 @@ info:
     \n\n"
   summary: OpusDNS - your gateway to a seamless domain management experience.
   title: OpusDNS API
-  version: 2026-12-04-195829
+  version: 2026-12-07-114929
   x-logo:
     altText: OpusDNS API Reference
     url: https://d24lr4zqs1tgqh.cloudfront.net/c9505a20-5ae1-406c-b060-d392569caebf.jpg
