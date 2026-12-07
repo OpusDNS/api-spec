@@ -19656,6 +19656,7 @@ components:
       - ERROR_DOMAIN_INITIAL_SYNC
       - ERROR_DOMAIN_INITIAL_SYNC_NOT_RUN
       - ERROR_DOMAIN_INPUT_TOO_LONG
+      - ERROR_DOMAIN_LAUNCH_PHASE_NOT_OPEN
       - ERROR_DOMAIN_MODIFICATION_SUPERSEDED_BY_TRANSFER
       - ERROR_DOMAIN_NAME_INVALID
       - ERROR_DOMAIN_NOT_DELETED_AT_REGISTRY
@@ -25748,6 +25749,7 @@ components:
       - domain-initial-sync-not-run
       - domain-initial-sync-upstream
       - domain-invalid
+      - domain-launch-phase-not-open
       - domain-nameserver-check
       - domain-not-deleted-at-registry
       - domain-not-found
@@ -25960,6 +25962,7 @@ components:
       - permission-denied
       - policy-validation-error
       - pre-registrations-feature-disabled
+      - premium-fee-refused
       - premium-period-not-supported
       - premium-price-mismatch
       - premium-price-not-applicable
@@ -31542,7 +31545,7 @@ info:
     \n\n"
   summary: OpusDNS - your gateway to a seamless domain management experience.
   title: OpusDNS API
-  version: 2026-12-07-181756
+  version: 2026-12-07-201921
   x-logo:
     altText: OpusDNS API Reference
     url: https://d24lr4zqs1tgqh.cloudfront.net/c9505a20-5ae1-406c-b060-d392569caebf.jpg
