@@ -31542,7 +31542,7 @@ info:
     \n\n"
   summary: OpusDNS - your gateway to a seamless domain management experience.
   title: OpusDNS API
-  version: 2026-12-07-114929
+  version: 2026-12-07-181756
   x-logo:
     altText: OpusDNS API Reference
     url: https://d24lr4zqs1tgqh.cloudfront.net/c9505a20-5ae1-406c-b060-d392569caebf.jpg
@@ -55777,12 +55777,23 @@ tags:
     \ item of the order; one being processed at that moment is skipped) or `POST /v1/orders/{order_id}/items/{item_id}/recheck`\
     \ (one item): both return the order with the items checked again.\nAn item past\
     \ `requested` or whose phase is over, and a marketplace order, cannot be checked\
-    \ again (`409` `ERROR_ORDER_NOT_RECHECKABLE`).\n\n### Canceling a pre-registration\n\
-    \nCancel one domain with `DELETE /v1/orders/{order_id}/items/{item_id}`, or every\
-    \ open domain of the order with `DELETE /v1/orders/{order_id}` (all or none),\
-    \ both `204 No Content`, while the items are `requested`, which includes items\
-    \ that `needs_action`.\nNothing is held for them yet, so they are canceled at\
-    \ once.\nThey stay readable with status `canceled` and reason `canceled_by_customer`,\
+    \ again (`409` `ERROR_ORDER_NOT_RECHECKABLE`).\n\n### Registration when the phase\
+    \ opens\n\nOnce its phase opens, the first `held` item of each domain (the first\
+    \ created, across organizations) is submitted to the registry and becomes `submitting`;\
+    \ the next one waits until it ends.\n\n- Registered: the item is `completed` and\
+    \ `registered`, the domain belongs to your organization and the held funds are\
+    \ charged.\n- Registered by someone else: the item is `failed` with reason `unavailable`,\
+    \ and the held funds are released.\n- Refused by the registry: the item is `failed`\
+    \ with reason `failed`, and the held funds are released.\n- The price changed:\
+    \ the held funds are released and the item is back in `needs_action` with `price_changed`.\
+    \ Once you confirm the new price the funds are held again at it; another item\
+    \ of the domain may be submitted meanwhile.\n\nAn item stays `submitting` while\
+    \ OpusDNS confirms the outcome with the registry. It is never submitted twice.\n\
+    \n### Canceling a pre-registration\n\nCancel one domain with `DELETE /v1/orders/{order_id}/items/{item_id}`,\
+    \ or every open domain of the order with `DELETE /v1/orders/{order_id}` (all or\
+    \ none), both `204 No Content`, while the items are `requested`, which includes\
+    \ items that `needs_action`.\nNothing is held for them yet, so they are canceled\
+    \ at once.\nThey stay readable with status `canceled` and reason `canceled_by_customer`,\
     \ and your organization can pre-register the domains again (a new order, at the\
     \ back of the queue).\nThe order stays open while any item is open, and is `canceled`\
     \ once every item is (see Statuses and stages for mixed outcomes).\nRepeating\
@@ -55848,7 +55859,7 @@ tags:
     \ It is `null` while the item is on track, or when no problem is known.\n\n| Reason\
     \ | On | Meaning |\n| --- | --- | --- |\n| `price_changed` | `canceled` | The\
     \ marketplace price changed, so the domain was not bought |\n| `unavailable` |\
-    \ `canceled` | The domain is no longer available |\n| `canceled_by_marketplace`\
+    \ `canceled`, `failed` | The domain is no longer available |\n| `canceled_by_marketplace`\
     \ | `canceled` | The marketplace canceled the purchase |\n| `canceled_by_customer`\
     \ | `canceled` | You canceled the pre-registration |\n| `failed` | `canceled`,\
     \ `failed` | Any other failure. Nothing was taken from your account; any amount\
