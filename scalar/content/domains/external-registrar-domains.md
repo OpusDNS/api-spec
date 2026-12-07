@@ -248,11 +248,15 @@ holds it. That registrar charges your account there; OpusDNS charges nothing.
 - A domain is not renewed from its expiry day on: renew it in your account at
   the registrar.
 
+Every renewal answers with the same fields: `status` says whether it is final,
+`method` how the domain is renewed. Here `method` is `registrar`: the
+registrar holding the domain renews it and charges your account there.
+
 | Status | Answer | Meaning |
 | --- | --- | --- |
-| `200` | `new_expiry_date`, `renewed: true` | The registrar renewed the domain. |
-| `200` | `new_expiry_date`, `renewed: false` | The registrar had already renewed the domain, for example by its own automatic renewal. This request renewed nothing; `new_expiry_date` is the registrar's expiry date. |
-| `202` | `status: renewal_pending` | The registrar accepted the renewal and has not completed it yet, or its answer did not arrive. Do not renew the domain again, here or at the registrar: once the registrar has completed it, the domain shows its new expiry date after the next sync. Until then another renewal of the domain is refused with `400`. If the expiry date has not changed after a day, contact support. |
+| `200` | `status: renewed`, `new_expiry_date` | The registrar renewed the domain. |
+| `200` | `status: already_renewed`, `new_expiry_date` | The registrar had already renewed the domain, for example by its own automatic renewal. This request renewed nothing; `new_expiry_date` is the registrar's expiry date. |
+| `202` | `status: pending`, no `new_expiry_date` | The registrar accepted the renewal and has not completed it yet, or its answer did not arrive. Do not renew the domain again, here or at the registrar: once the registrar has completed it, the domain shows its new expiry date after the next sync. Until then another renewal of the domain is refused with `400`. If the expiry date has not changed after a day, contact support. |
 | `400` | `ERROR_DOMAIN_RENEWAL_NOT_ALLOWED` | Nothing was renewed. `detail` says why: the registrar's expiry date differs from `current_expiry_date`, the period is not whole years, a renewal is still pending, the domain expires today or has expired, or the registrar cannot renew it through OpusDNS (see [Supported registrars](#supported-registrars)). |
 | `422` | `ERROR_REGISTRAR_CREDENTIAL_REJECTED` | The registrar rejected the connected registrar credential that holds the domain. Update the credential under Connected Registrars, then retry. |
 | `503` | `ERROR_DOMAIN_REGISTRAR_UNAVAILABLE` | The registrar was unavailable and nothing was renewed. Retry after the seconds in the `Retry-After` header, with the same `current_expiry_date`. |

@@ -10,12 +10,13 @@ Track notable updates to the OpusDNS API and developer documentation here.
   [`POST /v1/domains/{domain_reference}/renew`](/api-reference#tag/domain/POST/v1/domains/{domain_reference}/renew)
   on a domain with the `EXTERNAL` status tag renews it at the registrar that
   holds it, which charges your account there. The registrar renews only when
-  its expiry date falls on `current_expiry_date`. The answer is `200` with
-  the new expiry date (`renewed: false` when the registrar had already
-  renewed the domain), or `202` with `status: renewal_pending` when the
-  registrar has not completed the renewal yet; do not send that renewal
-  again. See
+  its expiry date falls on `current_expiry_date`. See
   [Domains at another registrar](/products/domains/external-registrar#renew-a-domain).
+- Changed **the renewal answer**: every renewal now answers with `status`
+  (`renewed`, `already_renewed` or `pending`) and `method` (`opusdns`,
+  `transfer` or `registrar`: how the domain is renewed and who charges for
+  it). `200` is final, `202` pending; a pending answer has no
+  `new_expiry_date`. The existing fields are unchanged.
 
 ### 3 December 2026
 
