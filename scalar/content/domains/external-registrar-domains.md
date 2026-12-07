@@ -232,7 +232,7 @@ When it ends, OpusDNS removes the tag and records a domain event with `type`
 
 [`POST /v1/domains/{domain_reference}/renew`](/api-reference#tag/domain/POST/v1/domains/{domain_reference}/renew)
 on a domain with the `EXTERNAL` status tag renews it at the registrar that
-holds it. That registrar charges your account there; OpusDNS charges nothing.
+holds it. That registrar charges your account there. OpusDNS charges nothing.
 
 ```json
 {
