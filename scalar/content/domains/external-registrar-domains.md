@@ -250,7 +250,7 @@ holds it. That registrar charges your account there. OpusDNS charges nothing.
 
 Every renewal gets the same answer. `status` tells whether the renewal is done
 or still pending, and `method` tells how the domain is renewed. Here `method` is
-`external_registrar`. The registrar holding the domain renews it and charges
+`connected_registrar`. The registrar holding the domain renews it and charges
 your account there.
 
 | Status | Answer | Meaning |
