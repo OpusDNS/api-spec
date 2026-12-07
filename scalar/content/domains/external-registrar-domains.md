@@ -248,9 +248,10 @@ holds it. That registrar charges your account there. OpusDNS charges nothing.
 - A domain is not renewed from its expiry day on: renew it in your account at
   the registrar.
 
-Every renewal answers with the same fields: `status` says whether it is final,
-`method` how the domain is renewed. Here `method` is `registrar`: the
-registrar holding the domain renews it and charges your account there.
+Every renewal gets the same answer. `status` tells whether the renewal is done
+or still pending, and `method` tells how the domain is renewed. Here `method` is
+`external_registrar`. The registrar holding the domain renews it and charges
+your account there.
 
 | Status | Answer | Meaning |
 | --- | --- | --- |

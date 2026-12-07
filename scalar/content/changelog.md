@@ -12,11 +12,12 @@ Track notable updates to the OpusDNS API and developer documentation here.
   holds it, which charges your account there. The registrar renews only when
   its expiry date falls on `current_expiry_date`. See
   [Domains at another registrar](/products/domains/external-registrar#renew-a-domain).
-- Changed **the renewal answer**: every renewal now answers with `status`
-  (`renewed`, `already_renewed` or `pending`) and `method` (`opusdns`,
-  `transfer` or `registrar`: how the domain is renewed and who charges for
-  it). `200` is final, `202` pending; a pending answer has no
-  `new_expiry_date`. The existing fields are unchanged.
+- Changed **the renewal answer**. Every renewal now answers with `status`
+  (`renewed` | `already_renewed` | `pending`) and `method` (`opusdns` |
+  `transfer_in` | `external_registrar`), which tells how the domain is
+  renewed and who pays for it. The answer is `200` when the renewal is done
+  and `202` while it is pending. A pending answer has no `new_expiry_date`.
+  The existing fields are unchanged.
 
 ### 3 December 2026
 
