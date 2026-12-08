@@ -14,10 +14,12 @@ Track notable updates to the OpusDNS API and developer documentation here.
   [Domains at another registrar](/products/domains/external-registrar#renew-a-domain).
 - Changed **the renewal answer**. Every renewal now answers with `status`
   (`renewed` | `already_renewed` | `pending`) and `method` (`opusdns` |
-  `transfer_in` | `connected_registrar`), which tells how the domain is
+  `transfer_in` | `connected_registrar`). `method` tells how the domain is
   renewed and who pays for it. The answer is `200` when the renewal is done
   and `202` while it is pending. A pending answer has no `new_expiry_date`.
-  The existing fields are unchanged.
+  The `202` of a renewal that transfers the domain into OpusDNS now answers
+  `status: pending` and `method: transfer_in` instead of
+  `status: transfer_pending`.
 
 ### 3 December 2026
 
