@@ -3277,6 +3277,7 @@ export const KEYS_DOMAIN_PERIOD = [
 
 export const KEY_DOMAIN_PRE_REGISTRATION_DETAIL_CONTACTS = 'contacts' satisfies keyof DomainPreRegistrationDetail;
 export const KEY_DOMAIN_PRE_REGISTRATION_DETAIL_DOMAIN = 'domain' satisfies keyof DomainPreRegistrationDetail;
+export const KEY_DOMAIN_PRE_REGISTRATION_DETAIL_DOMAIN_ID = 'domain_id' satisfies keyof DomainPreRegistrationDetail;
 export const KEY_DOMAIN_PRE_REGISTRATION_DETAIL_ELIGIBLE_FROM = 'eligible_from' satisfies keyof DomainPreRegistrationDetail;
 export const KEY_DOMAIN_PRE_REGISTRATION_DETAIL_HOLD_ON = 'hold_on' satisfies keyof DomainPreRegistrationDetail;
 export const KEY_DOMAIN_PRE_REGISTRATION_DETAIL_MATCHING_DOMAIN = 'matching_domain' satisfies keyof DomainPreRegistrationDetail;
@@ -3293,6 +3294,7 @@ export const KEY_DOMAIN_PRE_REGISTRATION_DETAIL_STAGE = 'stage' satisfies keyof 
 export const KEYS_DOMAIN_PRE_REGISTRATION_DETAIL = [
   KEY_DOMAIN_PRE_REGISTRATION_DETAIL_CONTACTS,
   KEY_DOMAIN_PRE_REGISTRATION_DETAIL_DOMAIN,
+  KEY_DOMAIN_PRE_REGISTRATION_DETAIL_DOMAIN_ID,
   KEY_DOMAIN_PRE_REGISTRATION_DETAIL_ELIGIBLE_FROM,
   KEY_DOMAIN_PRE_REGISTRATION_DETAIL_HOLD_ON,
   KEY_DOMAIN_PRE_REGISTRATION_DETAIL_MATCHING_DOMAIN,

@@ -14819,6 +14819,11 @@ export interface components {
              */
             domain: string;
             /**
+             * Domain Id
+             * @description The registered domain, as on `GET /v1/domains/{domain_reference}`. Null until `stage` is `registered`.
+             */
+            domain_id?: TypeId<"domain"> | null;
+            /**
              * Eligible From
              * @description Priority Access: when the `matching_domain_*` code in `needs_action` clears
              */
