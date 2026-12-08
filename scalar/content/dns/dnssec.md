@@ -30,6 +30,10 @@ This signs the zone and begins serving DNSSEC-authenticated responses. You
 can also enable DNSSEC when creating a zone by setting
 `"dnssec_status": "enabled"` in the create request.
 
+A zone with DNSSEC enabled cannot hold an `ALIAS` record. Enabling DNSSEC is
+refused with `422` while the zone holds one, and so is writing an `ALIAS` into
+a signed zone. Replace the `ALIAS` with `A` and `AAAA` records first.
+
 ## Disable DNSSEC on a zone
 
 ```bash

@@ -4,6 +4,27 @@ Track notable updates to the OpusDNS API and developer documentation here.
 
 ## 2026
 
+### 8 December 2026
+
+- Changed **`ALIAS` records**. An `ALIAS` record is now accepted only at the
+  zone apex, and only in a zone without DNSSEC. Our nameservers can serve an
+  `ALIAS` only there.
+  - A request that writes an `ALIAS` below the apex, or into a zone with
+    DNSSEC enabled, is refused with `422`. This holds for
+    [`POST /v1/dns`](/api-reference#tag/dns/POST/v1/dns),
+    [`PUT /v1/dns/{zone_name}/rrsets`](/api-reference#tag/dns/PUT/v1/dns/{zone_name}/rrsets),
+    [`PATCH /v1/dns/{zone_name}/rrsets`](/api-reference#tag/dns/PATCH/v1/dns/{zone_name}/rrsets)
+    and
+    [`PATCH /v1/dns/{zone_name}/records`](/api-reference#tag/dns/PATCH/v1/dns/{zone_name}/records).
+  - [`POST /v1/dns/{zone_name}/dnssec/enable`](/api-reference#tag/dns/POST/v1/dns/{zone_name}/dnssec/enable)
+    is refused with `422` while the zone holds an `ALIAS` record. Replace it
+    with `A` and `AAAA` records first.
+  - Below the apex, use a `CNAME` or `A` and `AAAA` records instead. An `MX`
+    record must point at a host name that has `A` or `AAAA` records, not at a
+    `CNAME`.
+
+  See [Add an ALIAS record at the apex](/products/dns/manage-records#add-an-alias-record-at-the-apex).
+
 ### 3 December 2026
 
 - Changed **the answer to a request refused by your IP restrictions**. It is
