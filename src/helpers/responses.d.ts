@@ -36,7 +36,6 @@ import type {
   DomainForwardStatistics,
   DomainForwardZone,
   DomainRenew,
-  DomainRenewTransferPending,
   DomainRestore,
   DomainSearch,
   DomainStatistics,
@@ -1393,7 +1392,7 @@ export type POST_DomainsByDomainReferenceDnssecEnable_Response_422 = Problem;
 export type POST_DomainsByDomainReferenceRenew_Response = POST_DomainsByDomainReferenceRenew_Response_200 | POST_DomainsByDomainReferenceRenew_Response_202 | POST_DomainsByDomainReferenceRenew_Response_409 | POST_DomainsByDomainReferenceRenew_Response_422 | POST_DomainsByDomainReferenceRenew_Response_503;
 
 export type POST_DomainsByDomainReferenceRenew_Response_200 = DomainRenew;
-export type POST_DomainsByDomainReferenceRenew_Response_202 = DomainRenewTransferPending;
+export type POST_DomainsByDomainReferenceRenew_Response_202 = DomainRenew;
 export type POST_DomainsByDomainReferenceRenew_Response_409 = Problem;
 export type POST_DomainsByDomainReferenceRenew_Response_422 = Problem;
 export type POST_DomainsByDomainReferenceRenew_Response_503 = Problem;

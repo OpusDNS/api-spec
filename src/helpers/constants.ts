@@ -58,6 +58,8 @@ import type {
   DomainPreRegistrationPhase,
   DomainPreRegistrationPublicStage,
   DomainPreRegistrationSignedMarkStatus,
+  DomainRenewMethod,
+  DomainRenewStatus,
   DomainSortField,
   DomainStatisticsBreakdown,
   DomainStatus,
@@ -1226,6 +1228,30 @@ export const DOMAIN_PRE_REGISTRATION_SIGNED_MARK_STATUS_VALUES = [
   'revoked',
   'label_mismatch',
 ] as const satisfies ReadonlyArray<DomainPreRegistrationSignedMarkStatus>;
+
+export const DOMAIN_RENEW_METHOD = {
+  OPUSDNS: "opusdns",
+  TRANSFER_IN: "transfer_in",
+  CONNECTED_REGISTRAR: "connected_registrar",
+} as const satisfies Record<string, DomainRenewMethod>;
+
+export const DOMAIN_RENEW_METHOD_VALUES = [
+  'opusdns',
+  'transfer_in',
+  'connected_registrar',
+] as const satisfies ReadonlyArray<DomainRenewMethod>;
+
+export const DOMAIN_RENEW_STATUS = {
+  RENEWED: "renewed",
+  ALREADY_RENEWED: "already_renewed",
+  PENDING: "pending",
+} as const satisfies Record<string, DomainRenewStatus>;
+
+export const DOMAIN_RENEW_STATUS_VALUES = [
+  'renewed',
+  'already_renewed',
+  'pending',
+] as const satisfies ReadonlyArray<DomainRenewStatus>;
 
 export const DOMAIN_SORT_FIELD = {
   NAME: "name",

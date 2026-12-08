@@ -1858,11 +1858,7 @@ export interface paths {
         put?: never;
         /**
          * Renew a domain
-         * @description Extends the registration period of an existing domain. The renewal period is added
-         *     to the current expiration date of the domain.
-         *
-         *     For a domain held at another registrar, the renewal transfers the domain into OpusDNS
-         *     and answers 202 before the transfer starts.
+         * @description Renews a domain for the given `period`, counted from `current_expiry_date`. Every domain gets the same answer. `status` tells whether the renewal is done (200) or still pending (202). `method` tells how the domain is renewed and who pays for it.
          */
         post: operations["renew_domain_v1_domains__domain_reference__renew_post"];
         delete?: never;
@@ -9288,7 +9284,7 @@ export interface components {
              */
             truncated: boolean;
         } | {
-            data?: components["schemas"]["DomainRenewResponse"] | components["schemas"]["DomainRenewTransferPendingResponse"] | string;
+            data?: components["schemas"]["DomainRenewResponse"] | string;
             /**
              * Headers
              * @description Selected response headers
@@ -15148,6 +15144,12 @@ export interface components {
              */
             type: "ras";
         };
+        /**
+         * DomainRenewMethod
+         * @description How the domain is renewed and who pays for it. With `opusdns`, OpusDNS renews the domain in your account at the renewal price. With `transfer_in`, the domain is transferred from its connected registrar into your OpusDNS account at the transfer price. With `connected_registrar`, the registrar account the domain is connected through renews it and charges that account. OpusDNS charges nothing in your account.
+         * @enum {string}
+         */
+        DomainRenewMethod: "opusdns" | "transfer_in" | "connected_registrar";
         /** DomainRenewRequest */
         DomainRenewRequest: {
             /**
@@ -15166,40 +15168,34 @@ export interface components {
         };
         /** DomainRenewResponse */
         DomainRenewResponse: {
+            /** @description `opusdns` | `transfer_in` | `connected_registrar` */
+            method: components["schemas"]["DomainRenewMethod"];
             /**
              * Name
-             * @description The domain name that was renewed
+             * @description The domain name the renewal was requested for.
              */
             name: string;
             /**
              * New Expiry Date
-             * Format: date-time
-             * @description New expiration date after renewal
+             * @description The new expiry date. It is missing while the renewal is pending.
              */
-            new_expiry_date: Date;
-            /** @description The period by which the domain was extended */
+            new_expiry_date?: Date | null;
+            /** @description The period you asked for. With `already_renewed`, nothing was added. */
             period_extended: components["schemas"]["DomainPeriod"];
-        };
-        /** DomainRenewTransferPendingResponse */
-        DomainRenewTransferPendingResponse: {
-            /**
-             * Name
-             * @description The domain name the renewal was requested for
-             */
-            name: string;
             /**
              * Request Id
-             * @description Identifier of the transfer this renewal started
+             * @description The id of the transfer job, when the domain is transferred in and the renewal is pending.
              */
-            request_id: string;
-            /**
-             * Status
-             * @description The domain is held at another registrar, so the renewal transfers it into OpusDNS. The outcome is reported as domain events.
-             * @default transfer_pending
-             * @constant
-             */
-            status: "transfer_pending";
+            request_id?: string | null;
+            /** @description `renewed` | `already_renewed` | `pending` */
+            status: components["schemas"]["DomainRenewStatus"];
         };
+        /**
+         * DomainRenewStatus
+         * @description The result of the renewal. With `renewed`, this request renewed the domain. With `already_renewed`, the domain had already been renewed and this request renewed and charged nothing. With `pending`, the renewal was accepted but is not finished yet. Do not send it again.
+         * @enum {string}
+         */
+        DomainRenewStatus: "renewed" | "already_renewed" | "pending";
         /** DomainRenewalDetails */
         DomainRenewalDetails: {
             /**
@@ -34272,7 +34268,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Successful Response */
+            /** @description The renewal is done. `status` is `renewed` or `already_renewed` and `new_expiry_date` is set. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -34281,13 +34277,13 @@ export interface operations {
                     "application/json": components["schemas"]["DomainRenewResponse"];
                 };
             };
-            /** @description The domain is held at another registrar, so the renewal transfers it into OpusDNS: it is unlocked there, its auth code and contacts are copied, and a transfer-in is requested at the transfer price. The transfer's progress and outcome are reported as domain events, including an inbound-transfer failure event if any step fails. */
+            /** @description The renewal is pending. `status` is `pending` and there is no `new_expiry_date`. Do not send the renewal again. When the domain is transferred in, `request_id` is the transfer job and its result comes as domain events. When the connected registrar renews it, the new expiry date shows on the domain after the next sync. */
             202: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["DomainRenewTransferPendingResponse"];
+                    "application/json": components["schemas"]["DomainRenewResponse"];
                 };
             };
             /** @description Conflict */

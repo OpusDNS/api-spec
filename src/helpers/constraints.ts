@@ -105,7 +105,6 @@ import type {
   DomainPreRegistrationRegistration,
   DomainRecommendationsContext,
   DomainRecommendationsContextCreate,
-  DomainRenewTransferPending,
   DomainRenewalDetails,
   DomainRenewalPrice,
   DomainSearchSuggestionPriceData,
@@ -1185,10 +1184,6 @@ export const DOMAIN_RECOMMENDATIONS_CONTEXT_DEFAULTS = {
 export const DOMAIN_RECOMMENDATIONS_CONTEXT_CREATE_DEFAULTS = {
   kind: "domain_recommendations",
 } satisfies Partial<DomainRecommendationsContextCreate>;
-
-export const DOMAIN_RENEW_TRANSFER_PENDING_DEFAULTS = {
-  status: "transfer_pending",
-} satisfies Partial<DomainRenewTransferPending>;
 
 export const DOMAIN_RENEWAL_DETAILS_DEFAULTS = {
   detail_type: "domain_renewal",
