@@ -31587,7 +31587,7 @@ info:
     \n\n"
   summary: OpusDNS - your gateway to a seamless domain management experience.
   title: OpusDNS API
-  version: 2026-12-08-154136
+  version: 2026-12-08-164914
   x-logo:
     altText: OpusDNS API Reference
     url: https://d24lr4zqs1tgqh.cloudfront.net/c9505a20-5ae1-406c-b060-d392569caebf.jpg
@@ -55654,16 +55654,21 @@ tags:
     \ `ERROR_ORDER_PREMIUM_PRICE_REQUIRED` carries the price) and optional otherwise;\
     \ a premium name is pre-registered for one year only (`422` `ERROR_ORDER_PREMIUM_PERIOD_NOT_SUPPORTED`),\
     \ renew it after registration for longer; a different price is refused with `409`\
-    \ `ERROR_ORDER_PRICE_CHANGED`. The price is locked when the item is created; if\
-    \ the registry changes it before the funds are held, the item waits for you to\
-    \ confirm the new price.\n\nThe item may be incomplete: a missing SMD file is\
-    \ listed in the item's `domain_pre_registration.needs_action` (`signed_mark_required`)\
-    \ and must be provided by `hold_on`, and so must a valid file in place of one\
-    \ listed as `signed_mark_invalid` (see SMD file validation below). So must the\
-    \ contacts the phase requires (its `min` per role): `contacts_required` lists\
-    \ the missing roles in `missing_contacts`, e.g. `[\"registrant\", \"admin\", \"\
-    tech\"]` for a `.web` Sunrise item without contacts. `confirmation_required` (with\
-    \ the keys in `missing_confirmations`) only appears if the TLD adds a confirmation\
+    \ `ERROR_ORDER_PRICE_CHANGED`. The price is locked when the item is created, in\
+    \ your organization's billing currency, and the funds are held at that price.\
+    \ A premium price normally keeps the amount it was converted to that day, even\
+    \ if the exchange rate moves before the funds are held, while your organization's\
+    \ billing currency stays the same. If the price is no longer the one you confirmed\
+    \ when the funds are held (for example, the registry changed the domain's premium\
+    \ price, the domain has become premium, or your list price changed), the item\
+    \ waits for you to confirm the new price (see `price_changed` below).\n\nThe item\
+    \ may be incomplete: a missing SMD file is listed in the item's `domain_pre_registration.needs_action`\
+    \ (`signed_mark_required`) and must be provided by `hold_on`, and so must a valid\
+    \ file in place of one listed as `signed_mark_invalid` (see SMD file validation\
+    \ below). So must the contacts the phase requires (its `min` per role): `contacts_required`\
+    \ lists the missing roles in `missing_contacts`, e.g. `[\"registrant\", \"admin\"\
+    , \"tech\"]` for a `.web` Sunrise item without contacts. `confirmation_required`\
+    \ (with the keys in `missing_confirmations`) only appears if the TLD adds a confirmation\
     \ after the item was created. Creating the item checks the domain with the registry:\
     \ a name it reports taken or reserved is refused with `409` `ERROR_ORDER_ITEM_UNAVAILABLE`.\
     \ Nothing is reserved when the item is created: `price` shows the locked `expected_price`,\
@@ -55789,23 +55794,26 @@ tags:
     \ `hold_on`, `signed_mark_status` and `contacts`. A refused change leaves the\
     \ item as it was.\n- The item keeps the price it locked, and a change that leaves\
     \ the price alone checks neither price nor availability again.\n- Another `phase`\
-    \ or `registration.period` is priced again as on creation: a different price is\
-    \ refused with `409` `ERROR_ORDER_PRICE_CHANGED` carrying the new one, which you\
-    \ confirm by sending it as `expected_price`. Sending `expected_price` alone confirms\
-    \ a new price the same way.\n- The item keeps its place in the queue.\n- An item\
-    \ past `requested` or a marketplace order cannot be changed (`409` `ERROR_ORDER_ITEM_NOT_EDITABLE`).\
-    \ `409` `ERROR_ORDER_ITEM_BUSY` with `Retry-After` means the item is being processed\
-    \ at that moment.\n\n### Checking a pre-registration again\n\nFrom `hold_on` on\
-    \ OpusDNS holds the funds of an item that lacks nothing, and the item becomes\
-    \ `held`: it can no longer be changed or canceled.\nIf the funds cannot be held,\
-    \ the item stays `requested` and `needs_action` says why:\n\n| `needs_action`\
-    \ | What to do |\n|---|---|\n| `price_changed` | The price is no longer the one\
-    \ you confirmed. `new_price` is the current one: send it as `expected_price` in\
-    \ a change of the item to confirm it. |\n| `insufficient_funds` | Top up your\
-    \ account. OpusDNS tries again every hour, until one day after the phase opened,\
-    \ and at once when you check the order again. |\n| `registration_invalid` | The\
-    \ registration was refused as it is, e.g. a contact that no longer exists: change\
-    \ the item. |\n\nA change of the item, and for `insufficient_funds` a recheck,\
+    \ or `registration.period` is priced again as on creation, at that day's exchange\
+    \ rate: a different price is refused with `409` `ERROR_ORDER_PRICE_CHANGED` carrying\
+    \ the new one, which you confirm by sending it as `expected_price`. Sending `expected_price`\
+    \ alone confirms a new price the same way.\n- The item keeps its place in the\
+    \ queue.\n- An item past `requested` or a marketplace order cannot be changed\
+    \ (`409` `ERROR_ORDER_ITEM_NOT_EDITABLE`). `409` `ERROR_ORDER_ITEM_BUSY` with\
+    \ `Retry-After` means the item is being processed at that moment.\n\n### Checking\
+    \ a pre-registration again\n\nFrom `hold_on` on OpusDNS holds the funds of an\
+    \ item that lacks nothing, and the item becomes `held`: it can no longer be changed\
+    \ or canceled.\nIf the funds cannot be held, the item stays `requested` and `needs_action`\
+    \ says why:\n\n| `needs_action` | What to do |\n|---|---|\n| `price_changed` |\
+    \ The price is no longer the one you confirmed: the registry changed the domain's\
+    \ premium price, the domain became premium, your list price changed, or, for a\
+    \ premium price that could not be kept at its converted amount, the exchange rate\
+    \ moved. `new_price` is the current one: send it as `expected_price` in a change\
+    \ of the item to confirm it, and it is locked as sent. |\n| `insufficient_funds`\
+    \ | Top up your account. OpusDNS tries again every hour, until one day after the\
+    \ phase opened, and at once when you check the order again. |\n| `registration_invalid`\
+    \ | The registration was refused as it is, e.g. a contact that no longer exists:\
+    \ change the item. |\n\nA change of the item, and for `insufficient_funds` a recheck,\
     \ makes OpusDNS hold the funds again right away.\n\nOpusDNS checks every `requested`\
     \ item again every hour, and at `eligible_from` when a code clears by itself:\
     \ `needs_action`, `eligible_from` and `contacts` follow the `.com`, so a `.com`\
