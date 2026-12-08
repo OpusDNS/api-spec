@@ -19540,6 +19540,7 @@ components:
       - ERROR_BILLING_CURRENCY_REQUIRED
       - ERROR_BILLING_CUSTOMER_NOT_FOUND
       - ERROR_BILLING_DAILY_LIMIT_REACHED
+      - ERROR_BILLING_FIXED_PRICE_REFUSED
       - ERROR_BILLING_INSUFFICIENT_FUNDS
       - ERROR_BILLING_PREMIUM_CURRENCY_UNRESOLVED
       - ERROR_BILLING_PREMIUM_PRICING_UNAVAILABLE
@@ -25343,6 +25344,22 @@ components:
           pattern: ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$
           title: Price
           type: string
+        registry_fee:
+          anyOf:
+          - pattern: ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$
+            type: string
+          - type: 'null'
+          description: 'What the registry quoted us for this action, unconverted;
+            None when it quoted no readable fee. Internal only: must not reach a customer-facing
+            response'
+          title: Registry Fee
+        registry_fee_currency:
+          anyOf:
+          - type: string
+          - type: 'null'
+          description: ISO 4217 currency of `registry_fee`; None when the quote carried
+            none
+          title: Registry Fee Currency
       required:
       - action
       - price
@@ -25630,6 +25647,7 @@ components:
       - billing-customer-currency-required
       - billing-customer-not-found
       - billing-daily-limit-reached
+      - billing-fixed-price-refused
       - billing-gateway
       - billing-insufficient-funds
       - billing-org-required
@@ -31551,7 +31569,7 @@ info:
     \n\n"
   summary: OpusDNS - your gateway to a seamless domain management experience.
   title: OpusDNS API
-  version: 2026-12-08-100455
+  version: 2026-12-08-133908
   x-logo:
     altText: OpusDNS API Reference
     url: https://d24lr4zqs1tgqh.cloudfront.net/c9505a20-5ae1-406c-b060-d392569caebf.jpg

@@ -6265,11 +6265,15 @@ export const KEYS_PREMIUM_DOMAINS_BASE = [
 export const KEY_PREMIUM_PRICE_ENTRY_RES_ACTION = 'action' satisfies keyof PremiumPriceEntryRes;
 export const KEY_PREMIUM_PRICE_ENTRY_RES_CURRENCY = 'currency' satisfies keyof PremiumPriceEntryRes;
 export const KEY_PREMIUM_PRICE_ENTRY_RES_PRICE = 'price' satisfies keyof PremiumPriceEntryRes;
+export const KEY_PREMIUM_PRICE_ENTRY_RES_REGISTRY_FEE = 'registry_fee' satisfies keyof PremiumPriceEntryRes;
+export const KEY_PREMIUM_PRICE_ENTRY_RES_REGISTRY_FEE_CURRENCY = 'registry_fee_currency' satisfies keyof PremiumPriceEntryRes;
 
 export const KEYS_PREMIUM_PRICE_ENTRY_RES = [
   KEY_PREMIUM_PRICE_ENTRY_RES_ACTION,
   KEY_PREMIUM_PRICE_ENTRY_RES_CURRENCY,
   KEY_PREMIUM_PRICE_ENTRY_RES_PRICE,
+  KEY_PREMIUM_PRICE_ENTRY_RES_REGISTRY_FEE,
+  KEY_PREMIUM_PRICE_ENTRY_RES_REGISTRY_FEE_CURRENCY,
 ] as const satisfies (keyof PremiumPriceEntryRes)[];
 
 export const KEY_PREMIUM_PRICING_ACTION_ACTION = 'action' satisfies keyof PremiumPricingAction;
