@@ -1416,6 +1416,7 @@ export const INTERNET_X_CREDENTIAL_CREATE_CONSTRAINTS = {
 } as const satisfies { readonly [K in keyof InternetXCredentialCreate]?: FieldConstraints };
 
 export const INTERNET_X_CREDENTIALS_DEFAULTS = {
+  allow_whois_privacy_off: false,
   context: 4,
   include_sub_accounts: false,
 } satisfies Partial<InternetXCredentials>;

@@ -4806,12 +4806,14 @@ export const KEYS_INTERNET_X_CREDENTIAL_UPDATE = [
   KEY_INTERNET_X_CREDENTIAL_UPDATE_REGISTRAR,
 ] as const satisfies (keyof InternetXCredentialUpdate)[];
 
+export const KEY_INTERNET_X_CREDENTIALS_ALLOW_WHOIS_PRIVACY_OFF = 'allow_whois_privacy_off' satisfies keyof InternetXCredentials;
 export const KEY_INTERNET_X_CREDENTIALS_CONTEXT = 'context' satisfies keyof InternetXCredentials;
 export const KEY_INTERNET_X_CREDENTIALS_INCLUDE_SUB_ACCOUNTS = 'include_sub_accounts' satisfies keyof InternetXCredentials;
 export const KEY_INTERNET_X_CREDENTIALS_PASSWORD = 'password' satisfies keyof InternetXCredentials;
 export const KEY_INTERNET_X_CREDENTIALS_USERNAME = 'username' satisfies keyof InternetXCredentials;
 
 export const KEYS_INTERNET_X_CREDENTIALS = [
+  KEY_INTERNET_X_CREDENTIALS_ALLOW_WHOIS_PRIVACY_OFF,
   KEY_INTERNET_X_CREDENTIALS_CONTEXT,
   KEY_INTERNET_X_CREDENTIALS_INCLUDE_SUB_ACCOUNTS,
   KEY_INTERNET_X_CREDENTIALS_PASSWORD,

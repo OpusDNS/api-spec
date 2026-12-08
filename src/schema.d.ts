@@ -18015,6 +18015,12 @@ export interface components {
         /** InternetXCredentials */
         InternetXCredentials: {
             /**
+             * Allow Whois Privacy Off
+             * @description When transfer-on-renew is enabled, allow OpusDNS to turn off a domain's WHOIS privacy at InterNetX so the transfer can go through
+             * @default false
+             */
+            allow_whois_privacy_off: boolean;
+            /**
              * Context
              * @description Your AutoDNS context; keep 4 unless your account uses another
              * @default 4
