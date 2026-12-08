@@ -49,6 +49,14 @@ A successful renewal returns:
 For premium domains, include <code>expected_price</code> to confirm the renewal price. See <a href="/products/domains/premium">Premium domains</a> for details.
 </scalar-callout>
 
+## Domains held at another registrar
+
+Renewing a domain mirrored from a connected external registrar (status tag
+`EXTERNAL`) does not renew it there: it transfers the domain into OpusDNS,
+with the renewal period included, and answers `202 Accepted`. The renewal is
+charged at the transfer price, and `expected_price`, if you send it, is
+compared with that price. See [Transfer on renew](/products/domains/transfer-on-renew).
+
 ## Domain reference
 
 You can use either the domain name or the domain ID as the path parameter:
