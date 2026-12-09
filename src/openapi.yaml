@@ -22404,7 +22404,7 @@ components:
           anyOf:
           - type: string
           - type: 'null'
-          description: Auth token, if your NicManager account requires one
+          description: Not supported; leave empty
           format: password
           title: Otp
           writeOnly: true
@@ -31609,7 +31609,7 @@ info:
     \n\n"
   summary: OpusDNS - your gateway to a seamless domain management experience.
   title: OpusDNS API
-  version: 2026-12-09-130536
+  version: 2026-12-09-132012
   x-logo:
     altText: OpusDNS API Reference
     url: https://d24lr4zqs1tgqh.cloudfront.net/c9505a20-5ae1-406c-b060-d392569caebf.jpg

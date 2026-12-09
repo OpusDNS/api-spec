@@ -19105,7 +19105,7 @@ export interface components {
             /**
              * Otp
              * Format: password
-             * @description Auth token, if your NicManager account requires one
+             * @description Not supported; leave empty
              */
             otp?: string | null;
             /**
