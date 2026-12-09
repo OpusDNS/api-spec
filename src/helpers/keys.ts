@@ -3285,6 +3285,7 @@ export const KEY_DOMAIN_PRE_REGISTRATION_DETAIL_MISSING_CONFIRMATIONS = 'missing
 export const KEY_DOMAIN_PRE_REGISTRATION_DETAIL_MISSING_CONTACTS = 'missing_contacts' satisfies keyof DomainPreRegistrationDetail;
 export const KEY_DOMAIN_PRE_REGISTRATION_DETAIL_NEEDS_ACTION = 'needs_action' satisfies keyof DomainPreRegistrationDetail;
 export const KEY_DOMAIN_PRE_REGISTRATION_DETAIL_NEW_PRICE = 'new_price' satisfies keyof DomainPreRegistrationDetail;
+export const KEY_DOMAIN_PRE_REGISTRATION_DETAIL_NEW_PRICE_CURRENCY = 'new_price_currency' satisfies keyof DomainPreRegistrationDetail;
 export const KEY_DOMAIN_PRE_REGISTRATION_DETAIL_PHASE = 'phase' satisfies keyof DomainPreRegistrationDetail;
 export const KEY_DOMAIN_PRE_REGISTRATION_DETAIL_PHASE_STARTS_ON = 'phase_starts_on' satisfies keyof DomainPreRegistrationDetail;
 export const KEY_DOMAIN_PRE_REGISTRATION_DETAIL_PREMIUM = 'premium' satisfies keyof DomainPreRegistrationDetail;
@@ -3302,6 +3303,7 @@ export const KEYS_DOMAIN_PRE_REGISTRATION_DETAIL = [
   KEY_DOMAIN_PRE_REGISTRATION_DETAIL_MISSING_CONTACTS,
   KEY_DOMAIN_PRE_REGISTRATION_DETAIL_NEEDS_ACTION,
   KEY_DOMAIN_PRE_REGISTRATION_DETAIL_NEW_PRICE,
+  KEY_DOMAIN_PRE_REGISTRATION_DETAIL_NEW_PRICE_CURRENCY,
   KEY_DOMAIN_PRE_REGISTRATION_DETAIL_PHASE,
   KEY_DOMAIN_PRE_REGISTRATION_DETAIL_PHASE_STARTS_ON,
   KEY_DOMAIN_PRE_REGISTRATION_DETAIL_PREMIUM,
@@ -6262,6 +6264,8 @@ export const KEYS_PREMIUM_DOMAINS_BASE = [
 export const KEY_PREMIUM_PRICE_ENTRY_RES_ACTION = 'action' satisfies keyof PremiumPriceEntryRes;
 export const KEY_PREMIUM_PRICE_ENTRY_RES_CURRENCY = 'currency' satisfies keyof PremiumPriceEntryRes;
 export const KEY_PREMIUM_PRICE_ENTRY_RES_PRICE = 'price' satisfies keyof PremiumPriceEntryRes;
+export const KEY_PREMIUM_PRICE_ENTRY_RES_QUOTE_CURRENCY = 'quote_currency' satisfies keyof PremiumPriceEntryRes;
+export const KEY_PREMIUM_PRICE_ENTRY_RES_QUOTE_PRICE = 'quote_price' satisfies keyof PremiumPriceEntryRes;
 export const KEY_PREMIUM_PRICE_ENTRY_RES_REGISTRY_FEE = 'registry_fee' satisfies keyof PremiumPriceEntryRes;
 export const KEY_PREMIUM_PRICE_ENTRY_RES_REGISTRY_FEE_CURRENCY = 'registry_fee_currency' satisfies keyof PremiumPriceEntryRes;
 
@@ -6269,6 +6273,8 @@ export const KEYS_PREMIUM_PRICE_ENTRY_RES = [
   KEY_PREMIUM_PRICE_ENTRY_RES_ACTION,
   KEY_PREMIUM_PRICE_ENTRY_RES_CURRENCY,
   KEY_PREMIUM_PRICE_ENTRY_RES_PRICE,
+  KEY_PREMIUM_PRICE_ENTRY_RES_QUOTE_CURRENCY,
+  KEY_PREMIUM_PRICE_ENTRY_RES_QUOTE_PRICE,
   KEY_PREMIUM_PRICE_ENTRY_RES_REGISTRY_FEE,
   KEY_PREMIUM_PRICE_ENTRY_RES_REGISTRY_FEE_CURRENCY,
 ] as const satisfies (keyof PremiumPriceEntryRes)[];

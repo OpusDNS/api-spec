@@ -1746,6 +1746,7 @@ export const PERIOD_CONSTRAINTS = {
 
 export const PREMIUM_PRICE_ENTRY_RES_CONSTRAINTS = {
   price: { pattern: /^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$/u },
+  quote_price: { pattern: /^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$/u },
   registry_fee: { pattern: /^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$/u },
 } as const satisfies { readonly [K in keyof PremiumPriceEntryRes]?: FieldConstraints };
 

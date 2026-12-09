@@ -15681,9 +15681,17 @@ components:
           anyOf:
           - $ref: '#/components/schemas/StrictMoneyDecimal'
           - type: 'null'
-          description: 'With `price_changed` in `needs_action`: the price the funds
-            would be held at now. Send it as `expected_price` in a change of the item
-            to confirm it.'
+          description: 'With `price_changed` in `needs_action`: the current price,
+            in `new_price_currency`. Send it as `expected_price` in a change of the
+            item to confirm it. `null` when the current price is not known: send the
+            price you expect as `expected_price`.'
+        new_price_currency:
+          anyOf:
+          - $ref: '#/components/schemas/Currency'
+          - type: 'null'
+          description: 'Currency of `new_price`. Can differ from the item''s `currency`:
+            a domain that became premium is priced in the registry''s currency, one
+            no longer premium in your billing currency.'
         phase:
           $ref: '#/components/schemas/DomainPreRegistrationPhase'
           description: 'The launch phase the item is submitted in. Treat a value you
@@ -15694,8 +15702,9 @@ components:
           title: Phase Starts On
           type: string
         premium:
-          description: Whether the domain is premium; `price` is then the registry's
-            premium price
+          description: Whether the domain is premium; `price` is then the premium
+            price in the registry's currency (`currency`), and the funds are held
+            at its conversion into your billing currency
           title: Premium
           type: boolean
         signed_mark_status:
@@ -15749,11 +15758,14 @@ components:
             gt: 0
           - type: 'null'
           description: 'The price you expect to pay for the registration period, a
-            decimal string with two decimals, as on `POST /v1/domains`: the price
-            `GET /v1/domains/check` shows. Required for a premium name, optional otherwise;
-            a price that differs from the current one is refused with `ERROR_ORDER_PRICE_CHANGED`.
-            The item is only submitted at this price: if the registry changes it before
-            the funds are held, the item waits for you to confirm the new one.'
+            decimal string with two decimals: for a standard name your list price,
+            as `GET /v1/domains/check` shows it; for a premium name the registry''s
+            premium price in the registry''s currency (e.g. USD for `.web`), which
+            `ERROR_ORDER_PREMIUM_PRICE_REQUIRED` names. Required for a premium name,
+            optional otherwise; a price that differs from the current one is refused
+            with `ERROR_ORDER_PRICE_CHANGED`. The item is only submitted at this price:
+            if the registry changes it before the funds are held, the item waits for
+            you to confirm the new one.'
         phase:
           $ref: '#/components/schemas/DomainPreRegistrationPhase'
           description: 'The launch phase to submit in: one of the TLD''s `launch_phases.phases[].type`
@@ -15796,9 +15808,11 @@ components:
           - $ref: '#/components/schemas/StrictMoneyDecimal'
             gt: 0
           - type: 'null'
-          description: 'Confirms a new price: the item is priced again and the price
-            must match, as on creation. Left out, the item keeps the price it locked,
-            unless another `phase` or `registration.period` is priced again.'
+          description: 'Confirms a new price: `new_price` sent as it is (without another
+            `phase` or period) is locked in `new_price_currency`; any other price
+            is priced again and must match, as on creation. Left out, the item keeps
+            the price it locked, unless another `phase` or `registration.period` is
+            priced again.'
         phase:
           anyOf:
           - $ref: '#/components/schemas/DomainPreRegistrationPhase'
@@ -19814,6 +19828,7 @@ components:
       - ERROR_ONLY_OWNER_CAN_MANAGE_ADMIN_ROLE
       - ERROR_ORDERS_FEATURE_DISABLED
       - ERROR_ORDER_CONFIRMATIONS_REQUIRED
+      - ERROR_ORDER_CURRENCIES_MIXED
       - ERROR_ORDER_CURRENCY_NOT_SUPPORTED
       - ERROR_ORDER_DELIVERY_NOT_AVAILABLE
       - ERROR_ORDER_DELIVERY_UNREADABLE
@@ -22982,6 +22997,7 @@ components:
       - ERROR_ORDER_NOT_RECHECKABLE
       - ERROR_ORDER_ITEMS_REFUSED
       - ERROR_ORDER_PRICE_UNAVAILABLE
+      - ERROR_ORDER_CURRENCIES_MIXED
       title: OrderErrorCodes
       type: string
     OrderItemDeliveryResponse:
@@ -25379,6 +25395,21 @@ components:
           pattern: ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$
           title: Price
           type: string
+        quote_currency:
+          anyOf:
+          - type: string
+          - type: 'null'
+          description: ISO 4217 currency of `quote_price`
+          title: Quote Currency
+        quote_price:
+          anyOf:
+          - pattern: ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$
+            type: string
+          - type: 'null'
+          description: '`price` before billing converted it: the marked-up price in
+            `quote_currency`, the registry''s quote currency; None when billing could
+            not give one. Internal only'
+          title: Quote Price
         registry_fee:
           anyOf:
           - pattern: ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$
@@ -25954,6 +25985,7 @@ components:
       - only-owner-can-manage-admin-role
       - order
       - order-confirmations-required
+      - order-currencies-mixed
       - order-currency-not-supported
       - order-delivery-not-available
       - order-delivery-unreadable
@@ -31609,7 +31641,7 @@ info:
     \n\n"
   summary: OpusDNS - your gateway to a seamless domain management experience.
   title: OpusDNS API
-  version: 2026-12-09-132012
+  version: 2026-12-09-144939
   x-logo:
     altText: OpusDNS API Reference
     url: https://d24lr4zqs1tgqh.cloudfront.net/c9505a20-5ae1-406c-b060-d392569caebf.jpg
@@ -48691,6 +48723,14 @@ paths:
                     status: 422
                     title: Order Confirmations Required
                     type: order-confirmations-required
+                Order Currencies Mixed:
+                  value:
+                    code: ERROR_ORDER_CURRENCIES_MIXED
+                    detail: 'The domains are priced in different currencies, and an
+                      order has one: order them separately'
+                    status: 422
+                    title: Order Currencies Mixed
+                    type: order-currencies-mixed
                 Order Items Refused:
                   value:
                     code: ERROR_ORDER_ITEMS_REFUSED
@@ -49582,6 +49622,14 @@ paths:
                     status: 422
                     title: Order Confirmations Required
                     type: order-confirmations-required
+                Order Currencies Mixed:
+                  value:
+                    code: ERROR_ORDER_CURRENCIES_MIXED
+                    detail: 'The domains are priced in different currencies, and an
+                      order has one: order them separately'
+                    status: 422
+                    title: Order Currencies Mixed
+                    type: order-currencies-mixed
                 Order Matching Domain Too New:
                   value:
                     code: ERROR_ORDER_MATCHING_DOMAIN_TOO_NEW
@@ -55670,21 +55718,27 @@ tags:
     \ `.web`) is dropped instead: not stored, not shown and not registered.\n- `signed_mark`\
     \ is the SMD file from the Trademark Clearinghouse, needed for a phase with `smd_required`\
     \ (Sunrise). OpusDNS validates it for the domain's name, now and for the moment\
-    \ the phase opens.\n- `expected_price` is the price for the registration period,\
-    \ as on `POST /v1/domains`: the price `GET /v1/domains/check` shows (the registry's\
-    \ premium price, or your list price). It is required for a premium name (`409`\
-    \ `ERROR_ORDER_PREMIUM_PRICE_REQUIRED` carries the price) and optional otherwise;\
-    \ a premium name is pre-registered for one year only (`422` `ERROR_ORDER_PREMIUM_PERIOD_NOT_SUPPORTED`),\
-    \ renew it after registration for longer; a different price is refused with `409`\
-    \ `ERROR_ORDER_PRICE_CHANGED`. The price is locked when the item is created, in\
-    \ your organization's billing currency, and the funds are held at that price.\
-    \ A premium price normally keeps the amount it was converted to that day, even\
-    \ if the exchange rate moves before the funds are held, while your organization's\
-    \ billing currency stays the same. If the price is no longer the one you confirmed\
-    \ when the funds are held (for example, the registry changed the domain's premium\
-    \ price, the domain has become premium, or your list price changed), the item\
-    \ waits for you to confirm the new price (see `price_changed` below).\n\nThe item\
-    \ may be incomplete: a missing SMD file is listed in the item's `domain_pre_registration.needs_action`\
+    \ the phase opens.\n- `expected_price` is the price for the registration period.\
+    \ A standard name's is your list price in your organization's billing currency,\
+    \ the price `GET /v1/domains/check` shows; it is optional. A premium name's is\
+    \ the registry's premium price in the registry's currency (USD for `.web`), not\
+    \ the converted price `GET /v1/domains/check` shows; it is required: an item without\
+    \ it is refused with `409` `ERROR_ORDER_PREMIUM_PRICE_REQUIRED`, which carries\
+    \ the price and its `currency`. A premium name is pre-registered for one year\
+    \ only (`422` `ERROR_ORDER_PREMIUM_PERIOD_NOT_SUPPORTED`), renew it after registration\
+    \ for longer. A different price is refused with `409` `ERROR_ORDER_PRICE_CHANGED`.\n\
+    - The price is locked when the item is created, in the item's `currency`. A premium\
+    \ price stays locked in the registry's currency: when the funds are held, they\
+    \ are held at that price converted into your billing currency at that day's exchange\
+    \ rate, and that amount is charged when the domain is registered. The amount in\
+    \ your billing currency therefore follows the exchange rate until the funds are\
+    \ held. An order has one currency, so premium and standard names priced in different\
+    \ currencies are refused with `422` `ERROR_ORDER_CURRENCIES_MIXED`: order them\
+    \ separately. If the price is no longer the one you confirmed when the funds are\
+    \ held (for example, the registry changed the domain's premium price, the domain\
+    \ has become premium, or your list price changed), the item waits for you to confirm\
+    \ the new price (see `price_changed` below).\n\nThe item may be incomplete: a\
+    \ missing SMD file is listed in the item's `domain_pre_registration.needs_action`\
     \ (`signed_mark_required`) and must be provided by `hold_on`, and so must a valid\
     \ file in place of one listed as `signed_mark_invalid` (see SMD file validation\
     \ below). So must the contacts the phase requires (its `min` per role): `contacts_required`\
@@ -55730,7 +55784,8 @@ tags:
     \ the file holds the item up.\n\n### Pre-registering a list of domains\n\nSend\
     \ up to 100 `domain_pre_registration` items in one request, each domain once (`422`\
     \ otherwise); they may be for different phases.\nEvery item is checked as if it\
-    \ were ordered alone. The order holds the items that pass, each with its own lifecycle,\
+    \ were ordered alone, except that the items an order holds must all be priced\
+    \ in one currency. The order holds the items that pass, each with its own lifecycle,\
     \ and lists the others in `refused`, with the error each would get alone:\n\n\
     ```json\n\"refused\": [\n  {\n    \"index\": 2,\n    \"type\": \"domain_pre_registration\"\
     ,\n    \"domain\": \"taken.web\",\n    \"error\": {\"code\": \"ERROR_ORDER_ITEM_UNAVAILABLE\"\
@@ -55742,8 +55797,10 @@ tags:
     \ gets that item's error, and a longer one `422` `ERROR_ORDER_ITEMS_REFUSED` with\
     \ the same `refused` list; nothing is stored.\nA failure of the request as a whole\
     \ refuses all items: `403`; `503`, which a repeat of the same request can clear;\
-    \ and `409` `ERROR_ORDER_OPEN_LIMIT_REACHED`, counted with every item that passed\
-    \ the open pre-registration check, with `limit` and `requested` in the body.\n\
+    \ `409` `ERROR_ORDER_OPEN_LIMIT_REACHED`, counted with every item that passed\
+    \ the open pre-registration check, with `limit` and `requested` in the body; and\
+    \ `422` `ERROR_ORDER_CURRENCIES_MIXED` when the items that pass are priced in\
+    \ different currencies (premium and standard domains, see `expected_price` above).\n\
     A premium name whose price billing cannot answer right now fails the request with\
     \ `503`; one with a price OpusDNS cannot use is refused alone (`409` `ERROR_ORDER_PRICE_UNAVAILABLE`).\n\
     Key on `code`: request validation errors are `422` too.\n\n### Priority Access\
@@ -55815,36 +55872,45 @@ tags:
     \ with the same errors, and returned with its new `needs_action`, `missing_contacts`,\
     \ `hold_on`, `signed_mark_status` and `contacts`. A refused change leaves the\
     \ item as it was.\n- The item keeps the price it locked, and a change that leaves\
-    \ the price alone checks neither price nor availability again.\n- Another `phase`\
-    \ or `registration.period` is priced again as on creation, at that day's exchange\
-    \ rate: a different price is refused with `409` `ERROR_ORDER_PRICE_CHANGED` carrying\
-    \ the new one, which you confirm by sending it as `expected_price`. Sending `expected_price`\
-    \ alone confirms a new price the same way.\n- The item keeps its place in the\
-    \ queue.\n- An item past `requested` or a marketplace order cannot be changed\
-    \ (`409` `ERROR_ORDER_ITEM_NOT_EDITABLE`). `409` `ERROR_ORDER_ITEM_BUSY` with\
-    \ `Retry-After` means the item is being processed at that moment.\n\n### Checking\
-    \ a pre-registration again\n\nFrom `hold_on` on OpusDNS holds the funds of an\
-    \ item that lacks nothing, and the item becomes `held`: it can no longer be changed\
-    \ or canceled.\nIf the funds cannot be held, the item stays `requested` and `needs_action`\
-    \ says why:\n\n| `needs_action` | What to do |\n|---|---|\n| `price_changed` |\
-    \ The price is no longer the one you confirmed: the registry changed the domain's\
-    \ premium price, the domain became premium, your list price changed, or, for a\
-    \ premium price that could not be kept at its converted amount, the exchange rate\
-    \ moved. `new_price` is the current one: send it as `expected_price` in a change\
-    \ of the item to confirm it, and it is locked as sent. |\n| `insufficient_funds`\
-    \ | Top up your account. OpusDNS tries again every hour, until one day after the\
-    \ phase opened, and at once when you check the order again. |\n| `registration_invalid`\
-    \ | The registration was refused as it is, e.g. a contact that no longer exists:\
-    \ change the item. |\n\nA change of the item, and for `insufficient_funds` a recheck,\
-    \ makes OpusDNS hold the funds again right away.\n\nOpusDNS checks every `requested`\
-    \ item again every hour, and at `eligible_from` when a code clears by itself:\
-    \ `needs_action`, `eligible_from` and `contacts` follow the `.com`, so a `.com`\
-    \ transferred away or deleted since no longer counts.\nThe SMD file is validated\
-    \ again each time, so a file revoked or expired since gets `signed_mark_invalid`.\n\
-    An item with `matching_domain_too_new`, which never clears, is not checked again:\
-    \ cancel it.\nTo check at once, e.g. right after the `.com` was registered or\
-    \ transferred to OpusDNS, call `POST /v1/orders/{order_id}/recheck` (every requested\
-    \ item of the order; one being processed at that moment is skipped) or `POST /v1/orders/{order_id}/items/{item_id}/recheck`\
+    \ the price alone checks neither price nor availability again.\n- A change that\
+    \ would price the item in another currency than the order's other items is refused\
+    \ with `422` `ERROR_ORDER_CURRENCIES_MIXED`, e.g. a confirmed price of a domain\
+    \ that became premium in an order of standard domains: cancel the item and pre-register\
+    \ the domain in a new order, where it queues behind the pre-registrations of the\
+    \ domain created before it. The other items count whatever their status, so when\
+    \ several items of an order move to another currency, cancel them all and pre-register\
+    \ them in a new order.\n- Another `phase` or `registration.period` is priced again\
+    \ as on creation: a different price is refused with `409` `ERROR_ORDER_PRICE_CHANGED`\
+    \ carrying the new one, which you confirm by sending it as `expected_price`. Sending\
+    \ `expected_price` alone confirms a new price the same way.\n- The item keeps\
+    \ its place in the queue.\n- An item past `requested` or a marketplace order cannot\
+    \ be changed (`409` `ERROR_ORDER_ITEM_NOT_EDITABLE`). `409` `ERROR_ORDER_ITEM_BUSY`\
+    \ with `Retry-After` means the item is being processed at that moment.\n\n###\
+    \ Checking a pre-registration again\n\nFrom `hold_on` on OpusDNS holds the funds\
+    \ of an item that lacks nothing, and the item becomes `held`: it can no longer\
+    \ be changed or canceled.\nIf the funds cannot be held, the item stays `requested`\
+    \ and `needs_action` says why:\n\n| `needs_action` | What to do |\n|---|---|\n\
+    | `price_changed` | The price is no longer the one you confirmed: the registry\
+    \ changed the domain's premium price, the domain became premium or stopped being\
+    \ premium, or your list price changed. `new_price` is the current one, in `new_price_currency`\
+    \ (a premium price is in the registry's currency): send it as `expected_price`\
+    \ in a change of the item to confirm it, and it is locked as sent in that currency.\
+    \ When `new_price` is `null`, send the price you expect as `expected_price` in\
+    \ a change of the item: a different one is refused with `409` `ERROR_ORDER_PRICE_CHANGED`\
+    \ carrying the current price. |\n| `insufficient_funds` | Top up your account.\
+    \ OpusDNS tries again every hour, until one day after the phase opened, and at\
+    \ once when you check the order again. |\n| `registration_invalid` | The registration\
+    \ was refused as it is, e.g. a contact that no longer exists: change the item.\
+    \ |\n\nA change of the item, and for `insufficient_funds` a recheck, makes OpusDNS\
+    \ hold the funds again right away.\n\nOpusDNS checks every `requested` item again\
+    \ every hour, and at `eligible_from` when a code clears by itself: `needs_action`,\
+    \ `eligible_from` and `contacts` follow the `.com`, so a `.com` transferred away\
+    \ or deleted since no longer counts.\nThe SMD file is validated again each time,\
+    \ so a file revoked or expired since gets `signed_mark_invalid`.\nAn item with\
+    \ `matching_domain_too_new`, which never clears, is not checked again: cancel\
+    \ it.\nTo check at once, e.g. right after the `.com` was registered or transferred\
+    \ to OpusDNS, call `POST /v1/orders/{order_id}/recheck` (every requested item\
+    \ of the order; one being processed at that moment is skipped) or `POST /v1/orders/{order_id}/items/{item_id}/recheck`\
     \ (one item): both return the order with the items checked again.\nAn item past\
     \ `requested` or whose phase is over, and a marketplace order, cannot be checked\
     \ again (`409` `ERROR_ORDER_NOT_RECHECKABLE`).\n\n### Registration when the phase\
@@ -55993,34 +56059,38 @@ tags:
     \ | The key was already used with a different body |\n| 409 | `ERROR_ORDER_SUBJECT_IN_PROGRESS`\
     \ | Another order for this domain is already in progress (for a pre-registration:\
     \ your organization already has one for it) |\n| 409 | `ERROR_ORDER_PRICE_CHANGED`\
-    \ | The price changed; the response carries `expected_price`, `actual_price` and\
-    \ their `currency` |\n| 409 | `ERROR_ORDER_PREMIUM_PRICE_REQUIRED` | The domain\
-    \ is premium; send `expected_price` set to the `price` in the response |\n| 409\
-    \ | `ERROR_ORDER_ITEM_UNAVAILABLE` | The domain is not available for purchase\
-    \ |\n| 409 | `ERROR_ORDER_ITEM_NOT_DELIVERABLE` | The domain cannot be delivered\
-    \ to you (for example, its TLD cannot be handed over by auth code) |\n| 409 |\
-    \ `ERROR_ORDER_OPEN_LIMIT_REACHED` | Too many open orders; wait for some to finish\
-    \ |\n| 409 | `ERROR_ORDER_NOT_CANCELABLE` | The order cannot be canceled: a marketplace\
-    \ order, or an item past `requested` |\n| 409 | `ERROR_ORDER_ITEM_NOT_EDITABLE`\
-    \ | The item cannot be changed: a marketplace order, or an item past `requested`\
-    \ |\n| 409 | `ERROR_ORDER_NOT_RECHECKABLE` | The order cannot be checked again:\
-    \ a marketplace order, an item past `requested`, or its phase is over |\n| 409\
-    \ | `ERROR_ORDER_ITEM_BUSY` | The item is being processed at that moment; retry\
-    \ after the `Retry-After` seconds |\n| 409 | `ERROR_ORDER_DELIVERY_NOT_AVAILABLE`\
+    \ | The price changed; the response carries the `expected_price` you sent and\
+    \ the current `actual_price` in `currency` (for a premium pre-registration, the\
+    \ registry's currency) |\n| 409 | `ERROR_ORDER_PREMIUM_PRICE_REQUIRED` | The domain\
+    \ is premium; send `expected_price` set to the `price` in the response, which\
+    \ is in the response's `currency` |\n| 409 | `ERROR_ORDER_ITEM_UNAVAILABLE` |\
+    \ The domain is not available for purchase |\n| 409 | `ERROR_ORDER_ITEM_NOT_DELIVERABLE`\
+    \ | The domain cannot be delivered to you (for example, its TLD cannot be handed\
+    \ over by auth code) |\n| 409 | `ERROR_ORDER_OPEN_LIMIT_REACHED` | Too many open\
+    \ orders; wait for some to finish |\n| 409 | `ERROR_ORDER_NOT_CANCELABLE` | The\
+    \ order cannot be canceled: a marketplace order, or an item past `requested` |\n\
+    | 409 | `ERROR_ORDER_ITEM_NOT_EDITABLE` | The item cannot be changed: a marketplace\
+    \ order, or an item past `requested` |\n| 409 | `ERROR_ORDER_NOT_RECHECKABLE`\
+    \ | The order cannot be checked again: a marketplace order, an item past `requested`,\
+    \ or its phase is over |\n| 409 | `ERROR_ORDER_ITEM_BUSY` | The item is being\
+    \ processed at that moment; retry after the `Retry-After` seconds |\n| 409 | `ERROR_ORDER_DELIVERY_NOT_AVAILABLE`\
     \ | Nothing is delivered yet, or the item is not at a stage where it can be read;\
     \ read the order and check the item's `delivery_available` |\n| 422 | `ERROR_ORDER_ITEMS_REFUSED`\
     \ | None of the items of a multi-item order could be ordered; `refused` lists\
     \ each one's error |\n| 409 | `ERROR_ORDER_PRICE_UNAVAILABLE` | No usable price\
-    \ for this domain (a premium price OpusDNS cannot read); in a multi-item order\
-    \ only this item is refused |\n| 422 | `ERROR_ORDER_TLD_NOT_AVAILABLE` | The domain's\
-    \ TLD is not offered |\n| 422 | `ERROR_ORDER_PHASE_NOT_OFFERED` | The TLD has\
-    \ no such launch phase, or OpusDNS does not take pre-registrations for it |\n\
-    | 422 | `ERROR_ORDER_PHASE_NOT_ORDERABLE_YET` | OpusDNS does not take pre-registrations\
-    \ for this phase yet |\n| 422 | `ERROR_ORDER_PHASE_TOO_LATE` | Too late to pre-register:\
-    \ the phase has ended, or general availability has begun (register the domain\
-    \ directly) |\n| 422 | `ERROR_ORDER_PREMIUM_PERIOD_NOT_SUPPORTED` | The domain\
-    \ is premium: pre-register it for one year and renew it after registration |\n\
-    | 422 | `ERROR_ORDER_CONFIRMATIONS_REQUIRED` | A confirmation the TLD requires\
+    \ for this domain (a premium price OpusDNS cannot read, or cannot give in the\
+    \ registry's currency); in a multi-item order only this item is refused |\n| 422\
+    \ | `ERROR_ORDER_TLD_NOT_AVAILABLE` | The domain's TLD is not offered |\n| 422\
+    \ | `ERROR_ORDER_PHASE_NOT_OFFERED` | The TLD has no such launch phase, or OpusDNS\
+    \ does not take pre-registrations for it |\n| 422 | `ERROR_ORDER_PHASE_NOT_ORDERABLE_YET`\
+    \ | OpusDNS does not take pre-registrations for this phase yet |\n| 422 | `ERROR_ORDER_PHASE_TOO_LATE`\
+    \ | Too late to pre-register: the phase has ended, or general availability has\
+    \ begun (register the domain directly) |\n| 422 | `ERROR_ORDER_CURRENCIES_MIXED`\
+    \ | Premium and standard domains priced in different currencies in one order,\
+    \ or a change that would price an item in another currency than the order's other\
+    \ items: order them separately |\n| 422 | `ERROR_ORDER_PREMIUM_PERIOD_NOT_SUPPORTED`\
+    \ | The domain is premium: pre-register it for one year and renew it after registration\
+    \ |\n| 422 | `ERROR_ORDER_CONFIRMATIONS_REQUIRED` | A confirmation the TLD requires\
     \ is missing; `missing_confirmations` lists the keys to set to `\"true\"` in `registration.attributes`\
     \ |\n| 422 | `ERROR_ORDER_TOO_MANY_CONTACTS` | More contacts for a role than the\
     \ phase takes; `roles` lists the roles |\n| 422 | `ERROR_ORDER_MATCHING_DOMAIN_TOO_NEW`\
