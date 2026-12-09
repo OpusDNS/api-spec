@@ -1,6 +1,6 @@
 {
   "devDependencies": {
-    "@opusdns/api-spec-ts-generator": "^1.9.0"
+    "@opusdns/api-spec-ts-generator": "^1.12.0"
   },
   "name": "@opusdns/api",
   "version": "1.389.0",
