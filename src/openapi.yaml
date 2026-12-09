@@ -31633,7 +31633,7 @@ info:
     \n\n"
   summary: OpusDNS - your gateway to a seamless domain management experience.
   title: OpusDNS API
-  version: 2026-12-09-201804
+  version: 2026-12-09-220057
   x-logo:
     altText: OpusDNS API Reference
     url: https://d24lr4zqs1tgqh.cloudfront.net/c9505a20-5ae1-406c-b060-d392569caebf.jpg
@@ -50006,6 +50006,24 @@ paths:
         (it is being checked). Check one domain with `POST /v1/orders/{order_id}/items/{item_id}/recheck`.
 
 
+        Unlike the hourly check, it also prices each item again. An item whose price
+        changed since it was locked (e.g. the name became premium) needs action `price_changed`,
+        with the price to confirm in `new_price` and `new_price_currency`: confirm
+        it by sending that price as `expected_price` to `PATCH /v1/orders/{order_id}/items/{item_id}`,
+        until the funds are held, when the price is checked again (`new_price` is
+        null if the organization''s billing currency changed since the order). A premium
+        price that moved only with the exchange rate is not asked. An item waiting
+        on a refused hold, e.g. for a price the hold named, is not priced again. An
+        item that cannot be registered at that moment (e.g. the registry reports the
+        domain taken) keeps its price and an earlier recheck''s `price_changed` is
+        withdrawn; one whose price cannot be found (e.g. a premium domain ordered
+        for several years) keeps both. An item past its hold time is not priced: holding
+        its funds checks the price. If the registry or pricing does not answer, the
+        items are checked without a price: each keeps its price and any `price_changed`.
+        503 `ERROR_ORDER_SERVICE_UNAVAILABLE` means the TLD specification did not
+        answer: retry after `Retry-After`.
+
+
         Other order types, and an order with no requested item whose phase is still
         ahead, cannot be checked again (409 `ERROR_ORDER_NOT_RECHECKABLE`). 409 `ERROR_ORDER_ITEM_BUSY`
         means every requested item is being processed at that moment: retry after
@@ -55708,8 +55726,9 @@ tags:
     \ the same. If the price is no longer the one you confirmed when the funds are\
     \ held (for example, the registry changed the domain's premium price, the domain\
     \ has become premium, or your list price changed), the item waits for you to confirm\
-    \ the new price (see `price_changed` below).\n\nThe item may be incomplete: a\
-    \ missing SMD file is listed in the item's `domain_pre_registration.needs_action`\
+    \ the new price (see `price_changed` below). Checking the item again usually tells\
+    \ you this before then (see \"Checking a pre-registration again\").\n\nThe item\
+    \ may be incomplete: a missing SMD file is listed in the item's `domain_pre_registration.needs_action`\
     \ (`signed_mark_required`) and must be provided by `hold_on`, and so must a valid\
     \ file in place of one listed as `signed_mark_invalid` (see SMD file validation\
     \ below). So must the contacts the phase requires (its `min` per role): `contacts_required`\
@@ -55875,23 +55894,43 @@ tags:
     \ it.\nTo check at once, e.g. right after the `.com` was registered or transferred\
     \ to OpusDNS, call `POST /v1/orders/{order_id}/recheck` (every requested item\
     \ of the order; one being processed at that moment is skipped) or `POST /v1/orders/{order_id}/items/{item_id}/recheck`\
-    \ (one item): both return the order with the items checked again.\nAn item past\
-    \ `requested` or whose phase is over, and a marketplace order, cannot be checked\
-    \ again (`409` `ERROR_ORDER_NOT_RECHECKABLE`).\n\n### Registration when the phase\
-    \ opens\n\nOnce its phase opens, the first `held` item of each domain (the first\
-    \ created, across organizations) is submitted to the registry and becomes `submitting`;\
-    \ the next one waits until it ends.\n\n- Registered: the item is `completed` and\
-    \ `registered`, the domain belongs to your organization and the held funds are\
-    \ charged. `domain_pre_registration.domain_id` is the domain's ID, for the domain\
-    \ routes such as `GET /v1/domains/{domain_reference}`.\n- Registered by someone\
-    \ else: the item is `failed` with reason `unavailable`, and the held funds are\
-    \ released.\n- Refused by the registry: the item is `failed` with reason `failed`,\
-    \ and the held funds are released.\n- The price changed: the held funds are released\
-    \ and the item is back in `needs_action` with `price_changed`. Once you confirm\
-    \ the new price the funds are held again at it; another item of the domain may\
-    \ be submitted meanwhile.\n\nAn item stays `submitting` while OpusDNS confirms\
-    \ the outcome with the registry. It is never submitted twice.\n\n### Canceling\
-    \ a pre-registration\n\nCancel one domain with `DELETE /v1/orders/{order_id}/items/{item_id}`,\
+    \ (one item): both return the order with the items checked again.\nUnlike the\
+    \ hourly check, these also price each item again as on creation: an item whose\
+    \ funds would no longer be held at the price it locked gets `price_changed` with\
+    \ the current price in `new_price` and `new_price_currency`, which you confirm\
+    \ as above (`new_price` is `null` if your organization's billing currency changed\
+    \ since the order). A premium price that moved only with the exchange rate, while\
+    \ the registry's premium price stayed the same, is still held at the locked price\
+    \ and is not asked. An item past `hold_on` is not priced again: holding its funds\
+    \ checks the price.\nA lower price is asked too, as holding the funds would. Left\
+    \ unconfirmed, the price is checked again at `hold_on` when the funds are held:\
+    \ at the price you confirmed if it is back, otherwise you are asked again. An\
+    \ item waiting on a refused hold, e.g. for a price the hold named, is not priced\
+    \ again, and an item that cannot be priced at that moment (e.g. the registry reports\
+    \ the domain taken, or a premium domain ordered for several years) keeps its price\
+    \ until the funds are held. An earlier recheck's `price_changed` is withdrawn,\
+    \ unless only the price is unknown at that moment (as for the premium domain ordered\
+    \ for several years), when it stands.\nIf the registry or pricing does not answer,\
+    \ the items are still checked for what they lack, without a price: each keeps\
+    \ its price and any `price_changed`, and the price is checked again at the next\
+    \ recheck or when the funds are held.\nIf the TLD specification does not answer,\
+    \ the recheck answers `503` `ERROR_ORDER_SERVICE_UNAVAILABLE`: retry after `Retry-After`.\n\
+    An item past `requested` or whose phase is over, and a marketplace order, cannot\
+    \ be checked again (`409` `ERROR_ORDER_NOT_RECHECKABLE`).\n\n### Registration\
+    \ when the phase opens\n\nOnce its phase opens, the first `held` item of each\
+    \ domain (the first created, across organizations) is submitted to the registry\
+    \ and becomes `submitting`; the next one waits until it ends.\n\n- Registered:\
+    \ the item is `completed` and `registered`, the domain belongs to your organization\
+    \ and the held funds are charged. `domain_pre_registration.domain_id` is the domain's\
+    \ ID, for the domain routes such as `GET /v1/domains/{domain_reference}`.\n- Registered\
+    \ by someone else: the item is `failed` with reason `unavailable`, and the held\
+    \ funds are released.\n- Refused by the registry: the item is `failed` with reason\
+    \ `failed`, and the held funds are released.\n- The price changed: the held funds\
+    \ are released and the item is back in `needs_action` with `price_changed`. Once\
+    \ you confirm the new price the funds are held again at it; another item of the\
+    \ domain may be submitted meanwhile.\n\nAn item stays `submitting` while OpusDNS\
+    \ confirms the outcome with the registry. It is never submitted twice.\n\n###\
+    \ Canceling a pre-registration\n\nCancel one domain with `DELETE /v1/orders/{order_id}/items/{item_id}`,\
     \ or every open domain of the order with `DELETE /v1/orders/{order_id}` (all or\
     \ none), both `204 No Content`, while the items are `requested`, which includes\
     \ items that `needs_action`.\nNothing is held for them yet, so they are canceled\
