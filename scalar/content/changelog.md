@@ -4,6 +4,36 @@ Track notable updates to the OpusDNS API and developer documentation here.
 
 ## 2026
 
+### 10 December 2026
+
+- Added **custom fields**: your own typed data on domains, such as a cost
+  centre, an order number or the price you charge your customer.
+  - Define fields with
+    [`POST /v1/custom-fields`](/api-reference#tag/custom-field/POST/v1/custom-fields)
+    and manage them with the other
+    [custom field endpoints](/api-reference#tag/custom-field). A field has a
+    `key`, a `type` (`string`, `text`, `number`, `boolean`, `select` or
+    `price`), a `config` with its limits and default, and can be required.
+    Sub-organizations see the fields of the organizations above them,
+    read-only.
+  - Set values when you register or transfer a domain, with `custom_fields`
+    on [`POST /v1/domains`](/api-reference#tag/domain/POST/v1/domains) and
+    [`POST /v1/domains/transfer`](/api-reference#tag/domain/POST/v1/domains/transfer),
+    in batch jobs, or later with `custom_fields` on
+    [`PATCH /v1/domains/{domain_reference}`](/api-reference#tag/domain/PATCH/v1/domains/{domain_reference}).
+    A request that leaves a required field without a value is refused with
+    `422`, naming the missing keys.
+  - Set values on up to 250 domains at once with
+    [`POST /v1/custom-fields/objects`](/api-reference#tag/custom-field/POST/v1/custom-fields/objects),
+    which also works on domains a domain update refuses, such as locked or
+    pending ones.
+  - Read values with `include=custom_fields` on
+    [`GET /v1/domains/{domain_reference}`](/api-reference#tag/domain/GET/v1/domains/{domain_reference})
+    and [`GET /v1/domains`](/api-reference#tag/domain/GET/v1/domains), and
+    filter the list by value with `custom_field=<key>:<term>`. The domain
+    inventory report has a column for each field, and value changes appear in
+    the domain's history.
+
 ### 8 December 2026
 
 - Changed **`ALIAS` records**. An `ALIAS` record is now accepted only at the
