@@ -250,12 +250,17 @@ curl "$OPUSDNS_API_BASE/v1/domains/example.com" \
 Each field may appear once across `add` and `remove`, and a required field
 cannot be removed.
 
+A PATCH that changes only `custom_fields` also works on locked and pending
+domains, such as update-prohibited ones, because nothing is sent to the
+registry. Read-only domains and domains held at another registrar refuse a
+PATCH; set their values on many domains at once instead.
+
 ### On many domains at once
 
 [`POST /v1/custom-fields/objects`](/api-reference#tag/custom-field/POST/v1/custom-fields/objects)
-changes up to 250 domains in one request. It also works on domains a domain
-update refuses, such as pending, update-prohibited or read-only domains. Name each domain by its ID or by its name; a value of `null` in
-`add` removes the value.
+changes up to 250 domains in one request, whatever their status, including
+read-only domains and domains held at another registrar. Name each domain by
+its ID or by its name; a value of `null` in `add` removes the value.
 
 ```bash
 curl "$OPUSDNS_API_BASE/v1/custom-fields/objects" \
