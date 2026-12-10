@@ -36,6 +36,8 @@ import type {
   BrandingDesignVariant,
   BrandingDesignWrite,
   BrandingDocument,
+  BulkObjectCustomFieldChanges,
+  BulkObjectCustomFieldChangesResponse,
   BulkObjectTagChanges,
   CallOperationResultContext,
   CentralNicCredentialCreate,
@@ -87,6 +89,13 @@ import type {
   ConversationPatchRequest,
   CreateJobBatch,
   CreateReportReq,
+  CustomFieldChanges,
+  CustomFieldCreate,
+  CustomFieldInitialValue,
+  CustomFieldRef,
+  CustomField,
+  CustomFieldUpdate,
+  CustomFieldValueSet,
   CustomRoleCreate,
   CustomRoleUpdate,
   DnsChange,
@@ -368,6 +377,8 @@ import type {
   NorIdDeclarationConfirmRequest,
   NorIdDeclaration,
   NorIdResellerDeclarationRequest,
+  ObjectCustomFieldChangeResult,
+  ObjectCustomField,
   ObjectLog,
   ObjectLogChange,
   ObjectTagChanges,
@@ -1074,6 +1085,24 @@ export const KEYS_BRANDING_DOCUMENT = [
   KEY_BRANDING_DOCUMENT_THEME,
   KEY_BRANDING_DOCUMENT_VERSION,
 ] as const satisfies (keyof BrandingDocument)[];
+
+export const KEY_BULK_OBJECT_CUSTOM_FIELD_CHANGES_ADD = 'add' satisfies keyof BulkObjectCustomFieldChanges;
+export const KEY_BULK_OBJECT_CUSTOM_FIELD_CHANGES_OBJECTS = 'objects' satisfies keyof BulkObjectCustomFieldChanges;
+export const KEY_BULK_OBJECT_CUSTOM_FIELD_CHANGES_REMOVE = 'remove' satisfies keyof BulkObjectCustomFieldChanges;
+
+export const KEYS_BULK_OBJECT_CUSTOM_FIELD_CHANGES = [
+  KEY_BULK_OBJECT_CUSTOM_FIELD_CHANGES_ADD,
+  KEY_BULK_OBJECT_CUSTOM_FIELD_CHANGES_OBJECTS,
+  KEY_BULK_OBJECT_CUSTOM_FIELD_CHANGES_REMOVE,
+] as const satisfies (keyof BulkObjectCustomFieldChanges)[];
+
+export const KEY_BULK_OBJECT_CUSTOM_FIELD_CHANGES_RESPONSE_RESULTS = 'results' satisfies keyof BulkObjectCustomFieldChangesResponse;
+export const KEY_BULK_OBJECT_CUSTOM_FIELD_CHANGES_RESPONSE_UNRESOLVED = 'unresolved' satisfies keyof BulkObjectCustomFieldChangesResponse;
+
+export const KEYS_BULK_OBJECT_CUSTOM_FIELD_CHANGES_RESPONSE = [
+  KEY_BULK_OBJECT_CUSTOM_FIELD_CHANGES_RESPONSE_RESULTS,
+  KEY_BULK_OBJECT_CUSTOM_FIELD_CHANGES_RESPONSE_UNRESOLVED,
+] as const satisfies (keyof BulkObjectCustomFieldChangesResponse)[];
 
 export const KEY_BULK_OBJECT_TAG_CHANGES_ADD = 'add' satisfies keyof BulkObjectTagChanges;
 export const KEY_BULK_OBJECT_TAG_CHANGES_OBJECTS = 'objects' satisfies keyof BulkObjectTagChanges;
@@ -1820,6 +1849,102 @@ export const KEYS_CREATE_REPORT_REQ = [
   KEY_CREATE_REPORT_REQ_REGISTRAR_CREDENTIAL_ID,
   KEY_CREATE_REPORT_REQ_REPORT_TYPE,
 ] as const satisfies (keyof CreateReportReq)[];
+
+export const KEY_CUSTOM_FIELD_CHANGES_ADD = 'add' satisfies keyof CustomFieldChanges;
+export const KEY_CUSTOM_FIELD_CHANGES_REMOVE = 'remove' satisfies keyof CustomFieldChanges;
+
+export const KEYS_CUSTOM_FIELD_CHANGES = [
+  KEY_CUSTOM_FIELD_CHANGES_ADD,
+  KEY_CUSTOM_FIELD_CHANGES_REMOVE,
+] as const satisfies (keyof CustomFieldChanges)[];
+
+export const KEY_CUSTOM_FIELD_CREATE_CONFIG = 'config' satisfies keyof CustomFieldCreate;
+export const KEY_CUSTOM_FIELD_CREATE_KEY = 'key' satisfies keyof CustomFieldCreate;
+export const KEY_CUSTOM_FIELD_CREATE_LABEL = 'label' satisfies keyof CustomFieldCreate;
+export const KEY_CUSTOM_FIELD_CREATE_PRIORITY = 'priority' satisfies keyof CustomFieldCreate;
+export const KEY_CUSTOM_FIELD_CREATE_REQUIRED = 'required' satisfies keyof CustomFieldCreate;
+export const KEY_CUSTOM_FIELD_CREATE_TYPE = 'type' satisfies keyof CustomFieldCreate;
+export const KEY_CUSTOM_FIELD_CREATE_VISIBLE = 'visible' satisfies keyof CustomFieldCreate;
+
+export const KEYS_CUSTOM_FIELD_CREATE = [
+  KEY_CUSTOM_FIELD_CREATE_CONFIG,
+  KEY_CUSTOM_FIELD_CREATE_KEY,
+  KEY_CUSTOM_FIELD_CREATE_LABEL,
+  KEY_CUSTOM_FIELD_CREATE_PRIORITY,
+  KEY_CUSTOM_FIELD_CREATE_REQUIRED,
+  KEY_CUSTOM_FIELD_CREATE_TYPE,
+  KEY_CUSTOM_FIELD_CREATE_VISIBLE,
+] as const satisfies (keyof CustomFieldCreate)[];
+
+export const KEY_CUSTOM_FIELD_INITIAL_VALUE_CUSTOM_FIELD_ID = 'custom_field_id' satisfies keyof CustomFieldInitialValue;
+export const KEY_CUSTOM_FIELD_INITIAL_VALUE_KEY = 'key' satisfies keyof CustomFieldInitialValue;
+export const KEY_CUSTOM_FIELD_INITIAL_VALUE_VALUE = 'value' satisfies keyof CustomFieldInitialValue;
+
+export const KEYS_CUSTOM_FIELD_INITIAL_VALUE = [
+  KEY_CUSTOM_FIELD_INITIAL_VALUE_CUSTOM_FIELD_ID,
+  KEY_CUSTOM_FIELD_INITIAL_VALUE_KEY,
+  KEY_CUSTOM_FIELD_INITIAL_VALUE_VALUE,
+] as const satisfies (keyof CustomFieldInitialValue)[];
+
+export const KEY_CUSTOM_FIELD_REF_CUSTOM_FIELD_ID = 'custom_field_id' satisfies keyof CustomFieldRef;
+export const KEY_CUSTOM_FIELD_REF_KEY = 'key' satisfies keyof CustomFieldRef;
+
+export const KEYS_CUSTOM_FIELD_REF = [
+  KEY_CUSTOM_FIELD_REF_CUSTOM_FIELD_ID,
+  KEY_CUSTOM_FIELD_REF_KEY,
+] as const satisfies (keyof CustomFieldRef)[];
+
+export const KEY_CUSTOM_FIELD_CONFIG = 'config' satisfies keyof CustomField;
+export const KEY_CUSTOM_FIELD_CREATED_ON = 'created_on' satisfies keyof CustomField;
+export const KEY_CUSTOM_FIELD_CUSTOM_FIELD_ID = 'custom_field_id' satisfies keyof CustomField;
+export const KEY_CUSTOM_FIELD_INHERITED = 'inherited' satisfies keyof CustomField;
+export const KEY_CUSTOM_FIELD_KEY = 'key' satisfies keyof CustomField;
+export const KEY_CUSTOM_FIELD_LABEL = 'label' satisfies keyof CustomField;
+export const KEY_CUSTOM_FIELD_ORGANIZATION_ID = 'organization_id' satisfies keyof CustomField;
+export const KEY_CUSTOM_FIELD_PRIORITY = 'priority' satisfies keyof CustomField;
+export const KEY_CUSTOM_FIELD_REQUIRED = 'required' satisfies keyof CustomField;
+export const KEY_CUSTOM_FIELD_TYPE = 'type' satisfies keyof CustomField;
+export const KEY_CUSTOM_FIELD_UPDATED_ON = 'updated_on' satisfies keyof CustomField;
+export const KEY_CUSTOM_FIELD_VISIBLE = 'visible' satisfies keyof CustomField;
+
+export const KEYS_CUSTOM_FIELD = [
+  KEY_CUSTOM_FIELD_CONFIG,
+  KEY_CUSTOM_FIELD_CREATED_ON,
+  KEY_CUSTOM_FIELD_CUSTOM_FIELD_ID,
+  KEY_CUSTOM_FIELD_INHERITED,
+  KEY_CUSTOM_FIELD_KEY,
+  KEY_CUSTOM_FIELD_LABEL,
+  KEY_CUSTOM_FIELD_ORGANIZATION_ID,
+  KEY_CUSTOM_FIELD_PRIORITY,
+  KEY_CUSTOM_FIELD_REQUIRED,
+  KEY_CUSTOM_FIELD_TYPE,
+  KEY_CUSTOM_FIELD_UPDATED_ON,
+  KEY_CUSTOM_FIELD_VISIBLE,
+] as const satisfies (keyof CustomField)[];
+
+export const KEY_CUSTOM_FIELD_UPDATE_CONFIG = 'config' satisfies keyof CustomFieldUpdate;
+export const KEY_CUSTOM_FIELD_UPDATE_LABEL = 'label' satisfies keyof CustomFieldUpdate;
+export const KEY_CUSTOM_FIELD_UPDATE_PRIORITY = 'priority' satisfies keyof CustomFieldUpdate;
+export const KEY_CUSTOM_FIELD_UPDATE_REQUIRED = 'required' satisfies keyof CustomFieldUpdate;
+export const KEY_CUSTOM_FIELD_UPDATE_VISIBLE = 'visible' satisfies keyof CustomFieldUpdate;
+
+export const KEYS_CUSTOM_FIELD_UPDATE = [
+  KEY_CUSTOM_FIELD_UPDATE_CONFIG,
+  KEY_CUSTOM_FIELD_UPDATE_LABEL,
+  KEY_CUSTOM_FIELD_UPDATE_PRIORITY,
+  KEY_CUSTOM_FIELD_UPDATE_REQUIRED,
+  KEY_CUSTOM_FIELD_UPDATE_VISIBLE,
+] as const satisfies (keyof CustomFieldUpdate)[];
+
+export const KEY_CUSTOM_FIELD_VALUE_SET_CUSTOM_FIELD_ID = 'custom_field_id' satisfies keyof CustomFieldValueSet;
+export const KEY_CUSTOM_FIELD_VALUE_SET_KEY = 'key' satisfies keyof CustomFieldValueSet;
+export const KEY_CUSTOM_FIELD_VALUE_SET_VALUE = 'value' satisfies keyof CustomFieldValueSet;
+
+export const KEYS_CUSTOM_FIELD_VALUE_SET = [
+  KEY_CUSTOM_FIELD_VALUE_SET_CUSTOM_FIELD_ID,
+  KEY_CUSTOM_FIELD_VALUE_SET_KEY,
+  KEY_CUSTOM_FIELD_VALUE_SET_VALUE,
+] as const satisfies (keyof CustomFieldValueSet)[];
 
 export const KEY_CUSTOM_ROLE_CREATE_DESCRIPTION = 'description' satisfies keyof CustomRoleCreate;
 export const KEY_CUSTOM_ROLE_CREATE_NAME = 'name' satisfies keyof CustomRoleCreate;
@@ -2614,6 +2739,7 @@ export const KEY_DOMAIN_CREATE_AUTH_CODE = 'auth_code' satisfies keyof DomainCre
 export const KEY_DOMAIN_CREATE_CLAIMS_NOTICE_ACCEPTANCE_HASH = 'claims_notice_acceptance_hash' satisfies keyof DomainCreate;
 export const KEY_DOMAIN_CREATE_CONTACTS = 'contacts' satisfies keyof DomainCreate;
 export const KEY_DOMAIN_CREATE_CREATE_ZONE = 'create_zone' satisfies keyof DomainCreate;
+export const KEY_DOMAIN_CREATE_CUSTOM_FIELDS = 'custom_fields' satisfies keyof DomainCreate;
 export const KEY_DOMAIN_CREATE_EXPECTED_PRICE = 'expected_price' satisfies keyof DomainCreate;
 export const KEY_DOMAIN_CREATE_NAME = 'name' satisfies keyof DomainCreate;
 export const KEY_DOMAIN_CREATE_NAMESERVERS = 'nameservers' satisfies keyof DomainCreate;
@@ -2626,6 +2752,7 @@ export const KEYS_DOMAIN_CREATE = [
   KEY_DOMAIN_CREATE_CLAIMS_NOTICE_ACCEPTANCE_HASH,
   KEY_DOMAIN_CREATE_CONTACTS,
   KEY_DOMAIN_CREATE_CREATE_ZONE,
+  KEY_DOMAIN_CREATE_CUSTOM_FIELDS,
   KEY_DOMAIN_CREATE_EXPECTED_PRICE,
   KEY_DOMAIN_CREATE_NAME,
   KEY_DOMAIN_CREATE_NAMESERVERS,
@@ -2649,6 +2776,7 @@ export const KEY_DOMAIN_CREATE_BULK_INSTANCE_ATTRIBUTES = 'attributes' satisfies
 export const KEY_DOMAIN_CREATE_BULK_INSTANCE_AUTH_CODE = 'auth_code' satisfies keyof DomainCreateBulkInstance;
 export const KEY_DOMAIN_CREATE_BULK_INSTANCE_CONTACTS = 'contacts' satisfies keyof DomainCreateBulkInstance;
 export const KEY_DOMAIN_CREATE_BULK_INSTANCE_CREATE_ZONE = 'create_zone' satisfies keyof DomainCreateBulkInstance;
+export const KEY_DOMAIN_CREATE_BULK_INSTANCE_CUSTOM_FIELDS = 'custom_fields' satisfies keyof DomainCreateBulkInstance;
 export const KEY_DOMAIN_CREATE_BULK_INSTANCE_EXPECTED_PRICE = 'expected_price' satisfies keyof DomainCreateBulkInstance;
 export const KEY_DOMAIN_CREATE_BULK_INSTANCE_NAME = 'name' satisfies keyof DomainCreateBulkInstance;
 export const KEY_DOMAIN_CREATE_BULK_INSTANCE_NAMESERVERS = 'nameservers' satisfies keyof DomainCreateBulkInstance;
@@ -2660,6 +2788,7 @@ export const KEYS_DOMAIN_CREATE_BULK_INSTANCE = [
   KEY_DOMAIN_CREATE_BULK_INSTANCE_AUTH_CODE,
   KEY_DOMAIN_CREATE_BULK_INSTANCE_CONTACTS,
   KEY_DOMAIN_CREATE_BULK_INSTANCE_CREATE_ZONE,
+  KEY_DOMAIN_CREATE_BULK_INSTANCE_CUSTOM_FIELDS,
   KEY_DOMAIN_CREATE_BULK_INSTANCE_EXPECTED_PRICE,
   KEY_DOMAIN_CREATE_BULK_INSTANCE_NAME,
   KEY_DOMAIN_CREATE_BULK_INSTANCE_NAMESERVERS,
@@ -2679,6 +2808,7 @@ export const KEY_DOMAIN_CREATE_BULK_TEMPLATE_ATTRIBUTES = 'attributes' satisfies
 export const KEY_DOMAIN_CREATE_BULK_TEMPLATE_AUTH_CODE = 'auth_code' satisfies keyof DomainCreateBulkTemplate;
 export const KEY_DOMAIN_CREATE_BULK_TEMPLATE_CONTACTS = 'contacts' satisfies keyof DomainCreateBulkTemplate;
 export const KEY_DOMAIN_CREATE_BULK_TEMPLATE_CREATE_ZONE = 'create_zone' satisfies keyof DomainCreateBulkTemplate;
+export const KEY_DOMAIN_CREATE_BULK_TEMPLATE_CUSTOM_FIELDS = 'custom_fields' satisfies keyof DomainCreateBulkTemplate;
 export const KEY_DOMAIN_CREATE_BULK_TEMPLATE_NAMESERVERS = 'nameservers' satisfies keyof DomainCreateBulkTemplate;
 export const KEY_DOMAIN_CREATE_BULK_TEMPLATE_PERIOD = 'period' satisfies keyof DomainCreateBulkTemplate;
 export const KEY_DOMAIN_CREATE_BULK_TEMPLATE_RENEWAL_MODE = 'renewal_mode' satisfies keyof DomainCreateBulkTemplate;
@@ -2688,6 +2818,7 @@ export const KEYS_DOMAIN_CREATE_BULK_TEMPLATE = [
   KEY_DOMAIN_CREATE_BULK_TEMPLATE_AUTH_CODE,
   KEY_DOMAIN_CREATE_BULK_TEMPLATE_CONTACTS,
   KEY_DOMAIN_CREATE_BULK_TEMPLATE_CREATE_ZONE,
+  KEY_DOMAIN_CREATE_BULK_TEMPLATE_CUSTOM_FIELDS,
   KEY_DOMAIN_CREATE_BULK_TEMPLATE_NAMESERVERS,
   KEY_DOMAIN_CREATE_BULK_TEMPLATE_PERIOD,
   KEY_DOMAIN_CREATE_BULK_TEMPLATE_RENEWAL_MODE,
@@ -2710,6 +2841,7 @@ export const KEY_DOMAIN_CREATE_PAYLOAD_DATA_AUTH_CODE = 'auth_code' satisfies ke
 export const KEY_DOMAIN_CREATE_PAYLOAD_DATA_CLAIMS_NOTICE_ACCEPTANCE_HASH = 'claims_notice_acceptance_hash' satisfies keyof DomainCreatePayloadData;
 export const KEY_DOMAIN_CREATE_PAYLOAD_DATA_CONTACTS = 'contacts' satisfies keyof DomainCreatePayloadData;
 export const KEY_DOMAIN_CREATE_PAYLOAD_DATA_CREATE_ZONE = 'create_zone' satisfies keyof DomainCreatePayloadData;
+export const KEY_DOMAIN_CREATE_PAYLOAD_DATA_CUSTOM_FIELDS = 'custom_fields' satisfies keyof DomainCreatePayloadData;
 export const KEY_DOMAIN_CREATE_PAYLOAD_DATA_EXPECTED_PRICE = 'expected_price' satisfies keyof DomainCreatePayloadData;
 export const KEY_DOMAIN_CREATE_PAYLOAD_DATA_NAME = 'name' satisfies keyof DomainCreatePayloadData;
 export const KEY_DOMAIN_CREATE_PAYLOAD_DATA_NAMESERVERS = 'nameservers' satisfies keyof DomainCreatePayloadData;
@@ -2722,6 +2854,7 @@ export const KEYS_DOMAIN_CREATE_PAYLOAD_DATA = [
   KEY_DOMAIN_CREATE_PAYLOAD_DATA_CLAIMS_NOTICE_ACCEPTANCE_HASH,
   KEY_DOMAIN_CREATE_PAYLOAD_DATA_CONTACTS,
   KEY_DOMAIN_CREATE_PAYLOAD_DATA_CREATE_ZONE,
+  KEY_DOMAIN_CREATE_PAYLOAD_DATA_CUSTOM_FIELDS,
   KEY_DOMAIN_CREATE_PAYLOAD_DATA_EXPECTED_PRICE,
   KEY_DOMAIN_CREATE_PAYLOAD_DATA_NAME,
   KEY_DOMAIN_CREATE_PAYLOAD_DATA_NAMESERVERS,
@@ -3492,6 +3625,7 @@ export const KEY_DOMAIN_CANCELED_ON = 'canceled_on' satisfies keyof Domain;
 export const KEY_DOMAIN_CONNECTED_ACCOUNT = 'connected_account' satisfies keyof Domain;
 export const KEY_DOMAIN_CONTACTS = 'contacts' satisfies keyof Domain;
 export const KEY_DOMAIN_CREATED_ON = 'created_on' satisfies keyof Domain;
+export const KEY_DOMAIN_CUSTOM_FIELDS = 'custom_fields' satisfies keyof Domain;
 export const KEY_DOMAIN_DELETED_ON = 'deleted_on' satisfies keyof Domain;
 export const KEY_DOMAIN_DOMAIN_ID = 'domain_id' satisfies keyof Domain;
 export const KEY_DOMAIN_EXPIRES_ON = 'expires_on' satisfies keyof Domain;
@@ -3530,6 +3664,7 @@ export const KEYS_DOMAIN = [
   KEY_DOMAIN_CONNECTED_ACCOUNT,
   KEY_DOMAIN_CONTACTS,
   KEY_DOMAIN_CREATED_ON,
+  KEY_DOMAIN_CUSTOM_FIELDS,
   KEY_DOMAIN_DELETED_ON,
   KEY_DOMAIN_DOMAIN_ID,
   KEY_DOMAIN_EXPIRES_ON,
@@ -3779,6 +3914,7 @@ export const KEY_DOMAIN_TRANSFER_BULK_INSTANCE_ATTRIBUTES = 'attributes' satisfi
 export const KEY_DOMAIN_TRANSFER_BULK_INSTANCE_AUTH_CODE = 'auth_code' satisfies keyof DomainTransferBulkInstance;
 export const KEY_DOMAIN_TRANSFER_BULK_INSTANCE_CONTACTS = 'contacts' satisfies keyof DomainTransferBulkInstance;
 export const KEY_DOMAIN_TRANSFER_BULK_INSTANCE_CREATE_ZONE = 'create_zone' satisfies keyof DomainTransferBulkInstance;
+export const KEY_DOMAIN_TRANSFER_BULK_INSTANCE_CUSTOM_FIELDS = 'custom_fields' satisfies keyof DomainTransferBulkInstance;
 export const KEY_DOMAIN_TRANSFER_BULK_INSTANCE_EXPECTED_PRICE = 'expected_price' satisfies keyof DomainTransferBulkInstance;
 export const KEY_DOMAIN_TRANSFER_BULK_INSTANCE_NAME = 'name' satisfies keyof DomainTransferBulkInstance;
 export const KEY_DOMAIN_TRANSFER_BULK_INSTANCE_NAMESERVERS = 'nameservers' satisfies keyof DomainTransferBulkInstance;
@@ -3790,6 +3926,7 @@ export const KEYS_DOMAIN_TRANSFER_BULK_INSTANCE = [
   KEY_DOMAIN_TRANSFER_BULK_INSTANCE_AUTH_CODE,
   KEY_DOMAIN_TRANSFER_BULK_INSTANCE_CONTACTS,
   KEY_DOMAIN_TRANSFER_BULK_INSTANCE_CREATE_ZONE,
+  KEY_DOMAIN_TRANSFER_BULK_INSTANCE_CUSTOM_FIELDS,
   KEY_DOMAIN_TRANSFER_BULK_INSTANCE_EXPECTED_PRICE,
   KEY_DOMAIN_TRANSFER_BULK_INSTANCE_NAME,
   KEY_DOMAIN_TRANSFER_BULK_INSTANCE_NAMESERVERS,
@@ -3808,6 +3945,7 @@ export const KEYS_DOMAIN_TRANSFER_BULK_PAYLOAD = [
 export const KEY_DOMAIN_TRANSFER_BULK_TEMPLATE_ATTRIBUTES = 'attributes' satisfies keyof DomainTransferBulkTemplate;
 export const KEY_DOMAIN_TRANSFER_BULK_TEMPLATE_CONTACTS = 'contacts' satisfies keyof DomainTransferBulkTemplate;
 export const KEY_DOMAIN_TRANSFER_BULK_TEMPLATE_CREATE_ZONE = 'create_zone' satisfies keyof DomainTransferBulkTemplate;
+export const KEY_DOMAIN_TRANSFER_BULK_TEMPLATE_CUSTOM_FIELDS = 'custom_fields' satisfies keyof DomainTransferBulkTemplate;
 export const KEY_DOMAIN_TRANSFER_BULK_TEMPLATE_NAMESERVERS = 'nameservers' satisfies keyof DomainTransferBulkTemplate;
 export const KEY_DOMAIN_TRANSFER_BULK_TEMPLATE_PERIOD = 'period' satisfies keyof DomainTransferBulkTemplate;
 export const KEY_DOMAIN_TRANSFER_BULK_TEMPLATE_RENEWAL_MODE = 'renewal_mode' satisfies keyof DomainTransferBulkTemplate;
@@ -3816,6 +3954,7 @@ export const KEYS_DOMAIN_TRANSFER_BULK_TEMPLATE = [
   KEY_DOMAIN_TRANSFER_BULK_TEMPLATE_ATTRIBUTES,
   KEY_DOMAIN_TRANSFER_BULK_TEMPLATE_CONTACTS,
   KEY_DOMAIN_TRANSFER_BULK_TEMPLATE_CREATE_ZONE,
+  KEY_DOMAIN_TRANSFER_BULK_TEMPLATE_CUSTOM_FIELDS,
   KEY_DOMAIN_TRANSFER_BULK_TEMPLATE_NAMESERVERS,
   KEY_DOMAIN_TRANSFER_BULK_TEMPLATE_PERIOD,
   KEY_DOMAIN_TRANSFER_BULK_TEMPLATE_RENEWAL_MODE,
@@ -3837,6 +3976,7 @@ export const KEY_DOMAIN_TRANSFER_IN_ATTRIBUTES = 'attributes' satisfies keyof Do
 export const KEY_DOMAIN_TRANSFER_IN_AUTH_CODE = 'auth_code' satisfies keyof DomainTransferIn;
 export const KEY_DOMAIN_TRANSFER_IN_CONTACTS = 'contacts' satisfies keyof DomainTransferIn;
 export const KEY_DOMAIN_TRANSFER_IN_CREATE_ZONE = 'create_zone' satisfies keyof DomainTransferIn;
+export const KEY_DOMAIN_TRANSFER_IN_CUSTOM_FIELDS = 'custom_fields' satisfies keyof DomainTransferIn;
 export const KEY_DOMAIN_TRANSFER_IN_EXPECTED_PRICE = 'expected_price' satisfies keyof DomainTransferIn;
 export const KEY_DOMAIN_TRANSFER_IN_NAME = 'name' satisfies keyof DomainTransferIn;
 export const KEY_DOMAIN_TRANSFER_IN_NAMESERVERS = 'nameservers' satisfies keyof DomainTransferIn;
@@ -3848,6 +3988,7 @@ export const KEYS_DOMAIN_TRANSFER_IN = [
   KEY_DOMAIN_TRANSFER_IN_AUTH_CODE,
   KEY_DOMAIN_TRANSFER_IN_CONTACTS,
   KEY_DOMAIN_TRANSFER_IN_CREATE_ZONE,
+  KEY_DOMAIN_TRANSFER_IN_CUSTOM_FIELDS,
   KEY_DOMAIN_TRANSFER_IN_EXPECTED_PRICE,
   KEY_DOMAIN_TRANSFER_IN_NAME,
   KEY_DOMAIN_TRANSFER_IN_NAMESERVERS,
@@ -3859,6 +4000,7 @@ export const KEY_DOMAIN_TRANSFER_PAYLOAD_DATA_ATTRIBUTES = 'attributes' satisfie
 export const KEY_DOMAIN_TRANSFER_PAYLOAD_DATA_AUTH_CODE = 'auth_code' satisfies keyof DomainTransferPayloadData;
 export const KEY_DOMAIN_TRANSFER_PAYLOAD_DATA_CONTACTS = 'contacts' satisfies keyof DomainTransferPayloadData;
 export const KEY_DOMAIN_TRANSFER_PAYLOAD_DATA_CREATE_ZONE = 'create_zone' satisfies keyof DomainTransferPayloadData;
+export const KEY_DOMAIN_TRANSFER_PAYLOAD_DATA_CUSTOM_FIELDS = 'custom_fields' satisfies keyof DomainTransferPayloadData;
 export const KEY_DOMAIN_TRANSFER_PAYLOAD_DATA_EXPECTED_PRICE = 'expected_price' satisfies keyof DomainTransferPayloadData;
 export const KEY_DOMAIN_TRANSFER_PAYLOAD_DATA_NAME = 'name' satisfies keyof DomainTransferPayloadData;
 export const KEY_DOMAIN_TRANSFER_PAYLOAD_DATA_NAMESERVERS = 'nameservers' satisfies keyof DomainTransferPayloadData;
@@ -3870,6 +4012,7 @@ export const KEYS_DOMAIN_TRANSFER_PAYLOAD_DATA = [
   KEY_DOMAIN_TRANSFER_PAYLOAD_DATA_AUTH_CODE,
   KEY_DOMAIN_TRANSFER_PAYLOAD_DATA_CONTACTS,
   KEY_DOMAIN_TRANSFER_PAYLOAD_DATA_CREATE_ZONE,
+  KEY_DOMAIN_TRANSFER_PAYLOAD_DATA_CUSTOM_FIELDS,
   KEY_DOMAIN_TRANSFER_PAYLOAD_DATA_EXPECTED_PRICE,
   KEY_DOMAIN_TRANSFER_PAYLOAD_DATA_NAME,
   KEY_DOMAIN_TRANSFER_PAYLOAD_DATA_NAMESERVERS,
@@ -3904,6 +4047,7 @@ export const KEYS_DOMAIN_TRANSIT = [
 export const KEY_DOMAIN_UPDATE_ATTRIBUTES = 'attributes' satisfies keyof DomainUpdate;
 export const KEY_DOMAIN_UPDATE_AUTH_CODE = 'auth_code' satisfies keyof DomainUpdate;
 export const KEY_DOMAIN_UPDATE_CONTACTS = 'contacts' satisfies keyof DomainUpdate;
+export const KEY_DOMAIN_UPDATE_CUSTOM_FIELDS = 'custom_fields' satisfies keyof DomainUpdate;
 export const KEY_DOMAIN_UPDATE_NAMESERVERS = 'nameservers' satisfies keyof DomainUpdate;
 export const KEY_DOMAIN_UPDATE_RENEWAL_MODE = 'renewal_mode' satisfies keyof DomainUpdate;
 export const KEY_DOMAIN_UPDATE_STATUS_CHANGES = 'status_changes' satisfies keyof DomainUpdate;
@@ -3913,6 +4057,7 @@ export const KEYS_DOMAIN_UPDATE = [
   KEY_DOMAIN_UPDATE_ATTRIBUTES,
   KEY_DOMAIN_UPDATE_AUTH_CODE,
   KEY_DOMAIN_UPDATE_CONTACTS,
+  KEY_DOMAIN_UPDATE_CUSTOM_FIELDS,
   KEY_DOMAIN_UPDATE_NAMESERVERS,
   KEY_DOMAIN_UPDATE_RENEWAL_MODE,
   KEY_DOMAIN_UPDATE_STATUS_CHANGES,
@@ -3934,6 +4079,7 @@ export const KEYS_DOMAIN_UPDATE_BULK_COMMAND = [
 export const KEY_DOMAIN_UPDATE_BULK_INSTANCE_ATTRIBUTES = 'attributes' satisfies keyof DomainUpdateBulkInstance;
 export const KEY_DOMAIN_UPDATE_BULK_INSTANCE_AUTH_CODE = 'auth_code' satisfies keyof DomainUpdateBulkInstance;
 export const KEY_DOMAIN_UPDATE_BULK_INSTANCE_CONTACTS = 'contacts' satisfies keyof DomainUpdateBulkInstance;
+export const KEY_DOMAIN_UPDATE_BULK_INSTANCE_CUSTOM_FIELDS = 'custom_fields' satisfies keyof DomainUpdateBulkInstance;
 export const KEY_DOMAIN_UPDATE_BULK_INSTANCE_DOMAIN_ID = 'domain_id' satisfies keyof DomainUpdateBulkInstance;
 export const KEY_DOMAIN_UPDATE_BULK_INSTANCE_NAME = 'name' satisfies keyof DomainUpdateBulkInstance;
 export const KEY_DOMAIN_UPDATE_BULK_INSTANCE_NAMESERVERS = 'nameservers' satisfies keyof DomainUpdateBulkInstance;
@@ -3945,6 +4091,7 @@ export const KEYS_DOMAIN_UPDATE_BULK_INSTANCE = [
   KEY_DOMAIN_UPDATE_BULK_INSTANCE_ATTRIBUTES,
   KEY_DOMAIN_UPDATE_BULK_INSTANCE_AUTH_CODE,
   KEY_DOMAIN_UPDATE_BULK_INSTANCE_CONTACTS,
+  KEY_DOMAIN_UPDATE_BULK_INSTANCE_CUSTOM_FIELDS,
   KEY_DOMAIN_UPDATE_BULK_INSTANCE_DOMAIN_ID,
   KEY_DOMAIN_UPDATE_BULK_INSTANCE_NAME,
   KEY_DOMAIN_UPDATE_BULK_INSTANCE_NAMESERVERS,
@@ -3963,6 +4110,7 @@ export const KEYS_DOMAIN_UPDATE_BULK_PAYLOAD = [
 
 export const KEY_DOMAIN_UPDATE_BULK_TEMPLATE_ATTRIBUTES = 'attributes' satisfies keyof DomainUpdateBulkTemplate;
 export const KEY_DOMAIN_UPDATE_BULK_TEMPLATE_CONTACTS = 'contacts' satisfies keyof DomainUpdateBulkTemplate;
+export const KEY_DOMAIN_UPDATE_BULK_TEMPLATE_CUSTOM_FIELDS = 'custom_fields' satisfies keyof DomainUpdateBulkTemplate;
 export const KEY_DOMAIN_UPDATE_BULK_TEMPLATE_NAMESERVERS = 'nameservers' satisfies keyof DomainUpdateBulkTemplate;
 export const KEY_DOMAIN_UPDATE_BULK_TEMPLATE_RENEWAL_MODE = 'renewal_mode' satisfies keyof DomainUpdateBulkTemplate;
 export const KEY_DOMAIN_UPDATE_BULK_TEMPLATE_STATUS_CHANGES = 'status_changes' satisfies keyof DomainUpdateBulkTemplate;
@@ -3971,6 +4119,7 @@ export const KEY_DOMAIN_UPDATE_BULK_TEMPLATE_STATUSES = 'statuses' satisfies key
 export const KEYS_DOMAIN_UPDATE_BULK_TEMPLATE = [
   KEY_DOMAIN_UPDATE_BULK_TEMPLATE_ATTRIBUTES,
   KEY_DOMAIN_UPDATE_BULK_TEMPLATE_CONTACTS,
+  KEY_DOMAIN_UPDATE_BULK_TEMPLATE_CUSTOM_FIELDS,
   KEY_DOMAIN_UPDATE_BULK_TEMPLATE_NAMESERVERS,
   KEY_DOMAIN_UPDATE_BULK_TEMPLATE_RENEWAL_MODE,
   KEY_DOMAIN_UPDATE_BULK_TEMPLATE_STATUS_CHANGES,
@@ -3992,6 +4141,7 @@ export const KEYS_DOMAIN_UPDATE_COMMAND = [
 export const KEY_DOMAIN_UPDATE_PAYLOAD_DATA_ATTRIBUTES = 'attributes' satisfies keyof DomainUpdatePayloadData;
 export const KEY_DOMAIN_UPDATE_PAYLOAD_DATA_AUTH_CODE = 'auth_code' satisfies keyof DomainUpdatePayloadData;
 export const KEY_DOMAIN_UPDATE_PAYLOAD_DATA_CONTACTS = 'contacts' satisfies keyof DomainUpdatePayloadData;
+export const KEY_DOMAIN_UPDATE_PAYLOAD_DATA_CUSTOM_FIELDS = 'custom_fields' satisfies keyof DomainUpdatePayloadData;
 export const KEY_DOMAIN_UPDATE_PAYLOAD_DATA_DOMAIN_ID = 'domain_id' satisfies keyof DomainUpdatePayloadData;
 export const KEY_DOMAIN_UPDATE_PAYLOAD_DATA_NAMESERVERS = 'nameservers' satisfies keyof DomainUpdatePayloadData;
 export const KEY_DOMAIN_UPDATE_PAYLOAD_DATA_RENEWAL_MODE = 'renewal_mode' satisfies keyof DomainUpdatePayloadData;
@@ -4002,6 +4152,7 @@ export const KEYS_DOMAIN_UPDATE_PAYLOAD_DATA = [
   KEY_DOMAIN_UPDATE_PAYLOAD_DATA_ATTRIBUTES,
   KEY_DOMAIN_UPDATE_PAYLOAD_DATA_AUTH_CODE,
   KEY_DOMAIN_UPDATE_PAYLOAD_DATA_CONTACTS,
+  KEY_DOMAIN_UPDATE_PAYLOAD_DATA_CUSTOM_FIELDS,
   KEY_DOMAIN_UPDATE_PAYLOAD_DATA_DOMAIN_ID,
   KEY_DOMAIN_UPDATE_PAYLOAD_DATA_NAMESERVERS,
   KEY_DOMAIN_UPDATE_PAYLOAD_DATA_RENEWAL_MODE,
@@ -5399,6 +5550,40 @@ export const KEYS_NOR_ID_RESELLER_DECLARATION_REQUEST = [
   KEY_NOR_ID_RESELLER_DECLARATION_REQUEST_ACCEPT_NAME,
 ] as const satisfies (keyof NorIdResellerDeclarationRequest)[];
 
+export const KEY_OBJECT_CUSTOM_FIELD_CHANGE_RESULT_CHANGED = 'changed' satisfies keyof ObjectCustomFieldChangeResult;
+export const KEY_OBJECT_CUSTOM_FIELD_CHANGE_RESULT_NAME = 'name' satisfies keyof ObjectCustomFieldChangeResult;
+export const KEY_OBJECT_CUSTOM_FIELD_CHANGE_RESULT_OBJECT_ID = 'object_id' satisfies keyof ObjectCustomFieldChangeResult;
+
+export const KEYS_OBJECT_CUSTOM_FIELD_CHANGE_RESULT = [
+  KEY_OBJECT_CUSTOM_FIELD_CHANGE_RESULT_CHANGED,
+  KEY_OBJECT_CUSTOM_FIELD_CHANGE_RESULT_NAME,
+  KEY_OBJECT_CUSTOM_FIELD_CHANGE_RESULT_OBJECT_ID,
+] as const satisfies (keyof ObjectCustomFieldChangeResult)[];
+
+export const KEY_OBJECT_CUSTOM_FIELD_CONFIG = 'config' satisfies keyof ObjectCustomField;
+export const KEY_OBJECT_CUSTOM_FIELD_CUSTOM_FIELD_ID = 'custom_field_id' satisfies keyof ObjectCustomField;
+export const KEY_OBJECT_CUSTOM_FIELD_INHERITED = 'inherited' satisfies keyof ObjectCustomField;
+export const KEY_OBJECT_CUSTOM_FIELD_KEY = 'key' satisfies keyof ObjectCustomField;
+export const KEY_OBJECT_CUSTOM_FIELD_LABEL = 'label' satisfies keyof ObjectCustomField;
+export const KEY_OBJECT_CUSTOM_FIELD_PRIORITY = 'priority' satisfies keyof ObjectCustomField;
+export const KEY_OBJECT_CUSTOM_FIELD_REQUIRED = 'required' satisfies keyof ObjectCustomField;
+export const KEY_OBJECT_CUSTOM_FIELD_TYPE = 'type' satisfies keyof ObjectCustomField;
+export const KEY_OBJECT_CUSTOM_FIELD_VALUE = 'value' satisfies keyof ObjectCustomField;
+export const KEY_OBJECT_CUSTOM_FIELD_VISIBLE = 'visible' satisfies keyof ObjectCustomField;
+
+export const KEYS_OBJECT_CUSTOM_FIELD = [
+  KEY_OBJECT_CUSTOM_FIELD_CONFIG,
+  KEY_OBJECT_CUSTOM_FIELD_CUSTOM_FIELD_ID,
+  KEY_OBJECT_CUSTOM_FIELD_INHERITED,
+  KEY_OBJECT_CUSTOM_FIELD_KEY,
+  KEY_OBJECT_CUSTOM_FIELD_LABEL,
+  KEY_OBJECT_CUSTOM_FIELD_PRIORITY,
+  KEY_OBJECT_CUSTOM_FIELD_REQUIRED,
+  KEY_OBJECT_CUSTOM_FIELD_TYPE,
+  KEY_OBJECT_CUSTOM_FIELD_VALUE,
+  KEY_OBJECT_CUSTOM_FIELD_VISIBLE,
+] as const satisfies (keyof ObjectCustomField)[];
+
 export const KEY_OBJECT_LOG_ACTION = 'action' satisfies keyof ObjectLog;
 export const KEY_OBJECT_LOG_CHANGES = 'changes' satisfies keyof ObjectLog;
 export const KEY_OBJECT_LOG_CREATED_ON = 'created_on' satisfies keyof ObjectLog;
@@ -5828,6 +6013,7 @@ export const KEY_ORGANIZATION_WITH_BILLING_DATA_CITY = 'city' satisfies keyof Or
 export const KEY_ORGANIZATION_WITH_BILLING_DATA_COUNTRY_CODE = 'country_code' satisfies keyof OrganizationWithBillingData;
 export const KEY_ORGANIZATION_WITH_BILLING_DATA_CREATED_ON = 'created_on' satisfies keyof OrganizationWithBillingData;
 export const KEY_ORGANIZATION_WITH_BILLING_DATA_CURRENCY = 'currency' satisfies keyof OrganizationWithBillingData;
+export const KEY_ORGANIZATION_WITH_BILLING_DATA_CUSTOM_FIELDS = 'custom_fields' satisfies keyof OrganizationWithBillingData;
 export const KEY_ORGANIZATION_WITH_BILLING_DATA_DEFAULT_LOCALE = 'default_locale' satisfies keyof OrganizationWithBillingData;
 export const KEY_ORGANIZATION_WITH_BILLING_DATA_DELETED_ON = 'deleted_on' satisfies keyof OrganizationWithBillingData;
 export const KEY_ORGANIZATION_WITH_BILLING_DATA_KEYCLOAK_ORGANIZATION_ID = 'keycloak_organization_id' satisfies keyof OrganizationWithBillingData;
@@ -5854,6 +6040,7 @@ export const KEYS_ORGANIZATION_WITH_BILLING_DATA = [
   KEY_ORGANIZATION_WITH_BILLING_DATA_COUNTRY_CODE,
   KEY_ORGANIZATION_WITH_BILLING_DATA_CREATED_ON,
   KEY_ORGANIZATION_WITH_BILLING_DATA_CURRENCY,
+  KEY_ORGANIZATION_WITH_BILLING_DATA_CUSTOM_FIELDS,
   KEY_ORGANIZATION_WITH_BILLING_DATA_DEFAULT_LOCALE,
   KEY_ORGANIZATION_WITH_BILLING_DATA_DELETED_ON,
   KEY_ORGANIZATION_WITH_BILLING_DATA_KEYCLOAK_ORGANIZATION_ID,

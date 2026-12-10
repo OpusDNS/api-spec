@@ -17,6 +17,7 @@ import type {
   Brand,
   BrandingDesignContext,
   BrandingDocument,
+  BulkObjectCustomFieldChanges,
   BulkObjectTagChanges,
   CallOperationResultContext,
   CentralNicCredentialCreate,
@@ -48,6 +49,12 @@ import type {
   ConversationPatchRequest,
   CreateJobBatch,
   CreateReportReq,
+  CustomField,
+  CustomFieldCreate,
+  CustomFieldInitialValue,
+  CustomFieldRef,
+  CustomFieldUpdate,
+  CustomFieldValueSet,
   CustomRoleCreate,
   CustomRoleUpdate,
   DnsConfigurationBase,
@@ -174,6 +181,7 @@ import type {
   NorIdDeclaration,
   NorIdDeclarationConfirmRequest,
   NorIdResellerDeclarationRequest,
+  ObjectCustomField,
   ObjectTagChanges,
   OpenSrsCredentialCreate,
   OpenproviderCredentialCreate,
@@ -757,6 +765,10 @@ export const BRANDING_DOCUMENT_DEFAULTS = {
   version: 1,
 } satisfies Partial<BrandingDocument>;
 
+export const BULK_OBJECT_CUSTOM_FIELD_CHANGES_CONSTRAINTS = {
+  objects: { minItems: 1, maxItems: 250 },
+} as const satisfies { readonly [K in keyof BulkObjectCustomFieldChanges]?: FieldConstraints };
+
 export const BULK_OBJECT_TAG_CHANGES_CONSTRAINTS = {
   add: { maxItems: 1000 },
   objects: { minItems: 1, maxItems: 1000 },
@@ -926,6 +938,47 @@ export const CREATE_JOB_BATCH_DEFAULTS = {
 export const CREATE_REPORT_REQ_DEFAULTS = {
   report_type: "domain_inventory",
 } satisfies Partial<CreateReportReq>;
+
+export const CUSTOM_FIELD_CREATE_CONSTRAINTS = {
+  key: { maxLength: 64, pattern: /^[a-z][a-z0-9_]*$/u },
+  label: { minLength: 1, maxLength: 255 },
+  priority: { minimum: -2147483648, maximum: 2147483647 },
+} as const satisfies { readonly [K in keyof CustomFieldCreate]?: FieldConstraints };
+
+export const CUSTOM_FIELD_CREATE_DEFAULTS = {
+  priority: 0,
+  required: false,
+  visible: true,
+} satisfies Partial<CustomFieldCreate>;
+
+export const CUSTOM_FIELD_INITIAL_VALUE_CONSTRAINTS = {
+  key: { maxLength: 64, pattern: /^[a-z][a-z0-9_]*$/u },
+} as const satisfies { readonly [K in keyof CustomFieldInitialValue]?: FieldConstraints };
+
+export const CUSTOM_FIELD_REF_CONSTRAINTS = {
+  key: { maxLength: 64, pattern: /^[a-z][a-z0-9_]*$/u },
+} as const satisfies { readonly [K in keyof CustomFieldRef]?: FieldConstraints };
+
+export const CUSTOM_FIELD_CONSTRAINTS = {
+  key: { maxLength: 64, pattern: /^[a-z][a-z0-9_]*$/u },
+  label: { maxLength: 255 },
+  priority: { minimum: -2147483648, maximum: 2147483647 },
+} as const satisfies { readonly [K in keyof CustomField]?: FieldConstraints };
+
+export const CUSTOM_FIELD_DEFAULTS = {
+  priority: 0,
+  required: false,
+  visible: true,
+} satisfies Partial<CustomField>;
+
+export const CUSTOM_FIELD_UPDATE_CONSTRAINTS = {
+  label: { minLength: 1, maxLength: 255 },
+  priority: { minimum: -2147483648, maximum: 2147483647 },
+} as const satisfies { readonly [K in keyof CustomFieldUpdate]?: FieldConstraints };
+
+export const CUSTOM_FIELD_VALUE_SET_CONSTRAINTS = {
+  key: { maxLength: 64, pattern: /^[a-z][a-z0-9_]*$/u },
+} as const satisfies { readonly [K in keyof CustomFieldValueSet]?: FieldConstraints };
 
 export const CUSTOM_ROLE_CREATE_CONSTRAINTS = {
   name: { minLength: 1, maxLength: 64 },
@@ -1517,6 +1570,18 @@ export const NOR_ID_DECLARATION_DEFAULTS = {
 export const NOR_ID_RESELLER_DECLARATION_REQUEST_CONSTRAINTS = {
   accept_name: { minLength: 1, maxLength: 255 },
 } as const satisfies { readonly [K in keyof NorIdResellerDeclarationRequest]?: FieldConstraints };
+
+export const OBJECT_CUSTOM_FIELD_CONSTRAINTS = {
+  key: { maxLength: 64, pattern: /^[a-z][a-z0-9_]*$/u },
+  label: { maxLength: 255 },
+  priority: { minimum: -2147483648, maximum: 2147483647 },
+} as const satisfies { readonly [K in keyof ObjectCustomField]?: FieldConstraints };
+
+export const OBJECT_CUSTOM_FIELD_DEFAULTS = {
+  priority: 0,
+  required: false,
+  visible: true,
+} satisfies Partial<ObjectCustomField>;
 
 export const OBJECT_TAG_CHANGES_CONSTRAINTS = {
   add: { maxItems: 1000 },

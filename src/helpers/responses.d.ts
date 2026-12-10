@@ -5,6 +5,7 @@ import type {
   BillingTransaction,
   BrandingAsset,
   BrandingDocument,
+  BulkObjectCustomFieldChangesResponse,
   ClaimsNotices,
   ClearVanityNameserverSetDefaultRes,
   Contact,
@@ -16,6 +17,7 @@ import type {
   Conversation,
   ConversationList,
   CreateJobBatch,
+  CustomField,
   DnsChanges,
   DnsInactiveZones,
   DnsStatistics,
@@ -182,6 +184,13 @@ export type DELETE_ContactsByContactIdVerification_Response = DELETE_ContactsByC
 export type DELETE_ContactsByContactIdVerification_Response_401 = Problem;
 export type DELETE_ContactsByContactIdVerification_Response_404 = Problem;
 export type DELETE_ContactsByContactIdVerification_Response_422 = HTTPValidationError;
+
+export type DELETE_CustomFieldsByCustomFieldId_Response = DELETE_CustomFieldsByCustomFieldId_Response_401 | DELETE_CustomFieldsByCustomFieldId_Response_403 | DELETE_CustomFieldsByCustomFieldId_Response_404 | DELETE_CustomFieldsByCustomFieldId_Response_422;
+
+export type DELETE_CustomFieldsByCustomFieldId_Response_401 = Problem;
+export type DELETE_CustomFieldsByCustomFieldId_Response_403 = Problem;
+export type DELETE_CustomFieldsByCustomFieldId_Response_404 = Problem;
+export type DELETE_CustomFieldsByCustomFieldId_Response_422 = HTTPValidationError;
 
 export type DELETE_DnsByZoneName_Response = DELETE_DnsByZoneName_Response_422;
 
@@ -493,6 +502,21 @@ export type GET_ContactsVerify_Response = GET_ContactsVerify_Response_200 | GET_
 
 export type GET_ContactsVerify_Response_200 = paths['/v1/contacts/verify']['get']['responses'][200]['content']['application/json'];
 export type GET_ContactsVerify_Response_422 = HTTPValidationError;
+
+export type GET_CustomFields_Response = GET_CustomFields_Response_200 | GET_CustomFields_Response_401 | GET_CustomFields_Response_403 | GET_CustomFields_Response_422;
+
+export type GET_CustomFields_Response_200 = CustomField[];
+export type GET_CustomFields_Response_401 = Problem;
+export type GET_CustomFields_Response_403 = Problem;
+export type GET_CustomFields_Response_422 = HTTPValidationError;
+
+export type GET_CustomFieldsByCustomFieldId_Response = GET_CustomFieldsByCustomFieldId_Response_200 | GET_CustomFieldsByCustomFieldId_Response_401 | GET_CustomFieldsByCustomFieldId_Response_403 | GET_CustomFieldsByCustomFieldId_Response_404 | GET_CustomFieldsByCustomFieldId_Response_422;
+
+export type GET_CustomFieldsByCustomFieldId_Response_200 = CustomField;
+export type GET_CustomFieldsByCustomFieldId_Response_401 = Problem;
+export type GET_CustomFieldsByCustomFieldId_Response_403 = Problem;
+export type GET_CustomFieldsByCustomFieldId_Response_404 = Problem;
+export type GET_CustomFieldsByCustomFieldId_Response_422 = HTTPValidationError;
 
 export type GET_Dns_Response = GET_Dns_Response_200 | GET_Dns_Response_422;
 
@@ -1084,6 +1108,14 @@ export type PATCH_ContactsByContactIdLinkByContactAttributeSetId_Response_404 = 
 export type PATCH_ContactsByContactIdLinkByContactAttributeSetId_Response_409 = Problem;
 export type PATCH_ContactsByContactIdLinkByContactAttributeSetId_Response_422 = HTTPValidationError;
 
+export type PATCH_CustomFieldsByCustomFieldId_Response = PATCH_CustomFieldsByCustomFieldId_Response_200 | PATCH_CustomFieldsByCustomFieldId_Response_401 | PATCH_CustomFieldsByCustomFieldId_Response_403 | PATCH_CustomFieldsByCustomFieldId_Response_404 | PATCH_CustomFieldsByCustomFieldId_Response_422;
+
+export type PATCH_CustomFieldsByCustomFieldId_Response_200 = CustomField;
+export type PATCH_CustomFieldsByCustomFieldId_Response_401 = Problem;
+export type PATCH_CustomFieldsByCustomFieldId_Response_403 = Problem;
+export type PATCH_CustomFieldsByCustomFieldId_Response_404 = Problem;
+export type PATCH_CustomFieldsByCustomFieldId_Response_422 = Problem;
+
 export type PATCH_DnsByZoneNameRecords_Response = PATCH_DnsByZoneNameRecords_Response_400 | PATCH_DnsByZoneNameRecords_Response_422 | PATCH_DnsByZoneNameRecords_Response_429;
 
 export type PATCH_DnsByZoneNameRecords_Response_400 = Problem;
@@ -1321,6 +1353,23 @@ export type POST_ContactsByContactIdVerificationsAttest_Response_401 = Problem;
 export type POST_ContactsByContactIdVerificationsAttest_Response_404 = Problem;
 export type POST_ContactsByContactIdVerificationsAttest_Response_422 = Problem;
 export type POST_ContactsByContactIdVerificationsAttest_Response_502 = Problem;
+
+export type POST_CustomFields_Response = POST_CustomFields_Response_201 | POST_CustomFields_Response_401 | POST_CustomFields_Response_403 | POST_CustomFields_Response_409 | POST_CustomFields_Response_422;
+
+export type POST_CustomFields_Response_201 = CustomField;
+export type POST_CustomFields_Response_401 = Problem;
+export type POST_CustomFields_Response_403 = Problem;
+export type POST_CustomFields_Response_409 = Problem;
+export type POST_CustomFields_Response_422 = Problem;
+
+export type POST_CustomFieldsObjects_Response = POST_CustomFieldsObjects_Response_200 | POST_CustomFieldsObjects_Response_401 | POST_CustomFieldsObjects_Response_403 | POST_CustomFieldsObjects_Response_404 | POST_CustomFieldsObjects_Response_409 | POST_CustomFieldsObjects_Response_422;
+
+export type POST_CustomFieldsObjects_Response_200 = BulkObjectCustomFieldChangesResponse;
+export type POST_CustomFieldsObjects_Response_401 = Problem;
+export type POST_CustomFieldsObjects_Response_403 = Problem;
+export type POST_CustomFieldsObjects_Response_404 = Problem;
+export type POST_CustomFieldsObjects_Response_409 = Problem;
+export type POST_CustomFieldsObjects_Response_422 = Problem;
 
 export type POST_Dns_Response = POST_Dns_Response_201 | POST_Dns_Response_400 | POST_Dns_Response_422;
 

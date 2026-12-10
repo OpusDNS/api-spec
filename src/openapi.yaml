@@ -1352,6 +1352,61 @@ components:
           type: integer
       title: BrandingDocument
       type: object
+    BulkObjectCustomFieldChanges:
+      additionalProperties: false
+      description: Values to set and remove on many objects; every field named must
+        apply to each object's owner.
+      properties:
+        add:
+          description: Values to set, replacing a value the field already has
+          items:
+            $ref: '#/components/schemas/CustomFieldValueSet'
+          title: Add
+          type: array
+        objects:
+          description: The objects to change, at most 250, by TypeID or by name; a
+            name matches only the organization's own objects
+          items:
+            description: A TypeID (e.g. domain_01h45ytscbebyvny4gc8cr8ma2) or a resource
+              name (e.g. example.com)
+            examples:
+            - domain_01h45ytscbebyvny4gc8cr8ma2
+            - example.com
+            type: string
+          maxItems: 250
+          minItems: 1
+          title: Objects
+          type: array
+        remove:
+          description: Fields whose value to remove; a required field cannot be removed
+          items:
+            $ref: '#/components/schemas/CustomFieldRef'
+          title: Remove
+          type: array
+      required:
+      - objects
+      title: BulkObjectCustomFieldChanges
+      type: object
+    BulkObjectCustomFieldChangesResponse:
+      properties:
+        results:
+          description: One entry per distinct object, in the order each was first
+            named
+          items:
+            $ref: '#/components/schemas/ObjectCustomFieldChangeResult'
+          title: Results
+          type: array
+        unresolved:
+          description: The names sent that match none of the organization's objects
+          items:
+            type: string
+          title: Unresolved
+          type: array
+      required:
+      - results
+      - unresolved
+      title: BulkObjectCustomFieldChangesResponse
+      type: object
     BulkObjectTagChanges:
       properties:
         add:
@@ -2138,6 +2193,37 @@ components:
       - properties:
           data:
             anyOf:
+            - $ref: '#/components/schemas/CustomFieldResponse'
+            - type: string
+          headers:
+            additionalProperties:
+              type: string
+            description: Selected response headers
+            title: Headers
+            type: object
+          httpStatus:
+            anyOf:
+            - type: integer
+            - type: 'null'
+            description: HTTP status returned by the underlying API
+            title: Httpstatus
+          operationId:
+            const: create_custom_field_v1_custom_fields_post
+          status:
+            const: ok
+          truncated:
+            default: false
+            description: True when the gateway capped an oversized payload
+            title: Truncated
+            type: boolean
+        required:
+        - status
+        - operationId
+        title: create_custom_field_v1_custom_fields_post
+        type: object
+      - properties:
+          data:
+            anyOf:
             - $ref: '#/components/schemas/DomainForwardSetResponse'
             - type: string
           headers:
@@ -2880,6 +2966,36 @@ components:
         - status
         - operationId
         title: delete_credential_v1_connect_registrars__registrar_credential_id__delete
+        type: object
+      - properties:
+          data:
+            anyOf:
+            - type: string
+          headers:
+            additionalProperties:
+              type: string
+            description: Selected response headers
+            title: Headers
+            type: object
+          httpStatus:
+            anyOf:
+            - type: integer
+            - type: 'null'
+            description: HTTP status returned by the underlying API
+            title: Httpstatus
+          operationId:
+            const: delete_custom_field_v1_custom_fields__custom_field_id__delete
+          status:
+            const: ok
+          truncated:
+            default: false
+            description: True when the gateway capped an oversized payload
+            title: Truncated
+            type: boolean
+        required:
+        - status
+        - operationId
+        title: delete_custom_field_v1_custom_fields__custom_field_id__delete
         type: object
       - properties:
           data:
@@ -4138,6 +4254,37 @@ components:
         - status
         - operationId
         title: get_current_user_v1_users_me_get
+        type: object
+      - properties:
+          data:
+            anyOf:
+            - $ref: '#/components/schemas/CustomFieldResponse'
+            - type: string
+          headers:
+            additionalProperties:
+              type: string
+            description: Selected response headers
+            title: Headers
+            type: object
+          httpStatus:
+            anyOf:
+            - type: integer
+            - type: 'null'
+            description: HTTP status returned by the underlying API
+            title: Httpstatus
+          operationId:
+            const: get_custom_field_v1_custom_fields__custom_field_id__get
+          status:
+            const: ok
+          truncated:
+            default: false
+            description: True when the gateway capped an oversized payload
+            title: Truncated
+            type: boolean
+        required:
+        - status
+        - operationId
+        title: get_custom_field_v1_custom_fields__custom_field_id__get
         type: object
       - properties:
           data:
@@ -6048,6 +6195,40 @@ components:
         - status
         - operationId
         title: list_credentials_v1_connect_registrars_get
+        type: object
+      - properties:
+          data:
+            anyOf:
+            - items:
+                $ref: '#/components/schemas/CustomFieldResponse'
+              title: Response List Custom Fields V1 Custom Fields Get
+              type: array
+            - type: string
+          headers:
+            additionalProperties:
+              type: string
+            description: Selected response headers
+            title: Headers
+            type: object
+          httpStatus:
+            anyOf:
+            - type: integer
+            - type: 'null'
+            description: HTTP status returned by the underlying API
+            title: Httpstatus
+          operationId:
+            const: list_custom_fields_v1_custom_fields_get
+          status:
+            const: ok
+          truncated:
+            default: false
+            description: True when the gateway capped an oversized payload
+            title: Truncated
+            type: boolean
+        required:
+        - status
+        - operationId
+        title: list_custom_fields_v1_custom_fields_get
         type: object
       - properties:
           data:
@@ -8723,6 +8904,37 @@ components:
       - properties:
           data:
             anyOf:
+            - $ref: '#/components/schemas/CustomFieldResponse'
+            - type: string
+          headers:
+            additionalProperties:
+              type: string
+            description: Selected response headers
+            title: Headers
+            type: object
+          httpStatus:
+            anyOf:
+            - type: integer
+            - type: 'null'
+            description: HTTP status returned by the underlying API
+            title: Httpstatus
+          operationId:
+            const: update_custom_field_v1_custom_fields__custom_field_id__patch
+          status:
+            const: ok
+          truncated:
+            default: false
+            description: True when the gateway capped an oversized payload
+            title: Truncated
+            type: boolean
+        required:
+        - status
+        - operationId
+        title: update_custom_field_v1_custom_fields__custom_field_id__patch
+        type: object
+      - properties:
+          data:
+            anyOf:
             - $ref: '#/components/schemas/DomainForwardSetResponse'
             - type: string
           headers:
@@ -8875,6 +9087,37 @@ components:
         - status
         - operationId
         title: update_ip_restriction_v1_organizations_ip_restrictions__ip_restriction_id__patch
+        type: object
+      - properties:
+          data:
+            anyOf:
+            - $ref: '#/components/schemas/BulkObjectCustomFieldChangesResponse'
+            - type: string
+          headers:
+            additionalProperties:
+              type: string
+            description: Selected response headers
+            title: Headers
+            type: object
+          httpStatus:
+            anyOf:
+            - type: integer
+            - type: 'null'
+            description: HTTP status returned by the underlying API
+            title: Httpstatus
+          operationId:
+            const: update_object_custom_fields_v1_custom_fields_objects_post
+          status:
+            const: ok
+          truncated:
+            default: false
+            description: True when the gateway capped an oversized payload
+            title: Truncated
+            type: boolean
+        required:
+        - status
+        - operationId
+        title: update_object_custom_fields_v1_custom_fields_objects_post
         type: object
       - properties:
           data:
@@ -11511,6 +11754,302 @@ components:
       - EUR
       title: Currency
       type: string
+    CustomFieldChanges:
+      additionalProperties: false
+      description: Values to set and remove on one object; a field left out keeps
+        its value.
+      properties:
+        add:
+          description: Values to set, replacing a value the field already has
+          items:
+            $ref: '#/components/schemas/CustomFieldValueSet'
+          title: Add
+          type: array
+        remove:
+          description: Fields whose value to remove; a required field cannot be removed
+          items:
+            $ref: '#/components/schemas/CustomFieldRef'
+          title: Remove
+          type: array
+      title: CustomFieldChanges
+      type: object
+    CustomFieldCreate:
+      additionalProperties: false
+      properties:
+        config:
+          additionalProperties:
+            $ref: '#/components/schemas/JsonValue'
+          description: Type-specific configuration, such as options or a default
+          title: Config
+          type: object
+        key:
+          description: 'Identifier of the field, unique across the organization''s
+            lineage and its sub-organizations for its object type: lowercase letters,
+            digits and underscores, starting with a letter'
+          maxLength: 64
+          pattern: ^[a-z][a-z0-9_]*$
+          title: Key
+          type: string
+        label:
+          description: A human-readable label for the field
+          maxLength: 255
+          minLength: 1
+          title: Label
+          type: string
+        priority:
+          default: 0
+          description: Sort position of the field; not unique
+          maximum: 2147483647.0
+          minimum: -2147483648.0
+          title: Priority
+          type: integer
+        required:
+          default: false
+          description: Whether every object must carry a value for the field
+          title: Required
+          type: boolean
+        type:
+          $ref: '#/components/schemas/CustomFieldType'
+          description: The type of value the field holds, cannot be changed once created
+        visible:
+          default: true
+          description: Whether the field is shown by default
+          title: Visible
+          type: boolean
+      required:
+      - key
+      - label
+      - type
+      title: CustomFieldCreate
+      type: object
+    CustomFieldInitialValue:
+      additionalProperties: false
+      description: A value for an object being created.
+      properties:
+        custom_field_id:
+          anyOf:
+          - examples:
+            - custom_field_01h45ytscbebyvny4gc8cr8ma2
+            format: typeid
+            pattern: ^custom_field_[0-7][0-9a-hjkmnpq-tv-z]{25}$
+            type: string
+            x-typeid-prefix: custom_field
+          - type: 'null'
+          description: The field's identifier; preferred over `key`
+          title: Custom Field Id
+        key:
+          anyOf:
+          - maxLength: 64
+            pattern: ^[a-z][a-z0-9_]*$
+            type: string
+          - type: 'null'
+          description: The field's key, resolved to the organization's own field first,
+            then to the nearest ancestor's
+          title: Key
+        value:
+          $ref: '#/components/schemas/JsonValue'
+          description: The value to set, validated for the field's type; null leaves
+            the field empty instead of giving it its default, and is refused for a
+            required field when the request or batch is submitted
+      required:
+      - value
+      title: CustomFieldInitialValue
+      type: object
+    CustomFieldRef:
+      additionalProperties: false
+      description: Names one field by id or by key; an id is also a valid key, so
+        the property says which is meant.
+      properties:
+        custom_field_id:
+          anyOf:
+          - examples:
+            - custom_field_01h45ytscbebyvny4gc8cr8ma2
+            format: typeid
+            pattern: ^custom_field_[0-7][0-9a-hjkmnpq-tv-z]{25}$
+            type: string
+            x-typeid-prefix: custom_field
+          - type: 'null'
+          description: The field's identifier; preferred over `key`
+          title: Custom Field Id
+        key:
+          anyOf:
+          - maxLength: 64
+            pattern: ^[a-z][a-z0-9_]*$
+            type: string
+          - type: 'null'
+          description: The field's key, resolved to the organization's own field first,
+            then to the nearest ancestor's
+          title: Key
+      title: CustomFieldRef
+      type: object
+    CustomFieldResponse:
+      properties:
+        config:
+          additionalProperties:
+            $ref: '#/components/schemas/JsonValue'
+          description: Type-specific configuration, such as options or a default
+          title: Config
+          type: object
+        created_on:
+          description: The date/time the field was created on
+          format: date-time
+          title: Created On
+          type: string
+        custom_field_id:
+          description: The unique identifier of the field
+          examples:
+          - custom_field_01h45ytscbebyvny4gc8cr8ma2
+          format: typeid
+          pattern: ^custom_field_[0-7][0-9a-hjkmnpq-tv-z]{25}$
+          title: Custom Field Id
+          type: string
+          x-typeid-prefix: custom_field
+        inherited:
+          description: Whether an ancestor organization defines the field, so it is
+            read-only here
+          title: Inherited
+          type: boolean
+        key:
+          description: 'Identifier of the field, unique across the organization''s
+            lineage and its sub-organizations for its object type: lowercase letters,
+            digits and underscores, starting with a letter'
+          maxLength: 64
+          pattern: ^[a-z][a-z0-9_]*$
+          title: Key
+          type: string
+        label:
+          description: A human-readable label for the field
+          maxLength: 255
+          title: Label
+          type: string
+        organization_id:
+          description: The organization that defines the field
+          examples:
+          - organization_01h45ytscbebyvny4gc8cr8ma2
+          format: typeid
+          pattern: ^organization_[0-7][0-9a-hjkmnpq-tv-z]{25}$
+          title: Organization Id
+          type: string
+          x-typeid-prefix: organization
+        priority:
+          default: 0
+          description: Sort position of the field; not unique
+          maximum: 2147483647.0
+          minimum: -2147483648.0
+          title: Priority
+          type: integer
+        required:
+          default: false
+          description: Whether every object must carry a value for the field
+          title: Required
+          type: boolean
+        type:
+          $ref: '#/components/schemas/CustomFieldType'
+          description: The type of value the field holds, cannot be changed once created
+        updated_on:
+          description: The date/time the field was last updated on
+          format: date-time
+          title: Updated On
+          type: string
+        visible:
+          default: true
+          description: Whether the field is shown by default
+          title: Visible
+          type: boolean
+      required:
+      - key
+      - label
+      - type
+      - custom_field_id
+      - organization_id
+      - inherited
+      - created_on
+      - updated_on
+      title: CustomFieldResponse
+      type: object
+    CustomFieldType:
+      enum:
+      - string
+      - text
+      - number
+      - boolean
+      - select
+      - price
+      title: CustomFieldType
+      type: string
+    CustomFieldUpdate:
+      additionalProperties: false
+      description: The editable part of a field; a property left out is unchanged.
+      properties:
+        config:
+          anyOf:
+          - additionalProperties:
+              $ref: '#/components/schemas/JsonValue'
+            type: object
+          - type: 'null'
+          description: Type-specific configuration, replacing the stored one whole
+          title: Config
+        label:
+          anyOf:
+          - maxLength: 255
+            minLength: 1
+            type: string
+          - type: 'null'
+          description: A human-readable label for the field
+          title: Label
+        priority:
+          anyOf:
+          - maximum: 2147483647.0
+            minimum: -2147483648.0
+            type: integer
+          - type: 'null'
+          description: Sort position of the field; not unique
+          title: Priority
+        required:
+          anyOf:
+          - type: boolean
+          - type: 'null'
+          description: Whether every object must carry a value for the field
+          title: Required
+        visible:
+          anyOf:
+          - type: boolean
+          - type: 'null'
+          description: Whether the field is shown by default
+          title: Visible
+      title: CustomFieldUpdate
+      type: object
+    CustomFieldValueSet:
+      additionalProperties: false
+      properties:
+        custom_field_id:
+          anyOf:
+          - examples:
+            - custom_field_01h45ytscbebyvny4gc8cr8ma2
+            format: typeid
+            pattern: ^custom_field_[0-7][0-9a-hjkmnpq-tv-z]{25}$
+            type: string
+            x-typeid-prefix: custom_field
+          - type: 'null'
+          description: The field's identifier; preferred over `key`
+          title: Custom Field Id
+        key:
+          anyOf:
+          - maxLength: 64
+            pattern: ^[a-z][a-z0-9_]*$
+            type: string
+          - type: 'null'
+          description: The field's key, resolved to the organization's own field first,
+            then to the nearest ancestor's
+          title: Key
+        value:
+          $ref: '#/components/schemas/JsonValue'
+          description: The value to set, validated for the field's type; null removes
+            it
+      required:
+      - value
+      title: CustomFieldValueSet
+      type: object
     CustomRoleCreate:
       description: Request body for creating a custom role.
       properties:
@@ -13737,6 +14276,17 @@ components:
           description: Create a zone for the domain on OpusDNS nameserver infrastructure
           title: Create Zone
           type: boolean
+        custom_fields:
+          anyOf:
+          - items:
+              $ref: '#/components/schemas/CustomFieldInitialValue'
+            type: array
+          - type: 'null'
+          description: Custom-field values, each validated for its field's type; a
+            field left out takes its default, and one sent with a null value stays
+            empty. The request is refused, naming the keys, when a required field
+            would end up without a value.
+          title: Custom Fields
         expected_price:
           anyOf:
           - $ref: '#/components/schemas/StrictMoneyDecimal'
@@ -13864,6 +14414,15 @@ components:
           - type: 'null'
           description: Override create_zone for this domain
           title: Create Zone
+        custom_fields:
+          anyOf:
+          - items:
+              $ref: '#/components/schemas/CustomFieldInitialValue'
+            type: array
+          - type: 'null'
+          description: Custom-field values for this domain, each replacing the template's
+            for its field; a null value leaves the field empty
+          title: Custom Fields
         expected_price:
           anyOf:
           - $ref: '#/components/schemas/StrictMoneyDecimal'
@@ -13979,6 +14538,18 @@ components:
           description: Create a zone on OpusDNS nameserver infrastructure
           title: Create Zone
           type: boolean
+        custom_fields:
+          anyOf:
+          - items:
+              $ref: '#/components/schemas/CustomFieldInitialValue'
+            type: array
+          - type: 'null'
+          description: Custom-field values for every domain; an instance's value for
+            the same field replaces it, a field left out takes its default, and one
+            sent with a null value stays empty. An instance whose fields fail to validate,
+            or would leave a required field without a value, is refused when the batch
+            is submitted.
+          title: Custom Fields
         nameservers:
           anyOf:
           - items:
@@ -14102,6 +14673,17 @@ components:
           description: Create a zone for the domain on OpusDNS nameserver infrastructure
           title: Create Zone
           type: boolean
+        custom_fields:
+          anyOf:
+          - items:
+              $ref: '#/components/schemas/CustomFieldInitialValue'
+            type: array
+          - type: 'null'
+          description: Custom-field values, each validated for its field's type; a
+            field left out takes its default, and one sent with a null value stays
+            empty. The request is refused, naming the keys, when a required field
+            would end up without a value.
+          title: Custom Fields
         expected_price:
           anyOf:
           - $ref: '#/components/schemas/StrictMoneyDecimal'
@@ -15341,6 +15923,7 @@ components:
       - renewal_price
       - connected_account
       - registrant_change
+      - custom_fields
       title: DomainIncludeField
       type: string
     DomainLifecycleBase:
@@ -15503,6 +16086,7 @@ components:
       enum:
       - tags
       - connected_account
+      - custom_fields
       title: DomainListIncludeField
       type: string
     DomainModificationDetails:
@@ -16369,6 +16953,17 @@ components:
           format: date-time
           title: Created On
           type: string
+        custom_fields:
+          anyOf:
+          - items:
+              $ref: '#/components/schemas/ObjectCustomFieldResponse'
+            type: array
+          - type: 'null'
+          description: Every custom field the domain's owner sees, by priority, then
+            key, each with the domain's value, null when it has none. Null unless
+            `include=custom_fields` is requested, or a create, transfer or update
+            request sets `custom_fields`.
+          title: Custom Fields
         deleted_on:
           anyOf:
           - format: date-time
@@ -17301,6 +17896,15 @@ components:
           - type: 'null'
           description: Override create_zone for this domain
           title: Create Zone
+        custom_fields:
+          anyOf:
+          - items:
+              $ref: '#/components/schemas/CustomFieldInitialValue'
+            type: array
+          - type: 'null'
+          description: Custom-field values for this domain, each replacing the template's
+            for its field; a null value leaves the field empty
+          title: Custom Fields
         expected_price:
           anyOf:
           - $ref: '#/components/schemas/StrictMoneyDecimal'
@@ -17410,6 +18014,18 @@ components:
           description: Create a zone on OpusDNS nameserver infrastructure
           title: Create Zone
           type: boolean
+        custom_fields:
+          anyOf:
+          - items:
+              $ref: '#/components/schemas/CustomFieldInitialValue'
+            type: array
+          - type: 'null'
+          description: Custom-field values for every domain; an instance's value for
+            the same field replaces it, a field left out takes its default, and one
+            sent with a null value stays empty. An instance whose fields fail to validate,
+            or would leave a required field without a value, is refused when the batch
+            is submitted.
+          title: Custom Fields
         nameservers:
           anyOf:
           - items:
@@ -17528,6 +18144,17 @@ components:
           description: Create a zone for the domain on OpusDNS nameserver infrastructure
           title: Create Zone
           type: boolean
+        custom_fields:
+          anyOf:
+          - items:
+              $ref: '#/components/schemas/CustomFieldInitialValue'
+            type: array
+          - type: 'null'
+          description: Custom-field values, each validated for its field's type; a
+            field left out takes its default, and one sent with a null value stays
+            empty. The request is refused, naming the keys, when a required field
+            would end up without a value.
+          title: Custom Fields
         expected_price:
           anyOf:
           - $ref: '#/components/schemas/StrictMoneyDecimal'
@@ -17636,6 +18263,17 @@ components:
           description: Create a zone for the domain on OpusDNS nameserver infrastructure
           title: Create Zone
           type: boolean
+        custom_fields:
+          anyOf:
+          - items:
+              $ref: '#/components/schemas/CustomFieldInitialValue'
+            type: array
+          - type: 'null'
+          description: Custom-field values, each validated for its field's type; a
+            field left out takes its default, and one sent with a null value stays
+            empty. The request is refused, naming the keys, when a required field
+            would end up without a value.
+          title: Custom Fields
         expected_price:
           anyOf:
           - $ref: '#/components/schemas/StrictMoneyDecimal'
@@ -17787,6 +18425,12 @@ components:
             registrant: contact_01h45ytscbebyvny4gc8cr8ma2
             tech: contact_01h45ytscbebyvny4gc8cr8ma2
           title: Contacts
+        custom_fields:
+          anyOf:
+          - $ref: '#/components/schemas/CustomFieldChanges'
+          - type: 'null'
+          description: Custom-field values to set or remove; nothing is sent to the
+            registry for them
         nameservers:
           anyOf:
           - items:
@@ -17902,6 +18546,12 @@ components:
           - $ref: '#/components/schemas/DomainContactHandles'
           - type: 'null'
           description: Override contacts for this domain
+        custom_fields:
+          anyOf:
+          - $ref: '#/components/schemas/CustomFieldChanges'
+          - type: 'null'
+          description: Custom-field changes for this domain, each replacing the template's
+            for its field
         domain_id:
           anyOf:
           - type: string
@@ -18014,6 +18664,13 @@ components:
           - $ref: '#/components/schemas/DomainContactHandles'
           - type: 'null'
           description: The new contacts of the domain
+        custom_fields:
+          anyOf:
+          - $ref: '#/components/schemas/CustomFieldChanges'
+          - type: 'null'
+          description: Custom-field values to set or remove on every domain; an instance
+            naming the same field replaces the template's change to it. Refused when
+            the batch is submitted if a change fails to validate.
         nameservers:
           anyOf:
           - items:
@@ -18138,6 +18795,12 @@ components:
             registrant: contact_01h45ytscbebyvny4gc8cr8ma2
             tech: contact_01h45ytscbebyvny4gc8cr8ma2
           title: Contacts
+        custom_fields:
+          anyOf:
+          - $ref: '#/components/schemas/CustomFieldChanges'
+          - type: 'null'
+          description: Custom-field values to set or remove; nothing is sent to the
+            registry for them
         domain_id:
           description: Domain ID to update
           title: Domain Id
@@ -22589,6 +23252,103 @@ components:
       - accept_name
       title: NorIdResellerDeclarationRequest
       type: object
+    ObjectCustomFieldChangeResult:
+      properties:
+        changed:
+          description: Whether any of the object's values changed; true also when
+            its values could not be read back
+          title: Changed
+          type: boolean
+        name:
+          description: The object's name
+          title: Name
+          type: string
+        object_id:
+          description: The object the changes were applied to
+          examples:
+          - domain_01h45ytscbebyvny4gc8cr8ma2
+          format: typeid
+          pattern: ^domain_[0-7][0-9a-hjkmnpq-tv-z]{25}$
+          title: Object Id
+          type: string
+          x-typeid-prefix: domain
+      required:
+      - object_id
+      - name
+      - changed
+      title: ObjectCustomFieldChangeResult
+      type: object
+    ObjectCustomFieldResponse:
+      description: 'A field as it applies to one object: the definition its owner
+        sees, with the object''s value.'
+      properties:
+        config:
+          additionalProperties:
+            $ref: '#/components/schemas/JsonValue'
+          description: Type-specific configuration, such as options or a default
+          title: Config
+          type: object
+        custom_field_id:
+          description: The unique identifier of the field; address the field by it
+            rather than by key
+          examples:
+          - custom_field_01h45ytscbebyvny4gc8cr8ma2
+          format: typeid
+          pattern: ^custom_field_[0-7][0-9a-hjkmnpq-tv-z]{25}$
+          title: Custom Field Id
+          type: string
+          x-typeid-prefix: custom_field
+        inherited:
+          description: Whether an ancestor of the object's owner defines the field
+          title: Inherited
+          type: boolean
+        key:
+          description: 'Identifier of the field, unique across the organization''s
+            lineage and its sub-organizations for its object type: lowercase letters,
+            digits and underscores, starting with a letter'
+          maxLength: 64
+          pattern: ^[a-z][a-z0-9_]*$
+          title: Key
+          type: string
+        label:
+          description: A human-readable label for the field
+          maxLength: 255
+          title: Label
+          type: string
+        priority:
+          default: 0
+          description: Sort position of the field; not unique
+          maximum: 2147483647.0
+          minimum: -2147483648.0
+          title: Priority
+          type: integer
+        required:
+          default: false
+          description: Whether every object must carry a value for the field
+          title: Required
+          type: boolean
+        type:
+          $ref: '#/components/schemas/CustomFieldType'
+          description: The type of value the field holds, cannot be changed once created
+        value:
+          anyOf:
+          - $ref: '#/components/schemas/JsonValue'
+          - type: 'null'
+          description: The object's value for the field; null when it has none
+        visible:
+          default: true
+          description: Whether the field is shown by default
+          title: Visible
+          type: boolean
+      required:
+      - key
+      - label
+      - type
+      - custom_field_id
+      - inherited
+      - value
+      title: ObjectCustomFieldResponse
+      type: object
     ObjectEventType:
       enum:
       - CREATED
@@ -23964,6 +24724,14 @@ components:
           - $ref: '#/components/schemas/Currency'
           - type: 'null'
           description: The currency used by the organization.
+        custom_fields:
+          description: The custom fields that apply to the organization's domains,
+            its own and its ancestors', in the same shape and order as the custom
+            fields list (priority, key, id)
+          items:
+            $ref: '#/components/schemas/CustomFieldResponse'
+          title: Custom Fields
+          type: array
         default_locale:
           anyOf:
           - examples:
@@ -31633,7 +32401,7 @@ info:
     \n\n"
   summary: OpusDNS - your gateway to a seamless domain management experience.
   title: OpusDNS API
-  version: 2026-12-10-131343
+  version: 2026-12-10-160524
   x-logo:
     altText: OpusDNS API Reference
     url: https://d24lr4zqs1tgqh.cloudfront.net/c9505a20-5ae1-406c-b060-d392569caebf.jpg
@@ -36457,6 +37225,510 @@ paths:
       - contact
       x-required-permissions:
       - contacts:manage
+  /v1/custom-fields:
+    get:
+      description: Lists the custom fields of the organization and the ones it inherits
+        from the organizations above it, by priority
+      operationId: list_custom_fields_v1_custom_fields_get
+      parameters:
+      - $ref: '#/components/parameters/DatetimeFormatHeader'
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: '#/components/schemas/CustomFieldResponse'
+                title: Response List Custom Fields V1 Custom Fields Get
+                type: array
+          description: Successful Response
+        '401':
+          content:
+            application/problem+json:
+              example:
+                code: ERROR_AUTHENTICATION
+                detail: Additional error context.
+                status: 401
+                title: Authentication Error
+                type: authentication
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Unauthorized
+        '403':
+          content:
+            application/problem+json:
+              example:
+                code: ERROR_PERMISSION_DENIED
+                detail: Insufficient permissions to perform this action
+                status: 403
+                title: Permission Denied
+                type: permission-denied
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Forbidden
+        '422':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+          description: Validation Error
+      security:
+      - OAuth2PasswordBearer: []
+      - APIKeyHeader: []
+      summary: List custom fields
+      tags:
+      - custom_field
+      x-required-permissions:
+      - custom_fields:read
+    post:
+      description: Creates a custom field for the organization. Its key must not be
+        in use by the organization, an organization above it or a sub-organization
+      operationId: create_custom_field_v1_custom_fields_post
+      parameters:
+      - $ref: '#/components/parameters/DatetimeFormatHeader'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CustomFieldCreate'
+        required: true
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomFieldResponse'
+          description: Successful Response
+        '401':
+          content:
+            application/problem+json:
+              example:
+                code: ERROR_AUTHENTICATION
+                detail: Additional error context.
+                status: 401
+                title: Authentication Error
+                type: authentication
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Unauthorized
+        '403':
+          content:
+            application/problem+json:
+              example:
+                code: ERROR_PERMISSION_DENIED
+                detail: Insufficient permissions to perform this action
+                status: 403
+                title: Permission Denied
+                type: permission-denied
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Forbidden
+        '409':
+          content:
+            application/problem+json:
+              example:
+                code: ERROR_CUSTOM_FIELD_KEY_ALREADY_EXISTS
+                detail: A custom field with key 'Additional error context.' already
+                  exists in this organization, an organization above it or a sub-organization
+                key: Additional error context.
+                status: 409
+                title: Custom Field Error
+                type: custom-field-key-already-exists
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Conflict
+        '422':
+          content:
+            application/problem+json:
+              example:
+                code: ERROR_CUSTOM_FIELD_CONFIG_INVALID
+                detail: 'Invalid configuration for a select custom field: default
+                  must be one of the field''s options'
+                field_type: select
+                status: 422
+                title: Custom Field Error
+                type: custom-field-config-invalid
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Unprocessable Content
+      security:
+      - OAuth2PasswordBearer: []
+      - APIKeyHeader: []
+      summary: Create a custom field
+      tags:
+      - custom_field
+      x-required-permissions:
+      - custom_fields:manage
+  /v1/custom-fields/objects:
+    post:
+      description: Sets and removes custom-field values on up to 250 domains at once,
+        including those a domain update refuses, such as pending, update-prohibited
+        or read-only domains. Each field must apply to every domain's owner. Either
+        every domain is changed or none is; a name that matches none of the organization's
+        domains is returned in `unresolved`, and one it holds on two registry accounts
+        must be sent by id. A null value removes the field's value
+      operationId: update_object_custom_fields_v1_custom_fields_objects_post
+      parameters:
+      - $ref: '#/components/parameters/DatetimeFormatHeader'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BulkObjectCustomFieldChanges'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BulkObjectCustomFieldChangesResponse'
+          description: Successful Response
+        '401':
+          content:
+            application/problem+json:
+              example:
+                code: ERROR_AUTHENTICATION
+                detail: Additional error context.
+                status: 401
+                title: Authentication Error
+                type: authentication
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Unauthorized
+        '403':
+          content:
+            application/problem+json:
+              example:
+                code: ERROR_PERMISSION_DENIED
+                detail: Insufficient permissions to perform this action
+                status: 403
+                title: Permission Denied
+                type: permission-denied
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Forbidden
+        '404':
+          content:
+            application/problem+json:
+              example:
+                code: ERROR_CUSTOM_FIELD_OBJECT_NOT_FOUND
+                detail: One or more objects could not be found
+                object_ids:
+                - domain_01h45ytscbebyvny4gc8cr8ma2
+                status: 404
+                title: Custom Field Error
+                type: custom-field-object-not-found
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Not Found
+        '409':
+          content:
+            application/problem+json:
+              examples:
+                Custom Field Error:
+                  value:
+                    code: ERROR_CUSTOM_FIELD_KEY_AMBIGUOUS
+                    detail: Could not pick the nearest custom field with key 'cost_center';
+                      name it by custom_field_id
+                    key: cost_center
+                    status: 409
+                    title: Custom Field Error
+                    type: custom-field-key-ambiguous
+                Domain Management Error:
+                  value:
+                    code: ERROR_DOMAIN_NOT_UNIQUE
+                    colliding_domains:
+                    - domain_id: domain_01h45ytscbebyvny4gc8cr8ma2
+                      registry_account_id: registry_account_01h45ytscbebyvny4gc8cr8ma2
+                    detail: Domain is not unique, please provide a DomainID instead
+                    domain_name: example.com
+                    status: 409
+                    title: Domain Management Error
+                    type: domain-not-unique
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Conflict
+        '422':
+          content:
+            application/problem+json:
+              examples:
+                Custom Field Error:
+                  value:
+                    code: ERROR_CUSTOM_FIELD_NAMED_TWICE
+                    detail: Custom field 'cost_center' is named more than once
+                    key: cost_center
+                    status: 422
+                    title: Custom Field Error
+                    type: custom-field-named-twice
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Unprocessable Content
+      security:
+      - OAuth2PasswordBearer: []
+      - APIKeyHeader: []
+      summary: Set custom-field values on objects
+      tags:
+      - custom_field
+      x-required-permissions:
+      - custom_fields:manage
+  /v1/custom-fields/{custom_field_id}:
+    delete:
+      description: Deletes a custom field the organization defines, with every value
+        stored for it; an inherited field cannot be deleted (403)
+      operationId: delete_custom_field_v1_custom_fields__custom_field_id__delete
+      parameters:
+      - in: path
+        name: custom_field_id
+        required: true
+        schema:
+          examples:
+          - custom_field_01h45ytscbebyvny4gc8cr8ma2
+          format: typeid
+          pattern: ^custom_field_[0-7][0-9a-hjkmnpq-tv-z]{25}$
+          title: Custom Field Id
+          type: string
+          x-typeid-prefix: custom_field
+      - $ref: '#/components/parameters/DatetimeFormatHeader'
+      responses:
+        '204':
+          description: Successful Response
+        '401':
+          content:
+            application/problem+json:
+              example:
+                code: ERROR_AUTHENTICATION
+                detail: Additional error context.
+                status: 401
+                title: Authentication Error
+                type: authentication
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Unauthorized
+        '403':
+          content:
+            application/problem+json:
+              examples:
+                Custom Field Error:
+                  value:
+                    code: ERROR_CUSTOM_FIELD_INHERITED
+                    custom_field_id: Additional error context.
+                    detail: Custom field is defined by an organization above this
+                      one and is read-only here
+                    status: 403
+                    title: Custom Field Error
+                    type: custom-field-inherited
+                Permission Denied:
+                  value:
+                    code: ERROR_PERMISSION_DENIED
+                    detail: Insufficient permissions to perform this action
+                    status: 403
+                    title: Permission Denied
+                    type: permission-denied
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Forbidden
+        '404':
+          content:
+            application/problem+json:
+              example:
+                code: ERROR_CUSTOM_FIELD_NOT_FOUND
+                custom_field_id: Additional error context.
+                detail: Custom field not found
+                status: 404
+                title: Custom Field Error
+                type: custom-field-not-found
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Not Found
+        '422':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+          description: Validation Error
+      security:
+      - OAuth2PasswordBearer: []
+      - APIKeyHeader: []
+      summary: Delete a custom field
+      tags:
+      - custom_field
+      x-required-permissions:
+      - custom_fields:delete
+    get:
+      description: Retrieves a custom field of the organization or one it inherits
+      operationId: get_custom_field_v1_custom_fields__custom_field_id__get
+      parameters:
+      - in: path
+        name: custom_field_id
+        required: true
+        schema:
+          examples:
+          - custom_field_01h45ytscbebyvny4gc8cr8ma2
+          format: typeid
+          pattern: ^custom_field_[0-7][0-9a-hjkmnpq-tv-z]{25}$
+          title: Custom Field Id
+          type: string
+          x-typeid-prefix: custom_field
+      - $ref: '#/components/parameters/DatetimeFormatHeader'
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomFieldResponse'
+          description: Successful Response
+        '401':
+          content:
+            application/problem+json:
+              example:
+                code: ERROR_AUTHENTICATION
+                detail: Additional error context.
+                status: 401
+                title: Authentication Error
+                type: authentication
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Unauthorized
+        '403':
+          content:
+            application/problem+json:
+              example:
+                code: ERROR_PERMISSION_DENIED
+                detail: Insufficient permissions to perform this action
+                status: 403
+                title: Permission Denied
+                type: permission-denied
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Forbidden
+        '404':
+          content:
+            application/problem+json:
+              example:
+                code: ERROR_CUSTOM_FIELD_NOT_FOUND
+                custom_field_id: Additional error context.
+                detail: Custom field not found
+                status: 404
+                title: Custom Field Error
+                type: custom-field-not-found
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Not Found
+        '422':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+          description: Validation Error
+      security:
+      - OAuth2PasswordBearer: []
+      - APIKeyHeader: []
+      summary: Get a custom field
+      tags:
+      - custom_field
+      x-required-permissions:
+      - custom_fields:read
+    patch:
+      description: Updates a custom field the organization defines; an inherited field
+        cannot be changed (403). The key and type are fixed. Narrowing the config,
+        such as removing select options, leaves stored values as they are
+      operationId: update_custom_field_v1_custom_fields__custom_field_id__patch
+      parameters:
+      - in: path
+        name: custom_field_id
+        required: true
+        schema:
+          examples:
+          - custom_field_01h45ytscbebyvny4gc8cr8ma2
+          format: typeid
+          pattern: ^custom_field_[0-7][0-9a-hjkmnpq-tv-z]{25}$
+          title: Custom Field Id
+          type: string
+          x-typeid-prefix: custom_field
+      - $ref: '#/components/parameters/DatetimeFormatHeader'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CustomFieldUpdate'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomFieldResponse'
+          description: Successful Response
+        '401':
+          content:
+            application/problem+json:
+              example:
+                code: ERROR_AUTHENTICATION
+                detail: Additional error context.
+                status: 401
+                title: Authentication Error
+                type: authentication
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Unauthorized
+        '403':
+          content:
+            application/problem+json:
+              examples:
+                Custom Field Error:
+                  value:
+                    code: ERROR_CUSTOM_FIELD_INHERITED
+                    custom_field_id: Additional error context.
+                    detail: Custom field is defined by an organization above this
+                      one and is read-only here
+                    status: 403
+                    title: Custom Field Error
+                    type: custom-field-inherited
+                Permission Denied:
+                  value:
+                    code: ERROR_PERMISSION_DENIED
+                    detail: Insufficient permissions to perform this action
+                    status: 403
+                    title: Permission Denied
+                    type: permission-denied
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Forbidden
+        '404':
+          content:
+            application/problem+json:
+              example:
+                code: ERROR_CUSTOM_FIELD_NOT_FOUND
+                custom_field_id: Additional error context.
+                detail: Custom field not found
+                status: 404
+                title: Custom Field Error
+                type: custom-field-not-found
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Not Found
+        '422':
+          content:
+            application/problem+json:
+              example:
+                code: ERROR_CUSTOM_FIELD_CONFIG_INVALID
+                detail: 'Invalid configuration for a select custom field: default
+                  must be one of the field''s options'
+                field_type: select
+                status: 422
+                title: Custom Field Error
+                type: custom-field-config-invalid
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Unprocessable Content
+      security:
+      - OAuth2PasswordBearer: []
+      - APIKeyHeader: []
+      summary: Update a custom field
+      tags:
+      - custom_field
+      x-required-permissions:
+      - custom_fields:manage
   /v1/dns:
     get:
       operationId: list_zones_v1_dns_get
@@ -42036,7 +43308,10 @@ paths:
           (user tags) and `status_tags` fields, which are otherwise null; filtering
           by `tag_ids` or `status_tags` alone does not populate them. `connected_account`
           populates the `connected_account` field for domains held at an external
-          registrar or on the organization's own registry accreditation (AMS).
+          registrar or on the organization's own registry accreditation (AMS). `custom_fields`
+          populates the `custom_fields` field with every custom field the domain's
+          owner sees and the domain's value for each; filtering by `custom_field`
+          alone does not populate it.
         in: query
         name: include
         required: false
@@ -42051,8 +43326,34 @@ paths:
             filtering by `tag_ids` or `status_tags` alone does not populate them.
             `connected_account` populates the `connected_account` field for domains
             held at an external registrar or on the organization's own registry accreditation
-            (AMS).
+            (AMS). `custom_fields` populates the `custom_fields` field with every
+            custom field the domain's owner sees and the domain's value for each;
+            filtering by `custom_field` alone does not populate it.
           title: Include
+      - description: Filter by custom field value, as `<custom_field_id or key>:<text>`,
+          split at the first `:` so the text may contain more. A `string` or `text`
+          field's value must contain the text, a `select` field's value must equal
+          it; surrounding spaces, case and accents are ignored and `%` and `_` are
+          not wildcards. A key names the organization's own field, otherwise the nearest
+          ancestor's; a name that is a custom field id is read as the id. Can be specified
+          up to 5 times; a domain must match every one.
+        in: query
+        name: custom_field
+        required: false
+        schema:
+          anyOf:
+          - items:
+              type: string
+            type: array
+          - type: 'null'
+          description: Filter by custom field value, as `<custom_field_id or key>:<text>`,
+            split at the first `:` so the text may contain more. A `string` or `text`
+            field's value must contain the text, a `select` field's value must equal
+            it; surrounding spaces, case and accents are ignored and `%` and `_` are
+            not wildcards. A key names the organization's own field, otherwise the
+            nearest ancestor's; a name that is a custom field id is read as the id.
+            Can be specified up to 5 times; a domain must match every one.
+          title: Custom Field
       - $ref: '#/components/parameters/DatetimeFormatHeader'
       responses:
         '200':
@@ -44089,7 +45390,9 @@ paths:
           the domain's renewal price. `connected_account` populates the `connected_account`
           field for domains held at an external registrar or on the organization's
           own registry accreditation (AMS). `registrant_change` populates the `registrant_change`
-          field with the change of registrant in progress.
+          field with the change of registrant in progress. `custom_fields` populates
+          the `custom_fields` field with every custom field the domain's owner sees
+          and the domain's value for each.
         in: query
         name: include
         required: false
@@ -44105,7 +45408,9 @@ paths:
             `connected_account` field for domains held at an external registrar or
             on the organization's own registry accreditation (AMS). `registrant_change`
             populates the `registrant_change` field with the change of registrant
-            in progress.
+            in progress. `custom_fields` populates the `custom_fields` field with
+            every custom field the domain's owner sees and the domain's value for
+            each.
           title: Include
       - $ref: '#/components/parameters/DatetimeFormatHeader'
       responses:
@@ -56306,6 +57611,27 @@ tags:
 - description: Endpoints for creating new Tags
   name: tag
   x-displayName: Tags
+- description: "Endpoints for defining custom fields: your own typed data on domains,\
+    \ such as a cost centre or an order number.\n\nSet a domain's values with `custom_fields`\
+    \ when you create, transfer or update it, or on up to 250 domains at once with\
+    \ `POST /v1/custom-fields/objects`. Read them with `include=custom_fields` on\
+    \ the domain get and list endpoints.\n\nAn organization sees its own fields and\
+    \ those of the organizations above it. Inherited fields are read-only: only the\
+    \ organization that defines a field can change or delete it, and changing or deleting\
+    \ an inherited field fails with `403`. A field of a sub-organization or of an\
+    \ unrelated organization is `404`, as if it did not exist.\n\nA key is unique\
+    \ across everything one organization can see, so creating a field fails with `409`\
+    \ when its key is already used by the organization, an organization above it or\
+    \ a sub-organization.\n\nThe `key` and `type` of a field cannot change. `config`\
+    \ depends on the type:\n\n| type | config |\n|---|---|\n| `string` | `max_length`\
+    \ (\u2264 255), `default` |\n| `text` | `max_length` (\u2264 4000), `default`\
+    \ |\n| `number` | `min`, `max`, `default` |\n| `boolean` | `default` |\n| `select`\
+    \ | `options` (required, unique ignoring case and accents), `default` (one of\
+    \ `options`) |\n| `price` | `currencies` (ISO 4217 codes), `default` (`{\"amount\"\
+    : \"12.50\", \"currency\": \"EUR\"}`) |\n\nNarrowing a config, such as removing\
+    \ select options or lowering `max_length`, leaves stored values as they are.\n"
+  name: custom_field
+  x-displayName: Custom fields
 - description: 'Connect your accounts at other registrars to see their domains, DNS
     zones and contacts in OpusDNS, alongside the domains you registered with us.
 
@@ -56544,6 +57870,7 @@ x-tagGroups:
   - event
   - availability
   - tag
+  - custom_field
   - connect
 - name: Services
   tags:

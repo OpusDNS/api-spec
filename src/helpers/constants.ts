@@ -27,6 +27,7 @@ import type {
   ContactVerificationProof,
   ContactVerificationState,
   Currency,
+  CustomFieldType,
   DeletePolicyType,
   DnsChangeAction,
   DnsMoverDirection,
@@ -679,6 +680,24 @@ export const CURRENCY_VALUES = [
   'EUR',
 ] as const satisfies ReadonlyArray<Currency>;
 
+export const CUSTOM_FIELD_TYPE = {
+  STRING: "string",
+  TEXT: "text",
+  NUMBER: "number",
+  BOOLEAN: "boolean",
+  SELECT: "select",
+  PRICE: "price",
+} as const satisfies Record<string, CustomFieldType>;
+
+export const CUSTOM_FIELD_TYPE_VALUES = [
+  'string',
+  'text',
+  'number',
+  'boolean',
+  'select',
+  'price',
+] as const satisfies ReadonlyArray<CustomFieldType>;
+
 export const DELETE_POLICY_TYPE = {
   IMMEDIATE: "immediate",
   EXPIRATION: "expiration",
@@ -1106,6 +1125,7 @@ export const DOMAIN_INCLUDE_FIELD = {
   RENEWAL_PRICE: "renewal_price",
   CONNECTED_ACCOUNT: "connected_account",
   REGISTRANT_CHANGE: "registrant_change",
+  CUSTOM_FIELDS: "custom_fields",
 } as const satisfies Record<string, DomainIncludeField>;
 
 export const DOMAIN_INCLUDE_FIELD_VALUES = [
@@ -1113,16 +1133,19 @@ export const DOMAIN_INCLUDE_FIELD_VALUES = [
   'renewal_price',
   'connected_account',
   'registrant_change',
+  'custom_fields',
 ] as const satisfies ReadonlyArray<DomainIncludeField>;
 
 export const DOMAIN_LIST_INCLUDE_FIELD = {
   TAGS: "tags",
   CONNECTED_ACCOUNT: "connected_account",
+  CUSTOM_FIELDS: "custom_fields",
 } as const satisfies Record<string, DomainListIncludeField>;
 
 export const DOMAIN_LIST_INCLUDE_FIELD_VALUES = [
   'tags',
   'connected_account',
+  'custom_fields',
 ] as const satisfies ReadonlyArray<DomainListIncludeField>;
 
 export const DOMAIN_MODIFICATION_PART_STATUS = {

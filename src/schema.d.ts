@@ -693,6 +693,78 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/custom-fields": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List custom fields
+         * @description Lists the custom fields of the organization and the ones it inherits from the organizations above it, by priority
+         */
+        get: operations["list_custom_fields_v1_custom_fields_get"];
+        put?: never;
+        /**
+         * Create a custom field
+         * @description Creates a custom field for the organization. Its key must not be in use by the organization, an organization above it or a sub-organization
+         */
+        post: operations["create_custom_field_v1_custom_fields_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/custom-fields/objects": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Set custom-field values on objects
+         * @description Sets and removes custom-field values on up to 250 domains at once, including those a domain update refuses, such as pending, update-prohibited or read-only domains. Each field must apply to every domain's owner. Either every domain is changed or none is; a name that matches none of the organization's domains is returned in `unresolved`, and one it holds on two registry accounts must be sent by id. A null value removes the field's value
+         */
+        post: operations["update_object_custom_fields_v1_custom_fields_objects_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/custom-fields/{custom_field_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get a custom field
+         * @description Retrieves a custom field of the organization or one it inherits
+         */
+        get: operations["get_custom_field_v1_custom_fields__custom_field_id__get"];
+        put?: never;
+        post?: never;
+        /**
+         * Delete a custom field
+         * @description Deletes a custom field the organization defines, with every value stored for it; an inherited field cannot be deleted (403)
+         */
+        delete: operations["delete_custom_field_v1_custom_fields__custom_field_id__delete"];
+        options?: never;
+        head?: never;
+        /**
+         * Update a custom field
+         * @description Updates a custom field the organization defines; an inherited field cannot be changed (403). The key and type are fixed. Narrowing the config, such as removing select options, leaves stored values as they are
+         */
+        patch: operations["update_custom_field_v1_custom_fields__custom_field_id__patch"];
+        trace?: never;
+    };
     "/v1/dns": {
         parameters: {
             query?: never;
@@ -4588,6 +4660,40 @@ export interface components {
              */
             version: number;
         };
+        /**
+         * BulkObjectCustomFieldChanges
+         * @description Values to set and remove on many objects; every field named must apply to each object's owner.
+         */
+        BulkObjectCustomFieldChanges: {
+            /**
+             * Add
+             * @description Values to set, replacing a value the field already has
+             */
+            add?: components["schemas"]["CustomFieldValueSet"][];
+            /**
+             * Objects
+             * @description The objects to change, at most 250, by TypeID or by name; a name matches only the organization's own objects
+             */
+            objects: string[];
+            /**
+             * Remove
+             * @description Fields whose value to remove; a required field cannot be removed
+             */
+            remove?: components["schemas"]["CustomFieldRef"][];
+        };
+        /** BulkObjectCustomFieldChangesResponse */
+        BulkObjectCustomFieldChangesResponse: {
+            /**
+             * Results
+             * @description One entry per distinct object, in the order each was first named
+             */
+            results: components["schemas"]["ObjectCustomFieldChangeResult"][];
+            /**
+             * Unresolved
+             * @description The names sent that match none of the organization's objects
+             */
+            unresolved: string[];
+        };
         /** BulkObjectTagChanges */
         BulkObjectTagChanges: {
             /**
@@ -5145,6 +5251,30 @@ export interface components {
             httpStatus?: number | null;
             /** @constant */
             operationId: "create_credential_v1_connect_registrars_post";
+            /** @constant */
+            status: "ok";
+            /**
+             * Truncated
+             * @description True when the gateway capped an oversized payload
+             * @default false
+             */
+            truncated: boolean;
+        } | {
+            data?: components["schemas"]["CustomFieldResponse"] | string;
+            /**
+             * Headers
+             * @description Selected response headers
+             */
+            headers?: {
+                [key: string]: string;
+            };
+            /**
+             * Httpstatus
+             * @description HTTP status returned by the underlying API
+             */
+            httpStatus?: number | null;
+            /** @constant */
+            operationId: "create_custom_field_v1_custom_fields_post";
             /** @constant */
             status: "ok";
             /**
@@ -5721,6 +5851,30 @@ export interface components {
             httpStatus?: number | null;
             /** @constant */
             operationId: "delete_credential_v1_connect_registrars__registrar_credential_id__delete";
+            /** @constant */
+            status: "ok";
+            /**
+             * Truncated
+             * @description True when the gateway capped an oversized payload
+             * @default false
+             */
+            truncated: boolean;
+        } | {
+            data?: string;
+            /**
+             * Headers
+             * @description Selected response headers
+             */
+            headers?: {
+                [key: string]: string;
+            };
+            /**
+             * Httpstatus
+             * @description HTTP status returned by the underlying API
+             */
+            httpStatus?: number | null;
+            /** @constant */
+            operationId: "delete_custom_field_v1_custom_fields__custom_field_id__delete";
             /** @constant */
             status: "ok";
             /**
@@ -6681,6 +6835,30 @@ export interface components {
             httpStatus?: number | null;
             /** @constant */
             operationId: "get_current_user_v1_users_me_get";
+            /** @constant */
+            status: "ok";
+            /**
+             * Truncated
+             * @description True when the gateway capped an oversized payload
+             * @default false
+             */
+            truncated: boolean;
+        } | {
+            data?: components["schemas"]["CustomFieldResponse"] | string;
+            /**
+             * Headers
+             * @description Selected response headers
+             */
+            headers?: {
+                [key: string]: string;
+            };
+            /**
+             * Httpstatus
+             * @description HTTP status returned by the underlying API
+             */
+            httpStatus?: number | null;
+            /** @constant */
+            operationId: "get_custom_field_v1_custom_fields__custom_field_id__get";
             /** @constant */
             status: "ok";
             /**
@@ -8149,6 +8327,30 @@ export interface components {
             httpStatus?: number | null;
             /** @constant */
             operationId: "list_credentials_v1_connect_registrars_get";
+            /** @constant */
+            status: "ok";
+            /**
+             * Truncated
+             * @description True when the gateway capped an oversized payload
+             * @default false
+             */
+            truncated: boolean;
+        } | {
+            data?: components["schemas"]["CustomFieldResponse"][] | string;
+            /**
+             * Headers
+             * @description Selected response headers
+             */
+            headers?: {
+                [key: string]: string;
+            };
+            /**
+             * Httpstatus
+             * @description HTTP status returned by the underlying API
+             */
+            httpStatus?: number | null;
+            /** @constant */
+            operationId: "list_custom_fields_v1_custom_fields_get";
             /** @constant */
             status: "ok";
             /**
@@ -10222,6 +10424,30 @@ export interface components {
              */
             truncated: boolean;
         } | {
+            data?: components["schemas"]["CustomFieldResponse"] | string;
+            /**
+             * Headers
+             * @description Selected response headers
+             */
+            headers?: {
+                [key: string]: string;
+            };
+            /**
+             * Httpstatus
+             * @description HTTP status returned by the underlying API
+             */
+            httpStatus?: number | null;
+            /** @constant */
+            operationId: "update_custom_field_v1_custom_fields__custom_field_id__patch";
+            /** @constant */
+            status: "ok";
+            /**
+             * Truncated
+             * @description True when the gateway capped an oversized payload
+             * @default false
+             */
+            truncated: boolean;
+        } | {
             data?: components["schemas"]["DomainForwardSetResponse"] | string;
             /**
              * Headers
@@ -10333,6 +10559,30 @@ export interface components {
             httpStatus?: number | null;
             /** @constant */
             operationId: "update_ip_restriction_v1_organizations_ip_restrictions__ip_restriction_id__patch";
+            /** @constant */
+            status: "ok";
+            /**
+             * Truncated
+             * @description True when the gateway capped an oversized payload
+             * @default false
+             */
+            truncated: boolean;
+        } | {
+            data?: components["schemas"]["BulkObjectCustomFieldChangesResponse"] | string;
+            /**
+             * Headers
+             * @description Selected response headers
+             */
+            headers?: {
+                [key: string]: string;
+            };
+            /**
+             * Httpstatus
+             * @description HTTP status returned by the underlying API
+             */
+            httpStatus?: number | null;
+            /** @constant */
+            operationId: "update_object_custom_fields_v1_custom_fields_objects_post";
             /** @constant */
             status: "ok";
             /**
@@ -12158,6 +12408,220 @@ export interface components {
          */
         Currency: "USD" | "EUR";
         /**
+         * CustomFieldChanges
+         * @description Values to set and remove on one object; a field left out keeps its value.
+         */
+        CustomFieldChanges: {
+            /**
+             * Add
+             * @description Values to set, replacing a value the field already has
+             */
+            add?: components["schemas"]["CustomFieldValueSet"][];
+            /**
+             * Remove
+             * @description Fields whose value to remove; a required field cannot be removed
+             */
+            remove?: components["schemas"]["CustomFieldRef"][];
+        };
+        /** CustomFieldCreate */
+        CustomFieldCreate: {
+            /**
+             * Config
+             * @description Type-specific configuration, such as options or a default
+             */
+            config?: {
+                [key: string]: components["schemas"]["JsonValue"];
+            };
+            /**
+             * Key
+             * @description Identifier of the field, unique across the organization's lineage and its sub-organizations for its object type: lowercase letters, digits and underscores, starting with a letter
+             */
+            key: string;
+            /**
+             * Label
+             * @description A human-readable label for the field
+             */
+            label: string;
+            /**
+             * Priority
+             * @description Sort position of the field; not unique
+             * @default 0
+             */
+            priority: number;
+            /**
+             * Required
+             * @description Whether every object must carry a value for the field
+             * @default false
+             */
+            required: boolean;
+            /** @description The type of value the field holds, cannot be changed once created */
+            type: components["schemas"]["CustomFieldType"];
+            /**
+             * Visible
+             * @description Whether the field is shown by default
+             * @default true
+             */
+            visible: boolean;
+        };
+        /**
+         * CustomFieldInitialValue
+         * @description A value for an object being created.
+         */
+        CustomFieldInitialValue: {
+            /**
+             * Custom Field Id
+             * @description The field's identifier; preferred over `key`
+             */
+            custom_field_id?: TypeId<"custom_field"> | null;
+            /**
+             * Key
+             * @description The field's key, resolved to the organization's own field first, then to the nearest ancestor's
+             */
+            key?: string | null;
+            /** @description The value to set, validated for the field's type; null leaves the field empty instead of giving it its default, and is refused for a required field when the request or batch is submitted */
+            value: components["schemas"]["JsonValue"];
+        };
+        /**
+         * CustomFieldRef
+         * @description Names one field by id or by key; an id is also a valid key, so the property says which is meant.
+         */
+        CustomFieldRef: {
+            /**
+             * Custom Field Id
+             * @description The field's identifier; preferred over `key`
+             */
+            custom_field_id?: TypeId<"custom_field"> | null;
+            /**
+             * Key
+             * @description The field's key, resolved to the organization's own field first, then to the nearest ancestor's
+             */
+            key?: string | null;
+        };
+        /** CustomFieldResponse */
+        CustomFieldResponse: {
+            /**
+             * Config
+             * @description Type-specific configuration, such as options or a default
+             */
+            config?: {
+                [key: string]: components["schemas"]["JsonValue"];
+            };
+            /**
+             * Created On
+             * Format: date-time
+             * @description The date/time the field was created on
+             */
+            created_on: Date;
+            /**
+             * Custom Field Id
+             * Format: typeid
+             * @description The unique identifier of the field
+             * @example custom_field_01h45ytscbebyvny4gc8cr8ma2
+             */
+            custom_field_id: TypeId<"custom_field">;
+            /**
+             * Inherited
+             * @description Whether an ancestor organization defines the field, so it is read-only here
+             */
+            inherited: boolean;
+            /**
+             * Key
+             * @description Identifier of the field, unique across the organization's lineage and its sub-organizations for its object type: lowercase letters, digits and underscores, starting with a letter
+             */
+            key: string;
+            /**
+             * Label
+             * @description A human-readable label for the field
+             */
+            label: string;
+            /**
+             * Organization Id
+             * Format: typeid
+             * @description The organization that defines the field
+             * @example organization_01h45ytscbebyvny4gc8cr8ma2
+             */
+            organization_id: TypeId<"organization">;
+            /**
+             * Priority
+             * @description Sort position of the field; not unique
+             * @default 0
+             */
+            priority: number;
+            /**
+             * Required
+             * @description Whether every object must carry a value for the field
+             * @default false
+             */
+            required: boolean;
+            /** @description The type of value the field holds, cannot be changed once created */
+            type: components["schemas"]["CustomFieldType"];
+            /**
+             * Updated On
+             * Format: date-time
+             * @description The date/time the field was last updated on
+             */
+            updated_on: Date;
+            /**
+             * Visible
+             * @description Whether the field is shown by default
+             * @default true
+             */
+            visible: boolean;
+        };
+        /**
+         * CustomFieldType
+         * @enum {string}
+         */
+        CustomFieldType: "string" | "text" | "number" | "boolean" | "select" | "price";
+        /**
+         * CustomFieldUpdate
+         * @description The editable part of a field; a property left out is unchanged.
+         */
+        CustomFieldUpdate: {
+            /**
+             * Config
+             * @description Type-specific configuration, replacing the stored one whole
+             */
+            config?: {
+                [key: string]: components["schemas"]["JsonValue"];
+            } | null;
+            /**
+             * Label
+             * @description A human-readable label for the field
+             */
+            label?: string | null;
+            /**
+             * Priority
+             * @description Sort position of the field; not unique
+             */
+            priority?: number | null;
+            /**
+             * Required
+             * @description Whether every object must carry a value for the field
+             */
+            required?: boolean | null;
+            /**
+             * Visible
+             * @description Whether the field is shown by default
+             */
+            visible?: boolean | null;
+        };
+        /** CustomFieldValueSet */
+        CustomFieldValueSet: {
+            /**
+             * Custom Field Id
+             * @description The field's identifier; preferred over `key`
+             */
+            custom_field_id?: TypeId<"custom_field"> | null;
+            /**
+             * Key
+             * @description The field's key, resolved to the organization's own field first, then to the nearest ancestor's
+             */
+            key?: string | null;
+            /** @description The value to set, validated for the field's type; null removes it */
+            value: components["schemas"]["JsonValue"];
+        };
+        /**
          * CustomRoleCreate
          * @description Request body for creating a custom role.
          */
@@ -13559,6 +14023,11 @@ export interface components {
              */
             create_zone: boolean;
             /**
+             * Custom Fields
+             * @description Custom-field values, each validated for its field's type; a field left out takes its default, and one sent with a null value stays empty. The request is refused, naming the keys, when a required field would end up without a value.
+             */
+            custom_fields?: components["schemas"]["CustomFieldInitialValue"][] | null;
+            /**
              * Expected Price
              * @description Expected price for premium domain confirmation
              */
@@ -13658,6 +14127,11 @@ export interface components {
              * @description Override create_zone for this domain
              */
             create_zone?: boolean | null;
+            /**
+             * Custom Fields
+             * @description Custom-field values for this domain, each replacing the template's for its field; a null value leaves the field empty
+             */
+            custom_fields?: components["schemas"]["CustomFieldInitialValue"][] | null;
             /** @description Expected price for premium domain confirmation. Required only for premium domains; must be set per-instance because each premium domain has its own price. */
             expected_price?: components["schemas"]["StrictMoneyDecimal"] | null;
             /**
@@ -13741,6 +14215,11 @@ export interface components {
              * @default false
              */
             create_zone: boolean;
+            /**
+             * Custom Fields
+             * @description Custom-field values for every domain; an instance's value for the same field replaces it, a field left out takes its default, and one sent with a null value stays empty. An instance whose fields fail to validate, or would leave a required field without a value, is refused when the batch is submitted.
+             */
+            custom_fields?: components["schemas"]["CustomFieldInitialValue"][] | null;
             /**
              * Nameservers
              * @description The name servers for the domain
@@ -13840,6 +14319,11 @@ export interface components {
              * @default false
              */
             create_zone: boolean;
+            /**
+             * Custom Fields
+             * @description Custom-field values, each validated for its field's type; a field left out takes its default, and one sent with a null value stays empty. The request is refused, naming the keys, when a required field would end up without a value.
+             */
+            custom_fields?: components["schemas"]["CustomFieldInitialValue"][] | null;
             /**
              * Expected Price
              * @description Expected price for premium domain confirmation
@@ -14652,7 +15136,7 @@ export interface components {
          * DomainIncludeField
          * @enum {string}
          */
-        DomainIncludeField: "tags" | "renewal_price" | "connected_account" | "registrant_change";
+        DomainIncludeField: "tags" | "renewal_price" | "connected_account" | "registrant_change" | "custom_fields";
         /** DomainLifecycleBase */
         DomainLifecycleBase: {
             /**
@@ -14741,7 +15225,7 @@ export interface components {
          *     implement every member.
          * @enum {string}
          */
-        DomainListIncludeField: "tags" | "connected_account";
+        DomainListIncludeField: "tags" | "connected_account" | "custom_fields";
         /**
          * DomainModificationDetails
          * @description The outcome of one part of an update that completed after the request was answered with 202.
@@ -15280,6 +15764,11 @@ export interface components {
              * @description The date/time the entry was created on
              */
             created_on?: Date;
+            /**
+             * Custom Fields
+             * @description Every custom field the domain's owner sees, by priority, then key, each with the domain's value, null when it has none. Null unless `include=custom_fields` is requested, or a create, transfer or update request sets `custom_fields`.
+             */
+            custom_fields?: components["schemas"]["ObjectCustomFieldResponse"][] | null;
             /**
              * Deleted On
              * @deprecated
@@ -15876,6 +16365,11 @@ export interface components {
              * @description Override create_zone for this domain
              */
             create_zone?: boolean | null;
+            /**
+             * Custom Fields
+             * @description Custom-field values for this domain, each replacing the template's for its field; a null value leaves the field empty
+             */
+            custom_fields?: components["schemas"]["CustomFieldInitialValue"][] | null;
             /** @description Expected price for premium domain confirmation. Required only for premium domains; must be set per-instance because each premium domain has its own price. */
             expected_price?: components["schemas"]["StrictMoneyDecimal"] | null;
             /**
@@ -15955,6 +16449,11 @@ export interface components {
              * @default false
              */
             create_zone: boolean;
+            /**
+             * Custom Fields
+             * @description Custom-field values for every domain; an instance's value for the same field replaces it, a field left out takes its default, and one sent with a null value stays empty. An instance whose fields fail to validate, or would leave a required field without a value, is refused when the batch is submitted.
+             */
+            custom_fields?: components["schemas"]["CustomFieldInitialValue"][] | null;
             /**
              * Nameservers
              * @description The name servers for the domain
@@ -16050,6 +16549,11 @@ export interface components {
              */
             create_zone: boolean;
             /**
+             * Custom Fields
+             * @description Custom-field values, each validated for its field's type; a field left out takes its default, and one sent with a null value stays empty. The request is refused, naming the keys, when a required field would end up without a value.
+             */
+            custom_fields?: components["schemas"]["CustomFieldInitialValue"][] | null;
+            /**
              * Expected Price
              * @description Expected price for premium domain confirmation
              */
@@ -16133,6 +16637,11 @@ export interface components {
              * @default false
              */
             create_zone: boolean;
+            /**
+             * Custom Fields
+             * @description Custom-field values, each validated for its field's type; a field left out takes its default, and one sent with a null value stays empty. The request is refused, naming the keys, when a required field would end up without a value.
+             */
+            custom_fields?: components["schemas"]["CustomFieldInitialValue"][] | null;
             /**
              * Expected Price
              * @description Expected price for premium domain confirmation
@@ -16249,6 +16758,8 @@ export interface components {
              *     }
              */
             contacts?: components["schemas"]["DomainContactHandles"] | components["schemas"]["ContactIdList"] | null;
+            /** @description Custom-field values to set or remove; nothing is sent to the registry for them */
+            custom_fields?: components["schemas"]["CustomFieldChanges"] | null;
             /**
              * Nameservers
              * @description The new name servers for the domain
@@ -16338,6 +16849,8 @@ export interface components {
             auth_code?: string | null;
             /** @description Override contacts for this domain */
             contacts?: components["schemas"]["DomainContactHandles"] | null;
+            /** @description Custom-field changes for this domain, each replacing the template's for its field */
+            custom_fields?: components["schemas"]["CustomFieldChanges"] | null;
             /**
              * Domain Id
              * @description The domain ID to update
@@ -16419,6 +16932,8 @@ export interface components {
             } | null;
             /** @description The new contacts of the domain */
             contacts?: components["schemas"]["DomainContactHandles"] | null;
+            /** @description Custom-field values to set or remove on every domain; an instance naming the same field replaces the template's change to it. Refused when the batch is submitted if a change fails to validate. */
+            custom_fields?: components["schemas"]["CustomFieldChanges"] | null;
             /**
              * Nameservers
              * @description The new name servers for the domain
@@ -16518,6 +17033,8 @@ export interface components {
              *     }
              */
             contacts?: components["schemas"]["DomainContactHandles"] | components["schemas"]["ContactIdList"] | null;
+            /** @description Custom-field values to set or remove; nothing is sent to the registry for them */
+            custom_fields?: components["schemas"]["CustomFieldChanges"] | null;
             /**
              * Domain Id
              * @description Domain ID to update
@@ -19228,6 +19745,83 @@ export interface components {
              */
             accept_name: string;
         };
+        /** ObjectCustomFieldChangeResult */
+        ObjectCustomFieldChangeResult: {
+            /**
+             * Changed
+             * @description Whether any of the object's values changed; true also when its values could not be read back
+             */
+            changed: boolean;
+            /**
+             * Name
+             * @description The object's name
+             */
+            name: string;
+            /**
+             * Object Id
+             * Format: typeid
+             * @description The object the changes were applied to
+             * @example domain_01h45ytscbebyvny4gc8cr8ma2
+             */
+            object_id: TypeId<"domain">;
+        };
+        /**
+         * ObjectCustomFieldResponse
+         * @description A field as it applies to one object: the definition its owner sees, with the object's value.
+         */
+        ObjectCustomFieldResponse: {
+            /**
+             * Config
+             * @description Type-specific configuration, such as options or a default
+             */
+            config?: {
+                [key: string]: components["schemas"]["JsonValue"];
+            };
+            /**
+             * Custom Field Id
+             * Format: typeid
+             * @description The unique identifier of the field; address the field by it rather than by key
+             * @example custom_field_01h45ytscbebyvny4gc8cr8ma2
+             */
+            custom_field_id: TypeId<"custom_field">;
+            /**
+             * Inherited
+             * @description Whether an ancestor of the object's owner defines the field
+             */
+            inherited: boolean;
+            /**
+             * Key
+             * @description Identifier of the field, unique across the organization's lineage and its sub-organizations for its object type: lowercase letters, digits and underscores, starting with a letter
+             */
+            key: string;
+            /**
+             * Label
+             * @description A human-readable label for the field
+             */
+            label: string;
+            /**
+             * Priority
+             * @description Sort position of the field; not unique
+             * @default 0
+             */
+            priority: number;
+            /**
+             * Required
+             * @description Whether every object must carry a value for the field
+             * @default false
+             */
+            required: boolean;
+            /** @description The type of value the field holds, cannot be changed once created */
+            type: components["schemas"]["CustomFieldType"];
+            /** @description The object's value for the field; null when it has none */
+            value: components["schemas"]["JsonValue"] | null;
+            /**
+             * Visible
+             * @description Whether the field is shown by default
+             * @default true
+             */
+            visible: boolean;
+        };
         /**
          * ObjectEventType
          * @enum {string}
@@ -20115,6 +20709,11 @@ export interface components {
             created_on?: Date;
             /** @description The currency used by the organization. */
             currency?: components["schemas"]["Currency"] | null;
+            /**
+             * Custom Fields
+             * @description The custom fields that apply to the organization's domains, its own and its ancestors', in the same shape and order as the custom fields list (priority, key, id)
+             */
+            custom_fields?: components["schemas"]["CustomFieldResponse"][];
             /**
              * Default Locale
              * @description Default locale for the organization.
@@ -29021,6 +29620,562 @@ export interface operations {
             };
         };
     };
+    list_custom_fields_v1_custom_fields_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                /**
+                 * @deprecated
+                 * @description Deprecated: has no effect and will be removed from this specification on 2026-11-12; the API keeps ignoring it if sent. Response datetimes are always normalized to UTC and serialized as RFC 3339 with a `Z` suffix.
+                 * @example rfc3339
+                 */
+                "X-Datetime-Format"?: components["parameters"]["DatetimeFormatHeader"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomFieldResponse"][];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "ERROR_AUTHENTICATION",
+                     *       "detail": "Additional error context.",
+                     *       "status": 401,
+                     *       "title": "Authentication Error",
+                     *       "type": "authentication"
+                     *     }
+                     */
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "ERROR_PERMISSION_DENIED",
+                     *       "detail": "Insufficient permissions to perform this action",
+                     *       "status": 403,
+                     *       "title": "Permission Denied",
+                     *       "type": "permission-denied"
+                     *     }
+                     */
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_custom_field_v1_custom_fields_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                /**
+                 * @deprecated
+                 * @description Deprecated: has no effect and will be removed from this specification on 2026-11-12; the API keeps ignoring it if sent. Response datetimes are always normalized to UTC and serialized as RFC 3339 with a `Z` suffix.
+                 * @example rfc3339
+                 */
+                "X-Datetime-Format"?: components["parameters"]["DatetimeFormatHeader"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CustomFieldCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomFieldResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "ERROR_AUTHENTICATION",
+                     *       "detail": "Additional error context.",
+                     *       "status": 401,
+                     *       "title": "Authentication Error",
+                     *       "type": "authentication"
+                     *     }
+                     */
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "ERROR_PERMISSION_DENIED",
+                     *       "detail": "Insufficient permissions to perform this action",
+                     *       "status": 403,
+                     *       "title": "Permission Denied",
+                     *       "type": "permission-denied"
+                     *     }
+                     */
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "ERROR_CUSTOM_FIELD_KEY_ALREADY_EXISTS",
+                     *       "detail": "A custom field with key 'Additional error context.' already exists in this organization, an organization above it or a sub-organization",
+                     *       "key": "Additional error context.",
+                     *       "status": 409,
+                     *       "title": "Custom Field Error",
+                     *       "type": "custom-field-key-already-exists"
+                     *     }
+                     */
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "ERROR_CUSTOM_FIELD_CONFIG_INVALID",
+                     *       "detail": "Invalid configuration for a select custom field: default must be one of the field's options",
+                     *       "field_type": "select",
+                     *       "status": 422,
+                     *       "title": "Custom Field Error",
+                     *       "type": "custom-field-config-invalid"
+                     *     }
+                     */
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    update_object_custom_fields_v1_custom_fields_objects_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                /**
+                 * @deprecated
+                 * @description Deprecated: has no effect and will be removed from this specification on 2026-11-12; the API keeps ignoring it if sent. Response datetimes are always normalized to UTC and serialized as RFC 3339 with a `Z` suffix.
+                 * @example rfc3339
+                 */
+                "X-Datetime-Format"?: components["parameters"]["DatetimeFormatHeader"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BulkObjectCustomFieldChanges"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BulkObjectCustomFieldChangesResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "ERROR_AUTHENTICATION",
+                     *       "detail": "Additional error context.",
+                     *       "status": 401,
+                     *       "title": "Authentication Error",
+                     *       "type": "authentication"
+                     *     }
+                     */
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "ERROR_PERMISSION_DENIED",
+                     *       "detail": "Insufficient permissions to perform this action",
+                     *       "status": 403,
+                     *       "title": "Permission Denied",
+                     *       "type": "permission-denied"
+                     *     }
+                     */
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "ERROR_CUSTOM_FIELD_OBJECT_NOT_FOUND",
+                     *       "detail": "One or more objects could not be found",
+                     *       "object_ids": [
+                     *         "domain_01h45ytscbebyvny4gc8cr8ma2"
+                     *       ],
+                     *       "status": 404,
+                     *       "title": "Custom Field Error",
+                     *       "type": "custom-field-object-not-found"
+                     *     }
+                     */
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    get_custom_field_v1_custom_fields__custom_field_id__get: {
+        parameters: {
+            query?: never;
+            header?: {
+                /**
+                 * @deprecated
+                 * @description Deprecated: has no effect and will be removed from this specification on 2026-11-12; the API keeps ignoring it if sent. Response datetimes are always normalized to UTC and serialized as RFC 3339 with a `Z` suffix.
+                 * @example rfc3339
+                 */
+                "X-Datetime-Format"?: components["parameters"]["DatetimeFormatHeader"];
+            };
+            path: {
+                custom_field_id: TypeId<"custom_field">;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomFieldResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "ERROR_AUTHENTICATION",
+                     *       "detail": "Additional error context.",
+                     *       "status": 401,
+                     *       "title": "Authentication Error",
+                     *       "type": "authentication"
+                     *     }
+                     */
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "ERROR_PERMISSION_DENIED",
+                     *       "detail": "Insufficient permissions to perform this action",
+                     *       "status": 403,
+                     *       "title": "Permission Denied",
+                     *       "type": "permission-denied"
+                     *     }
+                     */
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "ERROR_CUSTOM_FIELD_NOT_FOUND",
+                     *       "custom_field_id": "Additional error context.",
+                     *       "detail": "Custom field not found",
+                     *       "status": 404,
+                     *       "title": "Custom Field Error",
+                     *       "type": "custom-field-not-found"
+                     *     }
+                     */
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_custom_field_v1_custom_fields__custom_field_id__delete: {
+        parameters: {
+            query?: never;
+            header?: {
+                /**
+                 * @deprecated
+                 * @description Deprecated: has no effect and will be removed from this specification on 2026-11-12; the API keeps ignoring it if sent. Response datetimes are always normalized to UTC and serialized as RFC 3339 with a `Z` suffix.
+                 * @example rfc3339
+                 */
+                "X-Datetime-Format"?: components["parameters"]["DatetimeFormatHeader"];
+            };
+            path: {
+                custom_field_id: TypeId<"custom_field">;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "ERROR_AUTHENTICATION",
+                     *       "detail": "Additional error context.",
+                     *       "status": 401,
+                     *       "title": "Authentication Error",
+                     *       "type": "authentication"
+                     *     }
+                     */
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "ERROR_CUSTOM_FIELD_NOT_FOUND",
+                     *       "custom_field_id": "Additional error context.",
+                     *       "detail": "Custom field not found",
+                     *       "status": 404,
+                     *       "title": "Custom Field Error",
+                     *       "type": "custom-field-not-found"
+                     *     }
+                     */
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_custom_field_v1_custom_fields__custom_field_id__patch: {
+        parameters: {
+            query?: never;
+            header?: {
+                /**
+                 * @deprecated
+                 * @description Deprecated: has no effect and will be removed from this specification on 2026-11-12; the API keeps ignoring it if sent. Response datetimes are always normalized to UTC and serialized as RFC 3339 with a `Z` suffix.
+                 * @example rfc3339
+                 */
+                "X-Datetime-Format"?: components["parameters"]["DatetimeFormatHeader"];
+            };
+            path: {
+                custom_field_id: TypeId<"custom_field">;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CustomFieldUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomFieldResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "ERROR_AUTHENTICATION",
+                     *       "detail": "Additional error context.",
+                     *       "status": 401,
+                     *       "title": "Authentication Error",
+                     *       "type": "authentication"
+                     *     }
+                     */
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "ERROR_CUSTOM_FIELD_NOT_FOUND",
+                     *       "custom_field_id": "Additional error context.",
+                     *       "detail": "Custom field not found",
+                     *       "status": 404,
+                     *       "title": "Custom Field Error",
+                     *       "type": "custom-field-not-found"
+                     *     }
+                     */
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "ERROR_CUSTOM_FIELD_CONFIG_INVALID",
+                     *       "detail": "Invalid configuration for a select custom field: default must be one of the field's options",
+                     *       "field_type": "select",
+                     *       "status": 422,
+                     *       "title": "Custom Field Error",
+                     *       "type": "custom-field-config-invalid"
+                     *     }
+                     */
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
     list_zones_v1_dns_get: {
         parameters: {
             query?: {
@@ -32424,8 +33579,10 @@ export interface operations {
                 account_type?: components["schemas"]["ConnectedAccountType"][] | null;
                 /** @description How to apply `account_type`: `match_any` keeps the domains on any of the listed types, `match_none` the domains on none of them (so `account_type=ras&account_type_mode=match_none` keeps every domain not on a RAS account, and naming every type keeps none). Has no effect without `account_type`. */
                 account_type_mode?: components["schemas"]["AccountTypeFilterMode"];
-                /** @description Extra data to include in each result. `tags` populates the `tags` (user tags) and `status_tags` fields, which are otherwise null; filtering by `tag_ids` or `status_tags` alone does not populate them. `connected_account` populates the `connected_account` field for domains held at an external registrar or on the organization's own registry accreditation (AMS). */
+                /** @description Extra data to include in each result. `tags` populates the `tags` (user tags) and `status_tags` fields, which are otherwise null; filtering by `tag_ids` or `status_tags` alone does not populate them. `connected_account` populates the `connected_account` field for domains held at an external registrar or on the organization's own registry accreditation (AMS). `custom_fields` populates the `custom_fields` field with every custom field the domain's owner sees and the domain's value for each; filtering by `custom_field` alone does not populate it. */
                 include?: components["schemas"]["DomainListIncludeField"][] | null;
+                /** @description Filter by custom field value, as `<custom_field_id or key>:<text>`, split at the first `:` so the text may contain more. A `string` or `text` field's value must contain the text, a `select` field's value must equal it; surrounding spaces, case and accents are ignored and `%` and `_` are not wildcards. A key names the organization's own field, otherwise the nearest ancestor's; a name that is a custom field id is read as the id. Can be specified up to 5 times; a domain must match every one. */
+                custom_field?: string[] | null;
             };
             header?: {
                 /**
@@ -34119,7 +35276,7 @@ export interface operations {
     get_domain_v1_domains__domain_reference__get: {
         parameters: {
             query?: {
-                /** @description Extra data to include in the response. `tags` populates the `tags` and `status_tags` fields, which are otherwise null. `renewal_price` resolves the domain's renewal price. `connected_account` populates the `connected_account` field for domains held at an external registrar or on the organization's own registry accreditation (AMS). `registrant_change` populates the `registrant_change` field with the change of registrant in progress. */
+                /** @description Extra data to include in the response. `tags` populates the `tags` and `status_tags` fields, which are otherwise null. `renewal_price` resolves the domain's renewal price. `connected_account` populates the `connected_account` field for domains held at an external registrar or on the organization's own registry accreditation (AMS). `registrant_change` populates the `registrant_change` field with the change of registrant in progress. `custom_fields` populates the `custom_fields` field with every custom field the domain's owner sees and the domain's value for each. */
                 include?: components["schemas"]["DomainIncludeField"][] | null;
             };
             header?: {
