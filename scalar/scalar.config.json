@@ -367,6 +367,27 @@
                   }
                 }
               },
+              "/custom-fields": {
+                "type": "group",
+                "title": "Custom Fields",
+                "icon": "phosphor/regular/list-plus",
+                "children": {
+                  "/overview": {
+                    "type": "page",
+                    "title": "Custom fields",
+                    "icon": "phosphor/regular/list-plus",
+                    "filepath": "content/custom-fields/custom-fields.md",
+                    "showInSidebar": true
+                  },
+                  "/dashboard": {
+                    "type": "page",
+                    "title": "In the dashboard",
+                    "icon": "line/interface-setting-cog",
+                    "filepath": "content/custom-fields/dashboard.md",
+                    "showInSidebar": true
+                  }
+                }
+              },
               "/contacts": {
                 "type": "group",
                 "title": "Contacts",
