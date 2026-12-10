@@ -15716,10 +15716,10 @@ components:
             its last result). Any other value says why the file is refused, with `signed_mark_invalid`
             in `needs_action`: `malformed`, `bad_signature`, `untrusted_issuer`, `cert_revoked`
             (its certificate is revoked), `revoked` (the SMD is revoked), `not_yet_valid`
-            or `expired` (not valid now or when the phase opens), `label_mismatch`
-            (does not cover the domain''s name). Null without an SMD file or when
-            the phase needs none. Values can be added: `needs_action` says whether
-            the file holds the item up.'
+            or `expired` (not valid now or, for a phase not open yet, when it opens),
+            `label_mismatch` (does not cover the domain''s name). Null without an
+            SMD file or when the phase needs none. Values can be added: `needs_action`
+            says whether the file holds the item up.'
         stage:
           $ref: '#/components/schemas/DomainPreRegistrationPublicStage'
           description: 'Where the pre-registration stands. Treat a value you do not
@@ -31633,7 +31633,7 @@ info:
     \n\n"
   summary: OpusDNS - your gateway to a seamless domain management experience.
   title: OpusDNS API
-  version: 2026-12-09-220057
+  version: 2026-12-10-131343
   x-logo:
     altText: OpusDNS API Reference
     url: https://d24lr4zqs1tgqh.cloudfront.net/c9505a20-5ae1-406c-b060-d392569caebf.jpg
@@ -55711,14 +55711,14 @@ tags:
     \ roles in `roles`. A role the phase takes none of (`max` 0, e.g. `billing` on\
     \ `.web`) is dropped instead: not stored, not shown and not registered.\n- `signed_mark`\
     \ is the SMD file from the Trademark Clearinghouse, needed for a phase with `smd_required`\
-    \ (Sunrise). OpusDNS validates it for the domain's name, now and for the moment\
-    \ the phase opens.\n- `expected_price` is the price for the registration period,\
-    \ as on `POST /v1/domains`: the price `GET /v1/domains/check` shows (the premium\
-    \ price or your list price, in your organization's billing currency). It is required\
-    \ for a premium name (`409` `ERROR_ORDER_PREMIUM_PRICE_REQUIRED` carries the price)\
-    \ and optional otherwise; a premium name is pre-registered for one year only (`422`\
-    \ `ERROR_ORDER_PREMIUM_PERIOD_NOT_SUPPORTED`), renew it after registration for\
-    \ longer; a different price is refused with `409` `ERROR_ORDER_PRICE_CHANGED`.\
+    \ (Sunrise). OpusDNS validates it for the domain's name, now and, for a phase\
+    \ not open yet, for the moment it opens.\n- `expected_price` is the price for\
+    \ the registration period, as on `POST /v1/domains`: the price `GET /v1/domains/check`\
+    \ shows (the premium price or your list price, in your organization's billing\
+    \ currency). It is required for a premium name (`409` `ERROR_ORDER_PREMIUM_PRICE_REQUIRED`\
+    \ carries the price) and optional otherwise; a premium name is pre-registered\
+    \ for one year only (`422` `ERROR_ORDER_PREMIUM_PERIOD_NOT_SUPPORTED`), renew\
+    \ it after registration for longer; a different price is refused with `409` `ERROR_ORDER_PRICE_CHANGED`.\
     \ The price is locked when the item is created, in your organization's billing\
     \ currency, and the funds are held at that price. A premium price usually keeps\
     \ its amount even if the exchange rate moves before the funds are held, as long\
@@ -55759,8 +55759,10 @@ tags:
     \ file validated; it is null without a file.\nA file that does not validate is\
     \ not refused: the item is created with `signed_mark_invalid` in `needs_action`,\
     \ and `signed_mark_status` says why.\nReplace the file with `PATCH /v1/orders/{order_id}/items/{item_id}`\
-    \ by `hold_on`.\n\n| `signed_mark_status` | The SMD file |\n| --- | --- |\n| `valid`\
-    \ | Validates for the domain, now and when the phase opens |\n| `not_verified`\
+    \ by `hold_on`. In a phase that is already open, a `not_yet_valid` file is validated\
+    \ again within the hour and clears once it is valid.\n\n| `signed_mark_status`\
+    \ | The SMD file |\n| --- | --- |\n| `valid` | Validates for the domain, now and\
+    \ when the phase opens (now only, for a phase already open) |\n| `not_verified`\
     \ | Could not be validated yet; it is validated again within the hour, and the\
     \ item is not held up meanwhile |\n| `malformed` | Is not an SMD file |\n| `bad_signature`\
     \ | Its signature does not verify |\n| `untrusted_issuer` | Is not signed by the\
