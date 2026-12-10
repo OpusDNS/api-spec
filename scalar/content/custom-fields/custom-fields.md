@@ -70,9 +70,9 @@ organization above it or one of its sub-organizations.
 
 | Permission | Allows |
 | --- | --- |
-| `view_custom_fields` | Listing and reading field definitions. |
-| `manage_custom_fields` | Creating and updating fields, and setting values with `POST /v1/custom-fields/objects`. |
-| `delete_custom_fields` | Deleting fields. |
+| `custom_fields:read` | Listing and reading field definitions. |
+| `custom_fields:manage` | Creating and updating fields, and setting values with `POST /v1/custom-fields/objects`. |
+| `custom_fields:delete` | Deleting fields. |
 
 Setting values while you register, transfer or update a domain needs only the
 permission for that domain operation. See
