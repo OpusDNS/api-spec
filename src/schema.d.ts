@@ -13934,7 +13934,7 @@ export interface components {
         DomainContactResponse: {
             /**
              * Attributes
-             * @description Registry-specific attributes supplied inline for this contact in this role. Omitted when the contact was submitted without inline attributes; attributes taken from a linked contact attribute set are not reported here.
+             * @description Registry-specific attributes in use for this contact in this role: the ones sent with the contact, else the ones from its linked contact attribute set, else the registry's default. For an imported domain, the ones the registry reported. Omitted when the contact has none.
              */
             attributes?: {
                 [key: string]: string;
@@ -13981,7 +13981,7 @@ export interface components {
              *
              *     Written by the platform and rejected if supplied: `verification_required`, `promotion`, `promotion_eligibility`,
              *     `nor_id_declaration`, `nor_id_declaration_token`, `punktum_dk_tracking_no`, `domain_contact_attributes`,
-             *     `registry_reseller_id`. They are never returned under `attributes`; inline contact attributes surface on the matching
+             *     `registry_reseller_id`. They are never returned under `attributes`; contact attributes surface on the matching
              *     `contacts` entry instead.
              *
              *     Derived from the signed `.no` applicant declaration and ignored if supplied on create: `nor_id_applicant_version`,
@@ -14098,7 +14098,7 @@ export interface components {
              *
              *     Written by the platform and rejected if supplied: `verification_required`, `promotion`, `promotion_eligibility`,
              *     `nor_id_declaration`, `nor_id_declaration_token`, `punktum_dk_tracking_no`, `domain_contact_attributes`,
-             *     `registry_reseller_id`. They are never returned under `attributes`; inline contact attributes surface on the matching
+             *     `registry_reseller_id`. They are never returned under `attributes`; contact attributes surface on the matching
              *     `contacts` entry instead.
              *
              *     Derived from the signed `.no` applicant declaration and ignored if supplied on create: `nor_id_applicant_version`,
@@ -14186,7 +14186,7 @@ export interface components {
              *
              *     Written by the platform and rejected if supplied: `verification_required`, `promotion`, `promotion_eligibility`,
              *     `nor_id_declaration`, `nor_id_declaration_token`, `punktum_dk_tracking_no`, `domain_contact_attributes`,
-             *     `registry_reseller_id`. They are never returned under `attributes`; inline contact attributes surface on the matching
+             *     `registry_reseller_id`. They are never returned under `attributes`; contact attributes surface on the matching
              *     `contacts` entry instead.
              *
              *     Derived from the signed `.no` applicant declaration and ignored if supplied on create: `nor_id_applicant_version`,
@@ -14278,7 +14278,7 @@ export interface components {
              *
              *     Written by the platform and rejected if supplied: `verification_required`, `promotion`, `promotion_eligibility`,
              *     `nor_id_declaration`, `nor_id_declaration_token`, `punktum_dk_tracking_no`, `domain_contact_attributes`,
-             *     `registry_reseller_id`. They are never returned under `attributes`; inline contact attributes surface on the matching
+             *     `registry_reseller_id`. They are never returned under `attributes`; contact attributes surface on the matching
              *     `contacts` entry instead.
              *
              *     Derived from the signed `.no` applicant declaration and ignored if supplied on create: `nor_id_applicant_version`,
@@ -16336,7 +16336,7 @@ export interface components {
              *
              *     Written by the platform and rejected if supplied: `verification_required`, `promotion`, `promotion_eligibility`,
              *     `nor_id_declaration`, `nor_id_declaration_token`, `punktum_dk_tracking_no`, `domain_contact_attributes`,
-             *     `registry_reseller_id`. They are never returned under `attributes`; inline contact attributes surface on the matching
+             *     `registry_reseller_id`. They are never returned under `attributes`; contact attributes surface on the matching
              *     `contacts` entry instead.
              *
              *     Derived from the signed `.no` applicant declaration and ignored if supplied on create: `nor_id_applicant_version`,
@@ -16424,7 +16424,7 @@ export interface components {
              *
              *     Written by the platform and rejected if supplied: `verification_required`, `promotion`, `promotion_eligibility`,
              *     `nor_id_declaration`, `nor_id_declaration_token`, `punktum_dk_tracking_no`, `domain_contact_attributes`,
-             *     `registry_reseller_id`. They are never returned under `attributes`; inline contact attributes surface on the matching
+             *     `registry_reseller_id`. They are never returned under `attributes`; contact attributes surface on the matching
              *     `contacts` entry instead.
              *
              *     Derived from the signed `.no` applicant declaration and ignored if supplied on create: `nor_id_applicant_version`,
@@ -16512,7 +16512,7 @@ export interface components {
              *
              *     Written by the platform and rejected if supplied: `verification_required`, `promotion`, `promotion_eligibility`,
              *     `nor_id_declaration`, `nor_id_declaration_token`, `punktum_dk_tracking_no`, `domain_contact_attributes`,
-             *     `registry_reseller_id`. They are never returned under `attributes`; inline contact attributes surface on the matching
+             *     `registry_reseller_id`. They are never returned under `attributes`; contact attributes surface on the matching
              *     `contacts` entry instead.
              *
              *     Derived from the signed `.no` applicant declaration and ignored if supplied on create: `nor_id_applicant_version`,
@@ -16601,7 +16601,7 @@ export interface components {
              *
              *     Written by the platform and rejected if supplied: `verification_required`, `promotion`, `promotion_eligibility`,
              *     `nor_id_declaration`, `nor_id_declaration_token`, `punktum_dk_tracking_no`, `domain_contact_attributes`,
-             *     `registry_reseller_id`. They are never returned under `attributes`; inline contact attributes surface on the matching
+             *     `registry_reseller_id`. They are never returned under `attributes`; contact attributes surface on the matching
              *     `contacts` entry instead.
              *
              *     Derived from the signed `.no` applicant declaration and ignored if supplied on create: `nor_id_applicant_version`,
@@ -16722,7 +16722,7 @@ export interface components {
              *
              *     Written by the platform and rejected if supplied: `verification_required`, `promotion`, `promotion_eligibility`,
              *     `nor_id_declaration`, `nor_id_declaration_token`, `punktum_dk_tracking_no`, `domain_contact_attributes`,
-             *     `registry_reseller_id`. They are never returned under `attributes`; inline contact attributes surface on the matching
+             *     `registry_reseller_id`. They are never returned under `attributes`; contact attributes surface on the matching
              *     `contacts` entry instead.
              *
              *     Derived from the signed `.no` applicant declaration and ignored if supplied on create: `nor_id_applicant_version`,
@@ -16825,7 +16825,7 @@ export interface components {
              *
              *     Written by the platform and rejected if supplied: `verification_required`, `promotion`, `promotion_eligibility`,
              *     `nor_id_declaration`, `nor_id_declaration_token`, `punktum_dk_tracking_no`, `domain_contact_attributes`,
-             *     `registry_reseller_id`. They are never returned under `attributes`; inline contact attributes surface on the matching
+             *     `registry_reseller_id`. They are never returned under `attributes`; contact attributes surface on the matching
              *     `contacts` entry instead.
              *
              *     Derived from the signed `.no` applicant declaration and ignored if supplied on create: `nor_id_applicant_version`,
@@ -16913,7 +16913,7 @@ export interface components {
              *
              *     Written by the platform and rejected if supplied: `verification_required`, `promotion`, `promotion_eligibility`,
              *     `nor_id_declaration`, `nor_id_declaration_token`, `punktum_dk_tracking_no`, `domain_contact_attributes`,
-             *     `registry_reseller_id`. They are never returned under `attributes`; inline contact attributes surface on the matching
+             *     `registry_reseller_id`. They are never returned under `attributes`; contact attributes surface on the matching
              *     `contacts` entry instead.
              *
              *     Derived from the signed `.no` applicant declaration and ignored if supplied on create: `nor_id_applicant_version`,
@@ -16997,7 +16997,7 @@ export interface components {
              *
              *     Written by the platform and rejected if supplied: `verification_required`, `promotion`, `promotion_eligibility`,
              *     `nor_id_declaration`, `nor_id_declaration_token`, `punktum_dk_tracking_no`, `domain_contact_attributes`,
-             *     `registry_reseller_id`. They are never returned under `attributes`; inline contact attributes surface on the matching
+             *     `registry_reseller_id`. They are never returned under `attributes`; contact attributes surface on the matching
              *     `contacts` entry instead.
              *
              *     Derived from the signed `.no` applicant declaration and ignored if supplied on create: `nor_id_applicant_version`,
