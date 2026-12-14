@@ -7,7 +7,9 @@ Track notable updates to the OpusDNS API and developer documentation here.
 ### 14 December 2026
 
 - Deprecated **`tax_rate` on organizations**. It has never affected billing:
-  the tax charged on a transaction is that transaction's `tax_rate`.
+  the tax charged on a transaction is the `tax_rate` of that transaction, which
+  [`GET /v1/organizations/{organization_id}/transactions`](/api-reference#tag/organization/GET/v1/organizations/{organization_id}/transactions)
+  returns.
   [`POST /v1/organizations`](/api-reference#tag/organization/POST/v1/organizations),
   [`PATCH /v1/organizations/{organization_id}`](/api-reference#tag/organization/PATCH/v1/organizations/{organization_id})
   and [`POST /v1/auth/signup`](/api-reference#tag/authentication/POST/v1/auth/signup)
