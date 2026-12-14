@@ -4,6 +4,30 @@ Track notable updates to the OpusDNS API and developer documentation here.
 
 ## 2026
 
+### 14 December 2026
+
+- Changed **nameservers in domain requests** at registries that manage
+  nameservers as host objects, such as `.com`, `.net` and `.nl`. A domain
+  request now sets glue and creates nameservers only for the domain itself
+  and names below it, such as `ns1.example.com` on `example.com`.
+  - `ip_addresses` on any other nameserver is refused with `422`, naming the
+    nameserver. This holds for
+    [`POST /v1/domains`](/api-reference#tag/domain/POST/v1/domains),
+    [`POST /v1/domains/transfer`](/api-reference#tag/domain/POST/v1/domains/transfer),
+    [`PATCH /v1/domains/{domain_reference}`](/api-reference#tag/domain/PATCH/v1/domains/{domain_reference})
+    and the domain jobs. Send that nameserver without `ip_addresses`, and set
+    its glue with the [host endpoints](/api-reference#tag/host) instead.
+  - A domain request no longer creates a new nameserver under another domain
+    held at OpusDNS, including another of your own; it is refused with `422`.
+    Create the nameserver with
+    [`POST /v1/hosts`](/api-reference#tag/host/POST/v1/hosts) first, then use
+    it.
+  - Any domain can still use a nameserver that already exists. Registries
+    that store glue on each domain, such as `.de`, `.eu` and `.at`, are not
+    affected.
+
+  See [Host objects (glue records)](/products/domains/host-objects).
+
 ### 10 December 2026
 
 - Added **custom fields**: your own typed data on domains, such as a cost
