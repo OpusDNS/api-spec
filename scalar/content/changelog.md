@@ -4,6 +4,17 @@ Track notable updates to the OpusDNS API and developer documentation here.
 
 ## 2026
 
+### 14 December 2026
+
+- Deprecated **`tax_rate` on organizations**. It has never affected billing:
+  the tax charged on a transaction is that transaction's `tax_rate`.
+  [`POST /v1/organizations`](/api-reference#tag/organization/POST/v1/organizations),
+  [`PATCH /v1/organizations/{organization_id}`](/api-reference#tag/organization/PATCH/v1/organizations/{organization_id})
+  and [`POST /v1/auth/signup`](/api-reference#tag/authentication/POST/v1/auth/signup)
+  now ignore a `tax_rate` sent in the request instead of storing it. The
+  organization responses still carry the field, marked deprecated; it will be
+  removed from them in a later release.
+
 ### 10 December 2026
 
 - Added **custom fields**: your own typed data on domains, such as a cost
