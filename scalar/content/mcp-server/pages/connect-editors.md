@@ -16,7 +16,8 @@ differs is the config file and the key it nests the server under.
 
 The last column is about *who draws the prompt*, not about how strongly the
 action is gated — the gate is server-side either way. A client gets Path A only
-if it negotiates protocol revision `2026-07-28` **and** declares elicitation;
+if it negotiates protocol revision `2026-07-28` **and** declares elicitation, and
+Path C if it negotiates `2026-07-28` and renders MCP Apps but cannot elicit;
 everything else falls back to Path B, which works everywhere. See
 [Approvals and confirmations](/mcp-server/approvals).
 
