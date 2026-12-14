@@ -248,10 +248,12 @@ export type DELETE_HostsByHostReference_Response_404 = Problem;
 export type DELETE_HostsByHostReference_Response_409 = Problem;
 export type DELETE_HostsByHostReference_Response_422 = HTTPValidationError;
 
-export type DELETE_JobByJobId_Response = DELETE_JobByJobId_Response_404 | DELETE_JobByJobId_Response_422;
+export type DELETE_JobByJobId_Response = DELETE_JobByJobId_Response_404 | DELETE_JobByJobId_Response_409 | DELETE_JobByJobId_Response_422 | DELETE_JobByJobId_Response_503;
 
 export type DELETE_JobByJobId_Response_404 = Problem;
+export type DELETE_JobByJobId_Response_409 = Problem;
 export type DELETE_JobByJobId_Response_422 = HTTPValidationError;
+export type DELETE_JobByJobId_Response_503 = Problem;
 
 export type DELETE_JobsByBatchId_Response = DELETE_JobsByBatchId_Response_404 | DELETE_JobsByBatchId_Response_422;
 
@@ -1606,23 +1608,28 @@ export type POST_Hosts_Response_404 = Problem;
 export type POST_Hosts_Response_409 = Problem;
 export type POST_Hosts_Response_422 = Problem;
 
-export type POST_JobByJobIdPause_Response = POST_JobByJobIdPause_Response_404 | POST_JobByJobIdPause_Response_422;
+export type POST_JobByJobIdPause_Response = POST_JobByJobIdPause_Response_404 | POST_JobByJobIdPause_Response_409 | POST_JobByJobIdPause_Response_422 | POST_JobByJobIdPause_Response_503;
 
 export type POST_JobByJobIdPause_Response_404 = Problem;
+export type POST_JobByJobIdPause_Response_409 = Problem;
 export type POST_JobByJobIdPause_Response_422 = HTTPValidationError;
+export type POST_JobByJobIdPause_Response_503 = Problem;
 
-export type POST_JobByJobIdResume_Response = POST_JobByJobIdResume_Response_200 | POST_JobByJobIdResume_Response_404 | POST_JobByJobIdResume_Response_422;
+export type POST_JobByJobIdResume_Response = POST_JobByJobIdResume_Response_200 | POST_JobByJobIdResume_Response_404 | POST_JobByJobIdResume_Response_409 | POST_JobByJobIdResume_Response_422 | POST_JobByJobIdResume_Response_503;
 
 export type POST_JobByJobIdResume_Response_200 = Job;
 export type POST_JobByJobIdResume_Response_404 = Problem;
+export type POST_JobByJobIdResume_Response_409 = Problem;
 export type POST_JobByJobIdResume_Response_422 = HTTPValidationError;
+export type POST_JobByJobIdResume_Response_503 = Problem;
 
-export type POST_JobByJobIdRetry_Response = POST_JobByJobIdRetry_Response_200 | POST_JobByJobIdRetry_Response_404 | POST_JobByJobIdRetry_Response_409 | POST_JobByJobIdRetry_Response_422;
+export type POST_JobByJobIdRetry_Response = POST_JobByJobIdRetry_Response_200 | POST_JobByJobIdRetry_Response_404 | POST_JobByJobIdRetry_Response_409 | POST_JobByJobIdRetry_Response_422 | POST_JobByJobIdRetry_Response_503;
 
 export type POST_JobByJobIdRetry_Response_200 = Job;
 export type POST_JobByJobIdRetry_Response_404 = Problem;
 export type POST_JobByJobIdRetry_Response_409 = Problem;
 export type POST_JobByJobIdRetry_Response_422 = HTTPValidationError;
+export type POST_JobByJobIdRetry_Response_503 = Problem;
 
 export type POST_Jobs_Response = POST_Jobs_Response_201 | POST_Jobs_Response_400 | POST_Jobs_Response_422 | POST_Jobs_Response_503;
 
