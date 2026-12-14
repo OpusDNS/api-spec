@@ -4,6 +4,22 @@ Track notable updates to the OpusDNS API and developer documentation here.
 
 ## 2026
 
+### 14 December 2026
+
+- Changed **the contact `attributes` on the domain response to show the
+  attributes in use**. Each entry of `contacts[]` returned by
+  [`GET /v1/domains/{domain_reference}`](/api-reference#tag/domain/GET/v1/domains/{domain_reference}),
+  [`GET /v1/domains`](/api-reference#tag/domain/GET/v1/domains) and the domain
+  create, transfer and update responses now carries the attributes the domain
+  uses for that contact in that role: the ones you sent with the contact, else
+  the ones from its linked contact attribute set, else the default applied when
+  the TLD requires a value and you sent none, such as the `.nl` legal form
+  (`SIDN_LEGAL_FORM`: `ANDERS` for a contact with an organization, `PERSOON`
+  otherwise). Until now only the attributes you sent inline were reported.
+  Sending a value shown there back on
+  [`PATCH /v1/domains/{domain_reference}`](/api-reference#tag/domain/PATCH/v1/domains/{domain_reference})
+  changes nothing.
+
 ### 10 December 2026
 
 - Added **custom fields**: your own typed data on domains, such as a cost
