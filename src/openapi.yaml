@@ -24135,7 +24135,9 @@ components:
           - pattern: ^(?!^[-+.]*$)[+-]?0*(?:\d{0,8}|(?=[\d.]{1,11}0*$)\d{0,8}\.\d{0,2}0*$)
             type: string
           - type: 'null'
-          description: Tax rate for the organization.
+          deprecated: true
+          description: Deprecated, has no effect on billing. The tax charged on a
+            transaction is that transaction's `tax_rate`.
           title: Tax Rate
         users:
           items:
@@ -24413,14 +24415,6 @@ components:
           - type: 'null'
           description: Type of tax ID for the organization.
           title: Tax Id Type
-        tax_rate:
-          anyOf:
-          - type: number
-          - pattern: ^(?!^[-+.]*$)[+-]?0*(?:\d{0,8}|(?=[\d.]{1,11}0*$)\d{0,8}\.\d{0,2}0*$)
-            type: string
-          - type: 'null'
-          description: Tax rate for the organization.
-          title: Tax Rate
         users:
           description: List of users that needs to be created with the organization.
           items:
@@ -24643,14 +24637,6 @@ components:
           - type: 'null'
           description: Type of tax ID for the organization.
           title: Tax Id Type
-        tax_rate:
-          anyOf:
-          - type: number
-          - pattern: ^(?!^[-+.]*$)[+-]?0*(?:\d{0,6}|(?=[\d.]{1,11}0*$)\d{0,6}\.\d{0,4}0*$)
-            type: string
-          - type: 'null'
-          description: Tax rate for the organization.
-          title: Tax Rate
       title: OrganizationUpdate
       type: object
     OrganizationWithBillingData:
@@ -24820,7 +24806,9 @@ components:
           - pattern: ^(?!^[-+.]*$)[+-]?0*(?:\d{0,8}|(?=[\d.]{1,11}0*$)\d{0,8}\.\d{0,2}0*$)
             type: string
           - type: 'null'
-          description: Tax rate for the organization.
+          deprecated: true
+          description: Deprecated, has no effect on billing. The tax charged on a
+            transaction is that transaction's `tax_rate`.
           title: Tax Rate
         users:
           items:
@@ -28367,14 +28355,6 @@ components:
           - type: 'null'
           description: Type of tax ID for the organization.
           title: Tax Id Type
-        tax_rate:
-          anyOf:
-          - type: number
-          - pattern: ^(?!^[-+.]*$)[+-]?0*(?:\d{0,8}|(?=[\d.]{1,11}0*$)\d{0,8}\.\d{0,2}0*$)
-            type: string
-          - type: 'null'
-          description: Tax rate for the organization.
-          title: Tax Rate
         users:
           description: List of users that needs to be created with the organization.
           items:
@@ -32401,7 +32381,7 @@ info:
     \n\n"
   summary: OpusDNS - your gateway to a seamless domain management experience.
   title: OpusDNS API
-  version: 2026-12-14-104255
+  version: 2026-12-14-144611
   x-logo:
     altText: OpusDNS API Reference
     url: https://d24lr4zqs1tgqh.cloudfront.net/c9505a20-5ae1-406c-b060-d392569caebf.jpg

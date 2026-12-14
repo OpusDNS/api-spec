@@ -20308,7 +20308,8 @@ export interface components {
             tax_id_type?: string | null;
             /**
              * Tax Rate
-             * @description Tax rate for the organization.
+             * @deprecated
+             * @description Deprecated, has no effect on billing. The tax charged on a transaction is that transaction's `tax_rate`.
              */
             tax_rate?: string | null;
             /** Users */
@@ -20505,11 +20506,6 @@ export interface components {
              */
             tax_id_type?: string | null;
             /**
-             * Tax Rate
-             * @description Tax rate for the organization.
-             */
-            tax_rate?: number | string | null;
-            /**
              * Users
              * @description List of users that needs to be created with the organization.
              */
@@ -20658,11 +20654,6 @@ export interface components {
              * @description Type of tax ID for the organization.
              */
             tax_id_type?: string | null;
-            /**
-             * Tax Rate
-             * @description Tax rate for the organization.
-             */
-            tax_rate?: number | string | null;
         };
         /** OrganizationWithBillingData */
         OrganizationWithBillingData: {
@@ -20773,7 +20764,8 @@ export interface components {
             tax_id_type?: string | null;
             /**
              * Tax Rate
-             * @description Tax rate for the organization.
+             * @deprecated
+             * @description Deprecated, has no effect on billing. The tax charged on a transaction is that transaction's `tax_rate`.
              */
             tax_rate?: string | null;
             /** Users */
@@ -22530,11 +22522,6 @@ export interface components {
              * @description Type of tax ID for the organization.
              */
             tax_id_type?: string | null;
-            /**
-             * Tax Rate
-             * @description Tax rate for the organization.
-             */
-            tax_rate?: number | string | null;
             /**
              * Users
              * @description List of users that needs to be created with the organization.

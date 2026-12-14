@@ -5917,7 +5917,6 @@ export const KEY_ORGANIZATION_CREATE_POSTAL_CODE = 'postal_code' satisfies keyof
 export const KEY_ORGANIZATION_CREATE_STATE = 'state' satisfies keyof OrganizationCreate;
 export const KEY_ORGANIZATION_CREATE_TAX_ID = 'tax_id' satisfies keyof OrganizationCreate;
 export const KEY_ORGANIZATION_CREATE_TAX_ID_TYPE = 'tax_id_type' satisfies keyof OrganizationCreate;
-export const KEY_ORGANIZATION_CREATE_TAX_RATE = 'tax_rate' satisfies keyof OrganizationCreate;
 export const KEY_ORGANIZATION_CREATE_USERS = 'users' satisfies keyof OrganizationCreate;
 
 export const KEYS_ORGANIZATION_CREATE = [
@@ -5936,7 +5935,6 @@ export const KEYS_ORGANIZATION_CREATE = [
   KEY_ORGANIZATION_CREATE_STATE,
   KEY_ORGANIZATION_CREATE_TAX_ID,
   KEY_ORGANIZATION_CREATE_TAX_ID_TYPE,
-  KEY_ORGANIZATION_CREATE_TAX_RATE,
   KEY_ORGANIZATION_CREATE_USERS,
 ] as const satisfies (keyof OrganizationCreate)[];
 
@@ -5985,7 +5983,6 @@ export const KEY_ORGANIZATION_UPDATE_POSTAL_CODE = 'postal_code' satisfies keyof
 export const KEY_ORGANIZATION_UPDATE_STATE = 'state' satisfies keyof OrganizationUpdate;
 export const KEY_ORGANIZATION_UPDATE_TAX_ID = 'tax_id' satisfies keyof OrganizationUpdate;
 export const KEY_ORGANIZATION_UPDATE_TAX_ID_TYPE = 'tax_id_type' satisfies keyof OrganizationUpdate;
-export const KEY_ORGANIZATION_UPDATE_TAX_RATE = 'tax_rate' satisfies keyof OrganizationUpdate;
 
 export const KEYS_ORGANIZATION_UPDATE = [
   KEY_ORGANIZATION_UPDATE_ADDRESS_1,
@@ -5999,7 +5996,6 @@ export const KEYS_ORGANIZATION_UPDATE = [
   KEY_ORGANIZATION_UPDATE_STATE,
   KEY_ORGANIZATION_UPDATE_TAX_ID,
   KEY_ORGANIZATION_UPDATE_TAX_ID_TYPE,
-  KEY_ORGANIZATION_UPDATE_TAX_RATE,
 ] as const satisfies (keyof OrganizationUpdate)[];
 
 export const KEY_ORGANIZATION_WITH_BILLING_DATA_ACCOUNT_BALANCE = 'account_balance' satisfies keyof OrganizationWithBillingData;
@@ -6957,7 +6953,6 @@ export const KEY_SIGNUP_ORGANIZATION_CREATE_POSTAL_CODE = 'postal_code' satisfie
 export const KEY_SIGNUP_ORGANIZATION_CREATE_STATE = 'state' satisfies keyof SignupOrganizationCreate;
 export const KEY_SIGNUP_ORGANIZATION_CREATE_TAX_ID = 'tax_id' satisfies keyof SignupOrganizationCreate;
 export const KEY_SIGNUP_ORGANIZATION_CREATE_TAX_ID_TYPE = 'tax_id_type' satisfies keyof SignupOrganizationCreate;
-export const KEY_SIGNUP_ORGANIZATION_CREATE_TAX_RATE = 'tax_rate' satisfies keyof SignupOrganizationCreate;
 export const KEY_SIGNUP_ORGANIZATION_CREATE_USERS = 'users' satisfies keyof SignupOrganizationCreate;
 
 export const KEYS_SIGNUP_ORGANIZATION_CREATE = [
@@ -6976,7 +6971,6 @@ export const KEYS_SIGNUP_ORGANIZATION_CREATE = [
   KEY_SIGNUP_ORGANIZATION_CREATE_STATE,
   KEY_SIGNUP_ORGANIZATION_CREATE_TAX_ID,
   KEY_SIGNUP_ORGANIZATION_CREATE_TAX_ID_TYPE,
-  KEY_SIGNUP_ORGANIZATION_CREATE_TAX_RATE,
   KEY_SIGNUP_ORGANIZATION_CREATE_USERS,
 ] as const satisfies (keyof SignupOrganizationCreate)[];
 
