@@ -10,7 +10,7 @@ Track notable updates to the OpusDNS API and developer documentation here.
   [`PATCH /v1/domains/{domain_reference}`](/api-reference#tag/domain/PATCH/v1/domains/{domain_reference})**
   for a [domain at another registrar](/products/domains/external-registrar)
   whose registrar finishes the change later. It has no body any more, only a
-  `Location` header that points at the job following the change; read it with
+  `Location` header to follow; today it points at the job following the change,
   [`GET /v1/job/{job_id}`](/api-reference#tag/jobs/GET/v1/job/{job_id}). The
   outcome is still the domain's `MODIFICATION` event, whose `request_id` is
   that job's id.
