@@ -113,28 +113,26 @@ domain, which already shows the new `transfer_lock` or `nameservers`.
 ### Changes completed in the background
 
 Some registrars take a change but finish it later, for example a nameserver
-change they process as a job. The response is then `202`:
+change they process as a job. The response is then `202` with no body and a
+`Location` header:
 
-```json
-{
-  "name": "example.com",
-  "status": "update_pending",
-  "request_id": "job_01kbxk0w2mfcgr2h9xq0a3wq7d"
-}
+```http
+HTTP/1.1 202 Accepted
+Location: /v1/job/job_01kbxk0w2mfcgr2h9xq0a3wq7d
 ```
 
-| Field | Description |
-| --- | --- |
-| `name` | The domain the update was requested for. |
-| `status` | Always `update_pending`. |
-| `request_id` | Identifies this update. Its outcome event carries the same value. |
+`Location` points at the job that follows the change. Follow it as given
+rather than building it yourself: what it points at may change. Reading it
+needs the `jobs:read` permission. The job's `status` is `succeeded` once
+OpusDNS has stopped following the change, whatever the outcome; the outcome
+is the domain event below.
 
 While the change is completing:
 
 - The domain carries the `UPDATE_PENDING` [status tag](/automation/tags/status-tags)
   (request `include=tags` to see it).
 - A further `PATCH` of the domain is refused with `409` and the code
-  `ERROR_DOMAIN_UPDATE_PENDING`. Retry once the outcome event has arrived.
+  `ERROR_DOMAIN_UPDATE_PENDING`. Retry once the job has ended.
 - OpusDNS reads the domain at the registrar until the change shows, for about
   an hour. The domain's `transfer_lock` or `nameservers` change only once the
   registrar shows the change.
@@ -208,7 +206,7 @@ When it ends, OpusDNS removes the tag and records a domain event with `type`
 | `details` field | Type | Description |
 | --- | --- | --- |
 | `detail_type` | `string` | Always `domain_modification`. |
-| `request_id` | `string` | The `request_id` of the `202` response. |
+| `request_id` | `string` | The id of the job that followed the change. |
 | `part.fields` | `string[]` | What the change covered: `["transfer_lock"]` or `["nameservers"]`. |
 | `part.status` | `string` | `verified`: the registrar shows the change. `accepted`: the registrar took the change but cannot show it. `failed`: the registrar refused it. `unconfirmed`: OpusDNS stopped following the change before the registrar showed it; it may still be applied. |
 | `part.before` | `boolean \| string[]` | The lock (`true` or `false`) or the sorted nameserver hostnames before the change. |
@@ -222,7 +220,7 @@ When it ends, OpusDNS removes the tag and records a domain event with `type`
 | `422` | `ERROR_DOMAIN_UPDATE_NOT_SUPPORTED_BY_REGISTRAR` | A field other than the lock or the nameservers, both in one request, or a change the registrar does not support. Nothing was changed. |
 | `422` | `ERROR_POLICY_VALIDATION` | The nameservers break a [nameserver rule](#nameserver-rules). Nothing was sent. |
 | `422` | `ERROR_REGISTRAR_CREDENTIAL_REJECTED` | The registrar rejected the connected registrar credential that holds the domain. Update the credential under Connected Registrars, then retry. |
-| `409` | `ERROR_DOMAIN_UPDATE_PENDING` | An earlier change of the domain is still completing at the registrar. Retry once its outcome event has arrived. |
+| `409` | `ERROR_DOMAIN_UPDATE_PENDING` | An earlier change of the domain is still completing at the registrar. Retry once its job has ended. |
 | `409` | `ERROR_REGISTRAR_BLOCKED` | A setting on the domain at the registrar refuses the change until you change it there. `detail` says which, for example WHOIS privacy at InternetX, which must be turned off before the domain can be unlocked. |
 | `403` | `ERROR_DOMAIN_READ_ONLY` | The domain cannot be changed through its connected registrar. |
 | `502` | `ERROR_DOMAIN_REGISTRAR_UPDATE_FAILED` | The registrar refused the change or reported that it failed. `detail` carries the registrar's own words where it gave some. OpusDNS refreshes the domain from the registrar. |
@@ -257,4 +255,5 @@ know yet, with the same error.
 
 - [`PATCH /v1/domains/{domain_reference}`](/api-reference#tag/domain/PATCH/v1/domains/{domain_reference})
 - [`GET /v1/domains/{domain_reference}`](/api-reference#tag/domain/GET/v1/domains/{domain_reference})
+- [`GET /v1/job/{job_id}`](/api-reference#tag/jobs/GET/v1/job/{job_id})
 - [`GET /v1/events`](/api-reference#tag/event/GET/v1/events)

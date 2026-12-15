@@ -168,8 +168,8 @@ expiration date under `event_data.details`.
 
 When a change to a domain held at another registrar completes after the
 request was answered with `202`, the `MODIFICATION` event carries
-`detail_type` `domain_modification` with the request's `request_id` and the
-outcome of the change. See
+`detail_type` `domain_modification` with the id of the job that followed the
+change as `request_id`, and the outcome of the change. See
 [Changes completed in the background](/products/domains/external-registrar#changes-completed-in-the-background).
 
 ### Verification details
