@@ -1352,6 +1352,61 @@ components:
           type: integer
       title: BrandingDocument
       type: object
+    BulkObjectCustomFieldChanges:
+      additionalProperties: false
+      description: Values to set and remove on many objects; every field named must
+        apply to each object's owner.
+      properties:
+        add:
+          description: Values to set, replacing a value the field already has
+          items:
+            $ref: '#/components/schemas/CustomFieldValueSet'
+          title: Add
+          type: array
+        objects:
+          description: The objects to change, at most 250, by TypeID or by name; a
+            name matches only the organization's own objects
+          items:
+            description: A TypeID (e.g. domain_01h45ytscbebyvny4gc8cr8ma2) or a resource
+              name (e.g. example.com)
+            examples:
+            - domain_01h45ytscbebyvny4gc8cr8ma2
+            - example.com
+            type: string
+          maxItems: 250
+          minItems: 1
+          title: Objects
+          type: array
+        remove:
+          description: Fields whose value to remove; a required field cannot be removed
+          items:
+            $ref: '#/components/schemas/CustomFieldRef'
+          title: Remove
+          type: array
+      required:
+      - objects
+      title: BulkObjectCustomFieldChanges
+      type: object
+    BulkObjectCustomFieldChangesResponse:
+      properties:
+        results:
+          description: One entry per distinct object, in the order each was first
+            named
+          items:
+            $ref: '#/components/schemas/ObjectCustomFieldChangeResult'
+          title: Results
+          type: array
+        unresolved:
+          description: The names sent that match none of the organization's objects
+          items:
+            type: string
+          title: Unresolved
+          type: array
+      required:
+      - results
+      - unresolved
+      title: BulkObjectCustomFieldChangesResponse
+      type: object
     BulkObjectTagChanges:
       properties:
         add:
@@ -2138,6 +2193,37 @@ components:
       - properties:
           data:
             anyOf:
+            - $ref: '#/components/schemas/CustomFieldResponse'
+            - type: string
+          headers:
+            additionalProperties:
+              type: string
+            description: Selected response headers
+            title: Headers
+            type: object
+          httpStatus:
+            anyOf:
+            - type: integer
+            - type: 'null'
+            description: HTTP status returned by the underlying API
+            title: Httpstatus
+          operationId:
+            const: create_custom_field_v1_custom_fields_post
+          status:
+            const: ok
+          truncated:
+            default: false
+            description: True when the gateway capped an oversized payload
+            title: Truncated
+            type: boolean
+        required:
+        - status
+        - operationId
+        title: create_custom_field_v1_custom_fields_post
+        type: object
+      - properties:
+          data:
+            anyOf:
             - $ref: '#/components/schemas/DomainForwardSetResponse'
             - type: string
           headers:
@@ -2880,6 +2966,36 @@ components:
         - status
         - operationId
         title: delete_credential_v1_connect_registrars__registrar_credential_id__delete
+        type: object
+      - properties:
+          data:
+            anyOf:
+            - type: string
+          headers:
+            additionalProperties:
+              type: string
+            description: Selected response headers
+            title: Headers
+            type: object
+          httpStatus:
+            anyOf:
+            - type: integer
+            - type: 'null'
+            description: HTTP status returned by the underlying API
+            title: Httpstatus
+          operationId:
+            const: delete_custom_field_v1_custom_fields__custom_field_id__delete
+          status:
+            const: ok
+          truncated:
+            default: false
+            description: True when the gateway capped an oversized payload
+            title: Truncated
+            type: boolean
+        required:
+        - status
+        - operationId
+        title: delete_custom_field_v1_custom_fields__custom_field_id__delete
         type: object
       - properties:
           data:
@@ -4138,6 +4254,37 @@ components:
         - status
         - operationId
         title: get_current_user_v1_users_me_get
+        type: object
+      - properties:
+          data:
+            anyOf:
+            - $ref: '#/components/schemas/CustomFieldResponse'
+            - type: string
+          headers:
+            additionalProperties:
+              type: string
+            description: Selected response headers
+            title: Headers
+            type: object
+          httpStatus:
+            anyOf:
+            - type: integer
+            - type: 'null'
+            description: HTTP status returned by the underlying API
+            title: Httpstatus
+          operationId:
+            const: get_custom_field_v1_custom_fields__custom_field_id__get
+          status:
+            const: ok
+          truncated:
+            default: false
+            description: True when the gateway capped an oversized payload
+            title: Truncated
+            type: boolean
+        required:
+        - status
+        - operationId
+        title: get_custom_field_v1_custom_fields__custom_field_id__get
         type: object
       - properties:
           data:
@@ -6052,6 +6199,40 @@ components:
       - properties:
           data:
             anyOf:
+            - items:
+                $ref: '#/components/schemas/CustomFieldResponse'
+              title: Response List Custom Fields V1 Custom Fields Get
+              type: array
+            - type: string
+          headers:
+            additionalProperties:
+              type: string
+            description: Selected response headers
+            title: Headers
+            type: object
+          httpStatus:
+            anyOf:
+            - type: integer
+            - type: 'null'
+            description: HTTP status returned by the underlying API
+            title: Httpstatus
+          operationId:
+            const: list_custom_fields_v1_custom_fields_get
+          status:
+            const: ok
+          truncated:
+            default: false
+            description: True when the gateway capped an oversized payload
+            title: Truncated
+            type: boolean
+        required:
+        - status
+        - operationId
+        title: list_custom_fields_v1_custom_fields_get
+        type: object
+      - properties:
+          data:
+            anyOf:
             - $ref: '#/components/schemas/DnsInactiveZonesResponse'
             - type: string
           headers:
@@ -7512,7 +7693,6 @@ components:
           data:
             anyOf:
             - $ref: '#/components/schemas/DomainRenewResponse'
-            - $ref: '#/components/schemas/DomainRenewTransferPendingResponse'
             - type: string
           headers:
             additionalProperties:
@@ -8724,6 +8904,37 @@ components:
       - properties:
           data:
             anyOf:
+            - $ref: '#/components/schemas/CustomFieldResponse'
+            - type: string
+          headers:
+            additionalProperties:
+              type: string
+            description: Selected response headers
+            title: Headers
+            type: object
+          httpStatus:
+            anyOf:
+            - type: integer
+            - type: 'null'
+            description: HTTP status returned by the underlying API
+            title: Httpstatus
+          operationId:
+            const: update_custom_field_v1_custom_fields__custom_field_id__patch
+          status:
+            const: ok
+          truncated:
+            default: false
+            description: True when the gateway capped an oversized payload
+            title: Truncated
+            type: boolean
+        required:
+        - status
+        - operationId
+        title: update_custom_field_v1_custom_fields__custom_field_id__patch
+        type: object
+      - properties:
+          data:
+            anyOf:
             - $ref: '#/components/schemas/DomainForwardSetResponse'
             - type: string
           headers:
@@ -8876,6 +9087,37 @@ components:
         - status
         - operationId
         title: update_ip_restriction_v1_organizations_ip_restrictions__ip_restriction_id__patch
+        type: object
+      - properties:
+          data:
+            anyOf:
+            - $ref: '#/components/schemas/BulkObjectCustomFieldChangesResponse'
+            - type: string
+          headers:
+            additionalProperties:
+              type: string
+            description: Selected response headers
+            title: Headers
+            type: object
+          httpStatus:
+            anyOf:
+            - type: integer
+            - type: 'null'
+            description: HTTP status returned by the underlying API
+            title: Httpstatus
+          operationId:
+            const: update_object_custom_fields_v1_custom_fields_objects_post
+          status:
+            const: ok
+          truncated:
+            default: false
+            description: True when the gateway capped an oversized payload
+            title: Truncated
+            type: boolean
+        required:
+        - status
+        - operationId
+        title: update_object_custom_fields_v1_custom_fields_objects_post
         type: object
       - properties:
           data:
@@ -11512,6 +11754,302 @@ components:
       - EUR
       title: Currency
       type: string
+    CustomFieldChanges:
+      additionalProperties: false
+      description: Values to set and remove on one object; a field left out keeps
+        its value.
+      properties:
+        add:
+          description: Values to set, replacing a value the field already has
+          items:
+            $ref: '#/components/schemas/CustomFieldValueSet'
+          title: Add
+          type: array
+        remove:
+          description: Fields whose value to remove; a required field cannot be removed
+          items:
+            $ref: '#/components/schemas/CustomFieldRef'
+          title: Remove
+          type: array
+      title: CustomFieldChanges
+      type: object
+    CustomFieldCreate:
+      additionalProperties: false
+      properties:
+        config:
+          additionalProperties:
+            $ref: '#/components/schemas/JsonValue'
+          description: Type-specific configuration, such as options or a default
+          title: Config
+          type: object
+        key:
+          description: 'Identifier of the field, unique across the organization''s
+            lineage and its sub-organizations for its object type: lowercase letters,
+            digits and underscores, starting with a letter'
+          maxLength: 64
+          pattern: ^[a-z][a-z0-9_]*$
+          title: Key
+          type: string
+        label:
+          description: A human-readable label for the field
+          maxLength: 255
+          minLength: 1
+          title: Label
+          type: string
+        priority:
+          default: 0
+          description: Sort position of the field; not unique
+          maximum: 2147483647.0
+          minimum: -2147483648.0
+          title: Priority
+          type: integer
+        required:
+          default: false
+          description: Whether every object must carry a value for the field
+          title: Required
+          type: boolean
+        type:
+          $ref: '#/components/schemas/CustomFieldType'
+          description: The type of value the field holds, cannot be changed once created
+        visible:
+          default: true
+          description: Whether the field is shown by default
+          title: Visible
+          type: boolean
+      required:
+      - key
+      - label
+      - type
+      title: CustomFieldCreate
+      type: object
+    CustomFieldInitialValue:
+      additionalProperties: false
+      description: A value for an object being created.
+      properties:
+        custom_field_id:
+          anyOf:
+          - examples:
+            - custom_field_01h45ytscbebyvny4gc8cr8ma2
+            format: typeid
+            pattern: ^custom_field_[0-7][0-9a-hjkmnpq-tv-z]{25}$
+            type: string
+            x-typeid-prefix: custom_field
+          - type: 'null'
+          description: The field's identifier; preferred over `key`
+          title: Custom Field Id
+        key:
+          anyOf:
+          - maxLength: 64
+            pattern: ^[a-z][a-z0-9_]*$
+            type: string
+          - type: 'null'
+          description: The field's key, resolved to the organization's own field first,
+            then to the nearest ancestor's
+          title: Key
+        value:
+          $ref: '#/components/schemas/JsonValue'
+          description: The value to set, validated for the field's type; null leaves
+            the field empty instead of giving it its default, and is refused for a
+            required field when the request or batch is submitted
+      required:
+      - value
+      title: CustomFieldInitialValue
+      type: object
+    CustomFieldRef:
+      additionalProperties: false
+      description: Names one field by id or by key; an id is also a valid key, so
+        the property says which is meant.
+      properties:
+        custom_field_id:
+          anyOf:
+          - examples:
+            - custom_field_01h45ytscbebyvny4gc8cr8ma2
+            format: typeid
+            pattern: ^custom_field_[0-7][0-9a-hjkmnpq-tv-z]{25}$
+            type: string
+            x-typeid-prefix: custom_field
+          - type: 'null'
+          description: The field's identifier; preferred over `key`
+          title: Custom Field Id
+        key:
+          anyOf:
+          - maxLength: 64
+            pattern: ^[a-z][a-z0-9_]*$
+            type: string
+          - type: 'null'
+          description: The field's key, resolved to the organization's own field first,
+            then to the nearest ancestor's
+          title: Key
+      title: CustomFieldRef
+      type: object
+    CustomFieldResponse:
+      properties:
+        config:
+          additionalProperties:
+            $ref: '#/components/schemas/JsonValue'
+          description: Type-specific configuration, such as options or a default
+          title: Config
+          type: object
+        created_on:
+          description: The date/time the field was created on
+          format: date-time
+          title: Created On
+          type: string
+        custom_field_id:
+          description: The unique identifier of the field
+          examples:
+          - custom_field_01h45ytscbebyvny4gc8cr8ma2
+          format: typeid
+          pattern: ^custom_field_[0-7][0-9a-hjkmnpq-tv-z]{25}$
+          title: Custom Field Id
+          type: string
+          x-typeid-prefix: custom_field
+        inherited:
+          description: Whether an ancestor organization defines the field, so it is
+            read-only here
+          title: Inherited
+          type: boolean
+        key:
+          description: 'Identifier of the field, unique across the organization''s
+            lineage and its sub-organizations for its object type: lowercase letters,
+            digits and underscores, starting with a letter'
+          maxLength: 64
+          pattern: ^[a-z][a-z0-9_]*$
+          title: Key
+          type: string
+        label:
+          description: A human-readable label for the field
+          maxLength: 255
+          title: Label
+          type: string
+        organization_id:
+          description: The organization that defines the field
+          examples:
+          - organization_01h45ytscbebyvny4gc8cr8ma2
+          format: typeid
+          pattern: ^organization_[0-7][0-9a-hjkmnpq-tv-z]{25}$
+          title: Organization Id
+          type: string
+          x-typeid-prefix: organization
+        priority:
+          default: 0
+          description: Sort position of the field; not unique
+          maximum: 2147483647.0
+          minimum: -2147483648.0
+          title: Priority
+          type: integer
+        required:
+          default: false
+          description: Whether every object must carry a value for the field
+          title: Required
+          type: boolean
+        type:
+          $ref: '#/components/schemas/CustomFieldType'
+          description: The type of value the field holds, cannot be changed once created
+        updated_on:
+          description: The date/time the field was last updated on
+          format: date-time
+          title: Updated On
+          type: string
+        visible:
+          default: true
+          description: Whether the field is shown by default
+          title: Visible
+          type: boolean
+      required:
+      - key
+      - label
+      - type
+      - custom_field_id
+      - organization_id
+      - inherited
+      - created_on
+      - updated_on
+      title: CustomFieldResponse
+      type: object
+    CustomFieldType:
+      enum:
+      - string
+      - text
+      - number
+      - boolean
+      - select
+      - price
+      title: CustomFieldType
+      type: string
+    CustomFieldUpdate:
+      additionalProperties: false
+      description: The editable part of a field; a property left out is unchanged.
+      properties:
+        config:
+          anyOf:
+          - additionalProperties:
+              $ref: '#/components/schemas/JsonValue'
+            type: object
+          - type: 'null'
+          description: Type-specific configuration, replacing the stored one whole
+          title: Config
+        label:
+          anyOf:
+          - maxLength: 255
+            minLength: 1
+            type: string
+          - type: 'null'
+          description: A human-readable label for the field
+          title: Label
+        priority:
+          anyOf:
+          - maximum: 2147483647.0
+            minimum: -2147483648.0
+            type: integer
+          - type: 'null'
+          description: Sort position of the field; not unique
+          title: Priority
+        required:
+          anyOf:
+          - type: boolean
+          - type: 'null'
+          description: Whether every object must carry a value for the field
+          title: Required
+        visible:
+          anyOf:
+          - type: boolean
+          - type: 'null'
+          description: Whether the field is shown by default
+          title: Visible
+      title: CustomFieldUpdate
+      type: object
+    CustomFieldValueSet:
+      additionalProperties: false
+      properties:
+        custom_field_id:
+          anyOf:
+          - examples:
+            - custom_field_01h45ytscbebyvny4gc8cr8ma2
+            format: typeid
+            pattern: ^custom_field_[0-7][0-9a-hjkmnpq-tv-z]{25}$
+            type: string
+            x-typeid-prefix: custom_field
+          - type: 'null'
+          description: The field's identifier; preferred over `key`
+          title: Custom Field Id
+        key:
+          anyOf:
+          - maxLength: 64
+            pattern: ^[a-z][a-z0-9_]*$
+            type: string
+          - type: 'null'
+          description: The field's key, resolved to the organization's own field first,
+            then to the nearest ancestor's
+          title: Key
+        value:
+          $ref: '#/components/schemas/JsonValue'
+          description: The value to set, validated for the field's type; null removes
+            it
+      required:
+      - value
+      title: CustomFieldValueSet
+      type: object
     CustomRoleCreate:
       description: Request body for creating a custom role.
       properties:
@@ -13630,10 +14168,10 @@ components:
               $ref: '#/components/schemas/RegistryHandleAttributeType'
             type: object
           - type: 'null'
-          description: Registry-specific attributes supplied inline for this contact
-            in this role. Omitted when the contact was submitted without inline attributes;
-            attributes taken from a linked contact attribute set are not reported
-            here.
+          description: 'Registry-specific attributes in use for this contact in this
+            role: the ones sent with the contact, else the ones from its linked contact
+            attribute set, else the registry''s default. For an imported domain, the
+            ones the registry reported. Omitted when the contact has none.'
           title: Attributes
         contact_id:
           description: The contact id of the contact
@@ -13693,11 +14231,11 @@ components:
             \nWritten by the platform and rejected if supplied: `verification_required`,\
             \ `promotion`, `promotion_eligibility`,\n`nor_id_declaration`, `nor_id_declaration_token`,\
             \ `punktum_dk_tracking_no`, `domain_contact_attributes`,\n`registry_reseller_id`.\
-            \ They are never returned under `attributes`; inline contact attributes\
-            \ surface on the matching\n`contacts` entry instead.\n\nDerived from the\
-            \ signed `.no` applicant declaration and ignored if supplied on create:\
-            \ `nor_id_applicant_version`,\n`nor_id_applicant_accept_name`, `nor_id_applicant_accept_date`.\n\
-            \nOn update, every registry stores the supplied attributes, and the update\
+            \ They are never returned under `attributes`; contact attributes surface\
+            \ on the matching\n`contacts` entry instead.\n\nDerived from the signed\
+            \ `.no` applicant declaration and ignored if supplied on create: `nor_id_applicant_version`,\n\
+            `nor_id_applicant_accept_name`, `nor_id_applicant_accept_date`.\n\nOn\
+            \ update, every registry stores the supplied attributes, and the update\
             \ is not sent to the registry unless they\nstore; a registry that rejects\
             \ the change stores nothing. An empty value removes the stored attribute,\
             \ except for\n`auto_renew_period`, whose only accepted values are `monthly`\
@@ -13738,6 +14276,17 @@ components:
           description: Create a zone for the domain on OpusDNS nameserver infrastructure
           title: Create Zone
           type: boolean
+        custom_fields:
+          anyOf:
+          - items:
+              $ref: '#/components/schemas/CustomFieldInitialValue'
+            type: array
+          - type: 'null'
+          description: Custom-field values, each validated for its field's type; a
+            field left out takes its default, and one sent with a null value stays
+            empty. The request is refused, naming the keys, when a required field
+            would end up without a value.
+          title: Custom Fields
         expected_price:
           anyOf:
           - $ref: '#/components/schemas/StrictMoneyDecimal'
@@ -13830,11 +14379,11 @@ components:
             \nWritten by the platform and rejected if supplied: `verification_required`,\
             \ `promotion`, `promotion_eligibility`,\n`nor_id_declaration`, `nor_id_declaration_token`,\
             \ `punktum_dk_tracking_no`, `domain_contact_attributes`,\n`registry_reseller_id`.\
-            \ They are never returned under `attributes`; inline contact attributes\
-            \ surface on the matching\n`contacts` entry instead.\n\nDerived from the\
-            \ signed `.no` applicant declaration and ignored if supplied on create:\
-            \ `nor_id_applicant_version`,\n`nor_id_applicant_accept_name`, `nor_id_applicant_accept_date`.\n\
-            \nOn update, every registry stores the supplied attributes, and the update\
+            \ They are never returned under `attributes`; contact attributes surface\
+            \ on the matching\n`contacts` entry instead.\n\nDerived from the signed\
+            \ `.no` applicant declaration and ignored if supplied on create: `nor_id_applicant_version`,\n\
+            `nor_id_applicant_accept_name`, `nor_id_applicant_accept_date`.\n\nOn\
+            \ update, every registry stores the supplied attributes, and the update\
             \ is not sent to the registry unless they\nstore; a registry that rejects\
             \ the change stores nothing. An empty value removes the stored attribute,\
             \ except for\n`auto_renew_period`, whose only accepted values are `monthly`\
@@ -13865,6 +14414,15 @@ components:
           - type: 'null'
           description: Override create_zone for this domain
           title: Create Zone
+        custom_fields:
+          anyOf:
+          - items:
+              $ref: '#/components/schemas/CustomFieldInitialValue'
+            type: array
+          - type: 'null'
+          description: Custom-field values for this domain, each replacing the template's
+            for its field; a null value leaves the field empty
+          title: Custom Fields
         expected_price:
           anyOf:
           - $ref: '#/components/schemas/StrictMoneyDecimal'
@@ -13949,11 +14507,11 @@ components:
             \nWritten by the platform and rejected if supplied: `verification_required`,\
             \ `promotion`, `promotion_eligibility`,\n`nor_id_declaration`, `nor_id_declaration_token`,\
             \ `punktum_dk_tracking_no`, `domain_contact_attributes`,\n`registry_reseller_id`.\
-            \ They are never returned under `attributes`; inline contact attributes\
-            \ surface on the matching\n`contacts` entry instead.\n\nDerived from the\
-            \ signed `.no` applicant declaration and ignored if supplied on create:\
-            \ `nor_id_applicant_version`,\n`nor_id_applicant_accept_name`, `nor_id_applicant_accept_date`.\n\
-            \nOn update, every registry stores the supplied attributes, and the update\
+            \ They are never returned under `attributes`; contact attributes surface\
+            \ on the matching\n`contacts` entry instead.\n\nDerived from the signed\
+            \ `.no` applicant declaration and ignored if supplied on create: `nor_id_applicant_version`,\n\
+            `nor_id_applicant_accept_name`, `nor_id_applicant_accept_date`.\n\nOn\
+            \ update, every registry stores the supplied attributes, and the update\
             \ is not sent to the registry unless they\nstore; a registry that rejects\
             \ the change stores nothing. An empty value removes the stored attribute,\
             \ except for\n`auto_renew_period`, whose only accepted values are `monthly`\
@@ -13980,6 +14538,18 @@ components:
           description: Create a zone on OpusDNS nameserver infrastructure
           title: Create Zone
           type: boolean
+        custom_fields:
+          anyOf:
+          - items:
+              $ref: '#/components/schemas/CustomFieldInitialValue'
+            type: array
+          - type: 'null'
+          description: Custom-field values for every domain; an instance's value for
+            the same field replaces it, a field left out takes its default, and one
+            sent with a null value stays empty. An instance whose fields fail to validate,
+            or would leave a required field without a value, is refused when the batch
+            is submitted.
+          title: Custom Fields
         nameservers:
           anyOf:
           - items:
@@ -14058,11 +14628,11 @@ components:
             \nWritten by the platform and rejected if supplied: `verification_required`,\
             \ `promotion`, `promotion_eligibility`,\n`nor_id_declaration`, `nor_id_declaration_token`,\
             \ `punktum_dk_tracking_no`, `domain_contact_attributes`,\n`registry_reseller_id`.\
-            \ They are never returned under `attributes`; inline contact attributes\
-            \ surface on the matching\n`contacts` entry instead.\n\nDerived from the\
-            \ signed `.no` applicant declaration and ignored if supplied on create:\
-            \ `nor_id_applicant_version`,\n`nor_id_applicant_accept_name`, `nor_id_applicant_accept_date`.\n\
-            \nOn update, every registry stores the supplied attributes, and the update\
+            \ They are never returned under `attributes`; contact attributes surface\
+            \ on the matching\n`contacts` entry instead.\n\nDerived from the signed\
+            \ `.no` applicant declaration and ignored if supplied on create: `nor_id_applicant_version`,\n\
+            `nor_id_applicant_accept_name`, `nor_id_applicant_accept_date`.\n\nOn\
+            \ update, every registry stores the supplied attributes, and the update\
             \ is not sent to the registry unless they\nstore; a registry that rejects\
             \ the change stores nothing. An empty value removes the stored attribute,\
             \ except for\n`auto_renew_period`, whose only accepted values are `monthly`\
@@ -14103,6 +14673,17 @@ components:
           description: Create a zone for the domain on OpusDNS nameserver infrastructure
           title: Create Zone
           type: boolean
+        custom_fields:
+          anyOf:
+          - items:
+              $ref: '#/components/schemas/CustomFieldInitialValue'
+            type: array
+          - type: 'null'
+          description: Custom-field values, each validated for its field's type; a
+            field left out takes its default, and one sent with a null value stays
+            empty. The request is refused, naming the keys, when a required field
+            would end up without a value.
+          title: Custom Fields
         expected_price:
           anyOf:
           - $ref: '#/components/schemas/StrictMoneyDecimal'
@@ -15342,6 +15923,7 @@ components:
       - renewal_price
       - connected_account
       - registrant_change
+      - custom_fields
       title: DomainIncludeField
       type: string
     DomainLifecycleBase:
@@ -15504,6 +16086,7 @@ components:
       enum:
       - tags
       - connected_account
+      - custom_fields
       title: DomainListIncludeField
       type: string
     DomainModificationDetails:
@@ -15619,6 +16202,18 @@ components:
           description: Domain name (ASCII form)
           title: Domain
           type: string
+        domain_id:
+          anyOf:
+          - examples:
+            - domain_01h45ytscbebyvny4gc8cr8ma2
+            format: typeid
+            pattern: ^domain_[0-7][0-9a-hjkmnpq-tv-z]{25}$
+            type: string
+            x-typeid-prefix: domain
+          - type: 'null'
+          description: The registered domain, as on `GET /v1/domains/{domain_reference}`.
+            Null until `stage` is `registered`.
+          title: Domain Id
         eligible_from:
           anyOf:
           - format: date-time
@@ -15671,8 +16266,15 @@ components:
           - $ref: '#/components/schemas/StrictMoneyDecimal'
           - type: 'null'
           description: 'With `price_changed` in `needs_action`: the price the funds
-            would be held at now. Send it as `expected_price` in a change of the item
-            to confirm it.'
+            would be held at now, in `new_price_currency`. Send it as `expected_price`
+            in a change of the item to confirm it. `null` when the current price is
+            not known, or is not in the item''s `currency` (your billing currency
+            changed): send the price you expect as `expected_price`.'
+        new_price_currency:
+          anyOf:
+          - $ref: '#/components/schemas/Currency'
+          - type: 'null'
+          description: 'Currency of `new_price`: the item''s `currency`'
         phase:
           $ref: '#/components/schemas/DomainPreRegistrationPhase'
           description: 'The launch phase the item is submitted in. Treat a value you
@@ -15683,8 +16285,8 @@ components:
           title: Phase Starts On
           type: string
         premium:
-          description: Whether the domain is premium; `price` is then the registry's
-            premium price
+          description: Whether the domain is premium; `price` is then the premium
+            price
           title: Premium
           type: boolean
         signed_mark_status:
@@ -15698,10 +16300,10 @@ components:
             its last result). Any other value says why the file is refused, with `signed_mark_invalid`
             in `needs_action`: `malformed`, `bad_signature`, `untrusted_issuer`, `cert_revoked`
             (its certificate is revoked), `revoked` (the SMD is revoked), `not_yet_valid`
-            or `expired` (not valid now or when the phase opens), `label_mismatch`
-            (does not cover the domain''s name). Null without an SMD file or when
-            the phase needs none. Values can be added: `needs_action` says whether
-            the file holds the item up.'
+            or `expired` (not valid now or, for a phase not open yet, when it opens),
+            `label_mismatch` (does not cover the domain''s name). Null without an
+            SMD file or when the phase needs none. Values can be added: `needs_action`
+            says whether the file holds the item up.'
         stage:
           $ref: '#/components/schemas/DomainPreRegistrationPublicStage'
           description: 'Where the pre-registration stands. Treat a value you do not
@@ -15785,9 +16387,11 @@ components:
           - $ref: '#/components/schemas/StrictMoneyDecimal'
             gt: 0
           - type: 'null'
-          description: 'Confirms a new price: the item is priced again and the price
-            must match, as on creation. Left out, the item keeps the price it locked,
-            unless another `phase` or `registration.period` is priced again.'
+          description: 'Confirms a new price: the `new_price` of `price_changed`,
+            sent without another `phase` or `registration.period`, is locked as sent;
+            any other price is priced again and must match, as on creation. Left out,
+            the item keeps the price it locked, unless another `phase` or `registration.period`
+            is priced again.'
         phase:
           anyOf:
           - $ref: '#/components/schemas/DomainPreRegistrationPhase'
@@ -15795,9 +16399,9 @@ components:
           description: Another launch phase to submit in
         registration:
           anyOf:
-          - $ref: '#/components/schemas/DomainPreRegistrationRegistration'
+          - $ref: '#/components/schemas/DomainPreRegistrationRegistrationUpdate'
           - type: 'null'
-          description: Replaces the stored registration as a whole
+          description: The registration fields to change; the others keep their value
         signed_mark:
           anyOf:
           - maxLength: 65536
@@ -15901,6 +16505,64 @@ components:
       - period
       - renewal_mode
       title: DomainPreRegistrationRegistration
+      type: object
+    DomainPreRegistrationRegistrationUpdate:
+      additionalProperties: false
+      description: 'Changes to the stored registration, as on `PATCH /v1/domains/{domain_reference}`:
+        a field left out or `null`
+
+        keeps its value, and a field sent replaces it as a whole, so `contacts` carries
+        every role to keep and
+
+        `nameservers` every name server.'
+      properties:
+        attributes:
+          anyOf:
+          - additionalProperties:
+              type: string
+            propertyNames:
+              $ref: '#/components/schemas/DomainAttributeKey'
+            type: object
+          - type: 'null'
+          description: Additional attributes of the domain, as on `POST /v1/domains`,
+            replacing the stored ones. Carries the confirmations the TLD's `legal_requirements`
+            ask for.
+          title: Attributes
+        contacts:
+          anyOf:
+          - $ref: '#/components/schemas/DomainContactHandles'
+          - $ref: '#/components/schemas/ContactIdList'
+          - type: 'null'
+          description: The contacts of the domain, replacing the stored ones. Ignored
+            for Priority Access (`limited_registration`), which takes the matching
+            domain's contacts.
+          title: Contacts
+        create_zone:
+          anyOf:
+          - type: boolean
+          - type: 'null'
+          description: Create a zone for the domain on OpusDNS nameserver infrastructure
+          title: Create Zone
+        nameservers:
+          anyOf:
+          - items:
+              $ref: '#/components/schemas/Nameserver'
+            type: array
+          - type: 'null'
+          description: The name servers for the domain, replacing the stored ones;
+            `[]` removes them
+          title: Nameservers
+        period:
+          anyOf:
+          - $ref: '#/components/schemas/DomainPeriod'
+          - type: 'null'
+          description: The registration period of the domain
+        renewal_mode:
+          anyOf:
+          - $ref: '#/components/schemas/RenewalMode'
+          - type: 'null'
+          description: The renewal mode of the domain
+      title: DomainPreRegistrationRegistrationUpdate
       type: object
     DomainPreRegistrationSignedMarkStatus:
       enum:
@@ -16103,6 +16765,19 @@ components:
       - registrar
       title: DomainRegistrarCredentialResponse
       type: object
+    DomainRenewMethod:
+      description: How the domain is renewed and who pays for it. With `opusdns`,
+        OpusDNS renews the domain in your account at the renewal price. With `transfer_in`,
+        the domain is transferred from its connected registrar into your OpusDNS account
+        at the transfer price. With `connected_registrar`, the registrar account the
+        domain is connected through renews it and charges that account. OpusDNS charges
+        nothing in your account.
+      enum:
+      - opusdns
+      - transfer_in
+      - connected_registrar
+      title: DomainRenewMethod
+      type: string
     DomainRenewRequest:
       properties:
         current_expiry_date:
@@ -16126,46 +16801,52 @@ components:
       type: object
     DomainRenewResponse:
       properties:
+        method:
+          $ref: '#/components/schemas/DomainRenewMethod'
+          description: '`opusdns` | `transfer_in` | `connected_registrar`'
         name:
-          description: The domain name that was renewed
+          description: The domain name the renewal was requested for.
           title: Name
           type: string
         new_expiry_date:
-          description: New expiration date after renewal
-          format: date-time
+          anyOf:
+          - format: date-time
+            type: string
+          - type: 'null'
+          description: The new expiry date. It is missing while the renewal is pending.
           title: New Expiry Date
-          type: string
         period_extended:
           $ref: '#/components/schemas/DomainPeriod'
-          description: The period by which the domain was extended
+          description: The period you asked for. With `already_renewed`, nothing was
+            added.
+        request_id:
+          anyOf:
+          - type: string
+          - type: 'null'
+          description: The id of the transfer job, when the domain is transferred
+            in and the renewal is pending.
+          title: Request Id
+        status:
+          $ref: '#/components/schemas/DomainRenewStatus'
+          description: '`renewed` | `already_renewed` | `pending`'
       required:
       - name
-      - new_expiry_date
+      - status
+      - method
       - period_extended
       title: DomainRenewResponse
       type: object
-    DomainRenewTransferPendingResponse:
-      properties:
-        name:
-          description: The domain name the renewal was requested for
-          title: Name
-          type: string
-        request_id:
-          description: Identifier of the transfer this renewal started
-          title: Request Id
-          type: string
-        status:
-          const: transfer_pending
-          default: transfer_pending
-          description: The domain is held at another registrar, so the renewal transfers
-            it into OpusDNS. The outcome is reported as domain events.
-          title: Status
-          type: string
-      required:
-      - name
-      - request_id
-      title: DomainRenewTransferPendingResponse
-      type: object
+    DomainRenewStatus:
+      description: The result of the renewal. With `renewed`, this request renewed
+        the domain. With `already_renewed`, the domain had already been renewed and
+        this request renewed and charged nothing. With `pending`, the renewal was
+        accepted but is not finished yet. Do not send it again.
+      enum:
+      - renewed
+      - already_renewed
+      - pending
+      title: DomainRenewStatus
+      type: string
     DomainRenewalDetails:
       properties:
         detail_type:
@@ -16272,6 +16953,17 @@ components:
           format: date-time
           title: Created On
           type: string
+        custom_fields:
+          anyOf:
+          - items:
+              $ref: '#/components/schemas/ObjectCustomFieldResponse'
+            type: array
+          - type: 'null'
+          description: Every custom field the domain's owner sees, by priority, then
+            key, each with the domain's value, null when it has none. Null unless
+            `include=custom_fields` is requested, or a create, transfer or update
+            request sets `custom_fields`.
+          title: Custom Fields
         deleted_on:
           anyOf:
           - format: date-time
@@ -17166,11 +17858,11 @@ components:
             \nWritten by the platform and rejected if supplied: `verification_required`,\
             \ `promotion`, `promotion_eligibility`,\n`nor_id_declaration`, `nor_id_declaration_token`,\
             \ `punktum_dk_tracking_no`, `domain_contact_attributes`,\n`registry_reseller_id`.\
-            \ They are never returned under `attributes`; inline contact attributes\
-            \ surface on the matching\n`contacts` entry instead.\n\nDerived from the\
-            \ signed `.no` applicant declaration and ignored if supplied on create:\
-            \ `nor_id_applicant_version`,\n`nor_id_applicant_accept_name`, `nor_id_applicant_accept_date`.\n\
-            \nOn update, every registry stores the supplied attributes, and the update\
+            \ They are never returned under `attributes`; contact attributes surface\
+            \ on the matching\n`contacts` entry instead.\n\nDerived from the signed\
+            \ `.no` applicant declaration and ignored if supplied on create: `nor_id_applicant_version`,\n\
+            `nor_id_applicant_accept_name`, `nor_id_applicant_accept_date`.\n\nOn\
+            \ update, every registry stores the supplied attributes, and the update\
             \ is not sent to the registry unless they\nstore; a registry that rejects\
             \ the change stores nothing. An empty value removes the stored attribute,\
             \ except for\n`auto_renew_period`, whose only accepted values are `monthly`\
@@ -17204,6 +17896,15 @@ components:
           - type: 'null'
           description: Override create_zone for this domain
           title: Create Zone
+        custom_fields:
+          anyOf:
+          - items:
+              $ref: '#/components/schemas/CustomFieldInitialValue'
+            type: array
+          - type: 'null'
+          description: Custom-field values for this domain, each replacing the template's
+            for its field; a null value leaves the field empty
+          title: Custom Fields
         expected_price:
           anyOf:
           - $ref: '#/components/schemas/StrictMoneyDecimal'
@@ -17288,11 +17989,11 @@ components:
             \nWritten by the platform and rejected if supplied: `verification_required`,\
             \ `promotion`, `promotion_eligibility`,\n`nor_id_declaration`, `nor_id_declaration_token`,\
             \ `punktum_dk_tracking_no`, `domain_contact_attributes`,\n`registry_reseller_id`.\
-            \ They are never returned under `attributes`; inline contact attributes\
-            \ surface on the matching\n`contacts` entry instead.\n\nDerived from the\
-            \ signed `.no` applicant declaration and ignored if supplied on create:\
-            \ `nor_id_applicant_version`,\n`nor_id_applicant_accept_name`, `nor_id_applicant_accept_date`.\n\
-            \nOn update, every registry stores the supplied attributes, and the update\
+            \ They are never returned under `attributes`; contact attributes surface\
+            \ on the matching\n`contacts` entry instead.\n\nDerived from the signed\
+            \ `.no` applicant declaration and ignored if supplied on create: `nor_id_applicant_version`,\n\
+            `nor_id_applicant_accept_name`, `nor_id_applicant_accept_date`.\n\nOn\
+            \ update, every registry stores the supplied attributes, and the update\
             \ is not sent to the registry unless they\nstore; a registry that rejects\
             \ the change stores nothing. An empty value removes the stored attribute,\
             \ except for\n`auto_renew_period`, whose only accepted values are `monthly`\
@@ -17313,6 +18014,18 @@ components:
           description: Create a zone on OpusDNS nameserver infrastructure
           title: Create Zone
           type: boolean
+        custom_fields:
+          anyOf:
+          - items:
+              $ref: '#/components/schemas/CustomFieldInitialValue'
+            type: array
+          - type: 'null'
+          description: Custom-field values for every domain; an instance's value for
+            the same field replaces it, a field left out takes its default, and one
+            sent with a null value stays empty. An instance whose fields fail to validate,
+            or would leave a required field without a value, is refused when the batch
+            is submitted.
+          title: Custom Fields
         nameservers:
           anyOf:
           - items:
@@ -17391,11 +18104,11 @@ components:
             \nWritten by the platform and rejected if supplied: `verification_required`,\
             \ `promotion`, `promotion_eligibility`,\n`nor_id_declaration`, `nor_id_declaration_token`,\
             \ `punktum_dk_tracking_no`, `domain_contact_attributes`,\n`registry_reseller_id`.\
-            \ They are never returned under `attributes`; inline contact attributes\
-            \ surface on the matching\n`contacts` entry instead.\n\nDerived from the\
-            \ signed `.no` applicant declaration and ignored if supplied on create:\
-            \ `nor_id_applicant_version`,\n`nor_id_applicant_accept_name`, `nor_id_applicant_accept_date`.\n\
-            \nOn update, every registry stores the supplied attributes, and the update\
+            \ They are never returned under `attributes`; contact attributes surface\
+            \ on the matching\n`contacts` entry instead.\n\nDerived from the signed\
+            \ `.no` applicant declaration and ignored if supplied on create: `nor_id_applicant_version`,\n\
+            `nor_id_applicant_accept_name`, `nor_id_applicant_accept_date`.\n\nOn\
+            \ update, every registry stores the supplied attributes, and the update\
             \ is not sent to the registry unless they\nstore; a registry that rejects\
             \ the change stores nothing. An empty value removes the stored attribute,\
             \ except for\n`auto_renew_period`, whose only accepted values are `monthly`\
@@ -17431,6 +18144,17 @@ components:
           description: Create a zone for the domain on OpusDNS nameserver infrastructure
           title: Create Zone
           type: boolean
+        custom_fields:
+          anyOf:
+          - items:
+              $ref: '#/components/schemas/CustomFieldInitialValue'
+            type: array
+          - type: 'null'
+          description: Custom-field values, each validated for its field's type; a
+            field left out takes its default, and one sent with a null value stays
+            empty. The request is refused, naming the keys, when a required field
+            would end up without a value.
+          title: Custom Fields
         expected_price:
           anyOf:
           - $ref: '#/components/schemas/StrictMoneyDecimal'
@@ -17499,11 +18223,11 @@ components:
             \nWritten by the platform and rejected if supplied: `verification_required`,\
             \ `promotion`, `promotion_eligibility`,\n`nor_id_declaration`, `nor_id_declaration_token`,\
             \ `punktum_dk_tracking_no`, `domain_contact_attributes`,\n`registry_reseller_id`.\
-            \ They are never returned under `attributes`; inline contact attributes\
-            \ surface on the matching\n`contacts` entry instead.\n\nDerived from the\
-            \ signed `.no` applicant declaration and ignored if supplied on create:\
-            \ `nor_id_applicant_version`,\n`nor_id_applicant_accept_name`, `nor_id_applicant_accept_date`.\n\
-            \nOn update, every registry stores the supplied attributes, and the update\
+            \ They are never returned under `attributes`; contact attributes surface\
+            \ on the matching\n`contacts` entry instead.\n\nDerived from the signed\
+            \ `.no` applicant declaration and ignored if supplied on create: `nor_id_applicant_version`,\n\
+            `nor_id_applicant_accept_name`, `nor_id_applicant_accept_date`.\n\nOn\
+            \ update, every registry stores the supplied attributes, and the update\
             \ is not sent to the registry unless they\nstore; a registry that rejects\
             \ the change stores nothing. An empty value removes the stored attribute,\
             \ except for\n`auto_renew_period`, whose only accepted values are `monthly`\
@@ -17539,6 +18263,17 @@ components:
           description: Create a zone for the domain on OpusDNS nameserver infrastructure
           title: Create Zone
           type: boolean
+        custom_fields:
+          anyOf:
+          - items:
+              $ref: '#/components/schemas/CustomFieldInitialValue'
+            type: array
+          - type: 'null'
+          description: Custom-field values, each validated for its field's type; a
+            field left out takes its default, and one sent with a null value stays
+            empty. The request is refused, naming the keys, when a required field
+            would end up without a value.
+          title: Custom Fields
         expected_price:
           anyOf:
           - $ref: '#/components/schemas/StrictMoneyDecimal'
@@ -17652,11 +18387,11 @@ components:
             \nWritten by the platform and rejected if supplied: `verification_required`,\
             \ `promotion`, `promotion_eligibility`,\n`nor_id_declaration`, `nor_id_declaration_token`,\
             \ `punktum_dk_tracking_no`, `domain_contact_attributes`,\n`registry_reseller_id`.\
-            \ They are never returned under `attributes`; inline contact attributes\
-            \ surface on the matching\n`contacts` entry instead.\n\nDerived from the\
-            \ signed `.no` applicant declaration and ignored if supplied on create:\
-            \ `nor_id_applicant_version`,\n`nor_id_applicant_accept_name`, `nor_id_applicant_accept_date`.\n\
-            \nOn update, every registry stores the supplied attributes, and the update\
+            \ They are never returned under `attributes`; contact attributes surface\
+            \ on the matching\n`contacts` entry instead.\n\nDerived from the signed\
+            \ `.no` applicant declaration and ignored if supplied on create: `nor_id_applicant_version`,\n\
+            `nor_id_applicant_accept_name`, `nor_id_applicant_accept_date`.\n\nOn\
+            \ update, every registry stores the supplied attributes, and the update\
             \ is not sent to the registry unless they\nstore; a registry that rejects\
             \ the change stores nothing. An empty value removes the stored attribute,\
             \ except for\n`auto_renew_period`, whose only accepted values are `monthly`\
@@ -17690,6 +18425,12 @@ components:
             registrant: contact_01h45ytscbebyvny4gc8cr8ma2
             tech: contact_01h45ytscbebyvny4gc8cr8ma2
           title: Contacts
+        custom_fields:
+          anyOf:
+          - $ref: '#/components/schemas/CustomFieldChanges'
+          - type: 'null'
+          description: Custom-field values to set or remove; nothing is sent to the
+            registry for them
         nameservers:
           anyOf:
           - items:
@@ -17776,11 +18517,11 @@ components:
             \nWritten by the platform and rejected if supplied: `verification_required`,\
             \ `promotion`, `promotion_eligibility`,\n`nor_id_declaration`, `nor_id_declaration_token`,\
             \ `punktum_dk_tracking_no`, `domain_contact_attributes`,\n`registry_reseller_id`.\
-            \ They are never returned under `attributes`; inline contact attributes\
-            \ surface on the matching\n`contacts` entry instead.\n\nDerived from the\
-            \ signed `.no` applicant declaration and ignored if supplied on create:\
-            \ `nor_id_applicant_version`,\n`nor_id_applicant_accept_name`, `nor_id_applicant_accept_date`.\n\
-            \nOn update, every registry stores the supplied attributes, and the update\
+            \ They are never returned under `attributes`; contact attributes surface\
+            \ on the matching\n`contacts` entry instead.\n\nDerived from the signed\
+            \ `.no` applicant declaration and ignored if supplied on create: `nor_id_applicant_version`,\n\
+            `nor_id_applicant_accept_name`, `nor_id_applicant_accept_date`.\n\nOn\
+            \ update, every registry stores the supplied attributes, and the update\
             \ is not sent to the registry unless they\nstore; a registry that rejects\
             \ the change stores nothing. An empty value removes the stored attribute,\
             \ except for\n`auto_renew_period`, whose only accepted values are `monthly`\
@@ -17805,6 +18546,12 @@ components:
           - $ref: '#/components/schemas/DomainContactHandles'
           - type: 'null'
           description: Override contacts for this domain
+        custom_fields:
+          anyOf:
+          - $ref: '#/components/schemas/CustomFieldChanges'
+          - type: 'null'
+          description: Custom-field changes for this domain, each replacing the template's
+            for its field
         domain_id:
           anyOf:
           - type: string
@@ -17896,11 +18643,11 @@ components:
             \nWritten by the platform and rejected if supplied: `verification_required`,\
             \ `promotion`, `promotion_eligibility`,\n`nor_id_declaration`, `nor_id_declaration_token`,\
             \ `punktum_dk_tracking_no`, `domain_contact_attributes`,\n`registry_reseller_id`.\
-            \ They are never returned under `attributes`; inline contact attributes\
-            \ surface on the matching\n`contacts` entry instead.\n\nDerived from the\
-            \ signed `.no` applicant declaration and ignored if supplied on create:\
-            \ `nor_id_applicant_version`,\n`nor_id_applicant_accept_name`, `nor_id_applicant_accept_date`.\n\
-            \nOn update, every registry stores the supplied attributes, and the update\
+            \ They are never returned under `attributes`; contact attributes surface\
+            \ on the matching\n`contacts` entry instead.\n\nDerived from the signed\
+            \ `.no` applicant declaration and ignored if supplied on create: `nor_id_applicant_version`,\n\
+            `nor_id_applicant_accept_name`, `nor_id_applicant_accept_date`.\n\nOn\
+            \ update, every registry stores the supplied attributes, and the update\
             \ is not sent to the registry unless they\nstore; a registry that rejects\
             \ the change stores nothing. An empty value removes the stored attribute,\
             \ except for\n`auto_renew_period`, whose only accepted values are `monthly`\
@@ -17917,6 +18664,13 @@ components:
           - $ref: '#/components/schemas/DomainContactHandles'
           - type: 'null'
           description: The new contacts of the domain
+        custom_fields:
+          anyOf:
+          - $ref: '#/components/schemas/CustomFieldChanges'
+          - type: 'null'
+          description: Custom-field values to set or remove on every domain; an instance
+            naming the same field replaces the template's change to it. Refused when
+            the batch is submitted if a change fails to validate.
         nameservers:
           anyOf:
           - items:
@@ -18003,11 +18757,11 @@ components:
             \nWritten by the platform and rejected if supplied: `verification_required`,\
             \ `promotion`, `promotion_eligibility`,\n`nor_id_declaration`, `nor_id_declaration_token`,\
             \ `punktum_dk_tracking_no`, `domain_contact_attributes`,\n`registry_reseller_id`.\
-            \ They are never returned under `attributes`; inline contact attributes\
-            \ surface on the matching\n`contacts` entry instead.\n\nDerived from the\
-            \ signed `.no` applicant declaration and ignored if supplied on create:\
-            \ `nor_id_applicant_version`,\n`nor_id_applicant_accept_name`, `nor_id_applicant_accept_date`.\n\
-            \nOn update, every registry stores the supplied attributes, and the update\
+            \ They are never returned under `attributes`; contact attributes surface\
+            \ on the matching\n`contacts` entry instead.\n\nDerived from the signed\
+            \ `.no` applicant declaration and ignored if supplied on create: `nor_id_applicant_version`,\n\
+            `nor_id_applicant_accept_name`, `nor_id_applicant_accept_date`.\n\nOn\
+            \ update, every registry stores the supplied attributes, and the update\
             \ is not sent to the registry unless they\nstore; a registry that rejects\
             \ the change stores nothing. An empty value removes the stored attribute,\
             \ except for\n`auto_renew_period`, whose only accepted values are `monthly`\
@@ -18041,6 +18795,12 @@ components:
             registrant: contact_01h45ytscbebyvny4gc8cr8ma2
             tech: contact_01h45ytscbebyvny4gc8cr8ma2
           title: Contacts
+        custom_fields:
+          anyOf:
+          - $ref: '#/components/schemas/CustomFieldChanges'
+          - type: 'null'
+          description: Custom-field values to set or remove; nothing is sent to the
+            registry for them
         domain_id:
           description: Domain ID to update
           title: Domain Id
@@ -18173,6 +18933,7 @@ components:
       - DOMAIN_DELETED
       - TRANSFERRED_OUT
       - TRANSFER_ABORTED
+      - POLICY_WITHDRAWN
       title: DomainVerificationCloseReason
       type: string
     DomainVerificationDetails:
@@ -19481,6 +20242,7 @@ components:
       - ERROR_BILLING_CURRENCY_REQUIRED
       - ERROR_BILLING_CUSTOMER_NOT_FOUND
       - ERROR_BILLING_DAILY_LIMIT_REACHED
+      - ERROR_BILLING_FIXED_PRICE_REFUSED
       - ERROR_BILLING_INSUFFICIENT_FUNDS
       - ERROR_BILLING_PREMIUM_CURRENCY_UNRESOLVED
       - ERROR_BILLING_PREMIUM_PRICING_UNAVAILABLE
@@ -19597,6 +20359,7 @@ components:
       - ERROR_DOMAIN_INITIAL_SYNC
       - ERROR_DOMAIN_INITIAL_SYNC_NOT_RUN
       - ERROR_DOMAIN_INPUT_TOO_LONG
+      - ERROR_DOMAIN_LAUNCH_PHASE_NOT_OPEN
       - ERROR_DOMAIN_MODIFICATION_SUPERSEDED_BY_TRANSFER
       - ERROR_DOMAIN_NAME_INVALID
       - ERROR_DOMAIN_NOT_DELETED_AT_REGISTRY
@@ -19796,14 +20559,19 @@ components:
       - ERROR_PROCESSING_CREDENTIALS
       - ERROR_PRODUCT_NOT_FOUND
       - ERROR_QUOTES_DISABLED
-      - ERROR_QUOTES_NOT_IMPLEMENTED
+      - ERROR_QUOTES_UNAVAILABLE
+      - ERROR_QUOTE_ACCEPTANCE_FAILED
       - ERROR_QUOTE_ALREADY_ACCEPTED
       - ERROR_QUOTE_DECLINED
       - ERROR_QUOTE_EXPIRED
+      - ERROR_QUOTE_IMPERSONATION_NOT_ALLOWED
       - ERROR_QUOTE_NOT_FOUND
+      - ERROR_QUOTE_PDF_UNAVAILABLE
       - ERROR_QUOTE_PRICING_MODE_CONFIRMATION_REQUIRED
       - ERROR_QUOTE_PROVISIONING_FAILED
+      - ERROR_QUOTE_RATE_LIMITED
       - ERROR_QUOTE_REVISION_MISMATCH
+      - ERROR_QUOTE_SALES_CONTACT_REQUIRED
       - ERROR_REGISTRAR_BLOCKED
       - ERROR_REGISTRAR_CREDENTIAL_REJECTED
       - ERROR_REGISTRAR_NOT_ENABLED
@@ -19919,7 +20687,11 @@ components:
       - ERROR_USER_IDENTITY_MANAGED_BY_SSO
       - ERROR_USER_INACTIVE
       - ERROR_USER_NOT_FOUND
+      - ERROR_USER_NO_SIGN_IN_ACCOUNT
       - ERROR_USER_ROLE_MANAGED_BY_SSO
+      - ERROR_USER_SIGN_IN_CHANGE_FORBIDDEN
+      - ERROR_USER_TWO_FACTOR_ACTOR_REQUIRED
+      - ERROR_USER_TWO_FACTOR_MANAGED_BY_IDENTITY_PROVIDER
       - ERROR_VANITY_NS_FEATURE_DISABLED
       - ERROR_VANITY_NS_OWNER_REPAIR_UNAVAILABLE
       - ERROR_VANITY_NS_SET_DELETE_BLOCKED
@@ -20731,6 +21503,12 @@ components:
       type: object
     InternetXCredentials:
       properties:
+        allow_whois_privacy_off:
+          default: false
+          description: When transfer-on-renew is enabled, allow OpusDNS to turn off
+            a domain's WHOIS privacy at InterNetX so the transfer can go through
+          title: Allow Whois Privacy Off
+          type: boolean
         context:
           default: 4
           description: Your AutoDNS context; keep 4 unless your account uses another
@@ -22299,7 +23077,7 @@ components:
           anyOf:
           - type: string
           - type: 'null'
-          description: Auth token, if your NicManager account requires one
+          description: Not supported; leave empty
           format: password
           title: Otp
           writeOnly: true
@@ -22474,6 +23252,103 @@ components:
       required:
       - accept_name
       title: NorIdResellerDeclarationRequest
+      type: object
+    ObjectCustomFieldChangeResult:
+      properties:
+        changed:
+          description: Whether any of the object's values changed; true also when
+            its values could not be read back
+          title: Changed
+          type: boolean
+        name:
+          description: The object's name
+          title: Name
+          type: string
+        object_id:
+          description: The object the changes were applied to
+          examples:
+          - domain_01h45ytscbebyvny4gc8cr8ma2
+          format: typeid
+          pattern: ^domain_[0-7][0-9a-hjkmnpq-tv-z]{25}$
+          title: Object Id
+          type: string
+          x-typeid-prefix: domain
+      required:
+      - object_id
+      - name
+      - changed
+      title: ObjectCustomFieldChangeResult
+      type: object
+    ObjectCustomFieldResponse:
+      description: 'A field as it applies to one object: the definition its owner
+        sees, with the object''s value.'
+      properties:
+        config:
+          additionalProperties:
+            $ref: '#/components/schemas/JsonValue'
+          description: Type-specific configuration, such as options or a default
+          title: Config
+          type: object
+        custom_field_id:
+          description: The unique identifier of the field; address the field by it
+            rather than by key
+          examples:
+          - custom_field_01h45ytscbebyvny4gc8cr8ma2
+          format: typeid
+          pattern: ^custom_field_[0-7][0-9a-hjkmnpq-tv-z]{25}$
+          title: Custom Field Id
+          type: string
+          x-typeid-prefix: custom_field
+        inherited:
+          description: Whether an ancestor of the object's owner defines the field
+          title: Inherited
+          type: boolean
+        key:
+          description: 'Identifier of the field, unique across the organization''s
+            lineage and its sub-organizations for its object type: lowercase letters,
+            digits and underscores, starting with a letter'
+          maxLength: 64
+          pattern: ^[a-z][a-z0-9_]*$
+          title: Key
+          type: string
+        label:
+          description: A human-readable label for the field
+          maxLength: 255
+          title: Label
+          type: string
+        priority:
+          default: 0
+          description: Sort position of the field; not unique
+          maximum: 2147483647.0
+          minimum: -2147483648.0
+          title: Priority
+          type: integer
+        required:
+          default: false
+          description: Whether every object must carry a value for the field
+          title: Required
+          type: boolean
+        type:
+          $ref: '#/components/schemas/CustomFieldType'
+          description: The type of value the field holds, cannot be changed once created
+        value:
+          anyOf:
+          - $ref: '#/components/schemas/JsonValue'
+          - type: 'null'
+          description: The object's value for the field; null when it has none
+        visible:
+          default: true
+          description: Whether the field is shown by default
+          title: Visible
+          type: boolean
+      required:
+      - key
+      - label
+      - type
+      - custom_field_id
+      - inherited
+      - value
+      title: ObjectCustomFieldResponse
       type: object
     ObjectEventType:
       enum:
@@ -23256,13 +24131,6 @@ components:
           - type: 'null'
           description: Type of tax ID for the organization.
           title: Tax Id Type
-        tax_rate:
-          anyOf:
-          - pattern: ^(?!^[-+.]*$)[+-]?0*(?:\d{0,8}|(?=[\d.]{1,11}0*$)\d{0,8}\.\d{0,2}0*$)
-            type: string
-          - type: 'null'
-          description: Tax rate for the organization.
-          title: Tax Rate
         users:
           items:
             $ref: '#/components/schemas/User'
@@ -23539,14 +24407,6 @@ components:
           - type: 'null'
           description: Type of tax ID for the organization.
           title: Tax Id Type
-        tax_rate:
-          anyOf:
-          - type: number
-          - pattern: ^(?!^[-+.]*$)[+-]?0*(?:\d{0,8}|(?=[\d.]{1,11}0*$)\d{0,8}\.\d{0,2}0*$)
-            type: string
-          - type: 'null'
-          description: Tax rate for the organization.
-          title: Tax Rate
         users:
           description: List of users that needs to be created with the organization.
           items:
@@ -23769,14 +24629,6 @@ components:
           - type: 'null'
           description: Type of tax ID for the organization.
           title: Tax Id Type
-        tax_rate:
-          anyOf:
-          - type: number
-          - pattern: ^(?!^[-+.]*$)[+-]?0*(?:\d{0,6}|(?=[\d.]{1,11}0*$)\d{0,6}\.\d{0,4}0*$)
-            type: string
-          - type: 'null'
-          description: Tax rate for the organization.
-          title: Tax Rate
       title: OrganizationUpdate
       type: object
     OrganizationWithBillingData:
@@ -23850,6 +24702,14 @@ components:
           - $ref: '#/components/schemas/Currency'
           - type: 'null'
           description: The currency used by the organization.
+        custom_fields:
+          description: The custom fields that apply to the organization's domains,
+            its own and its ancestors', in the same shape and order as the custom
+            fields list (priority, key, id)
+          items:
+            $ref: '#/components/schemas/CustomFieldResponse'
+          title: Custom Fields
+          type: array
         default_locale:
           anyOf:
           - examples:
@@ -23933,13 +24793,6 @@ components:
           - type: 'null'
           description: Type of tax ID for the organization.
           title: Tax Id Type
-        tax_rate:
-          anyOf:
-          - pattern: ^(?!^[-+.]*$)[+-]?0*(?:\d{0,8}|(?=[\d.]{1,11}0*$)\d{0,8}\.\d{0,2}0*$)
-            type: string
-          - type: 'null'
-          description: Tax rate for the organization.
-          title: Tax Rate
         users:
           items:
             $ref: '#/components/schemas/User'
@@ -25274,6 +26127,37 @@ components:
           pattern: ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$
           title: Price
           type: string
+        quote_currency:
+          anyOf:
+          - type: string
+          - type: 'null'
+          description: ISO 4217 currency of `quote_price`
+          title: Quote Currency
+        quote_price:
+          anyOf:
+          - pattern: ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$
+            type: string
+          - type: 'null'
+          description: '`price` before billing converted it: the marked-up price in
+            `quote_currency`, the registry''s quote currency; None when billing could
+            not give one. Internal only'
+          title: Quote Price
+        registry_fee:
+          anyOf:
+          - pattern: ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$
+            type: string
+          - type: 'null'
+          description: 'What the registry quoted us for this action, unconverted;
+            None when it quoted no readable fee. Internal only: must not reach a customer-facing
+            response'
+          title: Registry Fee
+        registry_fee_currency:
+          anyOf:
+          - type: string
+          - type: 'null'
+          description: ISO 4217 currency of `registry_fee`; None when the quote carried
+            none
+          title: Registry Fee Currency
       required:
       - action
       - price
@@ -25561,6 +26445,7 @@ components:
       - billing-customer-currency-required
       - billing-customer-not-found
       - billing-daily-limit-reached
+      - billing-fixed-price-refused
       - billing-gateway
       - billing-insufficient-funds
       - billing-org-required
@@ -25571,6 +26456,7 @@ components:
       - billing-unknown-tld
       - built-in-role-immutable
       - cannot-deactivate-owner
+      - cannot-delete-admin
       - cannot-delete-owner
       - cannot-modify-owner-role
       - cannot-suspend-root-organization
@@ -25686,6 +26572,7 @@ components:
       - domain-initial-sync-not-run
       - domain-initial-sync-upstream
       - domain-invalid
+      - domain-launch-phase-not-open
       - domain-nameserver-check
       - domain-not-deleted-at-registry
       - domain-not-found
@@ -25898,6 +26785,7 @@ components:
       - permission-denied
       - policy-validation-error
       - pre-registrations-feature-disabled
+      - premium-fee-refused
       - premium-period-not-supported
       - premium-price-mismatch
       - premium-price-not-applicable
@@ -25908,15 +26796,20 @@ components:
       - proxy-communication
       - proxy-request
       - quote
+      - quote-acceptance-failed
       - quote-already-accepted
       - quote-declined
       - quote-expired
+      - quote-impersonation-not-allowed
       - quote-not-found
+      - quote-pdf-unavailable
       - quote-pricing-mode-confirmation-required
       - quote-provisioning-failed
+      - quote-rate-limited
       - quote-revision-mismatch
+      - quote-sales-contact-required
       - quotes-feature-disabled
-      - quotes-not-implemented
+      - quotes-unavailable
       - registrar-blocked
       - registrar-credential
       - registrar-credential-already-exists
@@ -26050,8 +26943,12 @@ components:
       - user-id-not-found
       - user-identity-managed-by-sso
       - user-inactive
+      - user-no-sign-in-account
       - user-not-found
       - user-role-managed-by-sso
+      - user-sign-in-change-forbidden
+      - user-two-factor-actor-required
+      - user-two-factor-managed-by-identity-provider
       - username-not-found
       - vanity-nameserver-feature-disabled
       - vanity-nameserver-owner-repair-unavailable
@@ -27443,14 +28340,6 @@ components:
           - type: 'null'
           description: Type of tax ID for the organization.
           title: Tax Id Type
-        tax_rate:
-          anyOf:
-          - type: number
-          - pattern: ^(?!^[-+.]*$)[+-]?0*(?:\d{0,8}|(?=[\d.]{1,11}0*$)\d{0,8}\.\d{0,2}0*$)
-            type: string
-          - type: 'null'
-          description: Tax rate for the organization.
-          title: Tax Rate
         users:
           description: List of users that needs to be created with the organization.
           items:
@@ -31477,7 +32366,7 @@ info:
     \n\n"
   summary: OpusDNS - your gateway to a seamless domain management experience.
   title: OpusDNS API
-  version: 2026-12-04-021829
+  version: 2026-12-15-085300
   x-logo:
     altText: OpusDNS API Reference
     url: https://d24lr4zqs1tgqh.cloudfront.net/c9505a20-5ae1-406c-b060-d392569caebf.jpg
@@ -36301,6 +37190,510 @@ paths:
       - contact
       x-required-permissions:
       - contacts:manage
+  /v1/custom-fields:
+    get:
+      description: Lists the custom fields of the organization and the ones it inherits
+        from the organizations above it, by priority
+      operationId: list_custom_fields_v1_custom_fields_get
+      parameters:
+      - $ref: '#/components/parameters/DatetimeFormatHeader'
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: '#/components/schemas/CustomFieldResponse'
+                title: Response List Custom Fields V1 Custom Fields Get
+                type: array
+          description: Successful Response
+        '401':
+          content:
+            application/problem+json:
+              example:
+                code: ERROR_AUTHENTICATION
+                detail: Additional error context.
+                status: 401
+                title: Authentication Error
+                type: authentication
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Unauthorized
+        '403':
+          content:
+            application/problem+json:
+              example:
+                code: ERROR_PERMISSION_DENIED
+                detail: Insufficient permissions to perform this action
+                status: 403
+                title: Permission Denied
+                type: permission-denied
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Forbidden
+        '422':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+          description: Validation Error
+      security:
+      - OAuth2PasswordBearer: []
+      - APIKeyHeader: []
+      summary: List custom fields
+      tags:
+      - custom_field
+      x-required-permissions:
+      - custom_fields:read
+    post:
+      description: Creates a custom field for the organization. Its key must not be
+        in use by the organization, an organization above it or a sub-organization
+      operationId: create_custom_field_v1_custom_fields_post
+      parameters:
+      - $ref: '#/components/parameters/DatetimeFormatHeader'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CustomFieldCreate'
+        required: true
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomFieldResponse'
+          description: Successful Response
+        '401':
+          content:
+            application/problem+json:
+              example:
+                code: ERROR_AUTHENTICATION
+                detail: Additional error context.
+                status: 401
+                title: Authentication Error
+                type: authentication
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Unauthorized
+        '403':
+          content:
+            application/problem+json:
+              example:
+                code: ERROR_PERMISSION_DENIED
+                detail: Insufficient permissions to perform this action
+                status: 403
+                title: Permission Denied
+                type: permission-denied
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Forbidden
+        '409':
+          content:
+            application/problem+json:
+              example:
+                code: ERROR_CUSTOM_FIELD_KEY_ALREADY_EXISTS
+                detail: A custom field with key 'Additional error context.' already
+                  exists in this organization, an organization above it or a sub-organization
+                key: Additional error context.
+                status: 409
+                title: Custom Field Error
+                type: custom-field-key-already-exists
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Conflict
+        '422':
+          content:
+            application/problem+json:
+              example:
+                code: ERROR_CUSTOM_FIELD_CONFIG_INVALID
+                detail: 'Invalid configuration for a select custom field: default
+                  must be one of the field''s options'
+                field_type: select
+                status: 422
+                title: Custom Field Error
+                type: custom-field-config-invalid
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Unprocessable Content
+      security:
+      - OAuth2PasswordBearer: []
+      - APIKeyHeader: []
+      summary: Create a custom field
+      tags:
+      - custom_field
+      x-required-permissions:
+      - custom_fields:manage
+  /v1/custom-fields/objects:
+    post:
+      description: Sets and removes custom-field values on up to 250 domains at once,
+        including those a domain update refuses, such as pending, update-prohibited
+        or read-only domains. Each field must apply to every domain's owner. Either
+        every domain is changed or none is; a name that matches none of the organization's
+        domains is returned in `unresolved`, and one it holds on two registry accounts
+        must be sent by id. A null value removes the field's value
+      operationId: update_object_custom_fields_v1_custom_fields_objects_post
+      parameters:
+      - $ref: '#/components/parameters/DatetimeFormatHeader'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BulkObjectCustomFieldChanges'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BulkObjectCustomFieldChangesResponse'
+          description: Successful Response
+        '401':
+          content:
+            application/problem+json:
+              example:
+                code: ERROR_AUTHENTICATION
+                detail: Additional error context.
+                status: 401
+                title: Authentication Error
+                type: authentication
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Unauthorized
+        '403':
+          content:
+            application/problem+json:
+              example:
+                code: ERROR_PERMISSION_DENIED
+                detail: Insufficient permissions to perform this action
+                status: 403
+                title: Permission Denied
+                type: permission-denied
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Forbidden
+        '404':
+          content:
+            application/problem+json:
+              example:
+                code: ERROR_CUSTOM_FIELD_OBJECT_NOT_FOUND
+                detail: One or more objects could not be found
+                object_ids:
+                - domain_01h45ytscbebyvny4gc8cr8ma2
+                status: 404
+                title: Custom Field Error
+                type: custom-field-object-not-found
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Not Found
+        '409':
+          content:
+            application/problem+json:
+              examples:
+                Custom Field Error:
+                  value:
+                    code: ERROR_CUSTOM_FIELD_KEY_AMBIGUOUS
+                    detail: Could not pick the nearest custom field with key 'cost_center';
+                      name it by custom_field_id
+                    key: cost_center
+                    status: 409
+                    title: Custom Field Error
+                    type: custom-field-key-ambiguous
+                Domain Management Error:
+                  value:
+                    code: ERROR_DOMAIN_NOT_UNIQUE
+                    colliding_domains:
+                    - domain_id: domain_01h45ytscbebyvny4gc8cr8ma2
+                      registry_account_id: registry_account_01h45ytscbebyvny4gc8cr8ma2
+                    detail: Domain is not unique, please provide a DomainID instead
+                    domain_name: example.com
+                    status: 409
+                    title: Domain Management Error
+                    type: domain-not-unique
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Conflict
+        '422':
+          content:
+            application/problem+json:
+              examples:
+                Custom Field Error:
+                  value:
+                    code: ERROR_CUSTOM_FIELD_NAMED_TWICE
+                    detail: Custom field 'cost_center' is named more than once
+                    key: cost_center
+                    status: 422
+                    title: Custom Field Error
+                    type: custom-field-named-twice
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Unprocessable Content
+      security:
+      - OAuth2PasswordBearer: []
+      - APIKeyHeader: []
+      summary: Set custom-field values on objects
+      tags:
+      - custom_field
+      x-required-permissions:
+      - custom_fields:manage
+  /v1/custom-fields/{custom_field_id}:
+    delete:
+      description: Deletes a custom field the organization defines, with every value
+        stored for it; an inherited field cannot be deleted (403)
+      operationId: delete_custom_field_v1_custom_fields__custom_field_id__delete
+      parameters:
+      - in: path
+        name: custom_field_id
+        required: true
+        schema:
+          examples:
+          - custom_field_01h45ytscbebyvny4gc8cr8ma2
+          format: typeid
+          pattern: ^custom_field_[0-7][0-9a-hjkmnpq-tv-z]{25}$
+          title: Custom Field Id
+          type: string
+          x-typeid-prefix: custom_field
+      - $ref: '#/components/parameters/DatetimeFormatHeader'
+      responses:
+        '204':
+          description: Successful Response
+        '401':
+          content:
+            application/problem+json:
+              example:
+                code: ERROR_AUTHENTICATION
+                detail: Additional error context.
+                status: 401
+                title: Authentication Error
+                type: authentication
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Unauthorized
+        '403':
+          content:
+            application/problem+json:
+              examples:
+                Custom Field Error:
+                  value:
+                    code: ERROR_CUSTOM_FIELD_INHERITED
+                    custom_field_id: Additional error context.
+                    detail: Custom field is defined by an organization above this
+                      one and is read-only here
+                    status: 403
+                    title: Custom Field Error
+                    type: custom-field-inherited
+                Permission Denied:
+                  value:
+                    code: ERROR_PERMISSION_DENIED
+                    detail: Insufficient permissions to perform this action
+                    status: 403
+                    title: Permission Denied
+                    type: permission-denied
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Forbidden
+        '404':
+          content:
+            application/problem+json:
+              example:
+                code: ERROR_CUSTOM_FIELD_NOT_FOUND
+                custom_field_id: Additional error context.
+                detail: Custom field not found
+                status: 404
+                title: Custom Field Error
+                type: custom-field-not-found
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Not Found
+        '422':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+          description: Validation Error
+      security:
+      - OAuth2PasswordBearer: []
+      - APIKeyHeader: []
+      summary: Delete a custom field
+      tags:
+      - custom_field
+      x-required-permissions:
+      - custom_fields:delete
+    get:
+      description: Retrieves a custom field of the organization or one it inherits
+      operationId: get_custom_field_v1_custom_fields__custom_field_id__get
+      parameters:
+      - in: path
+        name: custom_field_id
+        required: true
+        schema:
+          examples:
+          - custom_field_01h45ytscbebyvny4gc8cr8ma2
+          format: typeid
+          pattern: ^custom_field_[0-7][0-9a-hjkmnpq-tv-z]{25}$
+          title: Custom Field Id
+          type: string
+          x-typeid-prefix: custom_field
+      - $ref: '#/components/parameters/DatetimeFormatHeader'
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomFieldResponse'
+          description: Successful Response
+        '401':
+          content:
+            application/problem+json:
+              example:
+                code: ERROR_AUTHENTICATION
+                detail: Additional error context.
+                status: 401
+                title: Authentication Error
+                type: authentication
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Unauthorized
+        '403':
+          content:
+            application/problem+json:
+              example:
+                code: ERROR_PERMISSION_DENIED
+                detail: Insufficient permissions to perform this action
+                status: 403
+                title: Permission Denied
+                type: permission-denied
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Forbidden
+        '404':
+          content:
+            application/problem+json:
+              example:
+                code: ERROR_CUSTOM_FIELD_NOT_FOUND
+                custom_field_id: Additional error context.
+                detail: Custom field not found
+                status: 404
+                title: Custom Field Error
+                type: custom-field-not-found
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Not Found
+        '422':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+          description: Validation Error
+      security:
+      - OAuth2PasswordBearer: []
+      - APIKeyHeader: []
+      summary: Get a custom field
+      tags:
+      - custom_field
+      x-required-permissions:
+      - custom_fields:read
+    patch:
+      description: Updates a custom field the organization defines; an inherited field
+        cannot be changed (403). The key and type are fixed. Narrowing the config,
+        such as removing select options, leaves stored values as they are
+      operationId: update_custom_field_v1_custom_fields__custom_field_id__patch
+      parameters:
+      - in: path
+        name: custom_field_id
+        required: true
+        schema:
+          examples:
+          - custom_field_01h45ytscbebyvny4gc8cr8ma2
+          format: typeid
+          pattern: ^custom_field_[0-7][0-9a-hjkmnpq-tv-z]{25}$
+          title: Custom Field Id
+          type: string
+          x-typeid-prefix: custom_field
+      - $ref: '#/components/parameters/DatetimeFormatHeader'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CustomFieldUpdate'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomFieldResponse'
+          description: Successful Response
+        '401':
+          content:
+            application/problem+json:
+              example:
+                code: ERROR_AUTHENTICATION
+                detail: Additional error context.
+                status: 401
+                title: Authentication Error
+                type: authentication
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Unauthorized
+        '403':
+          content:
+            application/problem+json:
+              examples:
+                Custom Field Error:
+                  value:
+                    code: ERROR_CUSTOM_FIELD_INHERITED
+                    custom_field_id: Additional error context.
+                    detail: Custom field is defined by an organization above this
+                      one and is read-only here
+                    status: 403
+                    title: Custom Field Error
+                    type: custom-field-inherited
+                Permission Denied:
+                  value:
+                    code: ERROR_PERMISSION_DENIED
+                    detail: Insufficient permissions to perform this action
+                    status: 403
+                    title: Permission Denied
+                    type: permission-denied
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Forbidden
+        '404':
+          content:
+            application/problem+json:
+              example:
+                code: ERROR_CUSTOM_FIELD_NOT_FOUND
+                custom_field_id: Additional error context.
+                detail: Custom field not found
+                status: 404
+                title: Custom Field Error
+                type: custom-field-not-found
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Not Found
+        '422':
+          content:
+            application/problem+json:
+              example:
+                code: ERROR_CUSTOM_FIELD_CONFIG_INVALID
+                detail: 'Invalid configuration for a select custom field: default
+                  must be one of the field''s options'
+                field_type: select
+                status: 422
+                title: Custom Field Error
+                type: custom-field-config-invalid
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Unprocessable Content
+      security:
+      - OAuth2PasswordBearer: []
+      - APIKeyHeader: []
+      summary: Update a custom field
+      tags:
+      - custom_field
+      x-required-permissions:
+      - custom_fields:manage
   /v1/dns:
     get:
       operationId: list_zones_v1_dns_get
@@ -41880,7 +43273,10 @@ paths:
           (user tags) and `status_tags` fields, which are otherwise null; filtering
           by `tag_ids` or `status_tags` alone does not populate them. `connected_account`
           populates the `connected_account` field for domains held at an external
-          registrar or on the organization's own registry accreditation (AMS).
+          registrar or on the organization's own registry accreditation (AMS). `custom_fields`
+          populates the `custom_fields` field with every custom field the domain's
+          owner sees and the domain's value for each; filtering by `custom_field`
+          alone does not populate it.
         in: query
         name: include
         required: false
@@ -41895,8 +43291,34 @@ paths:
             filtering by `tag_ids` or `status_tags` alone does not populate them.
             `connected_account` populates the `connected_account` field for domains
             held at an external registrar or on the organization's own registry accreditation
-            (AMS).
+            (AMS). `custom_fields` populates the `custom_fields` field with every
+            custom field the domain's owner sees and the domain's value for each;
+            filtering by `custom_field` alone does not populate it.
           title: Include
+      - description: Filter by custom field value, as `<custom_field_id or key>:<text>`,
+          split at the first `:` so the text may contain more. A `string` or `text`
+          field's value must contain the text, a `select` field's value must equal
+          it; surrounding spaces, case and accents are ignored and `%` and `_` are
+          not wildcards. A key names the organization's own field, otherwise the nearest
+          ancestor's; a name that is a custom field id is read as the id. Can be specified
+          up to 5 times; a domain must match every one.
+        in: query
+        name: custom_field
+        required: false
+        schema:
+          anyOf:
+          - items:
+              type: string
+            type: array
+          - type: 'null'
+          description: Filter by custom field value, as `<custom_field_id or key>:<text>`,
+            split at the first `:` so the text may contain more. A `string` or `text`
+            field's value must contain the text, a `select` field's value must equal
+            it; surrounding spaces, case and accents are ignored and `%` and `_` are
+            not wildcards. A key names the organization's own field, otherwise the
+            nearest ancestor's; a name that is a custom field id is read as the id.
+            Can be specified up to 5 times; a domain must match every one.
+          title: Custom Field
       - $ref: '#/components/parameters/DatetimeFormatHeader'
       responses:
         '200':
@@ -43933,7 +45355,9 @@ paths:
           the domain's renewal price. `connected_account` populates the `connected_account`
           field for domains held at an external registrar or on the organization's
           own registry accreditation (AMS). `registrant_change` populates the `registrant_change`
-          field with the change of registrant in progress.
+          field with the change of registrant in progress. `custom_fields` populates
+          the `custom_fields` field with every custom field the domain's owner sees
+          and the domain's value for each.
         in: query
         name: include
         required: false
@@ -43949,7 +45373,9 @@ paths:
             `connected_account` field for domains held at an external registrar or
             on the organization's own registry accreditation (AMS). `registrant_change`
             populates the `registrant_change` field with the change of registrant
-            in progress.
+            in progress. `custom_fields` populates the `custom_fields` field with
+            every custom field the domain's owner sees and the domain's value for
+            each.
           title: Include
       - $ref: '#/components/parameters/DatetimeFormatHeader'
       responses:
@@ -44652,16 +46078,10 @@ paths:
       - domains:manage
   /v1/domains/{domain_reference}/renew:
     post:
-      description: 'Extends the registration period of an existing domain. The renewal
-        period is added
-
-        to the current expiration date of the domain.
-
-
-        For a domain held at another registrar, the renewal transfers the domain into
-        OpusDNS
-
-        and answers 202 before the transfer starts.'
+      description: Renews a domain for the given `period`, counted from `current_expiry_date`.
+        Every domain gets the same answer. `status` tells whether the renewal is done
+        (200) or still pending (202). `method` tells how the domain is renewed and
+        who pays for it.
       operationId: renew_domain_v1_domains__domain_reference__renew_post
       parameters:
       - in: path
@@ -44690,17 +46110,18 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/DomainRenewResponse'
-          description: Successful Response
+          description: The renewal is done. `status` is `renewed` or `already_renewed`
+            and `new_expiry_date` is set.
         '202':
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/DomainRenewTransferPendingResponse'
-          description: 'The domain is held at another registrar, so the renewal transfers
-            it into OpusDNS: it is unlocked there, its auth code and contacts are
-            copied, and a transfer-in is requested at the transfer price. The transfer''s
-            progress and outcome are reported as domain events, including an inbound-transfer
-            failure event if any step fails.'
+                $ref: '#/components/schemas/DomainRenewResponse'
+          description: The renewal is pending. `status` is `pending` and there is
+            no `new_expiry_date`. Do not send the renewal again. When the domain is
+            transferred in, `request_id` is the transfer job and its result comes
+            as domain events. When the connected registrar renews it, the new expiry
+            date shows on the domain after the next sync.
         '409':
           content:
             application/problem+json:
@@ -46773,12 +48194,38 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
           description: Not Found
+        '409':
+          content:
+            application/problem+json:
+              example:
+                code: ERROR_JOB_STATUS_CONFLICT
+                detail: Additional error context.
+                status: 409
+                title: Batch Operation Error
+                type: job-status-conflict
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Conflict
         '422':
           content:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/HTTPValidationError'
           description: Validation Error
+        '503':
+          content:
+            application/problem+json:
+              example:
+                code: ERROR_BATCH_STATUS_FETCH_FAILED
+                correlation_id: Additional error context.
+                detail: Failed to fetch batch status for correlation_id 'Additional
+                  error context.'
+                status: 503
+                title: Batch Operation Error
+                type: batch-status-fetch
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Service Unavailable
       security:
       - OAuth2PasswordBearer: []
       - APIKeyHeader: []
@@ -46884,12 +48331,38 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
           description: Not Found
+        '409':
+          content:
+            application/problem+json:
+              example:
+                code: ERROR_JOB_STATUS_CONFLICT
+                detail: Additional error context.
+                status: 409
+                title: Batch Operation Error
+                type: job-status-conflict
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Conflict
         '422':
           content:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/HTTPValidationError'
           description: Validation Error
+        '503':
+          content:
+            application/problem+json:
+              example:
+                code: ERROR_BATCH_STATUS_FETCH_FAILED
+                correlation_id: Additional error context.
+                detail: Failed to fetch batch status for correlation_id 'Additional
+                  error context.'
+                status: 503
+                title: Batch Operation Error
+                type: batch-status-fetch
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Service Unavailable
       security:
       - OAuth2PasswordBearer: []
       - APIKeyHeader: []
@@ -46935,12 +48408,38 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
           description: Not Found
+        '409':
+          content:
+            application/problem+json:
+              example:
+                code: ERROR_JOB_STATUS_CONFLICT
+                detail: Additional error context.
+                status: 409
+                title: Batch Operation Error
+                type: job-status-conflict
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Conflict
         '422':
           content:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/HTTPValidationError'
           description: Validation Error
+        '503':
+          content:
+            application/problem+json:
+              example:
+                code: ERROR_BATCH_STATUS_FETCH_FAILED
+                correlation_id: Additional error context.
+                detail: Failed to fetch batch status for correlation_id 'Additional
+                  error context.'
+                status: 503
+                title: Batch Operation Error
+                type: batch-status-fetch
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Service Unavailable
       security:
       - OAuth2PasswordBearer: []
       - APIKeyHeader: []
@@ -47004,6 +48503,20 @@ paths:
               schema:
                 $ref: '#/components/schemas/HTTPValidationError'
           description: Validation Error
+        '503':
+          content:
+            application/problem+json:
+              example:
+                code: ERROR_BATCH_STATUS_FETCH_FAILED
+                correlation_id: Additional error context.
+                detail: Failed to fetch batch status for correlation_id 'Additional
+                  error context.'
+                status: 503
+                title: Batch Operation Error
+                type: batch-status-fetch
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Service Unavailable
       security:
       - OAuth2PasswordBearer: []
       - APIKeyHeader: []
@@ -49277,14 +50790,17 @@ paths:
       - domains:manage
     patch:
       description: 'Changes a `domain_pre_registration` item while it is `requested`
-        (including `needs_action`): another launch `phase`, a new `registration` (replaced
-        as a whole), the SMD file (`signed_mark`, `null` removes it) or the `expected_price`.
-        Fields left out keep their value. The changed item is checked again as on
-        creation, with the same errors, and gets a new `needs_action` and `hold_on`;
-        a refused change leaves the item as it was. The item keeps the price it locked;
-        another `phase` or `registration.period`, or an `expected_price`, is priced
-        again, and a different price is refused with 409 `ERROR_ORDER_PRICE_CHANGED`
-        carrying the new one, to confirm with `expected_price`.
+        (including `needs_action`): another launch `phase`, fields of its `registration`,
+        the SMD file (`signed_mark`, `null` removes it) or the `expected_price`. Fields
+        left out keep their value. Inside `registration`, as on `PATCH /v1/domains/{domain_reference}`,
+        a field left out or `null` keeps its value and a field sent replaces that
+        field as a whole (every role of `contacts`, every name server; `[]` removes
+        the name servers). The changed item is checked again as on creation, with
+        the same errors, and gets a new `needs_action` and `hold_on`; a refused change
+        leaves the item as it was. The item keeps the price it locked; another `phase`
+        or `registration.period`, or an `expected_price`, is priced again, and a different
+        price is refused with 409 `ERROR_ORDER_PRICE_CHANGED` carrying the new one,
+        to confirm with `expected_price`.
 
 
         Other item types and items past `requested` cannot be changed (409 `ERROR_ORDER_ITEM_NOT_EDITABLE`).
@@ -49850,6 +51366,24 @@ paths:
         a `.com` was registered or transferred to OpusDNS. Returns the order with
         the updated `needs_action`. An item being processed at that moment is skipped
         (it is being checked). Check one domain with `POST /v1/orders/{order_id}/items/{item_id}/recheck`.
+
+
+        Unlike the hourly check, it also prices each item again. An item whose price
+        changed since it was locked (e.g. the name became premium) needs action `price_changed`,
+        with the price to confirm in `new_price` and `new_price_currency`: confirm
+        it by sending that price as `expected_price` to `PATCH /v1/orders/{order_id}/items/{item_id}`,
+        until the funds are held, when the price is checked again (`new_price` is
+        null if the organization''s billing currency changed since the order). A premium
+        price that moved only with the exchange rate is not asked. An item waiting
+        on a refused hold, e.g. for a price the hold named, is not priced again. An
+        item that cannot be registered at that moment (e.g. the registry reports the
+        domain taken) keeps its price and an earlier recheck''s `price_changed` is
+        withdrawn; one whose price cannot be found (e.g. a premium domain ordered
+        for several years) keeps both. An item past its hold time is not priced: holding
+        its funds checks the price. If the registry or pricing does not answer, the
+        items are checked without a price: each keeps its price and any `price_changed`.
+        503 `ERROR_ORDER_SERVICE_UNAVAILABLE` means the TLD specification did not
+        answer: retry after `Retry-After`.
 
 
         Other order types, and an order with no requested item whose phase is still
@@ -53640,11 +55174,11 @@ paths:
               examples:
                 User Management Error:
                   value:
-                    code: ERROR_CANNOT_DELETE_OWNER
+                    code: ERROR_ONLY_OWNER_CAN_MANAGE_ADMIN_ROLE
                     detail: Additional error context.
                     status: 403
                     title: User Management Error
-                    type: cannot-delete-owner
+                    type: cannot-delete-admin
               schema:
                 $ref: '#/components/schemas/Problem'
           description: Forbidden
@@ -53751,6 +55285,21 @@ paths:
               schema:
                 $ref: '#/components/schemas/UserPublicWithAttributes'
           description: Successful Response
+        '403':
+          content:
+            application/problem+json:
+              example:
+                code: ERROR_USER_SIGN_IN_CHANGE_FORBIDDEN
+                detail: Changing another user's username or email requires the authority
+                  to set that user's role
+                fields:
+                - email
+                status: 403
+                title: User Management Error
+                type: user-sign-in-change-forbidden
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Forbidden
         '409':
           content:
             application/problem+json:
@@ -55536,25 +57085,33 @@ tags:
     \ is optional. Each role takes at most the `max` of the phase's `supported_roles`\
     \ (the phase in `launch_phases` of `GET /v1/tlds/{tld}`, else `contacts.supported_roles`):\
     \ more is refused with `422` `ERROR_ORDER_TOO_MANY_CONTACTS`, which lists the\
-    \ roles in `roles` (e.g. any `billing` contact on `.web`).\n- `signed_mark` is\
-    \ the SMD file from the Trademark Clearinghouse, needed for a phase with `smd_required`\
-    \ (Sunrise). OpusDNS validates it for the domain's name, now and for the moment\
-    \ the phase opens.\n- `expected_price` is the price for the registration period,\
-    \ as on `POST /v1/domains`: the price `GET /v1/domains/check` shows (the registry's\
-    \ premium price, or your list price). It is required for a premium name (`409`\
-    \ `ERROR_ORDER_PREMIUM_PRICE_REQUIRED` carries the price) and optional otherwise;\
-    \ a premium name is pre-registered for one year only (`422` `ERROR_ORDER_PREMIUM_PERIOD_NOT_SUPPORTED`),\
-    \ renew it after registration for longer; a different price is refused with `409`\
-    \ `ERROR_ORDER_PRICE_CHANGED`. The price is locked when the item is created; if\
-    \ the registry changes it before the funds are held, the item waits for you to\
-    \ confirm the new price.\n\nThe item may be incomplete: a missing SMD file is\
-    \ listed in the item's `domain_pre_registration.needs_action` (`signed_mark_required`)\
-    \ and must be provided by `hold_on`, and so must a valid file in place of one\
-    \ listed as `signed_mark_invalid` (see SMD file validation below). So must the\
-    \ contacts the phase requires (its `min` per role): `contacts_required` lists\
-    \ the missing roles in `missing_contacts`, e.g. `[\"registrant\", \"admin\", \"\
-    tech\"]` for a `.web` Sunrise item without contacts. `confirmation_required` (with\
-    \ the keys in `missing_confirmations`) only appears if the TLD adds a confirmation\
+    \ roles in `roles`. A role the phase takes none of (`max` 0, e.g. `billing` on\
+    \ `.web`) is dropped instead: not stored, not shown and not registered.\n- `signed_mark`\
+    \ is the SMD file from the Trademark Clearinghouse, needed for a phase with `smd_required`\
+    \ (Sunrise). OpusDNS validates it for the domain's name, now and, for a phase\
+    \ not open yet, for the moment it opens.\n- `expected_price` is the price for\
+    \ the registration period, as on `POST /v1/domains`: the price `GET /v1/domains/check`\
+    \ shows (the premium price or your list price, in your organization's billing\
+    \ currency). It is required for a premium name (`409` `ERROR_ORDER_PREMIUM_PRICE_REQUIRED`\
+    \ carries the price) and optional otherwise; a premium name is pre-registered\
+    \ for one year only (`422` `ERROR_ORDER_PREMIUM_PERIOD_NOT_SUPPORTED`), renew\
+    \ it after registration for longer; a different price is refused with `409` `ERROR_ORDER_PRICE_CHANGED`.\
+    \ The price is locked when the item is created, in your organization's billing\
+    \ currency, and the funds are held at that price. A premium price usually keeps\
+    \ its amount even if the exchange rate moves before the funds are held, as long\
+    \ as the registry's premium price and your organization's billing currency stay\
+    \ the same. If the price is no longer the one you confirmed when the funds are\
+    \ held (for example, the registry changed the domain's premium price, the domain\
+    \ has become premium, or your list price changed), the item waits for you to confirm\
+    \ the new price (see `price_changed` below). Checking the item again usually tells\
+    \ you this before then (see \"Checking a pre-registration again\").\n\nThe item\
+    \ may be incomplete: a missing SMD file is listed in the item's `domain_pre_registration.needs_action`\
+    \ (`signed_mark_required`) and must be provided by `hold_on`, and so must a valid\
+    \ file in place of one listed as `signed_mark_invalid` (see SMD file validation\
+    \ below). So must the contacts the phase requires (its `min` per role): `contacts_required`\
+    \ lists the missing roles in `missing_contacts`, e.g. `[\"registrant\", \"admin\"\
+    , \"tech\"]` for a `.web` Sunrise item without contacts. `confirmation_required`\
+    \ (with the keys in `missing_confirmations`) only appears if the TLD adds a confirmation\
     \ after the item was created. Creating the item checks the domain with the registry:\
     \ a name it reports taken or reserved is refused with `409` `ERROR_ORDER_ITEM_UNAVAILABLE`.\
     \ Nothing is reserved when the item is created: `price` shows the locked `expected_price`,\
@@ -55579,8 +57136,10 @@ tags:
     \ file validated; it is null without a file.\nA file that does not validate is\
     \ not refused: the item is created with `signed_mark_invalid` in `needs_action`,\
     \ and `signed_mark_status` says why.\nReplace the file with `PATCH /v1/orders/{order_id}/items/{item_id}`\
-    \ by `hold_on`.\n\n| `signed_mark_status` | The SMD file |\n| --- | --- |\n| `valid`\
-    \ | Validates for the domain, now and when the phase opens |\n| `not_verified`\
+    \ by `hold_on`. In a phase that is already open, a `not_yet_valid` file is validated\
+    \ again within the hour and clears once it is valid.\n\n| `signed_mark_status`\
+    \ | The SMD file |\n| --- | --- |\n| `valid` | Validates for the domain, now and\
+    \ when the phase opens (now only, for a phase already open) |\n| `not_verified`\
     \ | Could not be validated yet; it is validated again within the hour, and the\
     \ item is not held up meanwhile |\n| `malformed` | Is not an SMD file |\n| `bad_signature`\
     \ | Its signature does not verify |\n| `untrusted_issuer` | Is not signed by the\
@@ -55618,9 +57177,9 @@ tags:
     \ against the matching `.com` in your organization's own portfolio (`acme.com`\
     \ for `acme.web`; not a parent or sub-organization).\nThe `.web` is registered\
     \ with every contact of the `.com`: `registration.contacts` may be left out, and\
-    \ contacts sent there, the registrant included, are accepted and ignored.\n\n\
-    The item is accepted even when the `.com` does not qualify yet, e.g. while you\
-    \ register it or transfer it to OpusDNS.\n`domain_pre_registration.matching_domain`\
+    \ contacts sent there, the registrant included, are ignored once they are within\
+    \ the phase's `max`.\n\nThe item is accepted even when the `.com` does not qualify\
+    \ yet, e.g. while you register it or transfer it to OpusDNS.\n`domain_pre_registration.matching_domain`\
     \ names the `.com`, and `needs_action` says what keeps it from qualifying:\n\n\
     | `needs_action` | The `.com` |\n| --- | --- |\n| `matching_domain_not_found`\
     \ | Is not registered through OpusDNS in your organization, or is deleted. A `.com`\
@@ -55670,15 +57229,18 @@ tags:
     \ it with `PATCH /v1/orders/{order_id}/items/{item_id}`, e.g. to add the SMD file:\n\
     \n```json\n{\n  \"type\": \"domain_pre_registration\",\n  \"signed_mark\": \"\
     Marks: Acme\\n...-----BEGIN ENCODED SMD-----\\n...\\n-----END ENCODED SMD-----\"\
-    \n}\n```\n\n- Send only what changes: `phase`, `registration` (replaced as a whole),\
-    \ `signed_mark` (`null` removes it) or `expected_price`. The domain cannot be\
-    \ changed: cancel the order and pre-register the other domain.\n- The changed\
-    \ item is checked again as on creation, with the same errors, and returned with\
-    \ its new `needs_action`, `missing_contacts`, `hold_on`, `signed_mark_status`\
-    \ and `contacts`. A refused change leaves the item as it was.\n- The item keeps\
-    \ the price it locked, and a change that leaves the price alone checks neither\
-    \ price nor availability again.\n- Another `phase` or `registration.period` is\
-    \ priced again as on creation: a different price is refused with `409` `ERROR_ORDER_PRICE_CHANGED`\
+    \n}\n```\n\n- Send only what changes: `phase`, `registration`, `signed_mark` (`null`\
+    \ removes it) or `expected_price`. The domain cannot be changed: cancel the order\
+    \ and pre-register the other domain.\n- Inside `registration`, as on `PATCH /v1/domains/{domain_reference}`,\
+    \ a field left out or `null` keeps its value and a field sent replaces that field\
+    \ as a whole: `contacts` with every role to keep, `nameservers` with every name\
+    \ server (`[]` removes them).\n- The changed item is checked again as on creation,\
+    \ with the same errors, and returned with its new `needs_action`, `missing_contacts`,\
+    \ `hold_on`, `signed_mark_status` and `contacts`. A refused change leaves the\
+    \ item as it was.\n- The item keeps the price it locked, and a change that leaves\
+    \ the price alone checks neither price nor availability again.\n- Another `phase`\
+    \ or `registration.period` is priced again as on creation (a premium price at\
+    \ that day's exchange rate): a different price is refused with `409` `ERROR_ORDER_PRICE_CHANGED`\
     \ carrying the new one, which you confirm by sending it as `expected_price`. Sending\
     \ `expected_price` alone confirms a new price the same way.\n- The item keeps\
     \ its place in the queue.\n- An item past `requested` or a marketplace order cannot\
@@ -55688,30 +57250,70 @@ tags:
     \ of an item that lacks nothing, and the item becomes `held`: it can no longer\
     \ be changed or canceled.\nIf the funds cannot be held, the item stays `requested`\
     \ and `needs_action` says why:\n\n| `needs_action` | What to do |\n|---|---|\n\
-    | `price_changed` | The price is no longer the one you confirmed. `new_price`\
-    \ is the current one: send it as `expected_price` in a change of the item to confirm\
-    \ it. |\n| `insufficient_funds` | Top up your account. OpusDNS tries again every\
-    \ hour, until one day after the phase opened, and at once when you check the order\
-    \ again. |\n| `registration_invalid` | The registration was refused as it is,\
-    \ e.g. a contact that no longer exists: change the item. |\n\nA change of the\
-    \ item, and for `insufficient_funds` a recheck, makes OpusDNS hold the funds again\
-    \ right away.\n\nOpusDNS checks every `requested` item again every hour, and at\
-    \ `eligible_from` when a code clears by itself: `needs_action`, `eligible_from`\
-    \ and `contacts` follow the `.com`, so a `.com` transferred away or deleted since\
-    \ no longer counts.\nThe SMD file is validated again each time, so a file revoked\
-    \ or expired since gets `signed_mark_invalid`.\nAn item with `matching_domain_too_new`,\
-    \ which never clears, is not checked again: cancel it.\nTo check at once, e.g.\
-    \ right after the `.com` was registered or transferred to OpusDNS, call `POST\
-    \ /v1/orders/{order_id}/recheck` (every requested item of the order; one being\
-    \ processed at that moment is skipped) or `POST /v1/orders/{order_id}/items/{item_id}/recheck`\
-    \ (one item): both return the order with the items checked again.\nAn item past\
-    \ `requested` or whose phase is over, and a marketplace order, cannot be checked\
-    \ again (`409` `ERROR_ORDER_NOT_RECHECKABLE`).\n\n### Canceling a pre-registration\n\
-    \nCancel one domain with `DELETE /v1/orders/{order_id}/items/{item_id}`, or every\
-    \ open domain of the order with `DELETE /v1/orders/{order_id}` (all or none),\
-    \ both `204 No Content`, while the items are `requested`, which includes items\
-    \ that `needs_action`.\nNothing is held for them yet, so they are canceled at\
-    \ once.\nThey stay readable with status `canceled` and reason `canceled_by_customer`,\
+    | `price_changed` | The price is no longer the one you confirmed: the registry\
+    \ changed the domain's premium price, the domain became or stopped being premium,\
+    \ your list price changed, a premium price had to be priced again at that day's\
+    \ exchange rate, or your organization's billing currency changed. `new_price`\
+    \ is the current one, in `new_price_currency` (the item's `currency`): send it\
+    \ as `expected_price` in a change of the item to confirm it, and it is locked\
+    \ as sent. `new_price` is `null` when the current price is not known or is not\
+    \ in the item's `currency`: then send the price you expect as `expected_price`\
+    \ in a change of the item: a different one is refused with `409` `ERROR_ORDER_PRICE_CHANGED`\
+    \ carrying the current price. |\n| `insufficient_funds` | Top up your account.\
+    \ OpusDNS tries again every hour, until one day after the phase opened, and at\
+    \ once when you check the order again. |\n| `registration_invalid` | The registration\
+    \ was refused as it is, e.g. a contact that no longer exists: change the item.\
+    \ |\n\nA change of the item, and for `insufficient_funds` a recheck, makes OpusDNS\
+    \ hold the funds again right away.\n\nOpusDNS checks every `requested` item again\
+    \ every hour, and at `eligible_from` when a code clears by itself: `needs_action`,\
+    \ `eligible_from` and `contacts` follow the `.com`, so a `.com` transferred away\
+    \ or deleted since no longer counts.\nThe SMD file is validated again each time,\
+    \ so a file revoked or expired since gets `signed_mark_invalid`.\nAn item with\
+    \ `matching_domain_too_new`, which never clears, is not checked again: cancel\
+    \ it.\nTo check at once, e.g. right after the `.com` was registered or transferred\
+    \ to OpusDNS, call `POST /v1/orders/{order_id}/recheck` (every requested item\
+    \ of the order; one being processed at that moment is skipped) or `POST /v1/orders/{order_id}/items/{item_id}/recheck`\
+    \ (one item): both return the order with the items checked again.\nUnlike the\
+    \ hourly check, these also price each item again as on creation: an item whose\
+    \ funds would no longer be held at the price it locked gets `price_changed` with\
+    \ the current price in `new_price` and `new_price_currency`, which you confirm\
+    \ as above (`new_price` is `null` if your organization's billing currency changed\
+    \ since the order). A premium price that moved only with the exchange rate, while\
+    \ the registry's premium price stayed the same, is still held at the locked price\
+    \ and is not asked. An item past `hold_on` is not priced again: holding its funds\
+    \ checks the price.\nA lower price is asked too, as holding the funds would. Left\
+    \ unconfirmed, the price is checked again at `hold_on` when the funds are held:\
+    \ at the price you confirmed if it is back, otherwise you are asked again. An\
+    \ item waiting on a refused hold, e.g. for a price the hold named, is not priced\
+    \ again, and an item that cannot be priced at that moment (e.g. the registry reports\
+    \ the domain taken, or a premium domain ordered for several years) keeps its price\
+    \ until the funds are held. An earlier recheck's `price_changed` is withdrawn,\
+    \ unless only the price is unknown at that moment (as for the premium domain ordered\
+    \ for several years), when it stands.\nIf the registry or pricing does not answer,\
+    \ the items are still checked for what they lack, without a price: each keeps\
+    \ its price and any `price_changed`, and the price is checked again at the next\
+    \ recheck or when the funds are held.\nIf the TLD specification does not answer,\
+    \ the recheck answers `503` `ERROR_ORDER_SERVICE_UNAVAILABLE`: retry after `Retry-After`.\n\
+    An item past `requested` or whose phase is over, and a marketplace order, cannot\
+    \ be checked again (`409` `ERROR_ORDER_NOT_RECHECKABLE`).\n\n### Registration\
+    \ when the phase opens\n\nOnce its phase opens, the first `held` item of each\
+    \ domain (the first created, across organizations) is submitted to the registry\
+    \ and becomes `submitting`; the next one waits until it ends.\n\n- Registered:\
+    \ the item is `completed` and `registered`, the domain belongs to your organization\
+    \ and the held funds are charged. `domain_pre_registration.domain_id` is the domain's\
+    \ ID, for the domain routes such as `GET /v1/domains/{domain_reference}`.\n- Registered\
+    \ by someone else: the item is `failed` with reason `unavailable`, and the held\
+    \ funds are released.\n- Refused by the registry: the item is `failed` with reason\
+    \ `failed`, and the held funds are released.\n- The price changed: the held funds\
+    \ are released and the item is back in `needs_action` with `price_changed`. Once\
+    \ you confirm the new price the funds are held again at it; another item of the\
+    \ domain may be submitted meanwhile.\n\nAn item stays `submitting` while OpusDNS\
+    \ confirms the outcome with the registry. It is never submitted twice.\n\n###\
+    \ Canceling a pre-registration\n\nCancel one domain with `DELETE /v1/orders/{order_id}/items/{item_id}`,\
+    \ or every open domain of the order with `DELETE /v1/orders/{order_id}` (all or\
+    \ none), both `204 No Content`, while the items are `requested`, which includes\
+    \ items that `needs_action`.\nNothing is held for them yet, so they are canceled\
+    \ at once.\nThey stay readable with status `canceled` and reason `canceled_by_customer`,\
     \ and your organization can pre-register the domains again (a new order, at the\
     \ back of the queue).\nThe order stays open while any item is open, and is `canceled`\
     \ once every item is (see Statuses and stages for mixed outcomes).\nRepeating\
@@ -55777,7 +57379,7 @@ tags:
     \ It is `null` while the item is on track, or when no problem is known.\n\n| Reason\
     \ | On | Meaning |\n| --- | --- | --- |\n| `price_changed` | `canceled` | The\
     \ marketplace price changed, so the domain was not bought |\n| `unavailable` |\
-    \ `canceled` | The domain is no longer available |\n| `canceled_by_marketplace`\
+    \ `canceled`, `failed` | The domain is no longer available |\n| `canceled_by_marketplace`\
     \ | `canceled` | The marketplace canceled the purchase |\n| `canceled_by_customer`\
     \ | `canceled` | You canceled the pre-registration |\n| `failed` | `canceled`,\
     \ `failed` | Any other failure. Nothing was taken from your account; any amount\
@@ -56081,6 +57683,27 @@ tags:
 - description: Endpoints for creating new Tags
   name: tag
   x-displayName: Tags
+- description: "Endpoints for defining custom fields: your own typed data on domains,\
+    \ such as a cost centre or an order number.\n\nSet a domain's values with `custom_fields`\
+    \ when you create, transfer or update it, or on up to 250 domains at once with\
+    \ `POST /v1/custom-fields/objects`. Read them with `include=custom_fields` on\
+    \ the domain get and list endpoints.\n\nAn organization sees its own fields and\
+    \ those of the organizations above it. Inherited fields are read-only: only the\
+    \ organization that defines a field can change or delete it, and changing or deleting\
+    \ an inherited field fails with `403`. A field of a sub-organization or of an\
+    \ unrelated organization is `404`, as if it did not exist.\n\nA key is unique\
+    \ across everything one organization can see, so creating a field fails with `409`\
+    \ when its key is already used by the organization, an organization above it or\
+    \ a sub-organization.\n\nThe `key` and `type` of a field cannot change. `config`\
+    \ depends on the type:\n\n| type | config |\n|---|---|\n| `string` | `max_length`\
+    \ (\u2264 255), `default` |\n| `text` | `max_length` (\u2264 4000), `default`\
+    \ |\n| `number` | `min`, `max`, `default` |\n| `boolean` | `default` |\n| `select`\
+    \ | `options` (required, unique ignoring case and accents), `default` (one of\
+    \ `options`) |\n| `price` | `currencies` (ISO 4217 codes), `default` (`{\"amount\"\
+    : \"12.50\", \"currency\": \"EUR\"}`) |\n\nNarrowing a config, such as removing\
+    \ select options or lowering `max_length`, leaves stored values as they are.\n"
+  name: custom_field
+  x-displayName: Custom fields
 - description: 'Connect your accounts at other registrars to see their domains, DNS
     zones and contacts in OpusDNS, alongside the domains you registered with us.
 
@@ -56212,7 +57835,7 @@ tags:
     connected only once.
 
     - The sandbox supports only registrars with a test system: `INTERNETX`, `CENTRALNIC`,
-    `NICMANAGER`, `OPUSDNS` and `ENOM`. Other registrars return `403 ERROR_REGISTRAR_NOT_SUPPORTED_IN_ENVIRONMENT`.
+    `OPUSDNS` and `ENOM`. Other registrars return `403 ERROR_REGISTRAR_NOT_SUPPORTED_IN_ENVIRONMENT`.
 
     - An unknown account ID returns `403`, as does one from an organization outside
     yours. An account of one of your sub-organizations returns `404` unless you send
@@ -56319,6 +57942,7 @@ x-tagGroups:
   - event
   - availability
   - tag
+  - custom_field
   - connect
 - name: Services
   tags:

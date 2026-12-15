@@ -17,6 +17,7 @@ import type {
   Brand,
   BrandingDesignContext,
   BrandingDocument,
+  BulkObjectCustomFieldChanges,
   BulkObjectTagChanges,
   CallOperationResultContext,
   CentralNicCredentialCreate,
@@ -48,6 +49,12 @@ import type {
   ConversationPatchRequest,
   CreateJobBatch,
   CreateReportReq,
+  CustomField,
+  CustomFieldCreate,
+  CustomFieldInitialValue,
+  CustomFieldRef,
+  CustomFieldUpdate,
+  CustomFieldValueSet,
   CustomRoleCreate,
   CustomRoleUpdate,
   DnsConfigurationBase,
@@ -105,7 +112,6 @@ import type {
   DomainPreRegistrationRegistration,
   DomainRecommendationsContext,
   DomainRecommendationsContextCreate,
-  DomainRenewTransferPending,
   DomainRenewalDetails,
   DomainRenewalPrice,
   DomainSearchSuggestionPriceData,
@@ -175,6 +181,7 @@ import type {
   NorIdDeclaration,
   NorIdDeclarationConfirmRequest,
   NorIdResellerDeclarationRequest,
+  ObjectCustomField,
   ObjectTagChanges,
   OpenSrsCredentialCreate,
   OpenproviderCredentialCreate,
@@ -758,6 +765,10 @@ export const BRANDING_DOCUMENT_DEFAULTS = {
   version: 1,
 } satisfies Partial<BrandingDocument>;
 
+export const BULK_OBJECT_CUSTOM_FIELD_CHANGES_CONSTRAINTS = {
+  objects: { minItems: 1, maxItems: 250 },
+} as const satisfies { readonly [K in keyof BulkObjectCustomFieldChanges]?: FieldConstraints };
+
 export const BULK_OBJECT_TAG_CHANGES_CONSTRAINTS = {
   add: { maxItems: 1000 },
   objects: { minItems: 1, maxItems: 1000 },
@@ -927,6 +938,47 @@ export const CREATE_JOB_BATCH_DEFAULTS = {
 export const CREATE_REPORT_REQ_DEFAULTS = {
   report_type: "domain_inventory",
 } satisfies Partial<CreateReportReq>;
+
+export const CUSTOM_FIELD_CREATE_CONSTRAINTS = {
+  key: { maxLength: 64, pattern: /^[a-z][a-z0-9_]*$/u },
+  label: { minLength: 1, maxLength: 255 },
+  priority: { minimum: -2147483648, maximum: 2147483647 },
+} as const satisfies { readonly [K in keyof CustomFieldCreate]?: FieldConstraints };
+
+export const CUSTOM_FIELD_CREATE_DEFAULTS = {
+  priority: 0,
+  required: false,
+  visible: true,
+} satisfies Partial<CustomFieldCreate>;
+
+export const CUSTOM_FIELD_INITIAL_VALUE_CONSTRAINTS = {
+  key: { maxLength: 64, pattern: /^[a-z][a-z0-9_]*$/u },
+} as const satisfies { readonly [K in keyof CustomFieldInitialValue]?: FieldConstraints };
+
+export const CUSTOM_FIELD_REF_CONSTRAINTS = {
+  key: { maxLength: 64, pattern: /^[a-z][a-z0-9_]*$/u },
+} as const satisfies { readonly [K in keyof CustomFieldRef]?: FieldConstraints };
+
+export const CUSTOM_FIELD_CONSTRAINTS = {
+  key: { maxLength: 64, pattern: /^[a-z][a-z0-9_]*$/u },
+  label: { maxLength: 255 },
+  priority: { minimum: -2147483648, maximum: 2147483647 },
+} as const satisfies { readonly [K in keyof CustomField]?: FieldConstraints };
+
+export const CUSTOM_FIELD_DEFAULTS = {
+  priority: 0,
+  required: false,
+  visible: true,
+} satisfies Partial<CustomField>;
+
+export const CUSTOM_FIELD_UPDATE_CONSTRAINTS = {
+  label: { minLength: 1, maxLength: 255 },
+  priority: { minimum: -2147483648, maximum: 2147483647 },
+} as const satisfies { readonly [K in keyof CustomFieldUpdate]?: FieldConstraints };
+
+export const CUSTOM_FIELD_VALUE_SET_CONSTRAINTS = {
+  key: { maxLength: 64, pattern: /^[a-z][a-z0-9_]*$/u },
+} as const satisfies { readonly [K in keyof CustomFieldValueSet]?: FieldConstraints };
 
 export const CUSTOM_ROLE_CREATE_CONSTRAINTS = {
   name: { minLength: 1, maxLength: 64 },
@@ -1186,10 +1238,6 @@ export const DOMAIN_RECOMMENDATIONS_CONTEXT_CREATE_DEFAULTS = {
   kind: "domain_recommendations",
 } satisfies Partial<DomainRecommendationsContextCreate>;
 
-export const DOMAIN_RENEW_TRANSFER_PENDING_DEFAULTS = {
-  status: "transfer_pending",
-} satisfies Partial<DomainRenewTransferPending>;
-
 export const DOMAIN_RENEWAL_DETAILS_DEFAULTS = {
   detail_type: "domain_renewal",
 } satisfies Partial<DomainRenewalDetails>;
@@ -1416,6 +1464,7 @@ export const INTERNET_X_CREDENTIAL_CREATE_CONSTRAINTS = {
 } as const satisfies { readonly [K in keyof InternetXCredentialCreate]?: FieldConstraints };
 
 export const INTERNET_X_CREDENTIALS_DEFAULTS = {
+  allow_whois_privacy_off: false,
   context: 4,
   include_sub_accounts: false,
 } satisfies Partial<InternetXCredentials>;
@@ -1522,6 +1571,18 @@ export const NOR_ID_RESELLER_DECLARATION_REQUEST_CONSTRAINTS = {
   accept_name: { minLength: 1, maxLength: 255 },
 } as const satisfies { readonly [K in keyof NorIdResellerDeclarationRequest]?: FieldConstraints };
 
+export const OBJECT_CUSTOM_FIELD_CONSTRAINTS = {
+  key: { maxLength: 64, pattern: /^[a-z][a-z0-9_]*$/u },
+  label: { maxLength: 255 },
+  priority: { minimum: -2147483648, maximum: 2147483647 },
+} as const satisfies { readonly [K in keyof ObjectCustomField]?: FieldConstraints };
+
+export const OBJECT_CUSTOM_FIELD_DEFAULTS = {
+  priority: 0,
+  required: false,
+  visible: true,
+} satisfies Partial<ObjectCustomField>;
+
 export const OBJECT_TAG_CHANGES_CONSTRAINTS = {
   add: { maxItems: 1000 },
   remove: { maxItems: 1000 },
@@ -1555,7 +1616,6 @@ export const ORGANIZATION_CONSTRAINTS = {
   state: { minLength: 1, maxLength: 255 },
   tax_id: { minLength: 1, maxLength: 50 },
   tax_id_type: { minLength: 1, maxLength: 50 },
-  tax_rate: { pattern: /^(?!^[-+.]*$)[+-]?0*(?:\d{0,8}|(?=[\d.]{1,11}0*$)\d{0,8}\.\d{0,2}0*$)/u },
 } as const satisfies { readonly [K in keyof Organization]?: FieldConstraints };
 
 export const ORGANIZATION_DEFAULTS = {
@@ -1644,7 +1704,6 @@ export const ORGANIZATION_WITH_BILLING_DATA_CONSTRAINTS = {
   state: { minLength: 1, maxLength: 255 },
   tax_id: { minLength: 1, maxLength: 50 },
   tax_id_type: { minLength: 1, maxLength: 50 },
-  tax_rate: { pattern: /^(?!^[-+.]*$)[+-]?0*(?:\d{0,8}|(?=[\d.]{1,11}0*$)\d{0,8}\.\d{0,2}0*$)/u },
 } as const satisfies { readonly [K in keyof OrganizationWithBillingData]?: FieldConstraints };
 
 export const ORGANIZATION_WITH_BILLING_DATA_DEFAULTS = {
@@ -1750,6 +1809,8 @@ export const PERIOD_CONSTRAINTS = {
 
 export const PREMIUM_PRICE_ENTRY_RES_CONSTRAINTS = {
   price: { pattern: /^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$/u },
+  quote_price: { pattern: /^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$/u },
+  registry_fee: { pattern: /^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$/u },
 } as const satisfies { readonly [K in keyof PremiumPriceEntryRes]?: FieldConstraints };
 
 export const PREMIUM_PRICING_ACTION_CONSTRAINTS = {

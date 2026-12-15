@@ -51,7 +51,9 @@ Operations that write, cost money, or destroy resources require explicit user ap
 before they run. This is enforced server-side, not by these instructions. If a call comes
 back with status "confirmation_required", ask the user, then retry the SAME call with
 confirmationToken added and nothing else changed -- a different selector, body or
-organizationId is a different action and will be refused. "declined" means stop.
+organizationId is a different action and will be refused. Status "input_required" with an
+"approval" means the user decides in an approval card shown with the result: tell them,
+then wait, and do not retry. "declined" means stop.
 
 Reading a result: status "ok" is a 2xx, status "api_error" is a 4xx or 5xx from the
 OpusDNS API and is a normal result carrying httpStatus and the API's problem detail in

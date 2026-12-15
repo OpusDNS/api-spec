@@ -160,7 +160,7 @@ Unknown parameters are rejected.
 
 **Call an OpusDNS API operation** — approval required: **depends on the operation**
 
-Call one OpusDNS operation. Path parameters go in pathParams, query parameters in query, and the JSON body in body — never interpolate a value into the operationId. Write/cost/destructive operations require explicit user approval before they run; clients that support elicitation are asked directly, others receive a confirmation_required payload to approve and retry with the confirmationToken, changing nothing else. For multi-domain mutations use the bulk_* tools instead of looping this tool.
+Call one OpusDNS operation. Path parameters go in pathParams, query parameters in query, and the JSON body in body — never interpolate a value into the operationId. Write/cost/destructive operations require explicit user approval before they run: clients that support elicitation ask the user directly, clients that render MCP Apps show an approval card (status input_required: wait for the user, do not retry), others receive a confirmation_required payload to approve and retry with the confirmationToken, changing nothing else. For multi-domain mutations use the bulk_* tools instead of looping this tool.
 
 **When to use it.** For one operation on one resource. For the same change across many domains, use
 `bulk_preview` and `bulk_submit` instead — looping this tool is slower, costs

@@ -274,17 +274,17 @@ a registrar that cannot renew through OpusDNS, a renewal is refused with `400`
 
 | Registrar | `registrar` value | Transfer lock | Nameservers | Renewal |
 | --- | --- | --- | --- | --- |
-| CentralNic Reseller (RRPproxy) | `CENTRALNIC` | Yes | Yes | No |
+| CentralNic Reseller (RRPproxy) | `CENTRALNIC` | Yes | Yes | Yes, except TLDs that CentralNic renews only automatically, such as `.de`, `.nl` and `.at` |
 | eNom | `ENOM` | Yes | Yes, up to 12 | Yes |
 | InternetX (AutoDNS) | `INTERNETX` | Yes. Unlocking is refused while the domain has InternetX's WHOIS privacy. | Yes | No |
 | Moniker | `MONIKER` | Yes | No | No |
 | NIC Direct (BDOM) | `NIC_DIRECT` | No | No | No |
-| NICManager | `NICMANAGER` | Yes | No | No |
+| NICManager | `NICMANAGER` | No | No | No |
 | Openprovider | `OPENPROVIDER` | Yes | Yes. A set other than Openprovider's own nameservers detaches the domain from Openprovider's nameserver group. | No |
 | OpenSRS (Tucows) | `OPENSRS` | Yes, except where OpenSRS has no lock for the TLD, such as `.se` | Yes, except `.dk` | Yes |
 | OpusDNS | `OPUSDNS` | Yes | Yes | No |
 | PartnerGate (Domain-Bestellsystem) | `DOMAIN_BESTELLSYSTEM` | Yes | Yes | No |
-| Realtime Register | `REALTIMEREGISTER` | No | Yes, up to 10. A zone hosted at Realtime Register is deleted 7 days after the domain's nameservers change. | Yes |
+| Realtime Register | `REALTIMEREGISTER` | Yes | Yes, up to 10. A zone hosted at Realtime Register is deleted 7 days after the domain's nameservers change. | Yes |
 
 Where a registrar takes fewer nameservers than OpusDNS allows, a longer list
 is refused by the registrar with `502` (`ERROR_DOMAIN_REGISTRAR_UPDATE_FAILED`).

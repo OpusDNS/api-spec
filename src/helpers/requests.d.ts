@@ -2,6 +2,7 @@ import type { paths } from '../schema';
 import type {
   Body_upload_whitelabel_asset_v1_whitelabel_branding_assets_post,
   BrandingDocument,
+  BulkObjectCustomFieldChanges,
   BulkObjectTagChanges,
   ClaimsNoticesRequest,
   ContactAttestReq,
@@ -10,6 +11,8 @@ import type {
   ContactCreate,
   ConversationCreateRequest,
   ConversationPatchRequest,
+  CustomFieldCreate,
+  CustomFieldUpdate,
   CustomRoleCreate,
   CustomRoleUpdate,
   DnsZoneCreate,
@@ -363,6 +366,36 @@ export type GET_ContactsVerify_Request = {
   parameters: paths['/v1/contacts/verify']['get']['parameters'];
 };
 export type GET_ContactsVerify_Request_Query = NonNullable<GET_ContactsVerify_Request['parameters']['query']>;
+
+export type GET_CustomFields_Request = {
+};
+
+export type POST_CustomFields_Request = {
+  requestBody: CustomFieldCreate;
+};
+export type POST_CustomFields_Request_Body = POST_CustomFields_Request['requestBody'];
+
+export type DELETE_CustomFieldsByCustomFieldId_Request = {
+  parameters: paths['/v1/custom-fields/{custom_field_id}']['delete']['parameters'];
+};
+export type DELETE_CustomFieldsByCustomFieldId_Request_Path = NonNullable<DELETE_CustomFieldsByCustomFieldId_Request['parameters']['path']>;
+
+export type GET_CustomFieldsByCustomFieldId_Request = {
+  parameters: paths['/v1/custom-fields/{custom_field_id}']['get']['parameters'];
+};
+export type GET_CustomFieldsByCustomFieldId_Request_Path = NonNullable<GET_CustomFieldsByCustomFieldId_Request['parameters']['path']>;
+
+export type PATCH_CustomFieldsByCustomFieldId_Request = {
+  parameters: paths['/v1/custom-fields/{custom_field_id}']['patch']['parameters'];
+  requestBody: CustomFieldUpdate;
+};
+export type PATCH_CustomFieldsByCustomFieldId_Request_Path = NonNullable<PATCH_CustomFieldsByCustomFieldId_Request['parameters']['path']>;
+export type PATCH_CustomFieldsByCustomFieldId_Request_Body = PATCH_CustomFieldsByCustomFieldId_Request['requestBody'];
+
+export type POST_CustomFieldsObjects_Request = {
+  requestBody: BulkObjectCustomFieldChanges;
+};
+export type POST_CustomFieldsObjects_Request_Body = POST_CustomFieldsObjects_Request['requestBody'];
 
 export type GET_Dns_Request = {
   parameters: paths['/v1/dns']['get']['parameters'];

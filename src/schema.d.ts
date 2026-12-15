@@ -693,6 +693,78 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/custom-fields": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List custom fields
+         * @description Lists the custom fields of the organization and the ones it inherits from the organizations above it, by priority
+         */
+        get: operations["list_custom_fields_v1_custom_fields_get"];
+        put?: never;
+        /**
+         * Create a custom field
+         * @description Creates a custom field for the organization. Its key must not be in use by the organization, an organization above it or a sub-organization
+         */
+        post: operations["create_custom_field_v1_custom_fields_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/custom-fields/objects": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Set custom-field values on objects
+         * @description Sets and removes custom-field values on up to 250 domains at once, including those a domain update refuses, such as pending, update-prohibited or read-only domains. Each field must apply to every domain's owner. Either every domain is changed or none is; a name that matches none of the organization's domains is returned in `unresolved`, and one it holds on two registry accounts must be sent by id. A null value removes the field's value
+         */
+        post: operations["update_object_custom_fields_v1_custom_fields_objects_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/custom-fields/{custom_field_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get a custom field
+         * @description Retrieves a custom field of the organization or one it inherits
+         */
+        get: operations["get_custom_field_v1_custom_fields__custom_field_id__get"];
+        put?: never;
+        post?: never;
+        /**
+         * Delete a custom field
+         * @description Deletes a custom field the organization defines, with every value stored for it; an inherited field cannot be deleted (403)
+         */
+        delete: operations["delete_custom_field_v1_custom_fields__custom_field_id__delete"];
+        options?: never;
+        head?: never;
+        /**
+         * Update a custom field
+         * @description Updates a custom field the organization defines; an inherited field cannot be changed (403). The key and type are fixed. Narrowing the config, such as removing select options, leaves stored values as they are
+         */
+        patch: operations["update_custom_field_v1_custom_fields__custom_field_id__patch"];
+        trace?: never;
+    };
     "/v1/dns": {
         parameters: {
             query?: never;
@@ -1858,11 +1930,7 @@ export interface paths {
         put?: never;
         /**
          * Renew a domain
-         * @description Extends the registration period of an existing domain. The renewal period is added
-         *     to the current expiration date of the domain.
-         *
-         *     For a domain held at another registrar, the renewal transfers the domain into OpusDNS
-         *     and answers 202 before the transfer starts.
+         * @description Renews a domain for the given `period`, counted from `current_expiry_date`. Every domain gets the same answer. `status` tells whether the renewal is done (200) or still pending (202). `method` tells how the domain is renewed and who pays for it.
          */
         post: operations["renew_domain_v1_domains__domain_reference__renew_post"];
         delete?: never;
@@ -2503,7 +2571,7 @@ export interface paths {
         head?: never;
         /**
          * Change an order item
-         * @description Changes a `domain_pre_registration` item while it is `requested` (including `needs_action`): another launch `phase`, a new `registration` (replaced as a whole), the SMD file (`signed_mark`, `null` removes it) or the `expected_price`. Fields left out keep their value. The changed item is checked again as on creation, with the same errors, and gets a new `needs_action` and `hold_on`; a refused change leaves the item as it was. The item keeps the price it locked; another `phase` or `registration.period`, or an `expected_price`, is priced again, and a different price is refused with 409 `ERROR_ORDER_PRICE_CHANGED` carrying the new one, to confirm with `expected_price`.
+         * @description Changes a `domain_pre_registration` item while it is `requested` (including `needs_action`): another launch `phase`, fields of its `registration`, the SMD file (`signed_mark`, `null` removes it) or the `expected_price`. Fields left out keep their value. Inside `registration`, as on `PATCH /v1/domains/{domain_reference}`, a field left out or `null` keeps its value and a field sent replaces that field as a whole (every role of `contacts`, every name server; `[]` removes the name servers). The changed item is checked again as on creation, with the same errors, and gets a new `needs_action` and `hold_on`; a refused change leaves the item as it was. The item keeps the price it locked; another `phase` or `registration.period`, or an `expected_price`, is priced again, and a different price is refused with 409 `ERROR_ORDER_PRICE_CHANGED` carrying the new one, to confirm with `expected_price`.
          *
          *     Other item types and items past `requested` cannot be changed (409 `ERROR_ORDER_ITEM_NOT_EDITABLE`). 409 `ERROR_ORDER_ITEM_BUSY` means the item is being processed at that moment: retry after `Retry-After`.
          */
@@ -2564,6 +2632,8 @@ export interface paths {
         /**
          * Check an order again
          * @description Checks every `requested` item (including `needs_action`) of a `domain_pre_registration` order again, as OpusDNS does by itself every hour and when a reason clears at `eligible_from`: what each item lacks for its phase, and for Priority Access the matching `.com`. Call it e.g. right after a `.com` was registered or transferred to OpusDNS. Returns the order with the updated `needs_action`. An item being processed at that moment is skipped (it is being checked). Check one domain with `POST /v1/orders/{order_id}/items/{item_id}/recheck`.
+         *
+         *     Unlike the hourly check, it also prices each item again. An item whose price changed since it was locked (e.g. the name became premium) needs action `price_changed`, with the price to confirm in `new_price` and `new_price_currency`: confirm it by sending that price as `expected_price` to `PATCH /v1/orders/{order_id}/items/{item_id}`, until the funds are held, when the price is checked again (`new_price` is null if the organization's billing currency changed since the order). A premium price that moved only with the exchange rate is not asked. An item waiting on a refused hold, e.g. for a price the hold named, is not priced again. An item that cannot be registered at that moment (e.g. the registry reports the domain taken) keeps its price and an earlier recheck's `price_changed` is withdrawn; one whose price cannot be found (e.g. a premium domain ordered for several years) keeps both. An item past its hold time is not priced: holding its funds checks the price. If the registry or pricing does not answer, the items are checked without a price: each keeps its price and any `price_changed`. 503 `ERROR_ORDER_SERVICE_UNAVAILABLE` means the TLD specification did not answer: retry after `Retry-After`.
          *
          *     Other order types, and an order with no requested item whose phase is still ahead, cannot be checked again (409 `ERROR_ORDER_NOT_RECHECKABLE`). 409 `ERROR_ORDER_ITEM_BUSY` means every requested item is being processed at that moment: retry after `Retry-After`.
          */
@@ -4590,6 +4660,40 @@ export interface components {
              */
             version: number;
         };
+        /**
+         * BulkObjectCustomFieldChanges
+         * @description Values to set and remove on many objects; every field named must apply to each object's owner.
+         */
+        BulkObjectCustomFieldChanges: {
+            /**
+             * Add
+             * @description Values to set, replacing a value the field already has
+             */
+            add?: components["schemas"]["CustomFieldValueSet"][];
+            /**
+             * Objects
+             * @description The objects to change, at most 250, by TypeID or by name; a name matches only the organization's own objects
+             */
+            objects: string[];
+            /**
+             * Remove
+             * @description Fields whose value to remove; a required field cannot be removed
+             */
+            remove?: components["schemas"]["CustomFieldRef"][];
+        };
+        /** BulkObjectCustomFieldChangesResponse */
+        BulkObjectCustomFieldChangesResponse: {
+            /**
+             * Results
+             * @description One entry per distinct object, in the order each was first named
+             */
+            results: components["schemas"]["ObjectCustomFieldChangeResult"][];
+            /**
+             * Unresolved
+             * @description The names sent that match none of the organization's objects
+             */
+            unresolved: string[];
+        };
         /** BulkObjectTagChanges */
         BulkObjectTagChanges: {
             /**
@@ -5147,6 +5251,30 @@ export interface components {
             httpStatus?: number | null;
             /** @constant */
             operationId: "create_credential_v1_connect_registrars_post";
+            /** @constant */
+            status: "ok";
+            /**
+             * Truncated
+             * @description True when the gateway capped an oversized payload
+             * @default false
+             */
+            truncated: boolean;
+        } | {
+            data?: components["schemas"]["CustomFieldResponse"] | string;
+            /**
+             * Headers
+             * @description Selected response headers
+             */
+            headers?: {
+                [key: string]: string;
+            };
+            /**
+             * Httpstatus
+             * @description HTTP status returned by the underlying API
+             */
+            httpStatus?: number | null;
+            /** @constant */
+            operationId: "create_custom_field_v1_custom_fields_post";
             /** @constant */
             status: "ok";
             /**
@@ -5723,6 +5851,30 @@ export interface components {
             httpStatus?: number | null;
             /** @constant */
             operationId: "delete_credential_v1_connect_registrars__registrar_credential_id__delete";
+            /** @constant */
+            status: "ok";
+            /**
+             * Truncated
+             * @description True when the gateway capped an oversized payload
+             * @default false
+             */
+            truncated: boolean;
+        } | {
+            data?: string;
+            /**
+             * Headers
+             * @description Selected response headers
+             */
+            headers?: {
+                [key: string]: string;
+            };
+            /**
+             * Httpstatus
+             * @description HTTP status returned by the underlying API
+             */
+            httpStatus?: number | null;
+            /** @constant */
+            operationId: "delete_custom_field_v1_custom_fields__custom_field_id__delete";
             /** @constant */
             status: "ok";
             /**
@@ -6683,6 +6835,30 @@ export interface components {
             httpStatus?: number | null;
             /** @constant */
             operationId: "get_current_user_v1_users_me_get";
+            /** @constant */
+            status: "ok";
+            /**
+             * Truncated
+             * @description True when the gateway capped an oversized payload
+             * @default false
+             */
+            truncated: boolean;
+        } | {
+            data?: components["schemas"]["CustomFieldResponse"] | string;
+            /**
+             * Headers
+             * @description Selected response headers
+             */
+            headers?: {
+                [key: string]: string;
+            };
+            /**
+             * Httpstatus
+             * @description HTTP status returned by the underlying API
+             */
+            httpStatus?: number | null;
+            /** @constant */
+            operationId: "get_custom_field_v1_custom_fields__custom_field_id__get";
             /** @constant */
             status: "ok";
             /**
@@ -8160,6 +8336,30 @@ export interface components {
              */
             truncated: boolean;
         } | {
+            data?: components["schemas"]["CustomFieldResponse"][] | string;
+            /**
+             * Headers
+             * @description Selected response headers
+             */
+            headers?: {
+                [key: string]: string;
+            };
+            /**
+             * Httpstatus
+             * @description HTTP status returned by the underlying API
+             */
+            httpStatus?: number | null;
+            /** @constant */
+            operationId: "list_custom_fields_v1_custom_fields_get";
+            /** @constant */
+            status: "ok";
+            /**
+             * Truncated
+             * @description True when the gateway capped an oversized payload
+             * @default false
+             */
+            truncated: boolean;
+        } | {
             data?: components["schemas"]["DnsInactiveZonesResponse"] | string;
             /**
              * Headers
@@ -9288,7 +9488,7 @@ export interface components {
              */
             truncated: boolean;
         } | {
-            data?: components["schemas"]["DomainRenewResponse"] | components["schemas"]["DomainRenewTransferPendingResponse"] | string;
+            data?: components["schemas"]["DomainRenewResponse"] | string;
             /**
              * Headers
              * @description Selected response headers
@@ -10224,6 +10424,30 @@ export interface components {
              */
             truncated: boolean;
         } | {
+            data?: components["schemas"]["CustomFieldResponse"] | string;
+            /**
+             * Headers
+             * @description Selected response headers
+             */
+            headers?: {
+                [key: string]: string;
+            };
+            /**
+             * Httpstatus
+             * @description HTTP status returned by the underlying API
+             */
+            httpStatus?: number | null;
+            /** @constant */
+            operationId: "update_custom_field_v1_custom_fields__custom_field_id__patch";
+            /** @constant */
+            status: "ok";
+            /**
+             * Truncated
+             * @description True when the gateway capped an oversized payload
+             * @default false
+             */
+            truncated: boolean;
+        } | {
             data?: components["schemas"]["DomainForwardSetResponse"] | string;
             /**
              * Headers
@@ -10335,6 +10559,30 @@ export interface components {
             httpStatus?: number | null;
             /** @constant */
             operationId: "update_ip_restriction_v1_organizations_ip_restrictions__ip_restriction_id__patch";
+            /** @constant */
+            status: "ok";
+            /**
+             * Truncated
+             * @description True when the gateway capped an oversized payload
+             * @default false
+             */
+            truncated: boolean;
+        } | {
+            data?: components["schemas"]["BulkObjectCustomFieldChangesResponse"] | string;
+            /**
+             * Headers
+             * @description Selected response headers
+             */
+            headers?: {
+                [key: string]: string;
+            };
+            /**
+             * Httpstatus
+             * @description HTTP status returned by the underlying API
+             */
+            httpStatus?: number | null;
+            /** @constant */
+            operationId: "update_object_custom_fields_v1_custom_fields_objects_post";
             /** @constant */
             status: "ok";
             /**
@@ -11968,7 +12216,13 @@ export interface components {
         /** Content */
         Content: {
             /** Email Blocks */
-            email_blocks?: Record<string, never> | null;
+            email_blocks?: {
+                [key: string]: {
+                    [key: string]: {
+                        [key: string]: string;
+                    };
+                };
+            } | null;
             footer?: components["schemas"]["Footer"] | null;
             legal?: components["schemas"]["Legal"] | null;
             /** Signature */
@@ -12153,6 +12407,220 @@ export interface components {
          * @enum {string}
          */
         Currency: "USD" | "EUR";
+        /**
+         * CustomFieldChanges
+         * @description Values to set and remove on one object; a field left out keeps its value.
+         */
+        CustomFieldChanges: {
+            /**
+             * Add
+             * @description Values to set, replacing a value the field already has
+             */
+            add?: components["schemas"]["CustomFieldValueSet"][];
+            /**
+             * Remove
+             * @description Fields whose value to remove; a required field cannot be removed
+             */
+            remove?: components["schemas"]["CustomFieldRef"][];
+        };
+        /** CustomFieldCreate */
+        CustomFieldCreate: {
+            /**
+             * Config
+             * @description Type-specific configuration, such as options or a default
+             */
+            config?: {
+                [key: string]: components["schemas"]["JsonValue"];
+            };
+            /**
+             * Key
+             * @description Identifier of the field, unique across the organization's lineage and its sub-organizations for its object type: lowercase letters, digits and underscores, starting with a letter
+             */
+            key: string;
+            /**
+             * Label
+             * @description A human-readable label for the field
+             */
+            label: string;
+            /**
+             * Priority
+             * @description Sort position of the field; not unique
+             * @default 0
+             */
+            priority: number;
+            /**
+             * Required
+             * @description Whether every object must carry a value for the field
+             * @default false
+             */
+            required: boolean;
+            /** @description The type of value the field holds, cannot be changed once created */
+            type: components["schemas"]["CustomFieldType"];
+            /**
+             * Visible
+             * @description Whether the field is shown by default
+             * @default true
+             */
+            visible: boolean;
+        };
+        /**
+         * CustomFieldInitialValue
+         * @description A value for an object being created.
+         */
+        CustomFieldInitialValue: {
+            /**
+             * Custom Field Id
+             * @description The field's identifier; preferred over `key`
+             */
+            custom_field_id?: TypeId<"custom_field"> | null;
+            /**
+             * Key
+             * @description The field's key, resolved to the organization's own field first, then to the nearest ancestor's
+             */
+            key?: string | null;
+            /** @description The value to set, validated for the field's type; null leaves the field empty instead of giving it its default, and is refused for a required field when the request or batch is submitted */
+            value: components["schemas"]["JsonValue"];
+        };
+        /**
+         * CustomFieldRef
+         * @description Names one field by id or by key; an id is also a valid key, so the property says which is meant.
+         */
+        CustomFieldRef: {
+            /**
+             * Custom Field Id
+             * @description The field's identifier; preferred over `key`
+             */
+            custom_field_id?: TypeId<"custom_field"> | null;
+            /**
+             * Key
+             * @description The field's key, resolved to the organization's own field first, then to the nearest ancestor's
+             */
+            key?: string | null;
+        };
+        /** CustomFieldResponse */
+        CustomFieldResponse: {
+            /**
+             * Config
+             * @description Type-specific configuration, such as options or a default
+             */
+            config?: {
+                [key: string]: components["schemas"]["JsonValue"];
+            };
+            /**
+             * Created On
+             * Format: date-time
+             * @description The date/time the field was created on
+             */
+            created_on: Date;
+            /**
+             * Custom Field Id
+             * Format: typeid
+             * @description The unique identifier of the field
+             * @example custom_field_01h45ytscbebyvny4gc8cr8ma2
+             */
+            custom_field_id: TypeId<"custom_field">;
+            /**
+             * Inherited
+             * @description Whether an ancestor organization defines the field, so it is read-only here
+             */
+            inherited: boolean;
+            /**
+             * Key
+             * @description Identifier of the field, unique across the organization's lineage and its sub-organizations for its object type: lowercase letters, digits and underscores, starting with a letter
+             */
+            key: string;
+            /**
+             * Label
+             * @description A human-readable label for the field
+             */
+            label: string;
+            /**
+             * Organization Id
+             * Format: typeid
+             * @description The organization that defines the field
+             * @example organization_01h45ytscbebyvny4gc8cr8ma2
+             */
+            organization_id: TypeId<"organization">;
+            /**
+             * Priority
+             * @description Sort position of the field; not unique
+             * @default 0
+             */
+            priority: number;
+            /**
+             * Required
+             * @description Whether every object must carry a value for the field
+             * @default false
+             */
+            required: boolean;
+            /** @description The type of value the field holds, cannot be changed once created */
+            type: components["schemas"]["CustomFieldType"];
+            /**
+             * Updated On
+             * Format: date-time
+             * @description The date/time the field was last updated on
+             */
+            updated_on: Date;
+            /**
+             * Visible
+             * @description Whether the field is shown by default
+             * @default true
+             */
+            visible: boolean;
+        };
+        /**
+         * CustomFieldType
+         * @enum {string}
+         */
+        CustomFieldType: "string" | "text" | "number" | "boolean" | "select" | "price";
+        /**
+         * CustomFieldUpdate
+         * @description The editable part of a field; a property left out is unchanged.
+         */
+        CustomFieldUpdate: {
+            /**
+             * Config
+             * @description Type-specific configuration, replacing the stored one whole
+             */
+            config?: {
+                [key: string]: components["schemas"]["JsonValue"];
+            } | null;
+            /**
+             * Label
+             * @description A human-readable label for the field
+             */
+            label?: string | null;
+            /**
+             * Priority
+             * @description Sort position of the field; not unique
+             */
+            priority?: number | null;
+            /**
+             * Required
+             * @description Whether every object must carry a value for the field
+             */
+            required?: boolean | null;
+            /**
+             * Visible
+             * @description Whether the field is shown by default
+             */
+            visible?: boolean | null;
+        };
+        /** CustomFieldValueSet */
+        CustomFieldValueSet: {
+            /**
+             * Custom Field Id
+             * @description The field's identifier; preferred over `key`
+             */
+            custom_field_id?: TypeId<"custom_field"> | null;
+            /**
+             * Key
+             * @description The field's key, resolved to the organization's own field first, then to the nearest ancestor's
+             */
+            key?: string | null;
+            /** @description The value to set, validated for the field's type; null removes it */
+            value: components["schemas"]["JsonValue"];
+        };
         /**
          * CustomRoleCreate
          * @description Request body for creating a custom role.
@@ -13466,7 +13934,7 @@ export interface components {
         DomainContactResponse: {
             /**
              * Attributes
-             * @description Registry-specific attributes supplied inline for this contact in this role. Omitted when the contact was submitted without inline attributes; attributes taken from a linked contact attribute set are not reported here.
+             * @description Registry-specific attributes in use for this contact in this role: the ones sent with the contact, else the ones from its linked contact attribute set, else the registry's default. For an imported domain, the ones the registry reported. Omitted when the contact has none.
              */
             attributes?: {
                 [key: string]: string;
@@ -13513,7 +13981,7 @@ export interface components {
              *
              *     Written by the platform and rejected if supplied: `verification_required`, `promotion`, `promotion_eligibility`,
              *     `nor_id_declaration`, `nor_id_declaration_token`, `punktum_dk_tracking_no`, `domain_contact_attributes`,
-             *     `registry_reseller_id`. They are never returned under `attributes`; inline contact attributes surface on the matching
+             *     `registry_reseller_id`. They are never returned under `attributes`; contact attributes surface on the matching
              *     `contacts` entry instead.
              *
              *     Derived from the signed `.no` applicant declaration and ignored if supplied on create: `nor_id_applicant_version`,
@@ -13526,7 +13994,6 @@ export interface components {
              *     registration, so these are rejected on update: `music_registrant_attestation`, `nic_it_compliance_confirmation`,
              *     `travel_industry_acknowledgement` and the three `nor_id_applicant_*` keys. `punktum_dk_terms_acceptance` and
              *     `internet_ee_registrant_agreement` stay settable for a registrant change but cannot be removed with an empty value.
-             *
              * @example {
              *       "auto_renew_period": "monthly"
              *     }
@@ -13555,6 +14022,11 @@ export interface components {
              * @default false
              */
             create_zone: boolean;
+            /**
+             * Custom Fields
+             * @description Custom-field values, each validated for its field's type; a field left out takes its default, and one sent with a null value stays empty. The request is refused, naming the keys, when a required field would end up without a value.
+             */
+            custom_fields?: components["schemas"]["CustomFieldInitialValue"][] | null;
             /**
              * Expected Price
              * @description Expected price for premium domain confirmation
@@ -13626,7 +14098,7 @@ export interface components {
              *
              *     Written by the platform and rejected if supplied: `verification_required`, `promotion`, `promotion_eligibility`,
              *     `nor_id_declaration`, `nor_id_declaration_token`, `punktum_dk_tracking_no`, `domain_contact_attributes`,
-             *     `registry_reseller_id`. They are never returned under `attributes`; inline contact attributes surface on the matching
+             *     `registry_reseller_id`. They are never returned under `attributes`; contact attributes surface on the matching
              *     `contacts` entry instead.
              *
              *     Derived from the signed `.no` applicant declaration and ignored if supplied on create: `nor_id_applicant_version`,
@@ -13639,7 +14111,6 @@ export interface components {
              *     registration, so these are rejected on update: `music_registrant_attestation`, `nic_it_compliance_confirmation`,
              *     `travel_industry_acknowledgement` and the three `nor_id_applicant_*` keys. `punktum_dk_terms_acceptance` and
              *     `internet_ee_registrant_agreement` stay settable for a registrant change but cannot be removed with an empty value.
-             *
              */
             attributes?: {
                 [key: string]: string;
@@ -13656,6 +14127,11 @@ export interface components {
              * @description Override create_zone for this domain
              */
             create_zone?: boolean | null;
+            /**
+             * Custom Fields
+             * @description Custom-field values for this domain, each replacing the template's for its field; a null value leaves the field empty
+             */
+            custom_fields?: components["schemas"]["CustomFieldInitialValue"][] | null;
             /** @description Expected price for premium domain confirmation. Required only for premium domains; must be set per-instance because each premium domain has its own price. */
             expected_price?: components["schemas"]["StrictMoneyDecimal"] | null;
             /**
@@ -13710,7 +14186,7 @@ export interface components {
              *
              *     Written by the platform and rejected if supplied: `verification_required`, `promotion`, `promotion_eligibility`,
              *     `nor_id_declaration`, `nor_id_declaration_token`, `punktum_dk_tracking_no`, `domain_contact_attributes`,
-             *     `registry_reseller_id`. They are never returned under `attributes`; inline contact attributes surface on the matching
+             *     `registry_reseller_id`. They are never returned under `attributes`; contact attributes surface on the matching
              *     `contacts` entry instead.
              *
              *     Derived from the signed `.no` applicant declaration and ignored if supplied on create: `nor_id_applicant_version`,
@@ -13723,7 +14199,6 @@ export interface components {
              *     registration, so these are rejected on update: `music_registrant_attestation`, `nic_it_compliance_confirmation`,
              *     `travel_industry_acknowledgement` and the three `nor_id_applicant_*` keys. `punktum_dk_terms_acceptance` and
              *     `internet_ee_registrant_agreement` stay settable for a registrant change but cannot be removed with an empty value.
-             *
              */
             attributes?: {
                 [key: string]: string;
@@ -13740,6 +14215,11 @@ export interface components {
              * @default false
              */
             create_zone: boolean;
+            /**
+             * Custom Fields
+             * @description Custom-field values for every domain; an instance's value for the same field replaces it, a field left out takes its default, and one sent with a null value stays empty. An instance whose fields fail to validate, or would leave a required field without a value, is refused when the batch is submitted.
+             */
+            custom_fields?: components["schemas"]["CustomFieldInitialValue"][] | null;
             /**
              * Nameservers
              * @description The name servers for the domain
@@ -13798,7 +14278,7 @@ export interface components {
              *
              *     Written by the platform and rejected if supplied: `verification_required`, `promotion`, `promotion_eligibility`,
              *     `nor_id_declaration`, `nor_id_declaration_token`, `punktum_dk_tracking_no`, `domain_contact_attributes`,
-             *     `registry_reseller_id`. They are never returned under `attributes`; inline contact attributes surface on the matching
+             *     `registry_reseller_id`. They are never returned under `attributes`; contact attributes surface on the matching
              *     `contacts` entry instead.
              *
              *     Derived from the signed `.no` applicant declaration and ignored if supplied on create: `nor_id_applicant_version`,
@@ -13811,7 +14291,6 @@ export interface components {
              *     registration, so these are rejected on update: `music_registrant_attestation`, `nic_it_compliance_confirmation`,
              *     `travel_industry_acknowledgement` and the three `nor_id_applicant_*` keys. `punktum_dk_terms_acceptance` and
              *     `internet_ee_registrant_agreement` stay settable for a registrant change but cannot be removed with an empty value.
-             *
              * @example {
              *       "auto_renew_period": "monthly"
              *     }
@@ -13840,6 +14319,11 @@ export interface components {
              * @default false
              */
             create_zone: boolean;
+            /**
+             * Custom Fields
+             * @description Custom-field values, each validated for its field's type; a field left out takes its default, and one sent with a null value stays empty. The request is refused, naming the keys, when a required field would end up without a value.
+             */
+            custom_fields?: components["schemas"]["CustomFieldInitialValue"][] | null;
             /**
              * Expected Price
              * @description Expected price for premium domain confirmation
@@ -14652,7 +15136,7 @@ export interface components {
          * DomainIncludeField
          * @enum {string}
          */
-        DomainIncludeField: "tags" | "renewal_price" | "connected_account" | "registrant_change";
+        DomainIncludeField: "tags" | "renewal_price" | "connected_account" | "registrant_change" | "custom_fields";
         /** DomainLifecycleBase */
         DomainLifecycleBase: {
             /**
@@ -14741,7 +15225,7 @@ export interface components {
          *     implement every member.
          * @enum {string}
          */
-        DomainListIncludeField: "tags" | "connected_account";
+        DomainListIncludeField: "tags" | "connected_account" | "custom_fields";
         /**
          * DomainModificationDetails
          * @description The outcome of one part of an update that completed after the request was answered with 202.
@@ -14821,6 +15305,11 @@ export interface components {
              */
             domain: string;
             /**
+             * Domain Id
+             * @description The registered domain, as on `GET /v1/domains/{domain_reference}`. Null until `stage` is `registered`.
+             */
+            domain_id?: TypeId<"domain"> | null;
+            /**
              * Eligible From
              * @description Priority Access: when the `matching_domain_*` code in `needs_action` clears
              */
@@ -14851,8 +15340,10 @@ export interface components {
              * @description What keeps the item from being submitted. The customer provides `signed_mark_required`, `confirmation_required` and `contacts_required`, and replaces the SMD file for `signed_mark_invalid` (`signed_mark_status` says why); the `matching_domain_*` codes are checked again while the item is `requested`, and `matching_domain_recently_transferred` and `matching_domain_in_add_period` clear by themselves at `eligible_from`. Treat a value you do not know as an open action: codes can be added.
              */
             needs_action: components["schemas"]["DomainPreRegistrationNeedsAction"][];
-            /** @description With `price_changed` in `needs_action`: the price the funds would be held at now. Send it as `expected_price` in a change of the item to confirm it. */
+            /** @description With `price_changed` in `needs_action`: the price the funds would be held at now, in `new_price_currency`. Send it as `expected_price` in a change of the item to confirm it. `null` when the current price is not known, or is not in the item's `currency` (your billing currency changed): send the price you expect as `expected_price`. */
             new_price?: components["schemas"]["StrictMoneyDecimal"] | null;
+            /** @description Currency of `new_price`: the item's `currency` */
+            new_price_currency?: components["schemas"]["Currency"] | null;
             /** @description The launch phase the item is submitted in. Treat a value you do not know as a phase: phases can be added. */
             phase: components["schemas"]["DomainPreRegistrationPhase"];
             /**
@@ -14863,10 +15354,10 @@ export interface components {
             phase_starts_on: Date;
             /**
              * Premium
-             * @description Whether the domain is premium; `price` is then the registry's premium price
+             * @description Whether the domain is premium; `price` is then the premium price
              */
             premium: boolean;
-            /** @description The SMD file validated against the Trademark Clearinghouse, for a phase with `smd_required`: `valid`, or `not_verified` while it could not be validated yet (the item is not held up, and the file is validated again within the hour; on the recheck, a file that did not change keeps its last result). Any other value says why the file is refused, with `signed_mark_invalid` in `needs_action`: `malformed`, `bad_signature`, `untrusted_issuer`, `cert_revoked` (its certificate is revoked), `revoked` (the SMD is revoked), `not_yet_valid` or `expired` (not valid now or when the phase opens), `label_mismatch` (does not cover the domain's name). Null without an SMD file or when the phase needs none. Values can be added: `needs_action` says whether the file holds the item up. */
+            /** @description The SMD file validated against the Trademark Clearinghouse, for a phase with `smd_required`: `valid`, or `not_verified` while it could not be validated yet (the item is not held up, and the file is validated again within the hour; on the recheck, a file that did not change keeps its last result). Any other value says why the file is refused, with `signed_mark_invalid` in `needs_action`: `malformed`, `bad_signature`, `untrusted_issuer`, `cert_revoked` (its certificate is revoked), `revoked` (the SMD is revoked), `not_yet_valid` or `expired` (not valid now or, for a phase not open yet, when it opens), `label_mismatch` (does not cover the domain's name). Null without an SMD file or when the phase needs none. Values can be added: `needs_action` says whether the file holds the item up. */
             signed_mark_status?: components["schemas"]["DomainPreRegistrationSignedMarkStatus"] | null;
             /** @description Where the pre-registration stands. Treat a value you do not know as `requested`: stages can be added. */
             stage: components["schemas"]["DomainPreRegistrationPublicStage"];
@@ -14910,12 +15401,12 @@ export interface components {
          *     checked again as on creation.
          */
         DomainPreRegistrationItemUpdate: {
-            /** @description Confirms a new price: the item is priced again and the price must match, as on creation. Left out, the item keeps the price it locked, unless another `phase` or `registration.period` is priced again. */
+            /** @description Confirms a new price: the `new_price` of `price_changed`, sent without another `phase` or `registration.period`, is locked as sent; any other price is priced again and must match, as on creation. Left out, the item keeps the price it locked, unless another `phase` or `registration.period` is priced again. */
             expected_price?: components["schemas"]["StrictMoneyDecimal"] | null;
             /** @description Another launch phase to submit in */
             phase?: components["schemas"]["DomainPreRegistrationPhase"] | null;
-            /** @description Replaces the stored registration as a whole */
-            registration?: components["schemas"]["DomainPreRegistrationRegistration"] | null;
+            /** @description The registration fields to change; the others keep their value */
+            registration?: components["schemas"]["DomainPreRegistrationRegistrationUpdate"] | null;
             /**
              * Signed Mark
              * @description The SMD file from the Trademark Clearinghouse; `null` removes the stored one
@@ -14977,6 +15468,40 @@ export interface components {
             period: components["schemas"]["DomainPeriod"];
             /** @description The renewal mode of the domain */
             renewal_mode: components["schemas"]["RenewalMode"];
+        };
+        /**
+         * DomainPreRegistrationRegistrationUpdate
+         * @description Changes to the stored registration, as on `PATCH /v1/domains/{domain_reference}`: a field left out or `null`
+         *     keeps its value, and a field sent replaces it as a whole, so `contacts` carries every role to keep and
+         *     `nameservers` every name server.
+         */
+        DomainPreRegistrationRegistrationUpdate: {
+            /**
+             * Attributes
+             * @description Additional attributes of the domain, as on `POST /v1/domains`, replacing the stored ones. Carries the confirmations the TLD's `legal_requirements` ask for.
+             */
+            attributes?: {
+                [key: string]: string;
+            } | null;
+            /**
+             * Contacts
+             * @description The contacts of the domain, replacing the stored ones. Ignored for Priority Access (`limited_registration`), which takes the matching domain's contacts.
+             */
+            contacts?: components["schemas"]["DomainContactHandles"] | components["schemas"]["ContactIdList"] | null;
+            /**
+             * Create Zone
+             * @description Create a zone for the domain on OpusDNS nameserver infrastructure
+             */
+            create_zone?: boolean | null;
+            /**
+             * Nameservers
+             * @description The name servers for the domain, replacing the stored ones; `[]` removes them
+             */
+            nameservers?: components["schemas"]["Nameserver"][] | null;
+            /** @description The registration period of the domain */
+            period?: components["schemas"]["DomainPeriod"] | null;
+            /** @description The renewal mode of the domain */
+            renewal_mode?: components["schemas"]["RenewalMode"] | null;
         };
         /**
          * DomainPreRegistrationSignedMarkStatus
@@ -15114,6 +15639,12 @@ export interface components {
              */
             type: "ras";
         };
+        /**
+         * DomainRenewMethod
+         * @description How the domain is renewed and who pays for it. With `opusdns`, OpusDNS renews the domain in your account at the renewal price. With `transfer_in`, the domain is transferred from its connected registrar into your OpusDNS account at the transfer price. With `connected_registrar`, the registrar account the domain is connected through renews it and charges that account. OpusDNS charges nothing in your account.
+         * @enum {string}
+         */
+        DomainRenewMethod: "opusdns" | "transfer_in" | "connected_registrar";
         /** DomainRenewRequest */
         DomainRenewRequest: {
             /**
@@ -15132,40 +15663,34 @@ export interface components {
         };
         /** DomainRenewResponse */
         DomainRenewResponse: {
+            /** @description `opusdns` | `transfer_in` | `connected_registrar` */
+            method: components["schemas"]["DomainRenewMethod"];
             /**
              * Name
-             * @description The domain name that was renewed
+             * @description The domain name the renewal was requested for.
              */
             name: string;
             /**
              * New Expiry Date
-             * Format: date-time
-             * @description New expiration date after renewal
+             * @description The new expiry date. It is missing while the renewal is pending.
              */
-            new_expiry_date: Date;
-            /** @description The period by which the domain was extended */
+            new_expiry_date?: Date | null;
+            /** @description The period you asked for. With `already_renewed`, nothing was added. */
             period_extended: components["schemas"]["DomainPeriod"];
-        };
-        /** DomainRenewTransferPendingResponse */
-        DomainRenewTransferPendingResponse: {
-            /**
-             * Name
-             * @description The domain name the renewal was requested for
-             */
-            name: string;
             /**
              * Request Id
-             * @description Identifier of the transfer this renewal started
+             * @description The id of the transfer job, when the domain is transferred in and the renewal is pending.
              */
-            request_id: string;
-            /**
-             * Status
-             * @description The domain is held at another registrar, so the renewal transfers it into OpusDNS. The outcome is reported as domain events.
-             * @default transfer_pending
-             * @constant
-             */
-            status: "transfer_pending";
+            request_id?: string | null;
+            /** @description `renewed` | `already_renewed` | `pending` */
+            status: components["schemas"]["DomainRenewStatus"];
         };
+        /**
+         * DomainRenewStatus
+         * @description The result of the renewal. With `renewed`, this request renewed the domain. With `already_renewed`, the domain had already been renewed and this request renewed and charged nothing. With `pending`, the renewal was accepted but is not finished yet. Do not send it again.
+         * @enum {string}
+         */
+        DomainRenewStatus: "renewed" | "already_renewed" | "pending";
         /** DomainRenewalDetails */
         DomainRenewalDetails: {
             /**
@@ -15239,6 +15764,11 @@ export interface components {
              * @description The date/time the entry was created on
              */
             created_on?: Date;
+            /**
+             * Custom Fields
+             * @description Every custom field the domain's owner sees, by priority, then key, each with the domain's value, null when it has none. Null unless `include=custom_fields` is requested, or a create, transfer or update request sets `custom_fields`.
+             */
+            custom_fields?: components["schemas"]["ObjectCustomFieldResponse"][] | null;
             /**
              * Deleted On
              * @deprecated
@@ -15806,7 +16336,7 @@ export interface components {
              *
              *     Written by the platform and rejected if supplied: `verification_required`, `promotion`, `promotion_eligibility`,
              *     `nor_id_declaration`, `nor_id_declaration_token`, `punktum_dk_tracking_no`, `domain_contact_attributes`,
-             *     `registry_reseller_id`. They are never returned under `attributes`; inline contact attributes surface on the matching
+             *     `registry_reseller_id`. They are never returned under `attributes`; contact attributes surface on the matching
              *     `contacts` entry instead.
              *
              *     Derived from the signed `.no` applicant declaration and ignored if supplied on create: `nor_id_applicant_version`,
@@ -15819,7 +16349,6 @@ export interface components {
              *     registration, so these are rejected on update: `music_registrant_attestation`, `nic_it_compliance_confirmation`,
              *     `travel_industry_acknowledgement` and the three `nor_id_applicant_*` keys. `punktum_dk_terms_acceptance` and
              *     `internet_ee_registrant_agreement` stay settable for a registrant change but cannot be removed with an empty value.
-             *
              */
             attributes?: {
                 [key: string]: string;
@@ -15836,6 +16365,11 @@ export interface components {
              * @description Override create_zone for this domain
              */
             create_zone?: boolean | null;
+            /**
+             * Custom Fields
+             * @description Custom-field values for this domain, each replacing the template's for its field; a null value leaves the field empty
+             */
+            custom_fields?: components["schemas"]["CustomFieldInitialValue"][] | null;
             /** @description Expected price for premium domain confirmation. Required only for premium domains; must be set per-instance because each premium domain has its own price. */
             expected_price?: components["schemas"]["StrictMoneyDecimal"] | null;
             /**
@@ -15890,7 +16424,7 @@ export interface components {
              *
              *     Written by the platform and rejected if supplied: `verification_required`, `promotion`, `promotion_eligibility`,
              *     `nor_id_declaration`, `nor_id_declaration_token`, `punktum_dk_tracking_no`, `domain_contact_attributes`,
-             *     `registry_reseller_id`. They are never returned under `attributes`; inline contact attributes surface on the matching
+             *     `registry_reseller_id`. They are never returned under `attributes`; contact attributes surface on the matching
              *     `contacts` entry instead.
              *
              *     Derived from the signed `.no` applicant declaration and ignored if supplied on create: `nor_id_applicant_version`,
@@ -15903,7 +16437,6 @@ export interface components {
              *     registration, so these are rejected on update: `music_registrant_attestation`, `nic_it_compliance_confirmation`,
              *     `travel_industry_acknowledgement` and the three `nor_id_applicant_*` keys. `punktum_dk_terms_acceptance` and
              *     `internet_ee_registrant_agreement` stay settable for a registrant change but cannot be removed with an empty value.
-             *
              */
             attributes?: {
                 [key: string]: string;
@@ -15916,6 +16449,11 @@ export interface components {
              * @default false
              */
             create_zone: boolean;
+            /**
+             * Custom Fields
+             * @description Custom-field values for every domain; an instance's value for the same field replaces it, a field left out takes its default, and one sent with a null value stays empty. An instance whose fields fail to validate, or would leave a required field without a value, is refused when the batch is submitted.
+             */
+            custom_fields?: components["schemas"]["CustomFieldInitialValue"][] | null;
             /**
              * Nameservers
              * @description The name servers for the domain
@@ -15974,7 +16512,7 @@ export interface components {
              *
              *     Written by the platform and rejected if supplied: `verification_required`, `promotion`, `promotion_eligibility`,
              *     `nor_id_declaration`, `nor_id_declaration_token`, `punktum_dk_tracking_no`, `domain_contact_attributes`,
-             *     `registry_reseller_id`. They are never returned under `attributes`; inline contact attributes surface on the matching
+             *     `registry_reseller_id`. They are never returned under `attributes`; contact attributes surface on the matching
              *     `contacts` entry instead.
              *
              *     Derived from the signed `.no` applicant declaration and ignored if supplied on create: `nor_id_applicant_version`,
@@ -15987,7 +16525,6 @@ export interface components {
              *     registration, so these are rejected on update: `music_registrant_attestation`, `nic_it_compliance_confirmation`,
              *     `travel_industry_acknowledgement` and the three `nor_id_applicant_*` keys. `punktum_dk_terms_acceptance` and
              *     `internet_ee_registrant_agreement` stay settable for a registrant change but cannot be removed with an empty value.
-             *
              * @example {
              *       "auto_renew_period": "monthly"
              *     }
@@ -16011,6 +16548,11 @@ export interface components {
              * @default false
              */
             create_zone: boolean;
+            /**
+             * Custom Fields
+             * @description Custom-field values, each validated for its field's type; a field left out takes its default, and one sent with a null value stays empty. The request is refused, naming the keys, when a required field would end up without a value.
+             */
+            custom_fields?: components["schemas"]["CustomFieldInitialValue"][] | null;
             /**
              * Expected Price
              * @description Expected price for premium domain confirmation
@@ -16059,7 +16601,7 @@ export interface components {
              *
              *     Written by the platform and rejected if supplied: `verification_required`, `promotion`, `promotion_eligibility`,
              *     `nor_id_declaration`, `nor_id_declaration_token`, `punktum_dk_tracking_no`, `domain_contact_attributes`,
-             *     `registry_reseller_id`. They are never returned under `attributes`; inline contact attributes surface on the matching
+             *     `registry_reseller_id`. They are never returned under `attributes`; contact attributes surface on the matching
              *     `contacts` entry instead.
              *
              *     Derived from the signed `.no` applicant declaration and ignored if supplied on create: `nor_id_applicant_version`,
@@ -16072,7 +16614,6 @@ export interface components {
              *     registration, so these are rejected on update: `music_registrant_attestation`, `nic_it_compliance_confirmation`,
              *     `travel_industry_acknowledgement` and the three `nor_id_applicant_*` keys. `punktum_dk_terms_acceptance` and
              *     `internet_ee_registrant_agreement` stay settable for a registrant change but cannot be removed with an empty value.
-             *
              * @example {
              *       "auto_renew_period": "monthly"
              *     }
@@ -16096,6 +16637,11 @@ export interface components {
              * @default false
              */
             create_zone: boolean;
+            /**
+             * Custom Fields
+             * @description Custom-field values, each validated for its field's type; a field left out takes its default, and one sent with a null value stays empty. The request is refused, naming the keys, when a required field would end up without a value.
+             */
+            custom_fields?: components["schemas"]["CustomFieldInitialValue"][] | null;
             /**
              * Expected Price
              * @description Expected price for premium domain confirmation
@@ -16176,7 +16722,7 @@ export interface components {
              *
              *     Written by the platform and rejected if supplied: `verification_required`, `promotion`, `promotion_eligibility`,
              *     `nor_id_declaration`, `nor_id_declaration_token`, `punktum_dk_tracking_no`, `domain_contact_attributes`,
-             *     `registry_reseller_id`. They are never returned under `attributes`; inline contact attributes surface on the matching
+             *     `registry_reseller_id`. They are never returned under `attributes`; contact attributes surface on the matching
              *     `contacts` entry instead.
              *
              *     Derived from the signed `.no` applicant declaration and ignored if supplied on create: `nor_id_applicant_version`,
@@ -16189,7 +16735,6 @@ export interface components {
              *     registration, so these are rejected on update: `music_registrant_attestation`, `nic_it_compliance_confirmation`,
              *     `travel_industry_acknowledgement` and the three `nor_id_applicant_*` keys. `punktum_dk_terms_acceptance` and
              *     `internet_ee_registrant_agreement` stay settable for a registrant change but cannot be removed with an empty value.
-             *
              * @example {
              *       "auto_renew_period": "monthly"
              *     }
@@ -16213,6 +16758,8 @@ export interface components {
              *     }
              */
             contacts?: components["schemas"]["DomainContactHandles"] | components["schemas"]["ContactIdList"] | null;
+            /** @description Custom-field values to set or remove; nothing is sent to the registry for them */
+            custom_fields?: components["schemas"]["CustomFieldChanges"] | null;
             /**
              * Nameservers
              * @description The new name servers for the domain
@@ -16278,7 +16825,7 @@ export interface components {
              *
              *     Written by the platform and rejected if supplied: `verification_required`, `promotion`, `promotion_eligibility`,
              *     `nor_id_declaration`, `nor_id_declaration_token`, `punktum_dk_tracking_no`, `domain_contact_attributes`,
-             *     `registry_reseller_id`. They are never returned under `attributes`; inline contact attributes surface on the matching
+             *     `registry_reseller_id`. They are never returned under `attributes`; contact attributes surface on the matching
              *     `contacts` entry instead.
              *
              *     Derived from the signed `.no` applicant declaration and ignored if supplied on create: `nor_id_applicant_version`,
@@ -16291,7 +16838,6 @@ export interface components {
              *     registration, so these are rejected on update: `music_registrant_attestation`, `nic_it_compliance_confirmation`,
              *     `travel_industry_acknowledgement` and the three `nor_id_applicant_*` keys. `punktum_dk_terms_acceptance` and
              *     `internet_ee_registrant_agreement` stay settable for a registrant change but cannot be removed with an empty value.
-             *
              */
             attributes?: {
                 [key: string]: string;
@@ -16303,6 +16849,8 @@ export interface components {
             auth_code?: string | null;
             /** @description Override contacts for this domain */
             contacts?: components["schemas"]["DomainContactHandles"] | null;
+            /** @description Custom-field changes for this domain, each replacing the template's for its field */
+            custom_fields?: components["schemas"]["CustomFieldChanges"] | null;
             /**
              * Domain Id
              * @description The domain ID to update
@@ -16365,7 +16913,7 @@ export interface components {
              *
              *     Written by the platform and rejected if supplied: `verification_required`, `promotion`, `promotion_eligibility`,
              *     `nor_id_declaration`, `nor_id_declaration_token`, `punktum_dk_tracking_no`, `domain_contact_attributes`,
-             *     `registry_reseller_id`. They are never returned under `attributes`; inline contact attributes surface on the matching
+             *     `registry_reseller_id`. They are never returned under `attributes`; contact attributes surface on the matching
              *     `contacts` entry instead.
              *
              *     Derived from the signed `.no` applicant declaration and ignored if supplied on create: `nor_id_applicant_version`,
@@ -16378,13 +16926,14 @@ export interface components {
              *     registration, so these are rejected on update: `music_registrant_attestation`, `nic_it_compliance_confirmation`,
              *     `travel_industry_acknowledgement` and the three `nor_id_applicant_*` keys. `punktum_dk_terms_acceptance` and
              *     `internet_ee_registrant_agreement` stay settable for a registrant change but cannot be removed with an empty value.
-             *
              */
             attributes?: {
                 [key: string]: string;
             } | null;
             /** @description The new contacts of the domain */
             contacts?: components["schemas"]["DomainContactHandles"] | null;
+            /** @description Custom-field values to set or remove on every domain; an instance naming the same field replaces the template's change to it. Refused when the batch is submitted if a change fails to validate. */
+            custom_fields?: components["schemas"]["CustomFieldChanges"] | null;
             /**
              * Nameservers
              * @description The new name servers for the domain
@@ -16448,7 +16997,7 @@ export interface components {
              *
              *     Written by the platform and rejected if supplied: `verification_required`, `promotion`, `promotion_eligibility`,
              *     `nor_id_declaration`, `nor_id_declaration_token`, `punktum_dk_tracking_no`, `domain_contact_attributes`,
-             *     `registry_reseller_id`. They are never returned under `attributes`; inline contact attributes surface on the matching
+             *     `registry_reseller_id`. They are never returned under `attributes`; contact attributes surface on the matching
              *     `contacts` entry instead.
              *
              *     Derived from the signed `.no` applicant declaration and ignored if supplied on create: `nor_id_applicant_version`,
@@ -16461,7 +17010,6 @@ export interface components {
              *     registration, so these are rejected on update: `music_registrant_attestation`, `nic_it_compliance_confirmation`,
              *     `travel_industry_acknowledgement` and the three `nor_id_applicant_*` keys. `punktum_dk_terms_acceptance` and
              *     `internet_ee_registrant_agreement` stay settable for a registrant change but cannot be removed with an empty value.
-             *
              * @example {
              *       "auto_renew_period": "monthly"
              *     }
@@ -16485,6 +17033,8 @@ export interface components {
              *     }
              */
             contacts?: components["schemas"]["DomainContactHandles"] | components["schemas"]["ContactIdList"] | null;
+            /** @description Custom-field values to set or remove; nothing is sent to the registry for them */
+            custom_fields?: components["schemas"]["CustomFieldChanges"] | null;
             /**
              * Domain Id
              * @description Domain ID to update
@@ -16581,7 +17131,7 @@ export interface components {
          * DomainVerificationCloseReason
          * @enum {string}
          */
-        DomainVerificationCloseReason: "EVIDENCE_VERIFIED" | "REGISTRY_CLEARED" | "REGISTRY_REJECTED" | "SUPERSEDED" | "DOMAIN_DELETED" | "TRANSFERRED_OUT" | "TRANSFER_ABORTED";
+        DomainVerificationCloseReason: "EVIDENCE_VERIFIED" | "REGISTRY_CLEARED" | "REGISTRY_REJECTED" | "SUPERSEDED" | "DOMAIN_DELETED" | "TRANSFERRED_OUT" | "TRANSFER_ABORTED" | "POLICY_WITHDRAWN";
         /** DomainVerificationDetails */
         DomainVerificationDetails: {
             /**
@@ -17494,7 +18044,7 @@ export interface components {
          * @description Machine-readable error codes sent as `code` on a problem response.
          * @enum {string}
          */
-        ErrorCode: "ERROR_ACCOUNT_NOT_FOUND" | "ERROR_ACCOUNT_NOT_IMPORT_TARGET" | "ERROR_AI_CONCIERGE" | "ERROR_AI_CONCIERGE_TOKEN_EXPIRES_SOON" | "ERROR_API_KEY_SUSPENSION_DISABLED" | "ERROR_AUTHENTICATION" | "ERROR_AUTHENTICATION_CONTEXT" | "ERROR_AUTH_CODE" | "ERROR_AUTO_TOPUP_ALREADY_EXISTS" | "ERROR_AUTO_TOPUP_NOT_FOUND" | "ERROR_AUTO_TOPUP_VALIDATION" | "ERROR_AVAILABILITY" | "ERROR_AVAILABILITY_PROVIDER" | "ERROR_BATCH" | "ERROR_BATCH_EMPTY" | "ERROR_BATCH_JOB_CREATION_FAILED" | "ERROR_BATCH_NOT_FOUND" | "ERROR_BATCH_STATUS_FETCH_FAILED" | "ERROR_BILLING" | "ERROR_BILLING_CURRENCY_REQUIRED" | "ERROR_BILLING_CUSTOMER_NOT_FOUND" | "ERROR_BILLING_DAILY_LIMIT_REACHED" | "ERROR_BILLING_INSUFFICIENT_FUNDS" | "ERROR_BILLING_PREMIUM_CURRENCY_UNRESOLVED" | "ERROR_BILLING_PREMIUM_PRICING_UNAVAILABLE" | "ERROR_BILLING_TRANSACTION_NOT_FOUND" | "ERROR_BILLING_UNAVAILABLE" | "ERROR_BILLING_UNKNOWN_TLD" | "ERROR_BUILT_IN_ROLE_IMMUTABLE" | "ERROR_CANNOT_DEACTIVATE_OWNER" | "ERROR_CANNOT_DELETE_OWNER" | "ERROR_CANNOT_MODIFY_OWNER_ROLE" | "ERROR_CLAIMS_NOTICE_HASH_MISMATCH" | "ERROR_CLAIMS_NOTICE_NOT_FOUND" | "ERROR_CLAIMS_SERVICE_ERROR" | "ERROR_CONFIRMATION_EXPIRED" | "ERROR_CONTACT" | "ERROR_CONTACT_ATTRIBUTE_LINK_ALREADY_EXISTS" | "ERROR_CONTACT_ATTRIBUTE_NOT_ALLOWED" | "ERROR_CONTACT_ATTRIBUTE_SET_INVALID_KEYS" | "ERROR_CONTACT_ATTRIBUTE_SET_IN_USE" | "ERROR_CONTACT_ATTRIBUTE_SET_LABEL_ALREADY_EXISTS" | "ERROR_CONTACT_ATTRIBUTE_SET_NOT_FOUND" | "ERROR_CONTACT_CLONE_SAME_ORGANIZATION" | "ERROR_CONTACT_CREATE" | "ERROR_CONTACT_DOMAIN_NOT_MOVED" | "ERROR_CONTACT_INCOMPLETE" | "ERROR_CONTACT_IN_USE" | "ERROR_CONTACT_NOT_FOUND" | "ERROR_CONTACT_NOT_REFERENCED_BY_DOMAIN" | "ERROR_CONTACT_OWNER_MISMATCH" | "ERROR_CONTACT_USED_BY_OTHER_ORGANIZATIONS" | "ERROR_CONTACT_VERIFICATION_ATTESTATION_VALIDATION" | "ERROR_CONTACT_VERIFICATION_INVALID_TYPE" | "ERROR_CONTACT_VERIFICATION_MISSING_PERMISSIONS" | "ERROR_CONTACT_VERIFICATION_NOT_FOUND" | "ERROR_CONTACT_VERIFICATION_TOKEN_CANCELED" | "ERROR_CONTACT_VERIFICATION_TOKEN_EXPIRED" | "ERROR_CONTACT_VERIFICATION_TOKEN_INVALID" | "ERROR_CONTACT_VERIFICATION_UPSTREAM_ERROR" | "ERROR_CONTACT_VERIFICATION_UPSTREAM_NOT_FOUND" | "ERROR_CONTACT_VERIFICATION_VALIDATION" | "ERROR_CONTACT_VERIFIED" | "ERROR_CREDENTIALS_UNPROCESSABLE" | "ERROR_CREDENTIAL_ACCESS" | "ERROR_CREDENTIAL_ACCOUNT_ALREADY_CONNECTED" | "ERROR_CREDENTIAL_ALREADY_EXISTS" | "ERROR_CREDENTIAL_AUTH" | "ERROR_CREDENTIAL_NOT_FOUND" | "ERROR_CREDENTIAL_PARSE" | "ERROR_CREDENTIAL_REGISTRAR_MISMATCH" | "ERROR_CREDENTIAL_SYNC" | "ERROR_CURRENCY_MISMATCH" | "ERROR_CUSTOM_FIELDS_UNAVAILABLE" | "ERROR_CUSTOM_FIELD_CONFIG_INVALID" | "ERROR_CUSTOM_FIELD_INHERITED" | "ERROR_CUSTOM_FIELD_KEY_ALREADY_EXISTS" | "ERROR_CUSTOM_FIELD_KEY_AMBIGUOUS" | "ERROR_CUSTOM_FIELD_NAMED_TWICE" | "ERROR_CUSTOM_FIELD_NOT_FILTERABLE" | "ERROR_CUSTOM_FIELD_NOT_FOUND" | "ERROR_CUSTOM_FIELD_OBJECT_NOT_FOUND" | "ERROR_CUSTOM_FIELD_PRUNE_FAILED" | "ERROR_CUSTOM_FIELD_REQUIRED" | "ERROR_CUSTOM_FIELD_REQUIRED_MISSING" | "ERROR_CUSTOM_FIELD_STORED_CONFIG_INVALID" | "ERROR_CUSTOM_FIELD_UNKNOWN" | "ERROR_CUSTOM_FIELD_VALUE_INVALID" | "ERROR_DATABASE_CONSISTENCY" | "ERROR_DNS" | "ERROR_DNS_PROVIDER_CONNECTION" | "ERROR_DNS_RECORD" | "ERROR_DNS_RECORD_INVALID" | "ERROR_DNS_RECORD_NOT_FOUND" | "ERROR_DNS_RECORD_PROTECTED" | "ERROR_DNS_RRSET_NOT_FOUND" | "ERROR_DNS_RRSET_PROTECTED" | "ERROR_DNS_RRSET_RDATA_MISMATCH" | "ERROR_DNS_ZONE" | "ERROR_DOMAIN" | "ERROR_DOMAIN_ATTRIBUTE_NOT_FOUND" | "ERROR_DOMAIN_AUTH_CODE_NOT_SUPPORTED" | "ERROR_DOMAIN_CLEANUP_NOT_ALLOWED" | "ERROR_DOMAIN_CONTACT_NOT_FOUND" | "ERROR_DOMAIN_CONTACT_ROLE_NOT_SUPPORTED" | "ERROR_DOMAIN_CREATE" | "ERROR_DOMAIN_CREATE_HOLD_PRICE_CHANGED" | "ERROR_DOMAIN_CREATE_HOLD_UNUSABLE" | "ERROR_DOMAIN_DELETE" | "ERROR_DOMAIN_DELETE_PROHIBITED" | "ERROR_DOMAIN_DELETE_RECOVERY_NOT_SUPPORTED" | "ERROR_DOMAIN_DISPUTE_LOCK" | "ERROR_DOMAIN_DNSSEC_CONFIGURATION" | "ERROR_DOMAIN_DNSSEC_DIGEST_POLICY" | "ERROR_DOMAIN_DNSSEC_ENABLE_SUPERSEDED" | "ERROR_DOMAIN_DNSSEC_NOT_SUPPORTED" | "ERROR_DOMAIN_DNSSEC_ZONE_RECORDS_UNAVAILABLE" | "ERROR_DOMAIN_EMPTY" | "ERROR_DOMAIN_EXISTS" | "ERROR_DOMAIN_FORWARD" | "ERROR_DOMAIN_FORWARD_ALREADY_EXISTS" | "ERROR_DOMAIN_FORWARD_CNAME_CONFLICT" | "ERROR_DOMAIN_FORWARD_DATABASE" | "ERROR_DOMAIN_FORWARD_DUPLICATE_REDIRECT" | "ERROR_DOMAIN_FORWARD_INVALID_HOSTNAME" | "ERROR_DOMAIN_FORWARD_NOT_EXISTS" | "ERROR_DOMAIN_FORWARD_OWNER_CONFLICT" | "ERROR_DOMAIN_FORWARD_PARKING_LINKED" | "ERROR_DOMAIN_FORWARD_REDIRECT_PROTECTED" | "ERROR_DOMAIN_FORWARD_STATISTICS_INVALID_QUERY" | "ERROR_DOMAIN_FORWARD_STATISTICS_NOT_AVAILABLE" | "ERROR_DOMAIN_FORWARD_STATISTICS_QUERY" | "ERROR_DOMAIN_FORWARD_STATISTICS_UNAVAILABLE" | "ERROR_DOMAIN_FORWARD_ZONE_OWNERSHIP_CONFLICT" | "ERROR_DOMAIN_IMPORT" | "ERROR_DOMAIN_INITIAL_SYNC" | "ERROR_DOMAIN_INITIAL_SYNC_NOT_RUN" | "ERROR_DOMAIN_INPUT_TOO_LONG" | "ERROR_DOMAIN_MODIFICATION_SUPERSEDED_BY_TRANSFER" | "ERROR_DOMAIN_NAME_INVALID" | "ERROR_DOMAIN_NOT_DELETED_AT_REGISTRY" | "ERROR_DOMAIN_NOT_FOUND" | "ERROR_DOMAIN_NOT_MANAGED_BY_REGISTRAR" | "ERROR_DOMAIN_NOT_REGISTRABLE" | "ERROR_DOMAIN_NOT_UNIQUE" | "ERROR_DOMAIN_OWNER_MISMATCH" | "ERROR_DOMAIN_READ_ONLY" | "ERROR_DOMAIN_REGISTRANT_CHANGE_AUTH_CODE" | "ERROR_DOMAIN_REGISTRANT_CHANGE_DETAILS_MISMATCH" | "ERROR_DOMAIN_REGISTRANT_CHANGE_ENDPOINT_REQUIRED" | "ERROR_DOMAIN_REGISTRANT_CHANGE_EXPIRED" | "ERROR_DOMAIN_REGISTRANT_CHANGE_FIELD_INVALID" | "ERROR_DOMAIN_REGISTRANT_CHANGE_NOT_FOUND" | "ERROR_DOMAIN_REGISTRANT_CHANGE_NOT_INITIATED" | "ERROR_DOMAIN_REGISTRANT_CHANGE_NOT_SUPPORTED" | "ERROR_DOMAIN_REGISTRANT_CHANGE_PENDING" | "ERROR_DOMAIN_REGISTRANT_CHANGE_REJECTED" | "ERROR_DOMAIN_REGISTRANT_CHANGE_STATE" | "ERROR_DOMAIN_REGISTRANT_CHANGE_UNAVAILABLE" | "ERROR_DOMAIN_REGISTRAR_UNAVAILABLE" | "ERROR_DOMAIN_REGISTRAR_UPDATE_FAILED" | "ERROR_DOMAIN_REGISTRATION_PENDING" | "ERROR_DOMAIN_REGISTRY_ACCOUNT_MISMATCH" | "ERROR_DOMAIN_RENEWAL_NOT_ALLOWED" | "ERROR_DOMAIN_RENEWAL_PRICE_UNAVAILABLE" | "ERROR_DOMAIN_RESTORE_NOT_ALLOWED" | "ERROR_DOMAIN_SEARCH" | "ERROR_DOMAIN_SEARCH_NOT_FOUND" | "ERROR_DOMAIN_SEARCH_PROVIDER" | "ERROR_DOMAIN_STATISTICS_INVALID_QUERY" | "ERROR_DOMAIN_SUBSCRIPTION_PENDING" | "ERROR_DOMAIN_SYNC_NOT_ALLOWED" | "ERROR_DOMAIN_SYNC_RATE_LIMITED" | "ERROR_DOMAIN_TRANSFER" | "ERROR_DOMAIN_TRANSFER_ALREADY_OWNED" | "ERROR_DOMAIN_TRANSFER_AUTHINFO_MALFORMED" | "ERROR_DOMAIN_TRANSFER_CANCELLATION_NOT_ALLOWED" | "ERROR_DOMAIN_TRANSFER_CONTACT_INVALID" | "ERROR_DOMAIN_TRANSFER_INTERNAL_NOT_SUPPORTED" | "ERROR_DOMAIN_TRANSFER_INVALID_AUTH_CODE" | "ERROR_DOMAIN_TRANSFER_LOCK_ACTIVE" | "ERROR_DOMAIN_TRANSFER_NOT_ALLOWED" | "ERROR_DOMAIN_TRANSFER_NOT_SUPPORTED" | "ERROR_DOMAIN_TRANSFER_ON_RENEW_PENDING" | "ERROR_DOMAIN_UPDATE" | "ERROR_DOMAIN_UPDATE_NOT_ALLOWED" | "ERROR_DOMAIN_UPDATE_NOT_SUPPORTED_BY_REGISTRAR" | "ERROR_DOMAIN_UPDATE_PENDING" | "ERROR_DOMAIN_VERIFICATION" | "ERROR_DOMAIN_VERIFICATION_BUSY" | "ERROR_DOMAIN_VERIFICATION_CONFLICTING" | "ERROR_DOMAIN_VERIFICATION_DUPLICATE_BLOCK" | "ERROR_DOMAIN_VERIFICATION_DUPLICATE_CLAIM" | "ERROR_DOMAIN_VERIFICATION_INCONSISTENT_METHOD_PROOF" | "ERROR_DOMAIN_VERIFICATION_INVALID_COMBINATION" | "ERROR_DOMAIN_VERIFICATION_INVALID_REQUEST" | "ERROR_DOMAIN_VERIFICATION_MISSING_REFERENCE" | "ERROR_DOMAIN_VERIFICATION_NOT_FOUND" | "ERROR_DOMAIN_VERIFICATION_NOT_RESENDABLE" | "ERROR_DOMAIN_VERIFICATION_REGISTRY_REJECTED" | "ERROR_DOMAIN_VERIFICATION_RESEND_TOO_SOON" | "ERROR_DOMAIN_VERIFICATION_TOO_MANY_BLOCKS" | "ERROR_DOMAIN_VERIFICATION_TRANSITION_NOT_ALLOWED" | "ERROR_DOMAIN_VERIFICATION_UNPARSEABLE_BLOCKS" | "ERROR_DOMAIN_WORKFLOW_IN_PROGRESS" | "ERROR_DUPLICATE_API_KEY_NAME" | "ERROR_DUPLICATE_ROLE_NAME" | "ERROR_EMAIL_FORWARD" | "ERROR_EMAIL_FORWARD_ALIASES_NOT_FOUND" | "ERROR_EMAIL_FORWARD_ALIAS_ALREADY_EXISTS" | "ERROR_EMAIL_FORWARD_ALIAS_NOT_FOUND" | "ERROR_EMAIL_FORWARD_ALREADY_EXISTS" | "ERROR_EMAIL_FORWARD_CAPACITY" | "ERROR_EMAIL_FORWARD_CONFIGURATION" | "ERROR_EMAIL_FORWARD_DOMAIN_ALREADY_ENABLED" | "ERROR_EMAIL_FORWARD_DOMAIN_NOT_FOUND" | "ERROR_EMAIL_FORWARD_LIMIT_EXCEEDED" | "ERROR_EMAIL_FORWARD_LOG" | "ERROR_EMAIL_FORWARD_NOT_FOUND" | "ERROR_EMAIL_FORWARD_VALIDATION" | "ERROR_EMAIL_FORWARD_ZONE_OWNERSHIP_CONFLICT" | "ERROR_EMAIL_VERIFICATION_ALREADY_EXISTS" | "ERROR_EMAIL_VERIFICATION_NOT_FOUND" | "ERROR_EVENT" | "ERROR_EVENT_NOT_FOUND" | "ERROR_EXTERNAL_SERVICE_FAILED" | "ERROR_HOST" | "ERROR_HOST_ALREADY_EXISTS" | "ERROR_HOST_IN_USE" | "ERROR_HOST_MISSING_REGISTRY_ACCOUNT" | "ERROR_HOST_NOT_FOUND" | "ERROR_HOST_OBJECTS_NOT_SUPPORTED" | "ERROR_HOST_VERIFIED" | "ERROR_ILLEGAL_OBJECT_TYPE_FOR_TAG" | "ERROR_INDEPENDENT_BILLING_ATTRIBUTES_INVALID" | "ERROR_INDEPENDENT_BILLING_CONTACT_NOT_FOUND" | "ERROR_INDEPENDENT_BILLING_NOT_ALLOWED" | "ERROR_INDEPENDENT_BILLING_NOT_APPROVED" | "ERROR_INDEPENDENT_BILLING_PLAN_NOT_INHERITABLE" | "ERROR_INTERNAL" | "ERROR_INVALID_AMOUNT" | "ERROR_INVALID_API_KEY" | "ERROR_INVALID_CREDENTIALS" | "ERROR_INVALID_ORGANIZATION_CONTEXT" | "ERROR_INVALID_ORGANIZATION_CREDENTIALS" | "ERROR_INVALID_TOKEN" | "ERROR_INVALID_USER_CREDENTIALS" | "ERROR_INVALID_VERIFICATION_TOKEN" | "ERROR_IP_NOT_ALLOWED" | "ERROR_JOB_NOT_FOUND" | "ERROR_JOB_SERVICE_UNAVAILABLE" | "ERROR_JOB_STATUS_CONFLICT" | "ERROR_LOGIN_DOMAIN_FORBIDDEN" | "ERROR_NORID_DECLARATION_EXPIRED" | "ERROR_NORID_DECLARATION_NAME_MISMATCH" | "ERROR_NORID_DECLARATION_NOT_FOUND" | "ERROR_NORID_DECLARATION_STATE" | "ERROR_NOT_FOUND" | "ERROR_OBJECT_LOG" | "ERROR_OBJECT_LOG_QUERY" | "ERROR_OBJECT_NOT_FOUND" | "ERROR_ONLY_OWNER_CAN_MANAGE_ADMIN_ROLE" | "ERROR_ORDERS_FEATURE_DISABLED" | "ERROR_ORDER_CONFIRMATIONS_REQUIRED" | "ERROR_ORDER_CURRENCY_NOT_SUPPORTED" | "ERROR_ORDER_DELIVERY_NOT_AVAILABLE" | "ERROR_ORDER_DELIVERY_UNREADABLE" | "ERROR_ORDER_IDEMPOTENCY_KEY_REUSED" | "ERROR_ORDER_ITEMS_REFUSED" | "ERROR_ORDER_ITEM_BUSY" | "ERROR_ORDER_ITEM_NOT_DELIVERABLE" | "ERROR_ORDER_ITEM_NOT_EDITABLE" | "ERROR_ORDER_ITEM_NOT_FOUND" | "ERROR_ORDER_ITEM_UNAVAILABLE" | "ERROR_ORDER_MATCHING_DOMAIN_TOO_NEW" | "ERROR_ORDER_NOT_CANCELABLE" | "ERROR_ORDER_NOT_FOUND" | "ERROR_ORDER_NOT_RECHECKABLE" | "ERROR_ORDER_OPEN_LIMIT_REACHED" | "ERROR_ORDER_PHASE_NOT_OFFERED" | "ERROR_ORDER_PHASE_NOT_ORDERABLE_YET" | "ERROR_ORDER_PHASE_TOO_LATE" | "ERROR_ORDER_PREMIUM_PERIOD_NOT_SUPPORTED" | "ERROR_ORDER_PREMIUM_PRICE_REQUIRED" | "ERROR_ORDER_PRICE_CHANGED" | "ERROR_ORDER_PRICE_UNAVAILABLE" | "ERROR_ORDER_SERVICE_UNAVAILABLE" | "ERROR_ORDER_SUBJECT_IN_PROGRESS" | "ERROR_ORDER_TLD_NOT_AVAILABLE" | "ERROR_ORDER_TOO_MANY_CONTACTS" | "ERROR_ORDER_UNREADABLE" | "ERROR_ORGANIZATION" | "ERROR_ORGANIZATION_ATTRIBUTE_VALUE_INVALID" | "ERROR_ORGANIZATION_CONTEXT_REQUIRED" | "ERROR_ORGANIZATION_CREDENTIAL_CONFLICT" | "ERROR_ORGANIZATION_CREDENTIAL_NOT_FOUND" | "ERROR_ORGANIZATION_CREDENTIAL_NOT_SUSPENDED" | "ERROR_ORGANIZATION_CREDENTIAL_REVOKED" | "ERROR_ORGANIZATION_CREDENTIAL_SUSPENDED" | "ERROR_ORGANIZATION_CREDENTIAL_SUSPENSION_NOT_ALLOWED" | "ERROR_ORGANIZATION_CREDENTIAL_SUSPENSION_TEXT_INVALID" | "ERROR_ORGANIZATION_NOT_ACTIVE" | "ERROR_ORGANIZATION_NOT_EMPTY" | "ERROR_ORGANIZATION_NOT_FOUND" | "ERROR_ORGANIZATION_NOT_INDEPENDENT" | "ERROR_ORGANIZATION_NOT_SUSPENDED" | "ERROR_ORGANIZATION_SUSPENDED" | "ERROR_ORGANIZATION_SUSPEND_ROOT" | "ERROR_ORGANIZATION_SUSPENSION_DISABLED" | "ERROR_ORGANIZATION_TOO_OLD_TO_SUSPEND" | "ERROR_ORGANIZATION_UPDATE_PROHIBITED" | "ERROR_ORG_CHILD_RELATIONSHIPS" | "ERROR_OWNERSHIP_TRANSFER" | "ERROR_OWNERSHIP_TRANSFER_CONFLICT" | "ERROR_OWNERSHIP_TRANSFER_NOT_ELIGIBLE" | "ERROR_PARENT_DOMAIN_NOT_FOUND" | "ERROR_PARENT_ORG_NOT_FOUND" | "ERROR_PARKING_AGREEMENT_NOT_ACCEPTED" | "ERROR_PARKING_ALREADY_EXISTS" | "ERROR_PARKING_NOT_FOUND" | "ERROR_PARKING_PROVIDER" | "ERROR_PARKING_TLD_NOT_AVAILABLE" | "ERROR_PARKING_UPDATE_FAILED" | "ERROR_PARKING_VALIDATION" | "ERROR_PASSWORD_POLICY" | "ERROR_PAYMENT_METHOD_NOT_FOUND" | "ERROR_PAYMENT_METHOD_OWNERSHIP" | "ERROR_PREMIUM_PERIOD_NOT_SUPPORTED" | "ERROR_PREMIUM_PRICE_MISMATCH" | "ERROR_PREMIUM_PRICE_NOT_APPLICABLE" | "ERROR_PREMIUM_PRICE_REQUIRED" | "ERROR_PREMIUM_PRICING_DATA_INCOMPLETE" | "ERROR_PREMIUM_QUOTE_CURRENCY_UNSUPPORTED" | "ERROR_PRE_REGISTRATIONS_FEATURE_DISABLED" | "ERROR_PROCESSING_CREDENTIALS" | "ERROR_PRODUCT_NOT_FOUND" | "ERROR_QUOTES_DISABLED" | "ERROR_QUOTES_NOT_IMPLEMENTED" | "ERROR_QUOTE_ALREADY_ACCEPTED" | "ERROR_QUOTE_DECLINED" | "ERROR_QUOTE_EXPIRED" | "ERROR_QUOTE_NOT_FOUND" | "ERROR_QUOTE_PRICING_MODE_CONFIRMATION_REQUIRED" | "ERROR_QUOTE_PROVISIONING_FAILED" | "ERROR_QUOTE_REVISION_MISMATCH" | "ERROR_REGISTRAR_BLOCKED" | "ERROR_REGISTRAR_CREDENTIAL_REJECTED" | "ERROR_REGISTRAR_NOT_ENABLED" | "ERROR_REGISTRAR_NOT_SUPPORTED_IN_ENVIRONMENT" | "ERROR_REGISTRAR_REQUEST" | "ERROR_REGISTRAR_SPECS_UNAVAILABLE" | "ERROR_REGISTRY_AUTHORIZATION" | "ERROR_REGISTRY_DISPUTE" | "ERROR_REGISTRY_HANDLE_NOT_FOUND" | "ERROR_REGISTRY_NAMESERVER_CHECK" | "ERROR_REGISTRY_POLICY" | "ERROR_REGISTRY_PROXY" | "ERROR_REGISTRY_RATE_LIMITED" | "ERROR_REGISTRY_REJECTED" | "ERROR_REGISTRY_REQUEST" | "ERROR_REGISTRY_TEMPORARY" | "ERROR_REQUEST_HISTORY" | "ERROR_RETRIEVING_EVENT_RELATED_INFO" | "ERROR_ROLE" | "ERROR_ROLE_CAPABILITY_NOT_ALLOWED" | "ERROR_ROLE_GRANT_NOT_ALLOWED" | "ERROR_ROLE_IN_USE" | "ERROR_ROLE_NOT_FOUND" | "ERROR_ROOT_ORGANIZATION_REQUIRED" | "ERROR_RRSET" | "ERROR_SIGNUP_NOT_ALLOWED" | "ERROR_SSO" | "ERROR_SSO_BAD_GATEWAY" | "ERROR_SSO_CLIENT_SECRET_REQUIRED" | "ERROR_SSO_DISABLED" | "ERROR_SSO_DOMAIN_BLOCKED" | "ERROR_SSO_DOMAIN_CHANGED" | "ERROR_SSO_DOMAIN_CHECK_TRANSIENT" | "ERROR_SSO_DOMAIN_CLAIMED" | "ERROR_SSO_DOMAIN_EXISTS" | "ERROR_SSO_DOMAIN_INVALID" | "ERROR_SSO_DOMAIN_NOT_FOUND" | "ERROR_SSO_DOMAIN_OVERLAP" | "ERROR_SSO_DOMAIN_OWNERSHIP_UNCONFIRMED" | "ERROR_SSO_DOMAIN_REVOKED" | "ERROR_SSO_EMAIL_DOMAIN_ENFORCED" | "ERROR_SSO_ENFORCEMENT_ACTIVE" | "ERROR_SSO_ENFORCEMENT_NOT_ALLOWED" | "ERROR_SSO_FALLBACK_ACCOUNT_NOT_ELIGIBLE" | "ERROR_SSO_FALLBACK_ACCOUNT_NOT_FOUND" | "ERROR_SSO_FALLBACK_ACCOUNT_OTP_REQUIRED" | "ERROR_SSO_FALLBACK_ACCOUNT_PROTECTED" | "ERROR_SSO_FETCH_FAILED" | "ERROR_SSO_FETCH_TRANSIENT" | "ERROR_SSO_FIELD_REQUIRED" | "ERROR_SSO_IDENTITY_PROVIDER_CONFLICT" | "ERROR_SSO_IDENTITY_PROVIDER_INVALID" | "ERROR_SSO_IDENTITY_PROVIDER_NOT_CONNECTED" | "ERROR_SSO_IDENTITY_PROVIDER_NOT_FOUND" | "ERROR_SSO_IDENTITY_PROVIDER_NOT_ROUTED" | "ERROR_SSO_ISSUER_NOT_ALLOWED" | "ERROR_SSO_KEYCLOAK" | "ERROR_SSO_KEYCLOAK_TRANSIENT" | "ERROR_SSO_LIMIT_REACHED" | "ERROR_SSO_LOGIN_FORBIDDEN" | "ERROR_SSO_LOGIN_REQUIRED" | "ERROR_SSO_LOGIN_UNAVAILABLE" | "ERROR_SSO_METADATA_INVALID" | "ERROR_SSO_ORGANIZATION_NOT_ELIGIBLE" | "ERROR_SSO_ORGANIZATION_NOT_LINKED" | "ERROR_SSO_RATE_LIMITED" | "ERROR_SSO_REQUEST_INVALID" | "ERROR_SSO_ROLE_MAPPING_CONFLICT" | "ERROR_SSO_ROLE_MAPPING_INVALID" | "ERROR_SSO_ROLE_MAPPING_NOT_FOUND" | "ERROR_SSO_SCIM_DISABLED" | "ERROR_SSO_SCIM_GROUP_CONFLICT" | "ERROR_SSO_SCIM_GROUP_NOT_FOUND" | "ERROR_SSO_SCIM_IDENTITY_PROVIDER_NOT_ACTIVE" | "ERROR_SSO_SCIM_INVALID_VALUE" | "ERROR_SSO_SCIM_ORGANIZATION_SUSPENDED" | "ERROR_SSO_SCIM_OWNER_PROTECTED" | "ERROR_SSO_SCIM_TOKEN_NOT_FOUND" | "ERROR_SSO_SCIM_UNAUTHORIZED" | "ERROR_SSO_SCIM_USER_CONFLICT" | "ERROR_SSO_SCIM_USER_NOT_FOUND" | "ERROR_SSO_SERVICE_UNAVAILABLE" | "ERROR_SSO_SIGNING_CERTIFICATES_ADDED" | "ERROR_SSO_TIMEOUT" | "ERROR_SSO_URL_NOT_ALLOWED" | "ERROR_STAFF_ACCESS_DISABLED" | "ERROR_STAFF_KEYS_UNAVAILABLE" | "ERROR_STAFF_ROLE_REQUIRED" | "ERROR_SUBSCRIBABLE_NOT_ELIGIBLE" | "ERROR_SUBSCRIPTION" | "ERROR_SUBSCRIPTION_ALREADY_EXISTS" | "ERROR_SUBSCRIPTION_ILLEGAL_STATE" | "ERROR_SUBSCRIPTION_NOT_FOUND" | "ERROR_SUBSCRIPTION_ORGANIZATION_MISMATCH" | "ERROR_SUPPORT_TICKET_ALREADY_SENT" | "ERROR_SUPPORT_TICKET_NOT_A_DRAFT" | "ERROR_SUPPORT_TICKET_REJECTED" | "ERROR_SUPPORT_TICKET_SEND_FAILED" | "ERROR_SUPPORT_TICKET_SEND_UNCERTAIN" | "ERROR_SUPPORT_TICKET_SUPERSEDED" | "ERROR_SUPPORT_TICKET_UNAVAILABLE" | "ERROR_TAG_LABEL_ALREADY_EXISTS" | "ERROR_TAG_NOT_FOUND" | "ERROR_TAG_UNLINK_FAILED" | "ERROR_TLD_IDN_NOT_SUPPORTED" | "ERROR_TLD_NOT_AVAILABLE" | "ERROR_TRANSACTION_FAILED" | "ERROR_UNHANDLED_BILLING_MODE" | "ERROR_USER" | "ERROR_USER_CANNOT_DELETE_SELF" | "ERROR_USER_DEACTIVATED" | "ERROR_USER_EXISTS" | "ERROR_USER_IDENTITY_MANAGED_BY_SSO" | "ERROR_USER_INACTIVE" | "ERROR_USER_NOT_FOUND" | "ERROR_USER_ROLE_MANAGED_BY_SSO" | "ERROR_VANITY_NS_FEATURE_DISABLED" | "ERROR_VANITY_NS_OWNER_REPAIR_UNAVAILABLE" | "ERROR_VANITY_NS_SET_DELETE_BLOCKED" | "ERROR_VANITY_NS_SET_INVALID_STATE" | "ERROR_VANITY_NS_SET_NOT_ACTIVATED" | "ERROR_VANITY_NS_SET_NOT_BRANDABLE" | "ERROR_VANITY_NS_SET_NOT_FOUND" | "ERROR_VANITY_NS_SET_NOT_RESTORABLE" | "ERROR_VANITY_NS_SET_SUSPENDED" | "ERROR_VANITY_NS_SET_VALIDATION_FAILED" | "ERROR_VERIFICATION_CHALLENGE_EXPIRED" | "ERROR_VERIFICATION_CHALLENGE_NOT_FOUND" | "ERROR_WAITLIST" | "ERROR_WAITLIST_ALREADY_APPLIED" | "ERROR_WAITLIST_ALREADY_GRANTED" | "ERROR_WAITLIST_APPLICANT_GONE" | "ERROR_WAITLIST_ENTRY_NOT_FOUND" | "ERROR_WAITLIST_ENTRY_REJECTED" | "ERROR_WAITLIST_NOT_INVITED" | "ERROR_WAITLIST_PRODUCT_OPEN" | "ERROR_WHITELABEL_BRANDING" | "ERROR_WHITELABEL_BRANDING_ALREADY_EXISTS" | "ERROR_WHITELABEL_BRANDING_ALREADY_ON_PLUS_TIER" | "ERROR_WHITELABEL_BRANDING_ALREADY_PROVISIONED" | "ERROR_WHITELABEL_BRANDING_ASSET_TOO_LARGE" | "ERROR_WHITELABEL_BRANDING_BASE_TIER_UNAVAILABLE" | "ERROR_WHITELABEL_BRANDING_DISABLED" | "ERROR_WHITELABEL_BRANDING_FEATURE_DISABLED" | "ERROR_WHITELABEL_BRANDING_HOSTNAME_KIND_MISMATCH" | "ERROR_WHITELABEL_BRANDING_HOSTNAME_TAKEN" | "ERROR_WHITELABEL_BRANDING_INVALID_HOSTNAME" | "ERROR_WHITELABEL_BRANDING_LABEL_TAKEN" | "ERROR_WHITELABEL_BRANDING_NOT_FOUND" | "ERROR_WHITELABEL_BRANDING_NOT_RESTORABLE" | "ERROR_WHITELABEL_BRANDING_RECHECK_NOT_SUPPORTED" | "ERROR_WHITELABEL_BRANDING_REJECTED" | "ERROR_WHITELABEL_BRANDING_UNAVAILABLE" | "ERROR_WHITELABEL_CLIENT_PROVISIONING" | "ERROR_WHITELABEL_ONBOARDING_TRANSIENT" | "ERROR_ZONE_ALREADY_EXISTS" | "ERROR_ZONE_NOT_FOUND" | "ERROR_ZONE_OWNER_MISMATCH" | "ERROR_ZONE_STATISTICS_NOT_AVAILABLE" | "ERROR_ZONE_STATISTICS_QUERY" | "ERROR_ZONE_STATISTICS_UNAVAILABLE" | "ERROR_ZONE_STATISTICS_WINDOW" | "ERROR_ZONE_VALIDATION_FAILED" | "ERROR_ZONE_WORKFLOW_IN_PROGRESS" | "ERROR_ZONE_WRITE_BUSY";
+        ErrorCode: "ERROR_ACCOUNT_NOT_FOUND" | "ERROR_ACCOUNT_NOT_IMPORT_TARGET" | "ERROR_AI_CONCIERGE" | "ERROR_AI_CONCIERGE_TOKEN_EXPIRES_SOON" | "ERROR_API_KEY_SUSPENSION_DISABLED" | "ERROR_AUTHENTICATION" | "ERROR_AUTHENTICATION_CONTEXT" | "ERROR_AUTH_CODE" | "ERROR_AUTO_TOPUP_ALREADY_EXISTS" | "ERROR_AUTO_TOPUP_NOT_FOUND" | "ERROR_AUTO_TOPUP_VALIDATION" | "ERROR_AVAILABILITY" | "ERROR_AVAILABILITY_PROVIDER" | "ERROR_BATCH" | "ERROR_BATCH_EMPTY" | "ERROR_BATCH_JOB_CREATION_FAILED" | "ERROR_BATCH_NOT_FOUND" | "ERROR_BATCH_STATUS_FETCH_FAILED" | "ERROR_BILLING" | "ERROR_BILLING_CURRENCY_REQUIRED" | "ERROR_BILLING_CUSTOMER_NOT_FOUND" | "ERROR_BILLING_DAILY_LIMIT_REACHED" | "ERROR_BILLING_FIXED_PRICE_REFUSED" | "ERROR_BILLING_INSUFFICIENT_FUNDS" | "ERROR_BILLING_PREMIUM_CURRENCY_UNRESOLVED" | "ERROR_BILLING_PREMIUM_PRICING_UNAVAILABLE" | "ERROR_BILLING_TRANSACTION_NOT_FOUND" | "ERROR_BILLING_UNAVAILABLE" | "ERROR_BILLING_UNKNOWN_TLD" | "ERROR_BUILT_IN_ROLE_IMMUTABLE" | "ERROR_CANNOT_DEACTIVATE_OWNER" | "ERROR_CANNOT_DELETE_OWNER" | "ERROR_CANNOT_MODIFY_OWNER_ROLE" | "ERROR_CLAIMS_NOTICE_HASH_MISMATCH" | "ERROR_CLAIMS_NOTICE_NOT_FOUND" | "ERROR_CLAIMS_SERVICE_ERROR" | "ERROR_CONFIRMATION_EXPIRED" | "ERROR_CONTACT" | "ERROR_CONTACT_ATTRIBUTE_LINK_ALREADY_EXISTS" | "ERROR_CONTACT_ATTRIBUTE_NOT_ALLOWED" | "ERROR_CONTACT_ATTRIBUTE_SET_INVALID_KEYS" | "ERROR_CONTACT_ATTRIBUTE_SET_IN_USE" | "ERROR_CONTACT_ATTRIBUTE_SET_LABEL_ALREADY_EXISTS" | "ERROR_CONTACT_ATTRIBUTE_SET_NOT_FOUND" | "ERROR_CONTACT_CLONE_SAME_ORGANIZATION" | "ERROR_CONTACT_CREATE" | "ERROR_CONTACT_DOMAIN_NOT_MOVED" | "ERROR_CONTACT_INCOMPLETE" | "ERROR_CONTACT_IN_USE" | "ERROR_CONTACT_NOT_FOUND" | "ERROR_CONTACT_NOT_REFERENCED_BY_DOMAIN" | "ERROR_CONTACT_OWNER_MISMATCH" | "ERROR_CONTACT_USED_BY_OTHER_ORGANIZATIONS" | "ERROR_CONTACT_VERIFICATION_ATTESTATION_VALIDATION" | "ERROR_CONTACT_VERIFICATION_INVALID_TYPE" | "ERROR_CONTACT_VERIFICATION_MISSING_PERMISSIONS" | "ERROR_CONTACT_VERIFICATION_NOT_FOUND" | "ERROR_CONTACT_VERIFICATION_TOKEN_CANCELED" | "ERROR_CONTACT_VERIFICATION_TOKEN_EXPIRED" | "ERROR_CONTACT_VERIFICATION_TOKEN_INVALID" | "ERROR_CONTACT_VERIFICATION_UPSTREAM_ERROR" | "ERROR_CONTACT_VERIFICATION_UPSTREAM_NOT_FOUND" | "ERROR_CONTACT_VERIFICATION_VALIDATION" | "ERROR_CONTACT_VERIFIED" | "ERROR_CREDENTIALS_UNPROCESSABLE" | "ERROR_CREDENTIAL_ACCESS" | "ERROR_CREDENTIAL_ACCOUNT_ALREADY_CONNECTED" | "ERROR_CREDENTIAL_ALREADY_EXISTS" | "ERROR_CREDENTIAL_AUTH" | "ERROR_CREDENTIAL_NOT_FOUND" | "ERROR_CREDENTIAL_PARSE" | "ERROR_CREDENTIAL_REGISTRAR_MISMATCH" | "ERROR_CREDENTIAL_SYNC" | "ERROR_CURRENCY_MISMATCH" | "ERROR_CUSTOM_FIELDS_UNAVAILABLE" | "ERROR_CUSTOM_FIELD_CONFIG_INVALID" | "ERROR_CUSTOM_FIELD_INHERITED" | "ERROR_CUSTOM_FIELD_KEY_ALREADY_EXISTS" | "ERROR_CUSTOM_FIELD_KEY_AMBIGUOUS" | "ERROR_CUSTOM_FIELD_NAMED_TWICE" | "ERROR_CUSTOM_FIELD_NOT_FILTERABLE" | "ERROR_CUSTOM_FIELD_NOT_FOUND" | "ERROR_CUSTOM_FIELD_OBJECT_NOT_FOUND" | "ERROR_CUSTOM_FIELD_PRUNE_FAILED" | "ERROR_CUSTOM_FIELD_REQUIRED" | "ERROR_CUSTOM_FIELD_REQUIRED_MISSING" | "ERROR_CUSTOM_FIELD_STORED_CONFIG_INVALID" | "ERROR_CUSTOM_FIELD_UNKNOWN" | "ERROR_CUSTOM_FIELD_VALUE_INVALID" | "ERROR_DATABASE_CONSISTENCY" | "ERROR_DNS" | "ERROR_DNS_PROVIDER_CONNECTION" | "ERROR_DNS_RECORD" | "ERROR_DNS_RECORD_INVALID" | "ERROR_DNS_RECORD_NOT_FOUND" | "ERROR_DNS_RECORD_PROTECTED" | "ERROR_DNS_RRSET_NOT_FOUND" | "ERROR_DNS_RRSET_PROTECTED" | "ERROR_DNS_RRSET_RDATA_MISMATCH" | "ERROR_DNS_ZONE" | "ERROR_DOMAIN" | "ERROR_DOMAIN_ATTRIBUTE_NOT_FOUND" | "ERROR_DOMAIN_AUTH_CODE_NOT_SUPPORTED" | "ERROR_DOMAIN_CLEANUP_NOT_ALLOWED" | "ERROR_DOMAIN_CONTACT_NOT_FOUND" | "ERROR_DOMAIN_CONTACT_ROLE_NOT_SUPPORTED" | "ERROR_DOMAIN_CREATE" | "ERROR_DOMAIN_CREATE_HOLD_PRICE_CHANGED" | "ERROR_DOMAIN_CREATE_HOLD_UNUSABLE" | "ERROR_DOMAIN_DELETE" | "ERROR_DOMAIN_DELETE_PROHIBITED" | "ERROR_DOMAIN_DELETE_RECOVERY_NOT_SUPPORTED" | "ERROR_DOMAIN_DISPUTE_LOCK" | "ERROR_DOMAIN_DNSSEC_CONFIGURATION" | "ERROR_DOMAIN_DNSSEC_DIGEST_POLICY" | "ERROR_DOMAIN_DNSSEC_ENABLE_SUPERSEDED" | "ERROR_DOMAIN_DNSSEC_NOT_SUPPORTED" | "ERROR_DOMAIN_DNSSEC_ZONE_RECORDS_UNAVAILABLE" | "ERROR_DOMAIN_EMPTY" | "ERROR_DOMAIN_EXISTS" | "ERROR_DOMAIN_FORWARD" | "ERROR_DOMAIN_FORWARD_ALREADY_EXISTS" | "ERROR_DOMAIN_FORWARD_CNAME_CONFLICT" | "ERROR_DOMAIN_FORWARD_DATABASE" | "ERROR_DOMAIN_FORWARD_DUPLICATE_REDIRECT" | "ERROR_DOMAIN_FORWARD_INVALID_HOSTNAME" | "ERROR_DOMAIN_FORWARD_NOT_EXISTS" | "ERROR_DOMAIN_FORWARD_OWNER_CONFLICT" | "ERROR_DOMAIN_FORWARD_PARKING_LINKED" | "ERROR_DOMAIN_FORWARD_REDIRECT_PROTECTED" | "ERROR_DOMAIN_FORWARD_STATISTICS_INVALID_QUERY" | "ERROR_DOMAIN_FORWARD_STATISTICS_NOT_AVAILABLE" | "ERROR_DOMAIN_FORWARD_STATISTICS_QUERY" | "ERROR_DOMAIN_FORWARD_STATISTICS_UNAVAILABLE" | "ERROR_DOMAIN_FORWARD_ZONE_OWNERSHIP_CONFLICT" | "ERROR_DOMAIN_IMPORT" | "ERROR_DOMAIN_INITIAL_SYNC" | "ERROR_DOMAIN_INITIAL_SYNC_NOT_RUN" | "ERROR_DOMAIN_INPUT_TOO_LONG" | "ERROR_DOMAIN_LAUNCH_PHASE_NOT_OPEN" | "ERROR_DOMAIN_MODIFICATION_SUPERSEDED_BY_TRANSFER" | "ERROR_DOMAIN_NAME_INVALID" | "ERROR_DOMAIN_NOT_DELETED_AT_REGISTRY" | "ERROR_DOMAIN_NOT_FOUND" | "ERROR_DOMAIN_NOT_MANAGED_BY_REGISTRAR" | "ERROR_DOMAIN_NOT_REGISTRABLE" | "ERROR_DOMAIN_NOT_UNIQUE" | "ERROR_DOMAIN_OWNER_MISMATCH" | "ERROR_DOMAIN_READ_ONLY" | "ERROR_DOMAIN_REGISTRANT_CHANGE_AUTH_CODE" | "ERROR_DOMAIN_REGISTRANT_CHANGE_DETAILS_MISMATCH" | "ERROR_DOMAIN_REGISTRANT_CHANGE_ENDPOINT_REQUIRED" | "ERROR_DOMAIN_REGISTRANT_CHANGE_EXPIRED" | "ERROR_DOMAIN_REGISTRANT_CHANGE_FIELD_INVALID" | "ERROR_DOMAIN_REGISTRANT_CHANGE_NOT_FOUND" | "ERROR_DOMAIN_REGISTRANT_CHANGE_NOT_INITIATED" | "ERROR_DOMAIN_REGISTRANT_CHANGE_NOT_SUPPORTED" | "ERROR_DOMAIN_REGISTRANT_CHANGE_PENDING" | "ERROR_DOMAIN_REGISTRANT_CHANGE_REJECTED" | "ERROR_DOMAIN_REGISTRANT_CHANGE_STATE" | "ERROR_DOMAIN_REGISTRANT_CHANGE_UNAVAILABLE" | "ERROR_DOMAIN_REGISTRAR_UNAVAILABLE" | "ERROR_DOMAIN_REGISTRAR_UPDATE_FAILED" | "ERROR_DOMAIN_REGISTRATION_PENDING" | "ERROR_DOMAIN_REGISTRY_ACCOUNT_MISMATCH" | "ERROR_DOMAIN_RENEWAL_NOT_ALLOWED" | "ERROR_DOMAIN_RENEWAL_PRICE_UNAVAILABLE" | "ERROR_DOMAIN_RESTORE_NOT_ALLOWED" | "ERROR_DOMAIN_SEARCH" | "ERROR_DOMAIN_SEARCH_NOT_FOUND" | "ERROR_DOMAIN_SEARCH_PROVIDER" | "ERROR_DOMAIN_STATISTICS_INVALID_QUERY" | "ERROR_DOMAIN_SUBSCRIPTION_PENDING" | "ERROR_DOMAIN_SYNC_NOT_ALLOWED" | "ERROR_DOMAIN_SYNC_RATE_LIMITED" | "ERROR_DOMAIN_TRANSFER" | "ERROR_DOMAIN_TRANSFER_ALREADY_OWNED" | "ERROR_DOMAIN_TRANSFER_AUTHINFO_MALFORMED" | "ERROR_DOMAIN_TRANSFER_CANCELLATION_NOT_ALLOWED" | "ERROR_DOMAIN_TRANSFER_CONTACT_INVALID" | "ERROR_DOMAIN_TRANSFER_INTERNAL_NOT_SUPPORTED" | "ERROR_DOMAIN_TRANSFER_INVALID_AUTH_CODE" | "ERROR_DOMAIN_TRANSFER_LOCK_ACTIVE" | "ERROR_DOMAIN_TRANSFER_NOT_ALLOWED" | "ERROR_DOMAIN_TRANSFER_NOT_SUPPORTED" | "ERROR_DOMAIN_TRANSFER_ON_RENEW_PENDING" | "ERROR_DOMAIN_UPDATE" | "ERROR_DOMAIN_UPDATE_NOT_ALLOWED" | "ERROR_DOMAIN_UPDATE_NOT_SUPPORTED_BY_REGISTRAR" | "ERROR_DOMAIN_UPDATE_PENDING" | "ERROR_DOMAIN_VERIFICATION" | "ERROR_DOMAIN_VERIFICATION_BUSY" | "ERROR_DOMAIN_VERIFICATION_CONFLICTING" | "ERROR_DOMAIN_VERIFICATION_DUPLICATE_BLOCK" | "ERROR_DOMAIN_VERIFICATION_DUPLICATE_CLAIM" | "ERROR_DOMAIN_VERIFICATION_INCONSISTENT_METHOD_PROOF" | "ERROR_DOMAIN_VERIFICATION_INVALID_COMBINATION" | "ERROR_DOMAIN_VERIFICATION_INVALID_REQUEST" | "ERROR_DOMAIN_VERIFICATION_MISSING_REFERENCE" | "ERROR_DOMAIN_VERIFICATION_NOT_FOUND" | "ERROR_DOMAIN_VERIFICATION_NOT_RESENDABLE" | "ERROR_DOMAIN_VERIFICATION_REGISTRY_REJECTED" | "ERROR_DOMAIN_VERIFICATION_RESEND_TOO_SOON" | "ERROR_DOMAIN_VERIFICATION_TOO_MANY_BLOCKS" | "ERROR_DOMAIN_VERIFICATION_TRANSITION_NOT_ALLOWED" | "ERROR_DOMAIN_VERIFICATION_UNPARSEABLE_BLOCKS" | "ERROR_DOMAIN_WORKFLOW_IN_PROGRESS" | "ERROR_DUPLICATE_API_KEY_NAME" | "ERROR_DUPLICATE_ROLE_NAME" | "ERROR_EMAIL_FORWARD" | "ERROR_EMAIL_FORWARD_ALIASES_NOT_FOUND" | "ERROR_EMAIL_FORWARD_ALIAS_ALREADY_EXISTS" | "ERROR_EMAIL_FORWARD_ALIAS_NOT_FOUND" | "ERROR_EMAIL_FORWARD_ALREADY_EXISTS" | "ERROR_EMAIL_FORWARD_CAPACITY" | "ERROR_EMAIL_FORWARD_CONFIGURATION" | "ERROR_EMAIL_FORWARD_DOMAIN_ALREADY_ENABLED" | "ERROR_EMAIL_FORWARD_DOMAIN_NOT_FOUND" | "ERROR_EMAIL_FORWARD_LIMIT_EXCEEDED" | "ERROR_EMAIL_FORWARD_LOG" | "ERROR_EMAIL_FORWARD_NOT_FOUND" | "ERROR_EMAIL_FORWARD_VALIDATION" | "ERROR_EMAIL_FORWARD_ZONE_OWNERSHIP_CONFLICT" | "ERROR_EMAIL_VERIFICATION_ALREADY_EXISTS" | "ERROR_EMAIL_VERIFICATION_NOT_FOUND" | "ERROR_EVENT" | "ERROR_EVENT_NOT_FOUND" | "ERROR_EXTERNAL_SERVICE_FAILED" | "ERROR_HOST" | "ERROR_HOST_ALREADY_EXISTS" | "ERROR_HOST_IN_USE" | "ERROR_HOST_MISSING_REGISTRY_ACCOUNT" | "ERROR_HOST_NOT_FOUND" | "ERROR_HOST_OBJECTS_NOT_SUPPORTED" | "ERROR_HOST_VERIFIED" | "ERROR_ILLEGAL_OBJECT_TYPE_FOR_TAG" | "ERROR_INDEPENDENT_BILLING_ATTRIBUTES_INVALID" | "ERROR_INDEPENDENT_BILLING_CONTACT_NOT_FOUND" | "ERROR_INDEPENDENT_BILLING_NOT_ALLOWED" | "ERROR_INDEPENDENT_BILLING_NOT_APPROVED" | "ERROR_INDEPENDENT_BILLING_PLAN_NOT_INHERITABLE" | "ERROR_INTERNAL" | "ERROR_INVALID_AMOUNT" | "ERROR_INVALID_API_KEY" | "ERROR_INVALID_CREDENTIALS" | "ERROR_INVALID_ORGANIZATION_CONTEXT" | "ERROR_INVALID_ORGANIZATION_CREDENTIALS" | "ERROR_INVALID_TOKEN" | "ERROR_INVALID_USER_CREDENTIALS" | "ERROR_INVALID_VERIFICATION_TOKEN" | "ERROR_IP_NOT_ALLOWED" | "ERROR_JOB_NOT_FOUND" | "ERROR_JOB_SERVICE_UNAVAILABLE" | "ERROR_JOB_STATUS_CONFLICT" | "ERROR_LOGIN_DOMAIN_FORBIDDEN" | "ERROR_NORID_DECLARATION_EXPIRED" | "ERROR_NORID_DECLARATION_NAME_MISMATCH" | "ERROR_NORID_DECLARATION_NOT_FOUND" | "ERROR_NORID_DECLARATION_STATE" | "ERROR_NOT_FOUND" | "ERROR_OBJECT_LOG" | "ERROR_OBJECT_LOG_QUERY" | "ERROR_OBJECT_NOT_FOUND" | "ERROR_ONLY_OWNER_CAN_MANAGE_ADMIN_ROLE" | "ERROR_ORDERS_FEATURE_DISABLED" | "ERROR_ORDER_CONFIRMATIONS_REQUIRED" | "ERROR_ORDER_CURRENCY_NOT_SUPPORTED" | "ERROR_ORDER_DELIVERY_NOT_AVAILABLE" | "ERROR_ORDER_DELIVERY_UNREADABLE" | "ERROR_ORDER_IDEMPOTENCY_KEY_REUSED" | "ERROR_ORDER_ITEMS_REFUSED" | "ERROR_ORDER_ITEM_BUSY" | "ERROR_ORDER_ITEM_NOT_DELIVERABLE" | "ERROR_ORDER_ITEM_NOT_EDITABLE" | "ERROR_ORDER_ITEM_NOT_FOUND" | "ERROR_ORDER_ITEM_UNAVAILABLE" | "ERROR_ORDER_MATCHING_DOMAIN_TOO_NEW" | "ERROR_ORDER_NOT_CANCELABLE" | "ERROR_ORDER_NOT_FOUND" | "ERROR_ORDER_NOT_RECHECKABLE" | "ERROR_ORDER_OPEN_LIMIT_REACHED" | "ERROR_ORDER_PHASE_NOT_OFFERED" | "ERROR_ORDER_PHASE_NOT_ORDERABLE_YET" | "ERROR_ORDER_PHASE_TOO_LATE" | "ERROR_ORDER_PREMIUM_PERIOD_NOT_SUPPORTED" | "ERROR_ORDER_PREMIUM_PRICE_REQUIRED" | "ERROR_ORDER_PRICE_CHANGED" | "ERROR_ORDER_PRICE_UNAVAILABLE" | "ERROR_ORDER_SERVICE_UNAVAILABLE" | "ERROR_ORDER_SUBJECT_IN_PROGRESS" | "ERROR_ORDER_TLD_NOT_AVAILABLE" | "ERROR_ORDER_TOO_MANY_CONTACTS" | "ERROR_ORDER_UNREADABLE" | "ERROR_ORGANIZATION" | "ERROR_ORGANIZATION_ATTRIBUTE_VALUE_INVALID" | "ERROR_ORGANIZATION_CONTEXT_REQUIRED" | "ERROR_ORGANIZATION_CREDENTIAL_CONFLICT" | "ERROR_ORGANIZATION_CREDENTIAL_NOT_FOUND" | "ERROR_ORGANIZATION_CREDENTIAL_NOT_SUSPENDED" | "ERROR_ORGANIZATION_CREDENTIAL_REVOKED" | "ERROR_ORGANIZATION_CREDENTIAL_SUSPENDED" | "ERROR_ORGANIZATION_CREDENTIAL_SUSPENSION_NOT_ALLOWED" | "ERROR_ORGANIZATION_CREDENTIAL_SUSPENSION_TEXT_INVALID" | "ERROR_ORGANIZATION_NOT_ACTIVE" | "ERROR_ORGANIZATION_NOT_EMPTY" | "ERROR_ORGANIZATION_NOT_FOUND" | "ERROR_ORGANIZATION_NOT_INDEPENDENT" | "ERROR_ORGANIZATION_NOT_SUSPENDED" | "ERROR_ORGANIZATION_SUSPENDED" | "ERROR_ORGANIZATION_SUSPEND_ROOT" | "ERROR_ORGANIZATION_SUSPENSION_DISABLED" | "ERROR_ORGANIZATION_TOO_OLD_TO_SUSPEND" | "ERROR_ORGANIZATION_UPDATE_PROHIBITED" | "ERROR_ORG_CHILD_RELATIONSHIPS" | "ERROR_OWNERSHIP_TRANSFER" | "ERROR_OWNERSHIP_TRANSFER_CONFLICT" | "ERROR_OWNERSHIP_TRANSFER_NOT_ELIGIBLE" | "ERROR_PARENT_DOMAIN_NOT_FOUND" | "ERROR_PARENT_ORG_NOT_FOUND" | "ERROR_PARKING_AGREEMENT_NOT_ACCEPTED" | "ERROR_PARKING_ALREADY_EXISTS" | "ERROR_PARKING_NOT_FOUND" | "ERROR_PARKING_PROVIDER" | "ERROR_PARKING_TLD_NOT_AVAILABLE" | "ERROR_PARKING_UPDATE_FAILED" | "ERROR_PARKING_VALIDATION" | "ERROR_PASSWORD_POLICY" | "ERROR_PAYMENT_METHOD_NOT_FOUND" | "ERROR_PAYMENT_METHOD_OWNERSHIP" | "ERROR_PREMIUM_PERIOD_NOT_SUPPORTED" | "ERROR_PREMIUM_PRICE_MISMATCH" | "ERROR_PREMIUM_PRICE_NOT_APPLICABLE" | "ERROR_PREMIUM_PRICE_REQUIRED" | "ERROR_PREMIUM_PRICING_DATA_INCOMPLETE" | "ERROR_PREMIUM_QUOTE_CURRENCY_UNSUPPORTED" | "ERROR_PRE_REGISTRATIONS_FEATURE_DISABLED" | "ERROR_PROCESSING_CREDENTIALS" | "ERROR_PRODUCT_NOT_FOUND" | "ERROR_QUOTES_DISABLED" | "ERROR_QUOTES_UNAVAILABLE" | "ERROR_QUOTE_ACCEPTANCE_FAILED" | "ERROR_QUOTE_ALREADY_ACCEPTED" | "ERROR_QUOTE_DECLINED" | "ERROR_QUOTE_EXPIRED" | "ERROR_QUOTE_IMPERSONATION_NOT_ALLOWED" | "ERROR_QUOTE_NOT_FOUND" | "ERROR_QUOTE_PDF_UNAVAILABLE" | "ERROR_QUOTE_PRICING_MODE_CONFIRMATION_REQUIRED" | "ERROR_QUOTE_PROVISIONING_FAILED" | "ERROR_QUOTE_RATE_LIMITED" | "ERROR_QUOTE_REVISION_MISMATCH" | "ERROR_QUOTE_SALES_CONTACT_REQUIRED" | "ERROR_REGISTRAR_BLOCKED" | "ERROR_REGISTRAR_CREDENTIAL_REJECTED" | "ERROR_REGISTRAR_NOT_ENABLED" | "ERROR_REGISTRAR_NOT_SUPPORTED_IN_ENVIRONMENT" | "ERROR_REGISTRAR_REQUEST" | "ERROR_REGISTRAR_SPECS_UNAVAILABLE" | "ERROR_REGISTRY_AUTHORIZATION" | "ERROR_REGISTRY_DISPUTE" | "ERROR_REGISTRY_HANDLE_NOT_FOUND" | "ERROR_REGISTRY_NAMESERVER_CHECK" | "ERROR_REGISTRY_POLICY" | "ERROR_REGISTRY_PROXY" | "ERROR_REGISTRY_RATE_LIMITED" | "ERROR_REGISTRY_REJECTED" | "ERROR_REGISTRY_REQUEST" | "ERROR_REGISTRY_TEMPORARY" | "ERROR_REQUEST_HISTORY" | "ERROR_RETRIEVING_EVENT_RELATED_INFO" | "ERROR_ROLE" | "ERROR_ROLE_CAPABILITY_NOT_ALLOWED" | "ERROR_ROLE_GRANT_NOT_ALLOWED" | "ERROR_ROLE_IN_USE" | "ERROR_ROLE_NOT_FOUND" | "ERROR_ROOT_ORGANIZATION_REQUIRED" | "ERROR_RRSET" | "ERROR_SIGNUP_NOT_ALLOWED" | "ERROR_SSO" | "ERROR_SSO_BAD_GATEWAY" | "ERROR_SSO_CLIENT_SECRET_REQUIRED" | "ERROR_SSO_DISABLED" | "ERROR_SSO_DOMAIN_BLOCKED" | "ERROR_SSO_DOMAIN_CHANGED" | "ERROR_SSO_DOMAIN_CHECK_TRANSIENT" | "ERROR_SSO_DOMAIN_CLAIMED" | "ERROR_SSO_DOMAIN_EXISTS" | "ERROR_SSO_DOMAIN_INVALID" | "ERROR_SSO_DOMAIN_NOT_FOUND" | "ERROR_SSO_DOMAIN_OVERLAP" | "ERROR_SSO_DOMAIN_OWNERSHIP_UNCONFIRMED" | "ERROR_SSO_DOMAIN_REVOKED" | "ERROR_SSO_EMAIL_DOMAIN_ENFORCED" | "ERROR_SSO_ENFORCEMENT_ACTIVE" | "ERROR_SSO_ENFORCEMENT_NOT_ALLOWED" | "ERROR_SSO_FALLBACK_ACCOUNT_NOT_ELIGIBLE" | "ERROR_SSO_FALLBACK_ACCOUNT_NOT_FOUND" | "ERROR_SSO_FALLBACK_ACCOUNT_OTP_REQUIRED" | "ERROR_SSO_FALLBACK_ACCOUNT_PROTECTED" | "ERROR_SSO_FETCH_FAILED" | "ERROR_SSO_FETCH_TRANSIENT" | "ERROR_SSO_FIELD_REQUIRED" | "ERROR_SSO_IDENTITY_PROVIDER_CONFLICT" | "ERROR_SSO_IDENTITY_PROVIDER_INVALID" | "ERROR_SSO_IDENTITY_PROVIDER_NOT_CONNECTED" | "ERROR_SSO_IDENTITY_PROVIDER_NOT_FOUND" | "ERROR_SSO_IDENTITY_PROVIDER_NOT_ROUTED" | "ERROR_SSO_ISSUER_NOT_ALLOWED" | "ERROR_SSO_KEYCLOAK" | "ERROR_SSO_KEYCLOAK_TRANSIENT" | "ERROR_SSO_LIMIT_REACHED" | "ERROR_SSO_LOGIN_FORBIDDEN" | "ERROR_SSO_LOGIN_REQUIRED" | "ERROR_SSO_LOGIN_UNAVAILABLE" | "ERROR_SSO_METADATA_INVALID" | "ERROR_SSO_ORGANIZATION_NOT_ELIGIBLE" | "ERROR_SSO_ORGANIZATION_NOT_LINKED" | "ERROR_SSO_RATE_LIMITED" | "ERROR_SSO_REQUEST_INVALID" | "ERROR_SSO_ROLE_MAPPING_CONFLICT" | "ERROR_SSO_ROLE_MAPPING_INVALID" | "ERROR_SSO_ROLE_MAPPING_NOT_FOUND" | "ERROR_SSO_SCIM_DISABLED" | "ERROR_SSO_SCIM_GROUP_CONFLICT" | "ERROR_SSO_SCIM_GROUP_NOT_FOUND" | "ERROR_SSO_SCIM_IDENTITY_PROVIDER_NOT_ACTIVE" | "ERROR_SSO_SCIM_INVALID_VALUE" | "ERROR_SSO_SCIM_ORGANIZATION_SUSPENDED" | "ERROR_SSO_SCIM_OWNER_PROTECTED" | "ERROR_SSO_SCIM_TOKEN_NOT_FOUND" | "ERROR_SSO_SCIM_UNAUTHORIZED" | "ERROR_SSO_SCIM_USER_CONFLICT" | "ERROR_SSO_SCIM_USER_NOT_FOUND" | "ERROR_SSO_SERVICE_UNAVAILABLE" | "ERROR_SSO_SIGNING_CERTIFICATES_ADDED" | "ERROR_SSO_TIMEOUT" | "ERROR_SSO_URL_NOT_ALLOWED" | "ERROR_STAFF_ACCESS_DISABLED" | "ERROR_STAFF_KEYS_UNAVAILABLE" | "ERROR_STAFF_ROLE_REQUIRED" | "ERROR_SUBSCRIBABLE_NOT_ELIGIBLE" | "ERROR_SUBSCRIPTION" | "ERROR_SUBSCRIPTION_ALREADY_EXISTS" | "ERROR_SUBSCRIPTION_ILLEGAL_STATE" | "ERROR_SUBSCRIPTION_NOT_FOUND" | "ERROR_SUBSCRIPTION_ORGANIZATION_MISMATCH" | "ERROR_SUPPORT_TICKET_ALREADY_SENT" | "ERROR_SUPPORT_TICKET_NOT_A_DRAFT" | "ERROR_SUPPORT_TICKET_REJECTED" | "ERROR_SUPPORT_TICKET_SEND_FAILED" | "ERROR_SUPPORT_TICKET_SEND_UNCERTAIN" | "ERROR_SUPPORT_TICKET_SUPERSEDED" | "ERROR_SUPPORT_TICKET_UNAVAILABLE" | "ERROR_TAG_LABEL_ALREADY_EXISTS" | "ERROR_TAG_NOT_FOUND" | "ERROR_TAG_UNLINK_FAILED" | "ERROR_TLD_IDN_NOT_SUPPORTED" | "ERROR_TLD_NOT_AVAILABLE" | "ERROR_TRANSACTION_FAILED" | "ERROR_UNHANDLED_BILLING_MODE" | "ERROR_USER" | "ERROR_USER_CANNOT_DELETE_SELF" | "ERROR_USER_DEACTIVATED" | "ERROR_USER_EXISTS" | "ERROR_USER_IDENTITY_MANAGED_BY_SSO" | "ERROR_USER_INACTIVE" | "ERROR_USER_NOT_FOUND" | "ERROR_USER_NO_SIGN_IN_ACCOUNT" | "ERROR_USER_ROLE_MANAGED_BY_SSO" | "ERROR_USER_SIGN_IN_CHANGE_FORBIDDEN" | "ERROR_USER_TWO_FACTOR_ACTOR_REQUIRED" | "ERROR_USER_TWO_FACTOR_MANAGED_BY_IDENTITY_PROVIDER" | "ERROR_VANITY_NS_FEATURE_DISABLED" | "ERROR_VANITY_NS_OWNER_REPAIR_UNAVAILABLE" | "ERROR_VANITY_NS_SET_DELETE_BLOCKED" | "ERROR_VANITY_NS_SET_INVALID_STATE" | "ERROR_VANITY_NS_SET_NOT_ACTIVATED" | "ERROR_VANITY_NS_SET_NOT_BRANDABLE" | "ERROR_VANITY_NS_SET_NOT_FOUND" | "ERROR_VANITY_NS_SET_NOT_RESTORABLE" | "ERROR_VANITY_NS_SET_SUSPENDED" | "ERROR_VANITY_NS_SET_VALIDATION_FAILED" | "ERROR_VERIFICATION_CHALLENGE_EXPIRED" | "ERROR_VERIFICATION_CHALLENGE_NOT_FOUND" | "ERROR_WAITLIST" | "ERROR_WAITLIST_ALREADY_APPLIED" | "ERROR_WAITLIST_ALREADY_GRANTED" | "ERROR_WAITLIST_APPLICANT_GONE" | "ERROR_WAITLIST_ENTRY_NOT_FOUND" | "ERROR_WAITLIST_ENTRY_REJECTED" | "ERROR_WAITLIST_NOT_INVITED" | "ERROR_WAITLIST_PRODUCT_OPEN" | "ERROR_WHITELABEL_BRANDING" | "ERROR_WHITELABEL_BRANDING_ALREADY_EXISTS" | "ERROR_WHITELABEL_BRANDING_ALREADY_ON_PLUS_TIER" | "ERROR_WHITELABEL_BRANDING_ALREADY_PROVISIONED" | "ERROR_WHITELABEL_BRANDING_ASSET_TOO_LARGE" | "ERROR_WHITELABEL_BRANDING_BASE_TIER_UNAVAILABLE" | "ERROR_WHITELABEL_BRANDING_DISABLED" | "ERROR_WHITELABEL_BRANDING_FEATURE_DISABLED" | "ERROR_WHITELABEL_BRANDING_HOSTNAME_KIND_MISMATCH" | "ERROR_WHITELABEL_BRANDING_HOSTNAME_TAKEN" | "ERROR_WHITELABEL_BRANDING_INVALID_HOSTNAME" | "ERROR_WHITELABEL_BRANDING_LABEL_TAKEN" | "ERROR_WHITELABEL_BRANDING_NOT_FOUND" | "ERROR_WHITELABEL_BRANDING_NOT_RESTORABLE" | "ERROR_WHITELABEL_BRANDING_RECHECK_NOT_SUPPORTED" | "ERROR_WHITELABEL_BRANDING_REJECTED" | "ERROR_WHITELABEL_BRANDING_UNAVAILABLE" | "ERROR_WHITELABEL_CLIENT_PROVISIONING" | "ERROR_WHITELABEL_ONBOARDING_TRANSIENT" | "ERROR_ZONE_ALREADY_EXISTS" | "ERROR_ZONE_NOT_FOUND" | "ERROR_ZONE_OWNER_MISMATCH" | "ERROR_ZONE_STATISTICS_NOT_AVAILABLE" | "ERROR_ZONE_STATISTICS_QUERY" | "ERROR_ZONE_STATISTICS_UNAVAILABLE" | "ERROR_ZONE_STATISTICS_WINDOW" | "ERROR_ZONE_VALIDATION_FAILED" | "ERROR_ZONE_WORKFLOW_IN_PROGRESS" | "ERROR_ZONE_WRITE_BUSY";
         /** EventData */
         EventData: {
             /** Details */
@@ -17980,6 +18530,12 @@ export interface components {
         };
         /** InternetXCredentials */
         InternetXCredentials: {
+            /**
+             * Allow Whois Privacy Off
+             * @description When transfer-on-renew is enabled, allow OpusDNS to turn off a domain's WHOIS privacy at InterNetX so the transfer can go through
+             * @default false
+             */
+            allow_whois_privacy_off: boolean;
             /**
              * Context
              * @description Your AutoDNS context; keep 4 unless your account uses another
@@ -19070,7 +19626,7 @@ export interface components {
             /**
              * Otp
              * Format: password
-             * @description Auth token, if your NicManager account requires one
+             * @description Not supported; leave empty
              */
             otp?: string | null;
             /**
@@ -19188,6 +19744,83 @@ export interface components {
              * @description The full name of the person signing the applicant declaration. For private individuals this is the subscriber personally; for organizations it must be an authorized representative.
              */
             accept_name: string;
+        };
+        /** ObjectCustomFieldChangeResult */
+        ObjectCustomFieldChangeResult: {
+            /**
+             * Changed
+             * @description Whether any of the object's values changed; true also when its values could not be read back
+             */
+            changed: boolean;
+            /**
+             * Name
+             * @description The object's name
+             */
+            name: string;
+            /**
+             * Object Id
+             * Format: typeid
+             * @description The object the changes were applied to
+             * @example domain_01h45ytscbebyvny4gc8cr8ma2
+             */
+            object_id: TypeId<"domain">;
+        };
+        /**
+         * ObjectCustomFieldResponse
+         * @description A field as it applies to one object: the definition its owner sees, with the object's value.
+         */
+        ObjectCustomFieldResponse: {
+            /**
+             * Config
+             * @description Type-specific configuration, such as options or a default
+             */
+            config?: {
+                [key: string]: components["schemas"]["JsonValue"];
+            };
+            /**
+             * Custom Field Id
+             * Format: typeid
+             * @description The unique identifier of the field; address the field by it rather than by key
+             * @example custom_field_01h45ytscbebyvny4gc8cr8ma2
+             */
+            custom_field_id: TypeId<"custom_field">;
+            /**
+             * Inherited
+             * @description Whether an ancestor of the object's owner defines the field
+             */
+            inherited: boolean;
+            /**
+             * Key
+             * @description Identifier of the field, unique across the organization's lineage and its sub-organizations for its object type: lowercase letters, digits and underscores, starting with a letter
+             */
+            key: string;
+            /**
+             * Label
+             * @description A human-readable label for the field
+             */
+            label: string;
+            /**
+             * Priority
+             * @description Sort position of the field; not unique
+             * @default 0
+             */
+            priority: number;
+            /**
+             * Required
+             * @description Whether every object must carry a value for the field
+             * @default false
+             */
+            required: boolean;
+            /** @description The type of value the field holds, cannot be changed once created */
+            type: components["schemas"]["CustomFieldType"];
+            /** @description The object's value for the field; null when it has none */
+            value: components["schemas"]["JsonValue"] | null;
+            /**
+             * Visible
+             * @description Whether the field is shown by default
+             * @default true
+             */
+            visible: boolean;
         };
         /**
          * ObjectEventType
@@ -19673,11 +20306,6 @@ export interface components {
              * @description Type of tax ID for the organization.
              */
             tax_id_type?: string | null;
-            /**
-             * Tax Rate
-             * @description Tax rate for the organization.
-             */
-            tax_rate?: string | null;
             /** Users */
             users?: components["schemas"]["User"][];
         };
@@ -19872,11 +20500,6 @@ export interface components {
              */
             tax_id_type?: string | null;
             /**
-             * Tax Rate
-             * @description Tax rate for the organization.
-             */
-            tax_rate?: number | string | null;
-            /**
              * Users
              * @description List of users that needs to be created with the organization.
              */
@@ -20025,11 +20648,6 @@ export interface components {
              * @description Type of tax ID for the organization.
              */
             tax_id_type?: string | null;
-            /**
-             * Tax Rate
-             * @description Tax rate for the organization.
-             */
-            tax_rate?: number | string | null;
         };
         /** OrganizationWithBillingData */
         OrganizationWithBillingData: {
@@ -20076,6 +20694,11 @@ export interface components {
             created_on?: Date;
             /** @description The currency used by the organization. */
             currency?: components["schemas"]["Currency"] | null;
+            /**
+             * Custom Fields
+             * @description The custom fields that apply to the organization's domains, its own and its ancestors', in the same shape and order as the custom fields list (priority, key, id)
+             */
+            custom_fields?: components["schemas"]["CustomFieldResponse"][];
             /**
              * Default Locale
              * @description Default locale for the organization.
@@ -20133,11 +20756,6 @@ export interface components {
              * @description Type of tax ID for the organization.
              */
             tax_id_type?: string | null;
-            /**
-             * Tax Rate
-             * @description Tax rate for the organization.
-             */
-            tax_rate?: string | null;
             /** Users */
             users?: components["schemas"]["User"][];
         };
@@ -20922,6 +21540,26 @@ export interface components {
              * @description Customer-facing price after markup
              */
             price: string;
+            /**
+             * Quote Currency
+             * @description ISO 4217 currency of `quote_price`
+             */
+            quote_currency?: string | null;
+            /**
+             * Quote Price
+             * @description `price` before billing converted it: the marked-up price in `quote_currency`, the registry's quote currency; None when billing could not give one. Internal only
+             */
+            quote_price?: string | null;
+            /**
+             * Registry Fee
+             * @description What the registry quoted us for this action, unconverted; None when it quoted no readable fee. Internal only: must not reach a customer-facing response
+             */
+            registry_fee?: string | null;
+            /**
+             * Registry Fee Currency
+             * @description ISO 4217 currency of `registry_fee`; None when the quote carried none
+             */
+            registry_fee_currency?: string | null;
         };
         /** PremiumPricingAction */
         PremiumPricingAction: {
@@ -21084,7 +21722,7 @@ export interface components {
          * @description Problem types the API can send as `type` on a problem response. Problems relayed from an upstream service keep that service's own type.
          * @enum {string}
          */
-        ProblemType: "ai-concierge" | "ai-concierge-chat" | "ai-concierge-confirmation" | "ai-concierge-memory" | "ai-concierge-memory-not-found" | "ai-concierge-service" | "ai-concierge-token-expires-soon" | "api-key-suspension-disabled" | "authentication" | "authorization-unavailable" | "auto-top-up" | "auto-top-up-already-exists" | "auto-top-up-not-found" | "availability" | "availability-internal" | "availability-provider" | "batch" | "batch-empty" | "batch-job-creation" | "batch-not-found" | "batch-status-fetch" | "billing" | "billing-customer-currency-required" | "billing-customer-not-found" | "billing-daily-limit-reached" | "billing-gateway" | "billing-insufficient-funds" | "billing-org-required" | "billing-premium-currency-unresolved" | "billing-premium-pricing-unavailable" | "billing-transaction-not-found" | "billing-unavailable" | "billing-unknown-tld" | "built-in-role-immutable" | "cannot-deactivate-owner" | "cannot-delete-owner" | "cannot-modify-owner-role" | "cannot-suspend-root-organization" | "claims" | "claims-notice-hash-mismatch" | "claims-notice-not-found" | "claims-service" | "contact" | "contact-attribute-link-already-exists" | "contact-attribute-not-allowed-for-tld" | "contact-attribute-set" | "contact-attribute-set-in-use" | "contact-attribute-set-invalid-keys" | "contact-attribute-set-label-already-exists" | "contact-attribute-set-not-found" | "contact-clone-same-organization" | "contact-create" | "contact-domain-not-moved" | "contact-in-use" | "contact-incomplete" | "contact-not-found" | "contact-not-referenced-by-domain" | "contact-owner-mismatch" | "contact-used-by-other-organizations" | "contact-verification-attestation-validation" | "contact-verification-not-found" | "contact-verification-token-canceled" | "contact-verification-token-expired" | "contact-verification-token-invalid" | "contact-verification-type-invalid" | "contact-verification-type-missing-permissions" | "contact-verification-upstream" | "contact-verification-upstream-not-found" | "contact-verification-validation" | "contact-verified" | "credentials-processing" | "currency-mismatch" | "custom-field" | "custom-field-config-invalid" | "custom-field-inherited" | "custom-field-key-already-exists" | "custom-field-key-ambiguous" | "custom-field-named-twice" | "custom-field-not-filterable" | "custom-field-not-found" | "custom-field-object-not-found" | "custom-field-required" | "custom-field-required-missing" | "custom-field-stored-config-invalid" | "custom-field-unknown" | "custom-field-value-invalid" | "custom-fields-unavailable" | "database-consistency" | "dns" | "dns-provider-connection" | "dns-provider-rate-limited" | "dns-record" | "dns-record-not-found" | "dns-record-protected" | "dns-record-validation" | "dns-rrset" | "dns-rrset-not-found" | "dns-rrset-protected" | "dns-rrset-rdata-mismatch" | "dns-rrset-validation" | "dns-zone" | "dns-zone-already-exists" | "dns-zone-not-found" | "dns-zone-owner-mismatch" | "dns-zone-validation" | "dns-zone-workflow-in-progress" | "dns-zone-write-busy" | "domain" | "domain-attribute-not-found" | "domain-auth-code-not-supported" | "domain-auth-code-unavailable" | "domain-cleanup-not-allowed" | "domain-connected-release-refused" | "domain-contact-not-found" | "domain-contact-role-not-supported" | "domain-create" | "domain-create-hold-price-changed" | "domain-create-hold-unusable" | "domain-delete" | "domain-delete-prohibited" | "domain-delete-recovery-not-supported" | "domain-dispute-lock-conflict" | "domain-dispute-lock-unsupported" | "domain-dnssec-configuration" | "domain-dnssec-digest-policy" | "domain-dnssec-enable-superseded" | "domain-dnssec-nameserver-move" | "domain-dnssec-not-supported" | "domain-dnssec-zone-records-unavailable" | "domain-exists" | "domain-forward" | "domain-forward-already-exists" | "domain-forward-cname-conflict" | "domain-forward-database" | "domain-forward-duplicate-redirect" | "domain-forward-invalid-hostname" | "domain-forward-not-found" | "domain-forward-owner-conflict" | "domain-forward-parking-linked" | "domain-forward-redirect-protected" | "domain-forward-statistics-invalid-query" | "domain-forward-statistics-not-available" | "domain-forward-statistics-query-rejected" | "domain-forward-statistics-unavailable" | "domain-forward-zone-ownership-conflict" | "domain-import" | "domain-initial-sync" | "domain-initial-sync-not-run" | "domain-initial-sync-upstream" | "domain-invalid" | "domain-nameserver-check" | "domain-not-deleted-at-registry" | "domain-not-found" | "domain-not-managed-by-registrar" | "domain-not-unique" | "domain-owner-mismatch" | "domain-ownership-unconfirmed" | "domain-proxy-communication" | "domain-read-only" | "domain-read-only-external" | "domain-registrant-change-auth-code" | "domain-registrant-change-details-mismatch" | "domain-registrant-change-endpoint-required" | "domain-registrant-change-expired" | "domain-registrant-change-field" | "domain-registrant-change-not-found" | "domain-registrant-change-not-initiated" | "domain-registrant-change-not-supported" | "domain-registrant-change-pending" | "domain-registrant-change-state" | "domain-registrant-change-unavailable" | "domain-registrar-credential-rejected" | "domain-registrar-unavailable" | "domain-registrar-update-failed" | "domain-registration-pending" | "domain-registry-account-mismatch" | "domain-registry-dispute" | "domain-registry-policy" | "domain-registry-temporary" | "domain-renewal-not-allowed" | "domain-renewal-price-unavailable" | "domain-restore-not-allowed" | "domain-search" | "domain-search-provider" | "domain-sponsor-mismatch" | "domain-statistics-invalid-query" | "domain-subscription-pending" | "domain-sync-not-allowed" | "domain-sync-prohibited" | "domain-sync-rate-limited" | "domain-tld-not-available" | "domain-transfer" | "domain-transfer-already-owned" | "domain-transfer-auth-info-malformed" | "domain-transfer-cancellation-not-allowed" | "domain-transfer-contact-invalid" | "domain-transfer-internal-not-supported" | "domain-transfer-invalid-auth" | "domain-transfer-lock-active" | "domain-transfer-not-supported" | "domain-transfer-on-renew-pending" | "domain-transfer-prohibited" | "domain-transfer-rejected" | "domain-update" | "domain-update-not-allowed" | "domain-update-not-supported-by-registrar" | "domain-update-pending" | "domain-update-prohibited" | "domain-verification-busy" | "domain-verification-conflicting" | "domain-verification-duplicate-block" | "domain-verification-duplicate-claim" | "domain-verification-invalid-combination" | "domain-verification-missing-reference" | "domain-verification-not-found" | "domain-verification-not-resendable" | "domain-verification-resend-too-soon" | "domain-verification-too-many-blocks" | "domain-verification-transition" | "domain-verification-unparseable-blocks" | "domain-workflow-in-progress" | "duplicate-api-key-name" | "duplicate-role-name" | "email-forward" | "email-forward-alias-already-exists" | "email-forward-alias-not-found" | "email-forward-aliases-not-found" | "email-forward-already-exists" | "email-forward-capacity" | "email-forward-configuration" | "email-forward-domain-already-enabled" | "email-forward-domain-not-found" | "email-forward-limit-exceeded" | "email-forward-log-unavailable" | "email-forward-not-found" | "email-forward-provider" | "email-forward-validation" | "email-forward-zone-ownership-conflict" | "email-verification" | "email-verification-already-exists" | "email-verification-not-found" | "entity-not-found" | "event" | "event-data-retrieve" | "event-not-found" | "event-poller" | "external-service" | "host" | "host-already-exists" | "host-in-use" | "host-missing-registry-account" | "host-not-found" | "host-object-not-supported" | "http-bad-request" | "http-conflict" | "http-internal-server-error" | "http-method-not-allowed" | "http-not-found" | "http-too-many-requests" | "http-unauthorized" | "http-unprocessable-content" | "illegal-object-type-tag" | "independent-billing-attributes-invalid" | "independent-billing-contact-not-found" | "independent-billing-not-allowed" | "independent-billing-not-approved" | "independent-billing-plan-not-inheritable" | "internal-error" | "invalid-amount" | "invalid-api-key" | "invalid-context" | "invalid-credentials" | "invalid-organization-context" | "invalid-organization-credentials" | "invalid-token-authentication" | "invalid-user-credentials" | "ip-not-allowed" | "job-not-found" | "job-service-unavailable" | "job-status-conflict" | "keycloak-client-not-allowed" | "message-id-mismatch" | "mirror-still-present" | "nor-id-declaration-expired" | "nor-id-declaration-name-mismatch" | "nor-id-declaration-not-found" | "nor-id-declaration-state" | "object-custom-field-prune" | "object-log-query-rejected" | "object-log-unavailable" | "object-not-found" | "object-tag-unlink" | "only-owner-can-manage-admin-role" | "order" | "order-confirmations-required" | "order-currency-not-supported" | "order-delivery-not-available" | "order-delivery-unreadable" | "order-idempotency-key-conflict" | "order-item-busy" | "order-item-not-deliverable" | "order-item-not-editable" | "order-item-not-found" | "order-item-unavailable" | "order-items-refused" | "order-matching-domain-too-new" | "order-not-cancelable" | "order-not-found" | "order-not-recheckable" | "order-open-limit-reached" | "order-phase-not-available" | "order-phase-not-offered" | "order-phase-not-orderable-yet" | "order-phase-too-late" | "order-premium-period-not-supported" | "order-premium-price-required" | "order-price-changed" | "order-price-unavailable" | "order-service-unavailable" | "order-subject-in-progress" | "order-tld-not-available" | "order-too-many-contacts" | "order-unreadable" | "orders-feature-disabled" | "org-child-relationships" | "organization" | "organization-attribute-value-invalid" | "organization-context-required" | "organization-credential-conflict" | "organization-credential-not-found" | "organization-credential-not-suspended" | "organization-credential-revoked" | "organization-credential-suspended" | "organization-credential-suspension-not-allowed" | "organization-credential-suspension-text" | "organization-not-active" | "organization-not-empty" | "organization-not-found" | "organization-not-independent" | "organization-not-suspended" | "organization-suspended" | "organization-suspension-disabled" | "organization-too-old-to-suspend" | "organization-update-prohibited" | "ownership-transfer" | "ownership-transfer-conflict" | "ownership-transfer-not-eligible" | "parent-domain-not-found" | "parent-org-not-found" | "parking" | "parking-agreement-not-accepted" | "parking-already-exists" | "parking-not-found" | "parking-provider" | "parking-tld-not-available" | "parking-update" | "parking-validation" | "payment-method-not-found" | "payment-method-ownership" | "permission-denied" | "policy-validation-error" | "pre-registrations-feature-disabled" | "premium-period-not-supported" | "premium-price-mismatch" | "premium-price-not-applicable" | "premium-price-required" | "premium-pricing-data-incomplete" | "premium-quote-currency-unsupported" | "product-not-found" | "proxy-communication" | "proxy-request" | "quote" | "quote-already-accepted" | "quote-declined" | "quote-expired" | "quote-not-found" | "quote-pricing-mode-confirmation-required" | "quote-provisioning-failed" | "quote-revision-mismatch" | "quotes-feature-disabled" | "quotes-not-implemented" | "registrar-blocked" | "registrar-credential" | "registrar-credential-already-exists" | "registrar-credential-auth" | "registrar-credential-identifier-already-exists" | "registrar-credential-mismatch" | "registrar-credential-not-found" | "registrar-credential-parse" | "registrar-not-enabled" | "registrar-not-supported-in-environment" | "registrar-request" | "registrar-resync-unavailable" | "registrar-specs-unavailable" | "registrar-sync" | "registrar-sync-state" | "registry" | "registry-account-not-found" | "registry-account-not-import-target" | "registry-authorization" | "registry-dispute" | "registry-handle-not-found" | "registry-nameserver-check" | "registry-policy" | "registry-proxy" | "registry-rate-limit" | "registry-rejected" | "registry-request" | "registry-temporary" | "report-service-error" | "request-history-unavailable" | "request-validation-failed" | "role" | "role-capability-not-allowed" | "role-grant-not-allowed" | "role-in-use" | "role-not-found" | "root-organization-required" | "scim-feature-disabled" | "scim-group-conflict" | "scim-group-not-found" | "scim-identity-provider-not-active" | "scim-invalid-value" | "scim-organization-suspended" | "scim-owner-protected" | "scim-token-not-found" | "scim-unauthorized" | "scim-user-conflict" | "scim-user-not-found" | "signup-not-allowed" | "sso" | "sso-bad-gateway" | "sso-client-secret-required" | "sso-domain-blocked" | "sso-domain-changed" | "sso-domain-check-transient" | "sso-domain-claimed" | "sso-domain-exists" | "sso-domain-invalid" | "sso-domain-not-found" | "sso-domain-overlap" | "sso-domain-ownership-unconfirmed" | "sso-domain-revoked" | "sso-email-domain-enforced" | "sso-enforcement-active" | "sso-enforcement-not-allowed" | "sso-fallback-account-not-eligible" | "sso-fallback-account-not-found" | "sso-fallback-account-otp-required" | "sso-fallback-account-protected" | "sso-feature-disabled" | "sso-fetch" | "sso-fetch-transient" | "sso-field-required" | "sso-identity-provider-conflict" | "sso-identity-provider-invalid" | "sso-identity-provider-missing-in-keycloak" | "sso-identity-provider-not-connected" | "sso-identity-provider-not-found" | "sso-identity-provider-not-routed" | "sso-issuer-not-allowed" | "sso-keycloak" | "sso-keycloak-transient" | "sso-limit-reached" | "sso-login-forbidden" | "sso-login-required" | "sso-login-unavailable" | "sso-metadata-invalid" | "sso-organization-not-eligible" | "sso-organization-not-linked" | "sso-rate-limited" | "sso-request-invalid" | "sso-role-mapping-conflict" | "sso-role-mapping-invalid" | "sso-role-mapping-not-found" | "sso-scim" | "sso-service-unavailable" | "sso-signing-certificates-added" | "sso-timeout" | "sso-url-not-allowed" | "staff-access-disabled" | "staff-role-required" | "staff-signing-keys-unavailable" | "staff-token-not-via-gateway" | "subscribable-not-eligible" | "subscription" | "subscription-already-exists" | "subscription-already-terminated" | "subscription-not-found" | "subscription-organization-mismatch" | "support-ticket" | "support-ticket-already-sent" | "support-ticket-not-a-draft" | "support-ticket-rejected" | "support-ticket-send" | "support-ticket-send-uncertain" | "support-ticket-superseded" | "support-ticket-unavailable" | "tag" | "tag-label-already-exists" | "tag-not-found" | "tld-not-found" | "transaction" | "unhandled-billing-mode" | "unhandled-exception" | "unprocessable-credentials" | "user" | "user-already-present" | "user-cannot-delete-self" | "user-deactivated" | "user-email-not-found" | "user-id-not-found" | "user-identity-managed-by-sso" | "user-inactive" | "user-not-found" | "user-role-managed-by-sso" | "username-not-found" | "vanity-nameserver-feature-disabled" | "vanity-nameserver-owner-repair-unavailable" | "vanity-nameserver-set" | "vanity-nameserver-set-deletion-blocked" | "vanity-nameserver-set-invalid-state" | "vanity-nameserver-set-not-activated" | "vanity-nameserver-set-not-brandable" | "vanity-nameserver-set-not-found" | "vanity-nameserver-set-not-restorable" | "vanity-nameserver-set-suspended" | "vanity-nameserver-set-validation" | "verification-challenge" | "verification-challenge-expired" | "verification-challenge-not-found" | "waitlist" | "waitlist-already-applied" | "waitlist-already-granted" | "waitlist-applicant-gone" | "waitlist-entry-not-found" | "waitlist-entry-rejected" | "waitlist-not-invited" | "waitlist-product-open" | "whitelabel" | "whitelabel-branding-already-exists" | "whitelabel-branding-already-on-plus" | "whitelabel-branding-already-provisioned" | "whitelabel-branding-asset-too-large" | "whitelabel-branding-base-tier-unavailable" | "whitelabel-branding-disabled" | "whitelabel-branding-feature-disabled" | "whitelabel-branding-hostname-kind-mismatch" | "whitelabel-branding-hostname-taken" | "whitelabel-branding-invalid-hostname" | "whitelabel-branding-label-taken" | "whitelabel-branding-not-found" | "whitelabel-branding-not-restorable" | "whitelabel-branding-recheck-not-supported" | "whitelabel-branding-service-unavailable" | "whitelabel-branding-upstream-rejected" | "whitelabel-client-provisioning" | "whitelabel-login-domain-forbidden" | "whitelabel-onboarding-transient" | "zone-stats-invalid-window" | "zone-stats-not-available" | "zone-stats-query-rejected" | "zone-stats-unavailable";
+        ProblemType: "ai-concierge" | "ai-concierge-chat" | "ai-concierge-confirmation" | "ai-concierge-memory" | "ai-concierge-memory-not-found" | "ai-concierge-service" | "ai-concierge-token-expires-soon" | "api-key-suspension-disabled" | "authentication" | "authorization-unavailable" | "auto-top-up" | "auto-top-up-already-exists" | "auto-top-up-not-found" | "availability" | "availability-internal" | "availability-provider" | "batch" | "batch-empty" | "batch-job-creation" | "batch-not-found" | "batch-status-fetch" | "billing" | "billing-customer-currency-required" | "billing-customer-not-found" | "billing-daily-limit-reached" | "billing-fixed-price-refused" | "billing-gateway" | "billing-insufficient-funds" | "billing-org-required" | "billing-premium-currency-unresolved" | "billing-premium-pricing-unavailable" | "billing-transaction-not-found" | "billing-unavailable" | "billing-unknown-tld" | "built-in-role-immutable" | "cannot-deactivate-owner" | "cannot-delete-admin" | "cannot-delete-owner" | "cannot-modify-owner-role" | "cannot-suspend-root-organization" | "claims" | "claims-notice-hash-mismatch" | "claims-notice-not-found" | "claims-service" | "contact" | "contact-attribute-link-already-exists" | "contact-attribute-not-allowed-for-tld" | "contact-attribute-set" | "contact-attribute-set-in-use" | "contact-attribute-set-invalid-keys" | "contact-attribute-set-label-already-exists" | "contact-attribute-set-not-found" | "contact-clone-same-organization" | "contact-create" | "contact-domain-not-moved" | "contact-in-use" | "contact-incomplete" | "contact-not-found" | "contact-not-referenced-by-domain" | "contact-owner-mismatch" | "contact-used-by-other-organizations" | "contact-verification-attestation-validation" | "contact-verification-not-found" | "contact-verification-token-canceled" | "contact-verification-token-expired" | "contact-verification-token-invalid" | "contact-verification-type-invalid" | "contact-verification-type-missing-permissions" | "contact-verification-upstream" | "contact-verification-upstream-not-found" | "contact-verification-validation" | "contact-verified" | "credentials-processing" | "currency-mismatch" | "custom-field" | "custom-field-config-invalid" | "custom-field-inherited" | "custom-field-key-already-exists" | "custom-field-key-ambiguous" | "custom-field-named-twice" | "custom-field-not-filterable" | "custom-field-not-found" | "custom-field-object-not-found" | "custom-field-required" | "custom-field-required-missing" | "custom-field-stored-config-invalid" | "custom-field-unknown" | "custom-field-value-invalid" | "custom-fields-unavailable" | "database-consistency" | "dns" | "dns-provider-connection" | "dns-provider-rate-limited" | "dns-record" | "dns-record-not-found" | "dns-record-protected" | "dns-record-validation" | "dns-rrset" | "dns-rrset-not-found" | "dns-rrset-protected" | "dns-rrset-rdata-mismatch" | "dns-rrset-validation" | "dns-zone" | "dns-zone-already-exists" | "dns-zone-not-found" | "dns-zone-owner-mismatch" | "dns-zone-validation" | "dns-zone-workflow-in-progress" | "dns-zone-write-busy" | "domain" | "domain-attribute-not-found" | "domain-auth-code-not-supported" | "domain-auth-code-unavailable" | "domain-cleanup-not-allowed" | "domain-connected-release-refused" | "domain-contact-not-found" | "domain-contact-role-not-supported" | "domain-create" | "domain-create-hold-price-changed" | "domain-create-hold-unusable" | "domain-delete" | "domain-delete-prohibited" | "domain-delete-recovery-not-supported" | "domain-dispute-lock-conflict" | "domain-dispute-lock-unsupported" | "domain-dnssec-configuration" | "domain-dnssec-digest-policy" | "domain-dnssec-enable-superseded" | "domain-dnssec-nameserver-move" | "domain-dnssec-not-supported" | "domain-dnssec-zone-records-unavailable" | "domain-exists" | "domain-forward" | "domain-forward-already-exists" | "domain-forward-cname-conflict" | "domain-forward-database" | "domain-forward-duplicate-redirect" | "domain-forward-invalid-hostname" | "domain-forward-not-found" | "domain-forward-owner-conflict" | "domain-forward-parking-linked" | "domain-forward-redirect-protected" | "domain-forward-statistics-invalid-query" | "domain-forward-statistics-not-available" | "domain-forward-statistics-query-rejected" | "domain-forward-statistics-unavailable" | "domain-forward-zone-ownership-conflict" | "domain-import" | "domain-initial-sync" | "domain-initial-sync-not-run" | "domain-initial-sync-upstream" | "domain-invalid" | "domain-launch-phase-not-open" | "domain-nameserver-check" | "domain-not-deleted-at-registry" | "domain-not-found" | "domain-not-managed-by-registrar" | "domain-not-unique" | "domain-owner-mismatch" | "domain-ownership-unconfirmed" | "domain-proxy-communication" | "domain-read-only" | "domain-read-only-external" | "domain-registrant-change-auth-code" | "domain-registrant-change-details-mismatch" | "domain-registrant-change-endpoint-required" | "domain-registrant-change-expired" | "domain-registrant-change-field" | "domain-registrant-change-not-found" | "domain-registrant-change-not-initiated" | "domain-registrant-change-not-supported" | "domain-registrant-change-pending" | "domain-registrant-change-state" | "domain-registrant-change-unavailable" | "domain-registrar-credential-rejected" | "domain-registrar-unavailable" | "domain-registrar-update-failed" | "domain-registration-pending" | "domain-registry-account-mismatch" | "domain-registry-dispute" | "domain-registry-policy" | "domain-registry-temporary" | "domain-renewal-not-allowed" | "domain-renewal-price-unavailable" | "domain-restore-not-allowed" | "domain-search" | "domain-search-provider" | "domain-sponsor-mismatch" | "domain-statistics-invalid-query" | "domain-subscription-pending" | "domain-sync-not-allowed" | "domain-sync-prohibited" | "domain-sync-rate-limited" | "domain-tld-not-available" | "domain-transfer" | "domain-transfer-already-owned" | "domain-transfer-auth-info-malformed" | "domain-transfer-cancellation-not-allowed" | "domain-transfer-contact-invalid" | "domain-transfer-internal-not-supported" | "domain-transfer-invalid-auth" | "domain-transfer-lock-active" | "domain-transfer-not-supported" | "domain-transfer-on-renew-pending" | "domain-transfer-prohibited" | "domain-transfer-rejected" | "domain-update" | "domain-update-not-allowed" | "domain-update-not-supported-by-registrar" | "domain-update-pending" | "domain-update-prohibited" | "domain-verification-busy" | "domain-verification-conflicting" | "domain-verification-duplicate-block" | "domain-verification-duplicate-claim" | "domain-verification-invalid-combination" | "domain-verification-missing-reference" | "domain-verification-not-found" | "domain-verification-not-resendable" | "domain-verification-resend-too-soon" | "domain-verification-too-many-blocks" | "domain-verification-transition" | "domain-verification-unparseable-blocks" | "domain-workflow-in-progress" | "duplicate-api-key-name" | "duplicate-role-name" | "email-forward" | "email-forward-alias-already-exists" | "email-forward-alias-not-found" | "email-forward-aliases-not-found" | "email-forward-already-exists" | "email-forward-capacity" | "email-forward-configuration" | "email-forward-domain-already-enabled" | "email-forward-domain-not-found" | "email-forward-limit-exceeded" | "email-forward-log-unavailable" | "email-forward-not-found" | "email-forward-provider" | "email-forward-validation" | "email-forward-zone-ownership-conflict" | "email-verification" | "email-verification-already-exists" | "email-verification-not-found" | "entity-not-found" | "event" | "event-data-retrieve" | "event-not-found" | "event-poller" | "external-service" | "host" | "host-already-exists" | "host-in-use" | "host-missing-registry-account" | "host-not-found" | "host-object-not-supported" | "http-bad-request" | "http-conflict" | "http-internal-server-error" | "http-method-not-allowed" | "http-not-found" | "http-too-many-requests" | "http-unauthorized" | "http-unprocessable-content" | "illegal-object-type-tag" | "independent-billing-attributes-invalid" | "independent-billing-contact-not-found" | "independent-billing-not-allowed" | "independent-billing-not-approved" | "independent-billing-plan-not-inheritable" | "internal-error" | "invalid-amount" | "invalid-api-key" | "invalid-context" | "invalid-credentials" | "invalid-organization-context" | "invalid-organization-credentials" | "invalid-token-authentication" | "invalid-user-credentials" | "ip-not-allowed" | "job-not-found" | "job-service-unavailable" | "job-status-conflict" | "keycloak-client-not-allowed" | "message-id-mismatch" | "mirror-still-present" | "nor-id-declaration-expired" | "nor-id-declaration-name-mismatch" | "nor-id-declaration-not-found" | "nor-id-declaration-state" | "object-custom-field-prune" | "object-log-query-rejected" | "object-log-unavailable" | "object-not-found" | "object-tag-unlink" | "only-owner-can-manage-admin-role" | "order" | "order-confirmations-required" | "order-currency-not-supported" | "order-delivery-not-available" | "order-delivery-unreadable" | "order-idempotency-key-conflict" | "order-item-busy" | "order-item-not-deliverable" | "order-item-not-editable" | "order-item-not-found" | "order-item-unavailable" | "order-items-refused" | "order-matching-domain-too-new" | "order-not-cancelable" | "order-not-found" | "order-not-recheckable" | "order-open-limit-reached" | "order-phase-not-available" | "order-phase-not-offered" | "order-phase-not-orderable-yet" | "order-phase-too-late" | "order-premium-period-not-supported" | "order-premium-price-required" | "order-price-changed" | "order-price-unavailable" | "order-service-unavailable" | "order-subject-in-progress" | "order-tld-not-available" | "order-too-many-contacts" | "order-unreadable" | "orders-feature-disabled" | "org-child-relationships" | "organization" | "organization-attribute-value-invalid" | "organization-context-required" | "organization-credential-conflict" | "organization-credential-not-found" | "organization-credential-not-suspended" | "organization-credential-revoked" | "organization-credential-suspended" | "organization-credential-suspension-not-allowed" | "organization-credential-suspension-text" | "organization-not-active" | "organization-not-empty" | "organization-not-found" | "organization-not-independent" | "organization-not-suspended" | "organization-suspended" | "organization-suspension-disabled" | "organization-too-old-to-suspend" | "organization-update-prohibited" | "ownership-transfer" | "ownership-transfer-conflict" | "ownership-transfer-not-eligible" | "parent-domain-not-found" | "parent-org-not-found" | "parking" | "parking-agreement-not-accepted" | "parking-already-exists" | "parking-not-found" | "parking-provider" | "parking-tld-not-available" | "parking-update" | "parking-validation" | "payment-method-not-found" | "payment-method-ownership" | "permission-denied" | "policy-validation-error" | "pre-registrations-feature-disabled" | "premium-fee-refused" | "premium-period-not-supported" | "premium-price-mismatch" | "premium-price-not-applicable" | "premium-price-required" | "premium-pricing-data-incomplete" | "premium-quote-currency-unsupported" | "product-not-found" | "proxy-communication" | "proxy-request" | "quote" | "quote-acceptance-failed" | "quote-already-accepted" | "quote-declined" | "quote-expired" | "quote-impersonation-not-allowed" | "quote-not-found" | "quote-pdf-unavailable" | "quote-pricing-mode-confirmation-required" | "quote-provisioning-failed" | "quote-rate-limited" | "quote-revision-mismatch" | "quote-sales-contact-required" | "quotes-feature-disabled" | "quotes-unavailable" | "registrar-blocked" | "registrar-credential" | "registrar-credential-already-exists" | "registrar-credential-auth" | "registrar-credential-identifier-already-exists" | "registrar-credential-mismatch" | "registrar-credential-not-found" | "registrar-credential-parse" | "registrar-not-enabled" | "registrar-not-supported-in-environment" | "registrar-request" | "registrar-resync-unavailable" | "registrar-specs-unavailable" | "registrar-sync" | "registrar-sync-state" | "registry" | "registry-account-not-found" | "registry-account-not-import-target" | "registry-authorization" | "registry-dispute" | "registry-handle-not-found" | "registry-nameserver-check" | "registry-policy" | "registry-proxy" | "registry-rate-limit" | "registry-rejected" | "registry-request" | "registry-temporary" | "report-service-error" | "request-history-unavailable" | "request-validation-failed" | "role" | "role-capability-not-allowed" | "role-grant-not-allowed" | "role-in-use" | "role-not-found" | "root-organization-required" | "scim-feature-disabled" | "scim-group-conflict" | "scim-group-not-found" | "scim-identity-provider-not-active" | "scim-invalid-value" | "scim-organization-suspended" | "scim-owner-protected" | "scim-token-not-found" | "scim-unauthorized" | "scim-user-conflict" | "scim-user-not-found" | "signup-not-allowed" | "sso" | "sso-bad-gateway" | "sso-client-secret-required" | "sso-domain-blocked" | "sso-domain-changed" | "sso-domain-check-transient" | "sso-domain-claimed" | "sso-domain-exists" | "sso-domain-invalid" | "sso-domain-not-found" | "sso-domain-overlap" | "sso-domain-ownership-unconfirmed" | "sso-domain-revoked" | "sso-email-domain-enforced" | "sso-enforcement-active" | "sso-enforcement-not-allowed" | "sso-fallback-account-not-eligible" | "sso-fallback-account-not-found" | "sso-fallback-account-otp-required" | "sso-fallback-account-protected" | "sso-feature-disabled" | "sso-fetch" | "sso-fetch-transient" | "sso-field-required" | "sso-identity-provider-conflict" | "sso-identity-provider-invalid" | "sso-identity-provider-missing-in-keycloak" | "sso-identity-provider-not-connected" | "sso-identity-provider-not-found" | "sso-identity-provider-not-routed" | "sso-issuer-not-allowed" | "sso-keycloak" | "sso-keycloak-transient" | "sso-limit-reached" | "sso-login-forbidden" | "sso-login-required" | "sso-login-unavailable" | "sso-metadata-invalid" | "sso-organization-not-eligible" | "sso-organization-not-linked" | "sso-rate-limited" | "sso-request-invalid" | "sso-role-mapping-conflict" | "sso-role-mapping-invalid" | "sso-role-mapping-not-found" | "sso-scim" | "sso-service-unavailable" | "sso-signing-certificates-added" | "sso-timeout" | "sso-url-not-allowed" | "staff-access-disabled" | "staff-role-required" | "staff-signing-keys-unavailable" | "staff-token-not-via-gateway" | "subscribable-not-eligible" | "subscription" | "subscription-already-exists" | "subscription-already-terminated" | "subscription-not-found" | "subscription-organization-mismatch" | "support-ticket" | "support-ticket-already-sent" | "support-ticket-not-a-draft" | "support-ticket-rejected" | "support-ticket-send" | "support-ticket-send-uncertain" | "support-ticket-superseded" | "support-ticket-unavailable" | "tag" | "tag-label-already-exists" | "tag-not-found" | "tld-not-found" | "transaction" | "unhandled-billing-mode" | "unhandled-exception" | "unprocessable-credentials" | "user" | "user-already-present" | "user-cannot-delete-self" | "user-deactivated" | "user-email-not-found" | "user-id-not-found" | "user-identity-managed-by-sso" | "user-inactive" | "user-no-sign-in-account" | "user-not-found" | "user-role-managed-by-sso" | "user-sign-in-change-forbidden" | "user-two-factor-actor-required" | "user-two-factor-managed-by-identity-provider" | "username-not-found" | "vanity-nameserver-feature-disabled" | "vanity-nameserver-owner-repair-unavailable" | "vanity-nameserver-set" | "vanity-nameserver-set-deletion-blocked" | "vanity-nameserver-set-invalid-state" | "vanity-nameserver-set-not-activated" | "vanity-nameserver-set-not-brandable" | "vanity-nameserver-set-not-found" | "vanity-nameserver-set-not-restorable" | "vanity-nameserver-set-suspended" | "vanity-nameserver-set-validation" | "verification-challenge" | "verification-challenge-expired" | "verification-challenge-not-found" | "waitlist" | "waitlist-already-applied" | "waitlist-already-granted" | "waitlist-applicant-gone" | "waitlist-entry-not-found" | "waitlist-entry-rejected" | "waitlist-not-invited" | "waitlist-product-open" | "whitelabel" | "whitelabel-branding-already-exists" | "whitelabel-branding-already-on-plus" | "whitelabel-branding-already-provisioned" | "whitelabel-branding-asset-too-large" | "whitelabel-branding-base-tier-unavailable" | "whitelabel-branding-disabled" | "whitelabel-branding-feature-disabled" | "whitelabel-branding-hostname-kind-mismatch" | "whitelabel-branding-hostname-taken" | "whitelabel-branding-invalid-hostname" | "whitelabel-branding-label-taken" | "whitelabel-branding-not-found" | "whitelabel-branding-not-restorable" | "whitelabel-branding-recheck-not-supported" | "whitelabel-branding-service-unavailable" | "whitelabel-branding-upstream-rejected" | "whitelabel-client-provisioning" | "whitelabel-login-domain-forbidden" | "whitelabel-onboarding-transient" | "zone-stats-invalid-window" | "zone-stats-not-available" | "zone-stats-query-rejected" | "zone-stats-unavailable";
         /** ProductCreateRes */
         ProductCreateRes: {
             /**
@@ -21872,11 +22510,6 @@ export interface components {
              * @description Type of tax ID for the organization.
              */
             tax_id_type?: string | null;
-            /**
-             * Tax Rate
-             * @description Tax rate for the organization.
-             */
-            tax_rate?: number | string | null;
             /**
              * Users
              * @description List of users that needs to be created with the organization.
@@ -24666,13 +25299,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_AUTHENTICATION",
                      *       "detail": "Additional error context.",
                      *       "status": 401,
                      *       "title": "Authentication Error",
                      *       "type": "authentication"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -24682,13 +25317,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_AI_CONCIERGE",
                      *       "detail": "AI Concierge memory resource not found",
                      *       "status": 404,
                      *       "title": "AI Concierge Memory Resource Not Found",
                      *       "type": "ai-concierge-memory-not-found"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -24707,13 +25344,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_AI_CONCIERGE",
                      *       "detail": "AI Concierge memory service error",
                      *       "status": 502,
                      *       "title": "AI Concierge Memory Error",
                      *       "type": "ai-concierge-memory"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -24757,13 +25396,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_AUTHENTICATION",
                      *       "detail": "Additional error context.",
                      *       "status": 401,
                      *       "title": "Authentication Error",
                      *       "type": "authentication"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -24773,13 +25414,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_AI_CONCIERGE",
                      *       "detail": "AI Concierge memory resource not found",
                      *       "status": 404,
                      *       "title": "AI Concierge Memory Resource Not Found",
                      *       "type": "ai-concierge-memory-not-found"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -24798,13 +25441,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_AI_CONCIERGE",
                      *       "detail": "AI Concierge memory service error",
                      *       "status": 502,
                      *       "title": "AI Concierge Memory Error",
                      *       "type": "ai-concierge-memory"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -24845,13 +25490,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_AUTHENTICATION",
                      *       "detail": "Additional error context.",
                      *       "status": 401,
                      *       "title": "Authentication Error",
                      *       "type": "authentication"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -24861,13 +25508,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_AI_CONCIERGE",
                      *       "detail": "AI Concierge memory resource not found",
                      *       "status": 404,
                      *       "title": "AI Concierge Memory Resource Not Found",
                      *       "type": "ai-concierge-memory-not-found"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -24886,13 +25535,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_AI_CONCIERGE",
                      *       "detail": "AI Concierge memory service error",
                      *       "status": 502,
                      *       "title": "AI Concierge Memory Error",
                      *       "type": "ai-concierge-memory"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -24931,13 +25582,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_AUTHENTICATION",
                      *       "detail": "Additional error context.",
                      *       "status": 401,
                      *       "title": "Authentication Error",
                      *       "type": "authentication"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -24947,13 +25600,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_AI_CONCIERGE",
                      *       "detail": "AI Concierge memory resource not found",
                      *       "status": 404,
                      *       "title": "AI Concierge Memory Resource Not Found",
                      *       "type": "ai-concierge-memory-not-found"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -24972,13 +25627,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_AI_CONCIERGE",
                      *       "detail": "AI Concierge memory service error",
                      *       "status": 502,
                      *       "title": "AI Concierge Memory Error",
                      *       "type": "ai-concierge-memory"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -25015,13 +25672,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_AUTHENTICATION",
                      *       "detail": "Additional error context.",
                      *       "status": 401,
                      *       "title": "Authentication Error",
                      *       "type": "authentication"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -25031,13 +25690,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_AI_CONCIERGE",
                      *       "detail": "AI Concierge memory resource not found",
                      *       "status": 404,
                      *       "title": "AI Concierge Memory Resource Not Found",
                      *       "type": "ai-concierge-memory-not-found"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -25056,13 +25717,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_AI_CONCIERGE",
                      *       "detail": "AI Concierge memory service error",
                      *       "status": 502,
                      *       "title": "AI Concierge Memory Error",
                      *       "type": "ai-concierge-memory"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -25106,13 +25769,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_AUTHENTICATION",
                      *       "detail": "Additional error context.",
                      *       "status": 401,
                      *       "title": "Authentication Error",
                      *       "type": "authentication"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -25122,13 +25787,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_AI_CONCIERGE",
                      *       "detail": "AI Concierge memory resource not found",
                      *       "status": 404,
                      *       "title": "AI Concierge Memory Resource Not Found",
                      *       "type": "ai-concierge-memory-not-found"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -25147,13 +25814,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_AI_CONCIERGE",
                      *       "detail": "AI Concierge memory service error",
                      *       "status": 502,
                      *       "title": "AI Concierge Memory Error",
                      *       "type": "ai-concierge-memory"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -25195,13 +25864,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_AUTHENTICATION",
                      *       "detail": "Additional error context.",
                      *       "status": 401,
                      *       "title": "Authentication Error",
                      *       "type": "authentication"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -25211,13 +25882,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_AI_CONCIERGE",
                      *       "detail": "AI Concierge memory resource not found",
                      *       "status": 404,
                      *       "title": "AI Concierge Memory Resource Not Found",
                      *       "type": "ai-concierge-memory-not-found"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -25236,13 +25909,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_AI_CONCIERGE",
                      *       "detail": "AI Concierge memory service error",
                      *       "status": 502,
                      *       "title": "AI Concierge Memory Error",
                      *       "type": "ai-concierge-memory"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -25285,13 +25960,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_AUTHENTICATION",
                      *       "detail": "Additional error context.",
                      *       "status": 401,
                      *       "title": "Authentication Error",
                      *       "type": "authentication"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -25301,13 +25978,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_AI_CONCIERGE",
                      *       "detail": "AI Concierge memory resource not found",
                      *       "status": 404,
                      *       "title": "AI Concierge Memory Resource Not Found",
                      *       "type": "ai-concierge-memory-not-found"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -25326,13 +26005,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_AI_CONCIERGE",
                      *       "detail": "AI Concierge memory service error",
                      *       "status": 502,
                      *       "title": "AI Concierge Memory Error",
                      *       "type": "ai-concierge-memory"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -25378,13 +26059,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_AUTHENTICATION",
                      *       "detail": "Additional error context.",
                      *       "status": 401,
                      *       "title": "Authentication Error",
                      *       "type": "authentication"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -25394,13 +26077,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_AI_CONCIERGE",
                      *       "detail": "AI Concierge memory resource not found",
                      *       "status": 404,
                      *       "title": "AI Concierge Memory Resource Not Found",
                      *       "type": "ai-concierge-memory-not-found"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -25419,13 +26104,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_AI_CONCIERGE",
                      *       "detail": "AI Concierge memory service error",
                      *       "status": 502,
                      *       "title": "AI Concierge Memory Error",
                      *       "type": "ai-concierge-memory"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -25468,13 +26155,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_AUTHENTICATION",
                      *       "detail": "Additional error context.",
                      *       "status": 401,
                      *       "title": "Authentication Error",
                      *       "type": "authentication"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -25484,13 +26173,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_AI_CONCIERGE",
                      *       "detail": "AI Concierge memory resource not found",
                      *       "status": 404,
                      *       "title": "AI Concierge Memory Resource Not Found",
                      *       "type": "ai-concierge-memory-not-found"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -25509,13 +26200,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_AI_CONCIERGE",
                      *       "detail": "AI Concierge memory service error",
                      *       "status": 502,
                      *       "title": "AI Concierge Memory Error",
                      *       "type": "ai-concierge-memory"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -25555,13 +26248,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_AUTHENTICATION",
                      *       "detail": "Additional error context.",
                      *       "status": 401,
                      *       "title": "Authentication Error",
                      *       "type": "authentication"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -25571,13 +26266,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_AI_CONCIERGE",
                      *       "detail": "AI Concierge memory resource not found",
                      *       "status": 404,
                      *       "title": "AI Concierge Memory Resource Not Found",
                      *       "type": "ai-concierge-memory-not-found"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -25596,13 +26293,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_AI_CONCIERGE",
                      *       "detail": "AI Concierge memory service error",
                      *       "status": 502,
                      *       "title": "AI Concierge Memory Error",
                      *       "type": "ai-concierge-memory"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -25643,13 +26342,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_AUTHENTICATION",
                      *       "detail": "Additional error context.",
                      *       "status": 401,
                      *       "title": "Authentication Error",
                      *       "type": "authentication"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -25659,13 +26360,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_AI_CONCIERGE",
                      *       "detail": "AI Concierge memory resource not found",
                      *       "status": 404,
                      *       "title": "AI Concierge Memory Resource Not Found",
                      *       "type": "ai-concierge-memory-not-found"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -25684,13 +26387,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_AI_CONCIERGE",
                      *       "detail": "AI Concierge memory service error",
                      *       "status": 502,
                      *       "title": "AI Concierge Memory Error",
                      *       "type": "ai-concierge-memory"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -25731,13 +26436,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_AUTHENTICATION",
                      *       "detail": "Additional error context.",
                      *       "status": 401,
                      *       "title": "Authentication Error",
                      *       "type": "authentication"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -25747,13 +26454,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_AI_CONCIERGE",
                      *       "detail": "AI Concierge memory resource not found",
                      *       "status": 404,
                      *       "title": "AI Concierge Memory Resource Not Found",
                      *       "type": "ai-concierge-memory-not-found"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -25772,13 +26481,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_AI_CONCIERGE",
                      *       "detail": "AI Concierge memory service error",
                      *       "status": 502,
                      *       "title": "AI Concierge Memory Error",
                      *       "type": "ai-concierge-memory"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -25815,13 +26526,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_AUTHENTICATION",
                      *       "detail": "Additional error context.",
                      *       "status": 401,
                      *       "title": "Authentication Error",
                      *       "type": "authentication"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -25831,13 +26544,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_AI_CONCIERGE",
                      *       "detail": "AI Concierge memory resource not found",
                      *       "status": 404,
                      *       "title": "AI Concierge Memory Resource Not Found",
                      *       "type": "ai-concierge-memory-not-found"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -25856,13 +26571,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_AI_CONCIERGE",
                      *       "detail": "AI Concierge memory service error",
                      *       "status": 502,
                      *       "title": "AI Concierge Memory Error",
                      *       "type": "ai-concierge-memory"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -25905,13 +26622,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_AUTHENTICATION",
                      *       "detail": "Additional error context.",
                      *       "status": 401,
                      *       "title": "Authentication Error",
                      *       "type": "authentication"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -25921,13 +26640,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_AI_CONCIERGE",
                      *       "detail": "AI Concierge memory resource not found",
                      *       "status": 404,
                      *       "title": "AI Concierge Memory Resource Not Found",
                      *       "type": "ai-concierge-memory-not-found"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -25946,13 +26667,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_AI_CONCIERGE",
                      *       "detail": "AI Concierge memory service error",
                      *       "status": 502,
                      *       "title": "AI Concierge Memory Error",
                      *       "type": "ai-concierge-memory"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -26309,13 +27032,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_AUTHORIZATION_UNAVAILABLE",
                      *       "detail": "Additional error context.",
                      *       "status": 503,
                      *       "title": "Authorization service unavailable.",
                      *       "type": "authorization-unavailable"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -26356,13 +27081,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_PASSWORD_POLICY",
                      *       "detail": "Password policy violation",
                      *       "status": 400,
                      *       "title": "User Management Error",
                      *       "type": "user"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -26372,13 +27099,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_SIGNUP_NOT_ALLOWED",
                      *       "detail": "Additional error context.",
                      *       "status": 403,
                      *       "title": "Organization Management Error",
                      *       "type": "signup-not-allowed"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -26388,14 +27117,16 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_USER_EXISTS",
                      *       "detail": "User with username or email already exists",
                      *       "status": 409,
                      *       "title": "User Management Error",
                      *       "type": "user-already-present",
                      *       "user": "Additional error context."
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -26405,13 +27136,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_BILLING_CURRENCY_REQUIRED",
                      *       "detail": "Additional error context.",
                      *       "status": 422,
                      *       "title": "Billing Error",
                      *       "type": "billing-customer-currency-required"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -26461,12 +27194,12 @@ export interface operations {
     bulk_availability_v1_availability_get: {
         parameters: {
             query: {
-                /** @description
-                 *     Specify one or more domains to check for availability.
+                /**
+                 * @description Specify one or more domains to check for availability.
                  *
                  *     A name can be sent in Unicode (`dömäin.example`) or in its ASCII form
                  *     (`xn--dmin-moa0i.example`).
-                 *      */
+                 */
                 domains: string[];
             };
             header?: {
@@ -26497,13 +27230,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_AUTHENTICATION",
                      *       "detail": "Additional error context.",
                      *       "status": 401,
                      *       "title": "Authentication Error",
                      *       "type": "authentication"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -26521,12 +27256,12 @@ export interface operations {
     stream_availability_v1_availability_stream_get: {
         parameters: {
             query: {
-                /** @description
-                 *     Specify one or more domains to check for availability.
+                /**
+                 * @description Specify one or more domains to check for availability.
                  *
                  *     A name can be sent in Unicode (`dömäin.example`) or in its ASCII form
                  *     (`xn--dmin-moa0i.example`).
-                 *      */
+                 */
                 domains: string[];
             };
             header?: {
@@ -26557,13 +27292,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_AUTHENTICATION",
                      *       "detail": "Additional error context.",
                      *       "status": 401,
                      *       "title": "Authentication Error",
                      *       "type": "authentication"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -26613,13 +27350,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_AUTHENTICATION",
                      *       "detail": "Additional error context.",
                      *       "status": 401,
                      *       "title": "Authentication Error",
                      *       "type": "authentication"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -26670,13 +27409,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_PERMISSION_DENIED",
                      *       "detail": "Insufficient permissions to perform this action",
                      *       "status": 403,
                      *       "title": "Permission Denied",
                      *       "type": "permission-denied"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -26783,13 +27524,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_PERMISSION_DENIED",
                      *       "detail": "Insufficient permissions to perform this action",
                      *       "status": 403,
                      *       "title": "Permission Denied",
                      *       "type": "permission-denied"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -26799,14 +27542,16 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_CREDENTIAL_NOT_FOUND",
                      *       "detail": "Credential not found",
                      *       "registrar_credential_id": "registrar_credential_01h45ytscbebyvny4gc8cr8ma2",
                      *       "status": 404,
                      *       "title": "Registrar Credential Error",
                      *       "type": "registrar-credential-not-found"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -26859,13 +27604,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_PERMISSION_DENIED",
                      *       "detail": "Insufficient permissions to perform this action",
                      *       "status": 403,
                      *       "title": "Permission Denied",
                      *       "type": "permission-denied"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -26875,14 +27622,16 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_CREDENTIAL_NOT_FOUND",
                      *       "detail": "Credential not found",
                      *       "registrar_credential_id": "registrar_credential_01h45ytscbebyvny4gc8cr8ma2",
                      *       "status": 404,
                      *       "title": "Registrar Credential Error",
                      *       "type": "registrar-credential-not-found"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -26892,14 +27641,16 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_CREDENTIAL_ACCOUNT_ALREADY_CONNECTED",
                      *       "detail": "This NIC_DIRECT account is already connected.",
                      *       "registrar": "NIC_DIRECT",
                      *       "status": 409,
                      *       "title": "Account Already Connected",
                      *       "type": "registrar-credential-identifier-already-exists"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -26946,13 +27697,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_PERMISSION_DENIED",
                      *       "detail": "Insufficient permissions to perform this action",
                      *       "status": 403,
                      *       "title": "Permission Denied",
                      *       "type": "permission-denied"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -26962,14 +27715,16 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_CREDENTIAL_NOT_FOUND",
                      *       "detail": "Credential not found",
                      *       "registrar_credential_id": "registrar_credential_01h45ytscbebyvny4gc8cr8ma2",
                      *       "status": 404,
                      *       "title": "Registrar Credential Error",
                      *       "type": "registrar-credential-not-found"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -27018,13 +27773,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_PERMISSION_DENIED",
                      *       "detail": "Insufficient permissions to perform this action",
                      *       "status": 403,
                      *       "title": "Permission Denied",
                      *       "type": "permission-denied"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -27034,14 +27791,16 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_CREDENTIAL_NOT_FOUND",
                      *       "detail": "Credential not found",
                      *       "registrar_credential_id": "registrar_credential_01h45ytscbebyvny4gc8cr8ma2",
                      *       "status": 404,
                      *       "title": "Registrar Credential Error",
                      *       "type": "registrar-credential-not-found"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -27101,13 +27860,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_PERMISSION_DENIED",
                      *       "detail": "Insufficient permissions to perform this action",
                      *       "status": 403,
                      *       "title": "Permission Denied",
                      *       "type": "permission-denied"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -27117,14 +27878,16 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_CREDENTIAL_NOT_FOUND",
                      *       "detail": "Credential not found",
                      *       "registrar_credential_id": "registrar_credential_01h45ytscbebyvny4gc8cr8ma2",
                      *       "status": 404,
                      *       "title": "Registrar Credential Error",
                      *       "type": "registrar-credential-not-found"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -27171,13 +27934,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_PERMISSION_DENIED",
                      *       "detail": "Insufficient permissions to perform this action",
                      *       "status": 403,
                      *       "title": "Permission Denied",
                      *       "type": "permission-denied"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -27187,14 +27952,16 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_CREDENTIAL_NOT_FOUND",
                      *       "detail": "Credential not found",
                      *       "registrar_credential_id": "registrar_credential_01h45ytscbebyvny4gc8cr8ma2",
                      *       "status": 404,
                      *       "title": "Registrar Credential Error",
                      *       "type": "registrar-credential-not-found"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -27246,13 +28013,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_PERMISSION_DENIED",
                      *       "detail": "Insufficient permissions to perform this action",
                      *       "status": 403,
                      *       "title": "Permission Denied",
                      *       "type": "permission-denied"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -27262,14 +28031,16 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_CREDENTIAL_NOT_FOUND",
                      *       "detail": "Credential not found",
                      *       "registrar_credential_id": "registrar_credential_01h45ytscbebyvny4gc8cr8ma2",
                      *       "status": 404,
                      *       "title": "Registrar Credential Error",
                      *       "type": "registrar-credential-not-found"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -27479,14 +28250,16 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_CONTACT_ATTRIBUTE_SET_LABEL_ALREADY_EXISTS",
                      *       "detail": "A contact attribute set with label 'Additional error context.' already exists",
                      *       "label": "Additional error context.",
                      *       "status": 409,
                      *       "title": "Contact Attribute Set Error",
                      *       "type": "contact-attribute-set-label-already-exists"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -27534,14 +28307,16 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_CONTACT_ATTRIBUTE_SET_NOT_FOUND",
                      *       "contact_attribute_set_id": "Additional error context.",
                      *       "detail": "Contact attribute set not found",
                      *       "status": 404,
                      *       "title": "Contact Attribute Set Error",
                      *       "type": "contact-attribute-set-not-found"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -27587,14 +28362,16 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_CONTACT_ATTRIBUTE_SET_NOT_FOUND",
                      *       "contact_attribute_set_id": "Additional error context.",
                      *       "detail": "Contact attribute set not found",
                      *       "status": 404,
                      *       "title": "Contact Attribute Set Error",
                      *       "type": "contact-attribute-set-not-found"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -27646,14 +28423,16 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_CONTACT_ATTRIBUTE_SET_NOT_FOUND",
                      *       "contact_attribute_set_id": "Additional error context.",
                      *       "detail": "Contact attribute set not found",
                      *       "status": 404,
                      *       "title": "Contact Attribute Set Error",
                      *       "type": "contact-attribute-set-not-found"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -27663,14 +28442,16 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_CONTACT_ATTRIBUTE_SET_LABEL_ALREADY_EXISTS",
                      *       "detail": "A contact attribute set with label 'Additional error context.' already exists",
                      *       "label": "Additional error context.",
                      *       "status": 409,
                      *       "title": "Contact Attribute Set Error",
                      *       "type": "contact-attribute-set-label-already-exists"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -27718,13 +28499,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_AUTHENTICATION",
                      *       "detail": "Additional error context.",
                      *       "status": 401,
                      *       "title": "Authentication Error",
                      *       "type": "authentication"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -27734,13 +28517,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_VERIFICATION_CHALLENGE_NOT_FOUND",
                      *       "detail": "The verification link is unknown or incomplete",
                      *       "status": 404,
                      *       "title": "Verification Challenge Not Found",
                      *       "type": "verification-challenge-not-found"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -27750,7 +28535,8 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_VERIFICATION_CHALLENGE_EXPIRED",
                      *       "detail": "The verification link expired on 2026-01-15",
                      *       "expired_on": "2026-01-15T00:00:00+00:00",
@@ -27758,7 +28544,8 @@ export interface operations {
                      *       "status": 410,
                      *       "title": "Verification Challenge Expired",
                      *       "type": "verification-challenge-expired"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -27777,13 +28564,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_CONTACT_VERIFICATION_UPSTREAM_ERROR",
                      *       "detail": "Additional error context.",
                      *       "status": 502,
                      *       "title": "Contact Verification Service Error",
                      *       "type": "contact-verification-upstream"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -27820,13 +28609,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_AUTHENTICATION",
                      *       "detail": "Additional error context.",
                      *       "status": 401,
                      *       "title": "Authentication Error",
                      *       "type": "authentication"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -27836,13 +28627,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_VERIFICATION_CHALLENGE_NOT_FOUND",
                      *       "detail": "The verification link is unknown or incomplete",
                      *       "status": 404,
                      *       "title": "Verification Challenge Not Found",
                      *       "type": "verification-challenge-not-found"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -27852,7 +28645,8 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_VERIFICATION_CHALLENGE_EXPIRED",
                      *       "detail": "The verification link expired on 2026-01-15",
                      *       "expired_on": "2026-01-15T00:00:00+00:00",
@@ -27860,7 +28654,8 @@ export interface operations {
                      *       "status": 410,
                      *       "title": "Verification Challenge Expired",
                      *       "type": "verification-challenge-expired"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -27879,13 +28674,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_CONTACT_VERIFICATION_UPSTREAM_ERROR",
                      *       "detail": "Additional error context.",
                      *       "status": 502,
                      *       "title": "Contact Verification Service Error",
                      *       "type": "contact-verification-upstream"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -27964,14 +28761,16 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_CONTACT_NOT_FOUND",
                      *       "contact_id": "Additional error context.",
                      *       "detail": "Contact not found",
                      *       "status": 404,
                      *       "title": "Contact Management Error",
                      *       "type": "contact-not-found"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -28017,14 +28816,16 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_CONTACT_NOT_FOUND",
                      *       "contact_id": "Additional error context.",
                      *       "detail": "Contact not found",
                      *       "status": 404,
                      *       "title": "Contact Management Error",
                      *       "type": "contact-not-found"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -28034,13 +28835,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_CONTACT_IN_USE",
                      *       "detail": "Additional error context.",
                      *       "status": 409,
                      *       "title": "Contact Management Error",
                      *       "type": "contact-in-use"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -28098,7 +28901,8 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_CONTACT_ATTRIBUTE_LINK_ALREADY_EXISTS",
                      *       "contact_id": "Additional error context.",
                      *       "detail": "A contact attribute link already exists for this contact and TLD",
@@ -28106,7 +28910,8 @@ export interface operations {
                      *       "title": "Contact Attribute Set Error",
                      *       "tld": "",
                      *       "type": "contact-attribute-link-already-exists"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -28154,13 +28959,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_AUTHENTICATION",
                      *       "detail": "Additional error context.",
                      *       "status": 401,
                      *       "title": "Authentication Error",
                      *       "type": "authentication"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -28170,14 +28977,16 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_CONTACT_VERIFICATION_NOT_FOUND",
                      *       "detail": "No contact verification found",
                      *       "status": 404,
                      *       "title": "Contact Management Error",
                      *       "token": "Additional error context.",
                      *       "type": "contact-verification-not-found"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -28234,13 +29043,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_AUTHENTICATION",
                      *       "detail": "Additional error context.",
                      *       "status": 401,
                      *       "title": "Authentication Error",
                      *       "type": "authentication"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -28250,13 +29061,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_CONTACT_VERIFICATION_MISSING_PERMISSIONS",
                      *       "detail": "Missing permissions to verify contact as type Additional error context.",
                      *       "status": 403,
                      *       "title": "Contact Management Error",
                      *       "type": "contact-verification-type-missing-permissions"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -28275,7 +29088,8 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_VERIFICATION_CHALLENGE_EXPIRED",
                      *       "detail": "The verification link expired on 2026-01-15",
                      *       "expired_on": "2026-01-15T00:00:00+00:00",
@@ -28283,7 +29097,8 @@ export interface operations {
                      *       "status": 410,
                      *       "title": "Verification Challenge Expired",
                      *       "type": "verification-challenge-expired"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -28302,13 +29117,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_CONTACT_VERIFICATION_UPSTREAM_ERROR",
                      *       "detail": "Additional error context.",
                      *       "status": 502,
                      *       "title": "Contact Verification Service Error",
                      *       "type": "contact-verification-upstream"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -28349,13 +29166,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_AUTHENTICATION",
                      *       "detail": "Additional error context.",
                      *       "status": 401,
                      *       "title": "Authentication Error",
                      *       "type": "authentication"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -28365,14 +29184,16 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_CONTACT_NOT_FOUND",
                      *       "contact_id": "Additional error context.",
                      *       "detail": "Contact not found",
                      *       "status": 404,
                      *       "title": "Contact Management Error",
                      *       "type": "contact-not-found"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -28382,13 +29203,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_CONTACT_VERIFICATION_INVALID_TYPE",
                      *       "detail": "Invalid verification type: Additional error context.",
                      *       "status": 405,
                      *       "title": "Contact Management Error",
                      *       "type": "contact-verification-type-invalid"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -28434,13 +29257,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_AUTHENTICATION",
                      *       "detail": "Additional error context.",
                      *       "status": 401,
                      *       "title": "Authentication Error",
                      *       "type": "authentication"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -28450,14 +29275,16 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_CONTACT_VERIFICATION_NOT_FOUND",
                      *       "detail": "No contact verification found",
                      *       "status": 404,
                      *       "title": "Contact Management Error",
                      *       "token": "Additional error context.",
                      *       "type": "contact-verification-not-found"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -28508,13 +29335,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_AUTHENTICATION",
                      *       "detail": "Additional error context.",
                      *       "status": 401,
                      *       "title": "Authentication Error",
                      *       "type": "authentication"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -28524,14 +29353,16 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_CONTACT_NOT_FOUND",
                      *       "contact_id": "Additional error context.",
                      *       "detail": "Contact not found",
                      *       "status": 404,
                      *       "title": "Contact Management Error",
                      *       "type": "contact-not-found"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -28579,13 +29410,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_AUTHENTICATION",
                      *       "detail": "Additional error context.",
                      *       "status": 401,
                      *       "title": "Authentication Error",
                      *       "type": "authentication"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -28595,14 +29428,16 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_CONTACT_VERIFICATION_UPSTREAM_NOT_FOUND",
                      *       "contact_id": "Additional error context.",
                      *       "detail": "Contact is not registered with the contact-verification service.",
                      *       "status": 404,
                      *       "title": "Contact Not Registered with Verification Service",
                      *       "type": "contact-verification-upstream-not-found"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -28612,13 +29447,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_CONTACT_VERIFICATION_VALIDATION",
                      *       "detail": "Additional error context.",
                      *       "status": 422,
                      *       "title": "Contact Verification Validation Failed",
                      *       "type": "contact-verification-validation"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -28628,13 +29465,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_CONTACT_VERIFICATION_UPSTREAM_ERROR",
                      *       "detail": "Additional error context.",
                      *       "status": 502,
                      *       "title": "Contact Verification Service Error",
                      *       "type": "contact-verification-upstream"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -28677,14 +29516,16 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_DOMAIN_VERIFICATION_MISSING_REFERENCE",
                      *       "contact_id": "Additional error context.",
                      *       "detail": "DENIC verification is pending for this contact, so every attestation needs an attestation_reference.",
                      *       "status": 400,
                      *       "title": "Domain Verification Missing Reference",
                      *       "type": "domain-verification-missing-reference"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -28694,13 +29535,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_AUTHENTICATION",
                      *       "detail": "Additional error context.",
                      *       "status": 401,
                      *       "title": "Authentication Error",
                      *       "type": "authentication"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -28710,14 +29553,16 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_CONTACT_VERIFICATION_UPSTREAM_NOT_FOUND",
                      *       "contact_id": "Additional error context.",
                      *       "detail": "Contact is not registered with the contact-verification service.",
                      *       "status": 404,
                      *       "title": "Contact Not Registered with Verification Service",
                      *       "type": "contact-verification-upstream-not-found"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -28736,13 +29581,571 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_CONTACT_VERIFICATION_UPSTREAM_ERROR",
                      *       "detail": "Additional error context.",
                      *       "status": 502,
                      *       "title": "Contact Verification Service Error",
                      *       "type": "contact-verification-upstream"
-                     *     } */
+                     *     }
+                     */
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    list_custom_fields_v1_custom_fields_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                /**
+                 * @deprecated
+                 * @description Deprecated: has no effect and will be removed from this specification on 2026-11-12; the API keeps ignoring it if sent. Response datetimes are always normalized to UTC and serialized as RFC 3339 with a `Z` suffix.
+                 * @example rfc3339
+                 */
+                "X-Datetime-Format"?: components["parameters"]["DatetimeFormatHeader"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomFieldResponse"][];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "ERROR_AUTHENTICATION",
+                     *       "detail": "Additional error context.",
+                     *       "status": 401,
+                     *       "title": "Authentication Error",
+                     *       "type": "authentication"
+                     *     }
+                     */
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "ERROR_PERMISSION_DENIED",
+                     *       "detail": "Insufficient permissions to perform this action",
+                     *       "status": 403,
+                     *       "title": "Permission Denied",
+                     *       "type": "permission-denied"
+                     *     }
+                     */
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_custom_field_v1_custom_fields_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                /**
+                 * @deprecated
+                 * @description Deprecated: has no effect and will be removed from this specification on 2026-11-12; the API keeps ignoring it if sent. Response datetimes are always normalized to UTC and serialized as RFC 3339 with a `Z` suffix.
+                 * @example rfc3339
+                 */
+                "X-Datetime-Format"?: components["parameters"]["DatetimeFormatHeader"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CustomFieldCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomFieldResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "ERROR_AUTHENTICATION",
+                     *       "detail": "Additional error context.",
+                     *       "status": 401,
+                     *       "title": "Authentication Error",
+                     *       "type": "authentication"
+                     *     }
+                     */
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "ERROR_PERMISSION_DENIED",
+                     *       "detail": "Insufficient permissions to perform this action",
+                     *       "status": 403,
+                     *       "title": "Permission Denied",
+                     *       "type": "permission-denied"
+                     *     }
+                     */
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "ERROR_CUSTOM_FIELD_KEY_ALREADY_EXISTS",
+                     *       "detail": "A custom field with key 'Additional error context.' already exists in this organization, an organization above it or a sub-organization",
+                     *       "key": "Additional error context.",
+                     *       "status": 409,
+                     *       "title": "Custom Field Error",
+                     *       "type": "custom-field-key-already-exists"
+                     *     }
+                     */
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "ERROR_CUSTOM_FIELD_CONFIG_INVALID",
+                     *       "detail": "Invalid configuration for a select custom field: default must be one of the field's options",
+                     *       "field_type": "select",
+                     *       "status": 422,
+                     *       "title": "Custom Field Error",
+                     *       "type": "custom-field-config-invalid"
+                     *     }
+                     */
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    update_object_custom_fields_v1_custom_fields_objects_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                /**
+                 * @deprecated
+                 * @description Deprecated: has no effect and will be removed from this specification on 2026-11-12; the API keeps ignoring it if sent. Response datetimes are always normalized to UTC and serialized as RFC 3339 with a `Z` suffix.
+                 * @example rfc3339
+                 */
+                "X-Datetime-Format"?: components["parameters"]["DatetimeFormatHeader"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BulkObjectCustomFieldChanges"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BulkObjectCustomFieldChangesResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "ERROR_AUTHENTICATION",
+                     *       "detail": "Additional error context.",
+                     *       "status": 401,
+                     *       "title": "Authentication Error",
+                     *       "type": "authentication"
+                     *     }
+                     */
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "ERROR_PERMISSION_DENIED",
+                     *       "detail": "Insufficient permissions to perform this action",
+                     *       "status": 403,
+                     *       "title": "Permission Denied",
+                     *       "type": "permission-denied"
+                     *     }
+                     */
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "ERROR_CUSTOM_FIELD_OBJECT_NOT_FOUND",
+                     *       "detail": "One or more objects could not be found",
+                     *       "object_ids": [
+                     *         "domain_01h45ytscbebyvny4gc8cr8ma2"
+                     *       ],
+                     *       "status": 404,
+                     *       "title": "Custom Field Error",
+                     *       "type": "custom-field-object-not-found"
+                     *     }
+                     */
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    get_custom_field_v1_custom_fields__custom_field_id__get: {
+        parameters: {
+            query?: never;
+            header?: {
+                /**
+                 * @deprecated
+                 * @description Deprecated: has no effect and will be removed from this specification on 2026-11-12; the API keeps ignoring it if sent. Response datetimes are always normalized to UTC and serialized as RFC 3339 with a `Z` suffix.
+                 * @example rfc3339
+                 */
+                "X-Datetime-Format"?: components["parameters"]["DatetimeFormatHeader"];
+            };
+            path: {
+                custom_field_id: TypeId<"custom_field">;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomFieldResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "ERROR_AUTHENTICATION",
+                     *       "detail": "Additional error context.",
+                     *       "status": 401,
+                     *       "title": "Authentication Error",
+                     *       "type": "authentication"
+                     *     }
+                     */
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "ERROR_PERMISSION_DENIED",
+                     *       "detail": "Insufficient permissions to perform this action",
+                     *       "status": 403,
+                     *       "title": "Permission Denied",
+                     *       "type": "permission-denied"
+                     *     }
+                     */
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "ERROR_CUSTOM_FIELD_NOT_FOUND",
+                     *       "custom_field_id": "Additional error context.",
+                     *       "detail": "Custom field not found",
+                     *       "status": 404,
+                     *       "title": "Custom Field Error",
+                     *       "type": "custom-field-not-found"
+                     *     }
+                     */
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_custom_field_v1_custom_fields__custom_field_id__delete: {
+        parameters: {
+            query?: never;
+            header?: {
+                /**
+                 * @deprecated
+                 * @description Deprecated: has no effect and will be removed from this specification on 2026-11-12; the API keeps ignoring it if sent. Response datetimes are always normalized to UTC and serialized as RFC 3339 with a `Z` suffix.
+                 * @example rfc3339
+                 */
+                "X-Datetime-Format"?: components["parameters"]["DatetimeFormatHeader"];
+            };
+            path: {
+                custom_field_id: TypeId<"custom_field">;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "ERROR_AUTHENTICATION",
+                     *       "detail": "Additional error context.",
+                     *       "status": 401,
+                     *       "title": "Authentication Error",
+                     *       "type": "authentication"
+                     *     }
+                     */
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "ERROR_CUSTOM_FIELD_NOT_FOUND",
+                     *       "custom_field_id": "Additional error context.",
+                     *       "detail": "Custom field not found",
+                     *       "status": 404,
+                     *       "title": "Custom Field Error",
+                     *       "type": "custom-field-not-found"
+                     *     }
+                     */
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_custom_field_v1_custom_fields__custom_field_id__patch: {
+        parameters: {
+            query?: never;
+            header?: {
+                /**
+                 * @deprecated
+                 * @description Deprecated: has no effect and will be removed from this specification on 2026-11-12; the API keeps ignoring it if sent. Response datetimes are always normalized to UTC and serialized as RFC 3339 with a `Z` suffix.
+                 * @example rfc3339
+                 */
+                "X-Datetime-Format"?: components["parameters"]["DatetimeFormatHeader"];
+            };
+            path: {
+                custom_field_id: TypeId<"custom_field">;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CustomFieldUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomFieldResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "ERROR_AUTHENTICATION",
+                     *       "detail": "Additional error context.",
+                     *       "status": 401,
+                     *       "title": "Authentication Error",
+                     *       "type": "authentication"
+                     *     }
+                     */
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "ERROR_CUSTOM_FIELD_NOT_FOUND",
+                     *       "custom_field_id": "Additional error context.",
+                     *       "detail": "Custom field not found",
+                     *       "status": 404,
+                     *       "title": "Custom Field Error",
+                     *       "type": "custom-field-not-found"
+                     *     }
+                     */
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "ERROR_CUSTOM_FIELD_CONFIG_INVALID",
+                     *       "detail": "Invalid configuration for a select custom field: default must be one of the field's options",
+                     *       "field_type": "select",
+                     *       "status": 422,
+                     *       "title": "Custom Field Error",
+                     *       "type": "custom-field-config-invalid"
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -28852,13 +30255,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_DNS",
                      *       "detail": "Additional error context.",
                      *       "status": 400,
                      *       "title": "DNS Error",
                      *       "type": "dns"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -28913,13 +30318,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_AUTHENTICATION",
                      *       "detail": "Additional error context.",
                      *       "status": 401,
                      *       "title": "Authentication Error",
                      *       "type": "authentication"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -28929,13 +30336,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_PERMISSION_DENIED",
                      *       "detail": "Insufficient permissions to perform this action",
                      *       "status": 403,
                      *       "title": "Permission Denied",
                      *       "type": "permission-denied"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -28990,13 +30399,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_AUTHENTICATION",
                      *       "detail": "Additional error context.",
                      *       "status": 401,
                      *       "title": "Authentication Error",
                      *       "type": "authentication"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -29006,13 +30417,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_PERMISSION_DENIED",
                      *       "detail": "Insufficient permissions to perform this action",
                      *       "status": 403,
                      *       "title": "Permission Denied",
                      *       "type": "permission-denied"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -29067,13 +30480,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_ZONE_STATISTICS_QUERY",
                      *       "detail": "The organization has 2400 organizations in its sub-tree, more than the 2000 these statistics can count over in one query",
                      *       "status": 400,
                      *       "title": "Zone statistics query rejected.",
                      *       "type": "zone-stats-query-rejected"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -29083,13 +30498,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_AUTHENTICATION",
                      *       "detail": "Additional error context.",
                      *       "status": 401,
                      *       "title": "Authentication Error",
                      *       "type": "authentication"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -29099,13 +30516,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_PERMISSION_DENIED",
                      *       "detail": "Insufficient permissions to perform this action",
                      *       "status": 403,
                      *       "title": "Permission Denied",
                      *       "type": "permission-denied"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -29115,13 +30534,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_ZONE_STATISTICS_WINDOW",
                      *       "detail": "'start_date' must be on or before 'end_date'",
                      *       "status": 422,
                      *       "title": "Invalid zone statistics window.",
                      *       "type": "zone-stats-invalid-window"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -29131,13 +30552,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_ZONE_STATISTICS_NOT_AVAILABLE",
                      *       "detail": "Zone statistics are not available in this environment.",
                      *       "status": 501,
                      *       "title": "Zone statistics not available.",
                      *       "type": "zone-stats-not-available"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -29147,13 +30570,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_ZONE_STATISTICS_UNAVAILABLE",
                      *       "detail": "The statistics are not available yet, please try again later.",
                      *       "status": 503,
                      *       "title": "Zone statistics unavailable.",
                      *       "type": "zone-stats-unavailable"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -29199,13 +30624,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_ZONE_STATISTICS_QUERY",
                      *       "detail": "The organization has 2400 organizations in its sub-tree, more than the 2000 these statistics can count over in one query",
                      *       "status": 400,
                      *       "title": "Zone statistics query rejected.",
                      *       "type": "zone-stats-query-rejected"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -29215,13 +30642,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_AUTHENTICATION",
                      *       "detail": "Additional error context.",
                      *       "status": 401,
                      *       "title": "Authentication Error",
                      *       "type": "authentication"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -29231,13 +30660,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_PERMISSION_DENIED",
                      *       "detail": "Insufficient permissions to perform this action",
                      *       "status": 403,
                      *       "title": "Permission Denied",
                      *       "type": "permission-denied"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -29256,13 +30687,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_ZONE_STATISTICS_NOT_AVAILABLE",
                      *       "detail": "Zone statistics are not available in this environment.",
                      *       "status": 501,
                      *       "title": "Zone statistics not available.",
                      *       "type": "zone-stats-not-available"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -29272,13 +30705,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_ZONE_STATISTICS_UNAVAILABLE",
                      *       "detail": "The statistics are not available yet, please try again later.",
                      *       "status": 503,
                      *       "title": "Zone statistics unavailable.",
                      *       "type": "zone-stats-unavailable"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -29326,13 +30761,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_ZONE_STATISTICS_QUERY",
                      *       "detail": "The organization has 2400 organizations in its sub-tree, more than the 2000 these statistics can count over in one query",
                      *       "status": 400,
                      *       "title": "Zone statistics query rejected.",
                      *       "type": "zone-stats-query-rejected"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -29342,13 +30779,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_AUTHENTICATION",
                      *       "detail": "Additional error context.",
                      *       "status": 401,
                      *       "title": "Authentication Error",
                      *       "type": "authentication"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -29358,13 +30797,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_PERMISSION_DENIED",
                      *       "detail": "Insufficient permissions to perform this action",
                      *       "status": 403,
                      *       "title": "Permission Denied",
                      *       "type": "permission-denied"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -29383,13 +30824,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_ZONE_STATISTICS_NOT_AVAILABLE",
                      *       "detail": "Zone statistics are not available in this environment.",
                      *       "status": 501,
                      *       "title": "Zone statistics not available.",
                      *       "type": "zone-stats-not-available"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -29399,13 +30842,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_ZONE_STATISTICS_UNAVAILABLE",
                      *       "detail": "The statistics are not available yet, please try again later.",
                      *       "status": 503,
                      *       "title": "Zone statistics unavailable.",
                      *       "type": "zone-stats-unavailable"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -29453,13 +30898,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_ZONE_STATISTICS_QUERY",
                      *       "detail": "The organization has 2400 organizations in its sub-tree, more than the 2000 these statistics can count over in one query",
                      *       "status": 400,
                      *       "title": "Zone statistics query rejected.",
                      *       "type": "zone-stats-query-rejected"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -29469,13 +30916,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_AUTHENTICATION",
                      *       "detail": "Additional error context.",
                      *       "status": 401,
                      *       "title": "Authentication Error",
                      *       "type": "authentication"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -29485,13 +30934,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_PERMISSION_DENIED",
                      *       "detail": "Insufficient permissions to perform this action",
                      *       "status": 403,
                      *       "title": "Permission Denied",
                      *       "type": "permission-denied"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -29510,13 +30961,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_ZONE_STATISTICS_NOT_AVAILABLE",
                      *       "detail": "Zone statistics are not available in this environment.",
                      *       "status": 501,
                      *       "title": "Zone statistics not available.",
                      *       "type": "zone-stats-not-available"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -29526,13 +30979,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_ZONE_STATISTICS_UNAVAILABLE",
                      *       "detail": "The statistics are not available yet, please try again later.",
                      *       "status": 503,
                      *       "title": "Zone statistics unavailable.",
                      *       "type": "zone-stats-unavailable"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -29686,13 +31141,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_DNS",
                      *       "detail": "Additional error context.",
                      *       "status": 400,
                      *       "title": "DNS Error",
                      *       "type": "dns"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -29750,13 +31207,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_DNS",
                      *       "detail": "Additional error context.",
                      *       "status": 400,
                      *       "title": "DNS Error",
                      *       "type": "dns"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -29775,7 +31234,8 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_DOMAIN_DNSSEC_DIGEST_POLICY",
                      *       "detail": "The DNS zone publishes DS digest type(s) [4], but only digest type(s) [2] can be submitted for TLD 'it'",
                      *       "domain_name": "example.it",
@@ -29783,7 +31243,8 @@ export interface operations {
                      *       "title": "DNSSEC Digest Policy Error",
                      *       "tld": "it",
                      *       "type": "domain-dnssec-digest-policy"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -29823,13 +31284,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_AUTHENTICATION",
                      *       "detail": "Additional error context.",
                      *       "status": 401,
                      *       "title": "Authentication Error",
                      *       "type": "authentication"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -29839,13 +31302,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_PERMISSION_DENIED",
                      *       "detail": "Insufficient permissions to perform this action",
                      *       "status": 403,
                      *       "title": "Permission Denied",
                      *       "type": "permission-denied"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -29894,13 +31359,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_AUTHENTICATION",
                      *       "detail": "Additional error context.",
                      *       "status": 401,
                      *       "title": "Authentication Error",
                      *       "type": "authentication"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -29910,13 +31377,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_PERMISSION_DENIED",
                      *       "detail": "Insufficient permissions to perform this action",
                      *       "status": 403,
                      *       "title": "Permission Denied",
                      *       "type": "permission-denied"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -29967,13 +31436,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_DNS",
                      *       "detail": "Additional error context.",
                      *       "status": 400,
                      *       "title": "DNS Error",
                      *       "type": "dns"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -29983,7 +31454,8 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_ZONE_VALIDATION_FAILED",
                      *       "detail": "Zone validation failed",
                      *       "errors": [
@@ -30010,7 +31482,8 @@ export interface operations {
                      *       "title": "DNS Error",
                      *       "type": "dns-zone-validation",
                      *       "zone_name": "example.com."
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -30020,14 +31493,16 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_ZONE_WRITE_BUSY",
                      *       "detail": "Other DNS zone changes are still being applied, please retry after the Retry-After delay",
                      *       "status": 429,
                      *       "title": "DNS Zone Busy",
                      *       "type": "dns-zone-write-busy",
                      *       "zone_name": "example.com."
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -30069,13 +31544,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_DNS",
                      *       "detail": "Additional error context.",
                      *       "status": 400,
                      *       "title": "DNS Error",
                      *       "type": "dns"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -30085,7 +31562,8 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_ZONE_VALIDATION_FAILED",
                      *       "detail": "Zone validation failed",
                      *       "errors": [
@@ -30113,7 +31591,8 @@ export interface operations {
                      *       "title": "DNS Error",
                      *       "type": "dns-zone-validation",
                      *       "zone_name": "example.com."
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -30123,14 +31602,16 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_ZONE_WRITE_BUSY",
                      *       "detail": "Other DNS zone changes are still being applied, please retry after the Retry-After delay",
                      *       "status": 429,
                      *       "title": "DNS Zone Busy",
                      *       "type": "dns-zone-write-busy",
                      *       "zone_name": "example.com."
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -30172,13 +31653,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_DNS",
                      *       "detail": "Additional error context.",
                      *       "status": 400,
                      *       "title": "DNS Error",
                      *       "type": "dns"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -30188,7 +31671,8 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_ZONE_VALIDATION_FAILED",
                      *       "detail": "Zone validation failed",
                      *       "errors": [
@@ -30219,7 +31703,8 @@ export interface operations {
                      *       "title": "DNS Error",
                      *       "type": "dns-zone-validation",
                      *       "zone_name": "example.com."
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -30229,14 +31714,16 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_ZONE_WRITE_BUSY",
                      *       "detail": "Other DNS zone changes are still being applied, please retry after the Retry-After delay",
                      *       "status": 429,
                      *       "title": "DNS Zone Busy",
                      *       "type": "dns-zone-write-busy",
                      *       "zone_name": "example.com."
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -30283,13 +31770,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_ZONE_STATISTICS_QUERY",
                      *       "detail": "invalid 'zone'",
                      *       "status": 400,
                      *       "title": "Zone statistics query rejected.",
                      *       "type": "zone-stats-query-rejected"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -30299,13 +31788,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_AUTHENTICATION",
                      *       "detail": "Additional error context.",
                      *       "status": 401,
                      *       "title": "Authentication Error",
                      *       "type": "authentication"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -30315,13 +31806,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_PERMISSION_DENIED",
                      *       "detail": "Insufficient permissions to perform this action",
                      *       "status": 403,
                      *       "title": "Permission Denied",
                      *       "type": "permission-denied"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -30331,13 +31824,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_ZONE_STATISTICS_WINDOW",
                      *       "detail": "'start_date' must be on or before 'end_date'",
                      *       "status": 422,
                      *       "title": "Invalid zone statistics window.",
                      *       "type": "zone-stats-invalid-window"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -30347,13 +31842,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_ZONE_STATISTICS_NOT_AVAILABLE",
                      *       "detail": "Zone statistics are not available in this environment.",
                      *       "status": 501,
                      *       "title": "Zone statistics not available.",
                      *       "type": "zone-stats-not-available"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -30363,13 +31860,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_ZONE_STATISTICS_UNAVAILABLE",
                      *       "detail": "Zone statistics are currently unavailable, please try again later.",
                      *       "status": 503,
                      *       "title": "Zone statistics unavailable.",
                      *       "type": "zone-stats-unavailable"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -30420,13 +31919,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_ZONE_STATISTICS_QUERY",
                      *       "detail": "invalid 'qtype' (expected a record type such as A, AAAA or TXT)",
                      *       "status": 400,
                      *       "title": "Zone statistics query rejected.",
                      *       "type": "zone-stats-query-rejected"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -30436,13 +31937,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_AUTHENTICATION",
                      *       "detail": "Additional error context.",
                      *       "status": 401,
                      *       "title": "Authentication Error",
                      *       "type": "authentication"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -30452,13 +31955,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_PERMISSION_DENIED",
                      *       "detail": "Insufficient permissions to perform this action",
                      *       "status": 403,
                      *       "title": "Permission Denied",
                      *       "type": "permission-denied"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -30468,13 +31973,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_ZONE_STATISTICS_WINDOW",
                      *       "detail": "The window must not exceed 31 days",
                      *       "status": 422,
                      *       "title": "Invalid zone statistics window.",
                      *       "type": "zone-stats-invalid-window"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -30484,13 +31991,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_ZONE_STATISTICS_NOT_AVAILABLE",
                      *       "detail": "Zone statistics are not available in this environment.",
                      *       "status": 501,
                      *       "title": "Zone statistics not available.",
                      *       "type": "zone-stats-not-available"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -30500,13 +32009,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_ZONE_STATISTICS_UNAVAILABLE",
                      *       "detail": "Zone statistics are currently unavailable, please try again later.",
                      *       "status": 503,
                      *       "title": "Zone statistics unavailable.",
                      *       "type": "zone-stats-unavailable"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -30550,13 +32061,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_DNS",
                      *       "detail": "Additional error context.",
                      *       "status": 400,
                      *       "title": "DNS Error",
                      *       "type": "dns"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -30611,13 +32124,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_AUTHENTICATION",
                      *       "detail": "Additional error context.",
                      *       "status": 401,
                      *       "title": "Authentication Error",
                      *       "type": "authentication"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -30627,13 +32142,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_PERMISSION_DENIED",
                      *       "detail": "Insufficient permissions to perform this action",
                      *       "status": 403,
                      *       "title": "Permission Denied",
                      *       "type": "permission-denied"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -30683,13 +32200,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_AUTHENTICATION",
                      *       "detail": "Additional error context.",
                      *       "status": 401,
                      *       "title": "Authentication Error",
                      *       "type": "authentication"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -30699,13 +32218,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_PERMISSION_DENIED",
                      *       "detail": "Insufficient permissions to perform this action",
                      *       "status": 403,
                      *       "title": "Permission Denied",
                      *       "type": "permission-denied"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -30715,14 +32236,16 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_ZONE_NOT_FOUND",
                      *       "detail": "Zone not found",
                      *       "status": 404,
                      *       "title": "DNS Error",
                      *       "type": "dns-zone-not-found",
                      *       "zone_name": "example.com."
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -30732,13 +32255,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_DOMAIN_FORWARD_ALREADY_EXISTS",
                      *       "detail": "Domain forward already exists for example.com.",
                      *       "status": 409,
                      *       "title": "Domain Forward Error",
                      *       "type": "domain-forward-already-exists"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -30786,13 +32311,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_AUTHENTICATION",
                      *       "detail": "Additional error context.",
                      *       "status": 401,
                      *       "title": "Authentication Error",
                      *       "type": "authentication"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -30802,13 +32329,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_PERMISSION_DENIED",
                      *       "detail": "Insufficient permissions to perform this action",
                      *       "status": 403,
                      *       "title": "Permission Denied",
                      *       "type": "permission-denied"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -30818,13 +32347,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_DOMAIN_FORWARD_NOT_EXISTS",
                      *       "detail": "Domain forward not found for Additional error context.",
                      *       "status": 404,
                      *       "title": "Domain Forward Error",
                      *       "type": "domain-forward-not-found"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -30897,13 +32428,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_DOMAIN_FORWARD_STATISTICS_QUERY",
                      *       "detail": "'start_date' must be at most 35 days ago when 'hostname' or 'protocol' is set",
                      *       "status": 400,
                      *       "title": "Domain forward statistics query rejected.",
                      *       "type": "domain-forward-statistics-query-rejected"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -30913,13 +32446,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_AUTHENTICATION",
                      *       "detail": "Additional error context.",
                      *       "status": 401,
                      *       "title": "Authentication Error",
                      *       "type": "authentication"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -30929,13 +32464,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_PERMISSION_DENIED",
                      *       "detail": "Insufficient permissions to perform this action",
                      *       "status": 403,
                      *       "title": "Permission Denied",
                      *       "type": "permission-denied"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -30945,13 +32482,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_DOMAIN_FORWARD_STATISTICS_INVALID_QUERY",
                      *       "detail": "'start' and 'end' are only allowed with granularity 'hour'; use 'start_date' and 'end_date' for granularity 'day'",
                      *       "status": 422,
                      *       "title": "Invalid domain forward statistics query.",
                      *       "type": "domain-forward-statistics-invalid-query"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -30961,13 +32500,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_DOMAIN_FORWARD_STATISTICS_NOT_AVAILABLE",
                      *       "detail": "Domain forward statistics are not available in this environment.",
                      *       "status": 501,
                      *       "title": "Domain forward statistics not available.",
                      *       "type": "domain-forward-statistics-not-available"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -30977,13 +32518,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_DOMAIN_FORWARD_STATISTICS_UNAVAILABLE",
                      *       "detail": "Domain forward statistics are currently unavailable, please try again later.",
                      *       "status": 503,
                      *       "title": "Domain forward statistics unavailable.",
                      *       "type": "domain-forward-statistics-unavailable"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -31033,13 +32576,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_DOMAIN_FORWARD_STATISTICS_QUERY",
                      *       "detail": "The organization has 1200 organizations in its sub-tree, more than the 1000 these statistics can count over in one query",
                      *       "status": 400,
                      *       "title": "Domain forward statistics query rejected.",
                      *       "type": "domain-forward-statistics-query-rejected"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -31049,13 +32594,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_AUTHENTICATION",
                      *       "detail": "Additional error context.",
                      *       "status": 401,
                      *       "title": "Authentication Error",
                      *       "type": "authentication"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -31065,13 +32612,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_PERMISSION_DENIED",
                      *       "detail": "Insufficient permissions to perform this action",
                      *       "status": 403,
                      *       "title": "Permission Denied",
                      *       "type": "permission-denied"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -31090,13 +32639,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_DOMAIN_FORWARD_STATISTICS_NOT_AVAILABLE",
                      *       "detail": "Domain forward statistics are not available in this environment.",
                      *       "status": 501,
                      *       "title": "Domain forward statistics not available.",
                      *       "type": "domain-forward-statistics-not-available"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -31106,13 +32657,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_DOMAIN_FORWARD_STATISTICS_UNAVAILABLE",
                      *       "detail": "Domain forward statistics are currently unavailable, please try again later.",
                      *       "status": 503,
                      *       "title": "Domain forward statistics unavailable.",
                      *       "type": "domain-forward-statistics-unavailable"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -31152,13 +32705,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_AUTHENTICATION",
                      *       "detail": "Additional error context.",
                      *       "status": 401,
                      *       "title": "Authentication Error",
                      *       "type": "authentication"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -31168,13 +32723,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_PERMISSION_DENIED",
                      *       "detail": "Insufficient permissions to perform this action",
                      *       "status": 403,
                      *       "title": "Permission Denied",
                      *       "type": "permission-denied"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -31184,13 +32741,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_DOMAIN_FORWARD_NOT_EXISTS",
                      *       "detail": "Domain forward not found for Additional error context.",
                      *       "status": 404,
                      *       "title": "Domain Forward Error",
                      *       "type": "domain-forward-not-found"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -31243,13 +32802,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_AUTHENTICATION",
                      *       "detail": "Additional error context.",
                      *       "status": 401,
                      *       "title": "Authentication Error",
                      *       "type": "authentication"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -31259,13 +32820,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_PERMISSION_DENIED",
                      *       "detail": "Insufficient permissions to perform this action",
                      *       "status": 403,
                      *       "title": "Permission Denied",
                      *       "type": "permission-denied"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -31275,13 +32838,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_DOMAIN_FORWARD_NOT_EXISTS",
                      *       "detail": "Domain forward not found for Additional error context.",
                      *       "status": 404,
                      *       "title": "Domain Forward Error",
                      *       "type": "domain-forward-not-found"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -31291,13 +32856,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_DOMAIN_FORWARD_ALREADY_EXISTS",
                      *       "detail": "Domain forward already exists for Additional error context.",
                      *       "status": 409,
                      *       "title": "Domain Forward Error",
                      *       "type": "domain-forward-already-exists"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -31344,13 +32911,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_AUTHENTICATION",
                      *       "detail": "Additional error context.",
                      *       "status": 401,
                      *       "title": "Authentication Error",
                      *       "type": "authentication"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -31360,13 +32929,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_PERMISSION_DENIED",
                      *       "detail": "Insufficient permissions to perform this action",
                      *       "status": 403,
                      *       "title": "Permission Denied",
                      *       "type": "permission-denied"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -31376,13 +32947,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_DOMAIN_FORWARD_NOT_EXISTS",
                      *       "detail": "Domain forward not found for Additional error context.",
                      *       "status": 404,
                      *       "title": "Domain Forward Error",
                      *       "type": "domain-forward-not-found"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -31429,13 +33002,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_AUTHENTICATION",
                      *       "detail": "Additional error context.",
                      *       "status": 401,
                      *       "title": "Authentication Error",
                      *       "type": "authentication"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -31445,13 +33020,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_PERMISSION_DENIED",
                      *       "detail": "Insufficient permissions to perform this action",
                      *       "status": 403,
                      *       "title": "Permission Denied",
                      *       "type": "permission-denied"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -31498,13 +33075,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_AUTHENTICATION",
                      *       "detail": "Additional error context.",
                      *       "status": 401,
                      *       "title": "Authentication Error",
                      *       "type": "authentication"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -31514,13 +33093,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_PERMISSION_DENIED",
                      *       "detail": "Insufficient permissions to perform this action",
                      *       "status": 403,
                      *       "title": "Permission Denied",
                      *       "type": "permission-denied"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -31570,13 +33151,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_AUTHENTICATION",
                      *       "detail": "Additional error context.",
                      *       "status": 401,
                      *       "title": "Authentication Error",
                      *       "type": "authentication"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -31586,13 +33169,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_PERMISSION_DENIED",
                      *       "detail": "Insufficient permissions to perform this action",
                      *       "status": 403,
                      *       "title": "Permission Denied",
                      *       "type": "permission-denied"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -31602,13 +33187,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_DOMAIN_FORWARD_NOT_EXISTS",
                      *       "detail": "Domain forward not found for Additional error context.",
                      *       "status": 404,
                      *       "title": "Domain Forward Error",
                      *       "type": "domain-forward-not-found"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -31662,13 +33249,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_AUTHENTICATION",
                      *       "detail": "Additional error context.",
                      *       "status": 401,
                      *       "title": "Authentication Error",
                      *       "type": "authentication"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -31678,13 +33267,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_PERMISSION_DENIED",
                      *       "detail": "Insufficient permissions to perform this action",
                      *       "status": 403,
                      *       "title": "Permission Denied",
                      *       "type": "permission-denied"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -31694,13 +33285,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_DOMAIN_FORWARD_NOT_EXISTS",
                      *       "detail": "Domain forward not found for Additional error context.",
                      *       "status": 404,
                      *       "title": "Domain Forward Error",
                      *       "type": "domain-forward-not-found"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -31748,13 +33341,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_AUTHENTICATION",
                      *       "detail": "Additional error context.",
                      *       "status": 401,
                      *       "title": "Authentication Error",
                      *       "type": "authentication"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -31764,13 +33359,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_PERMISSION_DENIED",
                      *       "detail": "Insufficient permissions to perform this action",
                      *       "status": 403,
                      *       "title": "Permission Denied",
                      *       "type": "permission-denied"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -31780,13 +33377,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_DOMAIN_FORWARD_NOT_EXISTS",
                      *       "detail": "Domain forward not found for Additional error context.",
                      *       "status": 404,
                      *       "title": "Domain Forward Error",
                      *       "type": "domain-forward-not-found"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -31843,13 +33442,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_AUTHENTICATION",
                      *       "detail": "Additional error context.",
                      *       "status": 401,
                      *       "title": "Authentication Error",
                      *       "type": "authentication"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -31868,13 +33469,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_DOMAIN_SEARCH_PROVIDER",
                      *       "detail": "Additional error context.",
                      *       "status": 502,
                      *       "title": "Domain Search Error",
                      *       "type": "domain-search-provider"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -31951,8 +33554,10 @@ export interface operations {
                 account_type?: components["schemas"]["ConnectedAccountType"][] | null;
                 /** @description How to apply `account_type`: `match_any` keeps the domains on any of the listed types, `match_none` the domains on none of them (so `account_type=ras&account_type_mode=match_none` keeps every domain not on a RAS account, and naming every type keeps none). Has no effect without `account_type`. */
                 account_type_mode?: components["schemas"]["AccountTypeFilterMode"];
-                /** @description Extra data to include in each result. `tags` populates the `tags` (user tags) and `status_tags` fields, which are otherwise null; filtering by `tag_ids` or `status_tags` alone does not populate them. `connected_account` populates the `connected_account` field for domains held at an external registrar or on the organization's own registry accreditation (AMS). */
+                /** @description Extra data to include in each result. `tags` populates the `tags` (user tags) and `status_tags` fields, which are otherwise null; filtering by `tag_ids` or `status_tags` alone does not populate them. `connected_account` populates the `connected_account` field for domains held at an external registrar or on the organization's own registry accreditation (AMS). `custom_fields` populates the `custom_fields` field with every custom field the domain's owner sees and the domain's value for each; filtering by `custom_field` alone does not populate it. */
                 include?: components["schemas"]["DomainListIncludeField"][] | null;
+                /** @description Filter by custom field value, as `<custom_field_id or key>:<text>`, split at the first `:` so the text may contain more. A `string` or `text` field's value must contain the text, a `select` field's value must equal it; surrounding spaces, case and accents are ignored and `%` and `_` are not wildcards. A key names the organization's own field, otherwise the nearest ancestor's; a name that is a custom field id is read as the id. Can be specified up to 5 times; a domain must match every one. */
+                custom_field?: string[] | null;
             };
             header?: {
                 /**
@@ -32058,13 +33663,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_CLAIMS_SERVICE_ERROR",
                      *       "detail": "Additional error context.",
                      *       "status": 503,
                      *       "title": "Claims Error",
                      *       "type": "claims-service"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -32073,8 +33680,8 @@ export interface operations {
     epp_check_domain_v1_domains_check_get: {
         parameters: {
             query: {
-                /** @description
-                 *     One or more fully-qualified domain names to check at the registry.
+                /**
+                 * @description One or more fully-qualified domain names to check at the registry.
                  *
                  *     Each domain is checked for availability and, when applicable, enriched with
                  *     trademark claims information and premium pricing. The list of domains may
@@ -32082,7 +33689,7 @@ export interface operations {
                  *
                  *     A name can be sent in Unicode (`dömäin.example`) or in its ASCII form
                  *     (`xn--dmin-moa0i.example`).
-                 *      */
+                 */
                 domains: string[];
             };
             header?: {
@@ -32153,13 +33760,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_CLAIMS_NOTICE_NOT_FOUND",
                      *       "detail": "Claims notice not found for claims key: Additional error context.",
                      *       "status": 404,
                      *       "title": "Claims Error",
                      *       "type": "claims-notice-not-found"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -32178,13 +33787,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_CLAIMS_SERVICE_ERROR",
                      *       "detail": "Additional error context.",
                      *       "status": 503,
                      *       "title": "Claims Error",
                      *       "type": "claims-service"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -32236,13 +33847,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_OBJECT_LOG_QUERY",
                      *       "detail": "The organization has 2400 organizations in its sub-tree, more than the 2000 these statistics can count over in one query",
                      *       "status": 400,
                      *       "title": "Object log query rejected.",
                      *       "type": "object-log-query-rejected"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -32252,13 +33865,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_AUTHENTICATION",
                      *       "detail": "Additional error context.",
                      *       "status": 401,
                      *       "title": "Authentication Error",
                      *       "type": "authentication"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -32268,13 +33883,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_PERMISSION_DENIED",
                      *       "detail": "Insufficient permissions to perform this action",
                      *       "status": 403,
                      *       "title": "Permission Denied",
                      *       "type": "permission-denied"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -32284,13 +33901,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_DOMAIN_STATISTICS_INVALID_QUERY",
                      *       "detail": "The window must not exceed 92 days at granularity 'day'",
                      *       "status": 422,
                      *       "title": "Invalid domain statistics query.",
                      *       "type": "domain-statistics-invalid-query"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -32300,13 +33919,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_OBJECT_LOG",
                      *       "detail": "The object log is currently unavailable, please try again later.",
                      *       "status": 503,
                      *       "title": "Object log unavailable.",
                      *       "type": "object-log-unavailable"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -32390,14 +34011,16 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_DOMAIN_NOT_FOUND",
                      *       "detail": "Domain not found",
                      *       "domain_name": "Additional error context.",
                      *       "status": 404,
                      *       "title": "Domain Management Error",
                      *       "type": "domain-not-found"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -32445,7 +34068,8 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_DOMAIN_TRANSFER",
                      *       "detail": "There was an error transferring the domain",
                      *       "domain_name": "Additional error context.",
@@ -32453,7 +34077,8 @@ export interface operations {
                      *       "status": 400,
                      *       "title": "Domain Transfer Error",
                      *       "type": "domain-transfer"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -32463,14 +34088,16 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_DOMAIN_NOT_FOUND",
                      *       "detail": "Domain not found",
                      *       "domain_name": "Additional error context.",
                      *       "status": 404,
                      *       "title": "Domain Management Error",
                      *       "type": "domain-not-found"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -32518,7 +34145,8 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_DOMAIN_TRANSFER",
                      *       "detail": "There was an error transferring the domain",
                      *       "domain_name": "Additional error context.",
@@ -32526,7 +34154,8 @@ export interface operations {
                      *       "status": 400,
                      *       "title": "Domain Transfer Error",
                      *       "type": "domain-transfer"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -32536,14 +34165,16 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_DOMAIN_NOT_FOUND",
                      *       "detail": "Domain not found",
                      *       "domain_name": "Additional error context.",
                      *       "status": 404,
                      *       "title": "Domain Management Error",
                      *       "type": "domain-not-found"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -32591,7 +34222,8 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_DOMAIN_TRANSFER",
                      *       "detail": "There was an error transferring the domain",
                      *       "domain_name": "Additional error context.",
@@ -32599,7 +34231,8 @@ export interface operations {
                      *       "status": 400,
                      *       "title": "Domain Transfer Error",
                      *       "type": "domain-transfer"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -32609,14 +34242,16 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_DOMAIN_NOT_FOUND",
                      *       "detail": "Domain not found",
                      *       "domain_name": "Additional error context.",
                      *       "status": 404,
                      *       "title": "Domain Management Error",
                      *       "type": "domain-not-found"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -32664,14 +34299,16 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_DOMAIN_NOT_FOUND",
                      *       "detail": "Domain not found",
                      *       "domain_name": "Additional error context.",
                      *       "status": 404,
                      *       "title": "Domain Management Error",
                      *       "type": "domain-not-found"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -32723,14 +34360,16 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_DOMAIN_NOT_FOUND",
                      *       "detail": "Domain not found",
                      *       "domain_name": "Additional error context.",
                      *       "status": 404,
                      *       "title": "Domain Management Error",
                      *       "type": "domain-not-found"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -32778,7 +34417,8 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_DOMAIN_TRANSFER",
                      *       "detail": "There was an error transferring the domain",
                      *       "domain_name": "Additional error context.",
@@ -32786,7 +34426,8 @@ export interface operations {
                      *       "status": 400,
                      *       "title": "Domain Transfer Error",
                      *       "type": "domain-transfer"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -32796,14 +34437,16 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_DOMAIN_NOT_FOUND",
                      *       "detail": "Domain not found",
                      *       "domain_name": "Additional error context.",
                      *       "status": 404,
                      *       "title": "Domain Management Error",
                      *       "type": "domain-not-found"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -32851,7 +34494,8 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_DOMAIN_TRANSFER",
                      *       "detail": "There was an error transferring the domain",
                      *       "domain_name": "Additional error context.",
@@ -32859,7 +34503,8 @@ export interface operations {
                      *       "status": 400,
                      *       "title": "Domain Transfer Error",
                      *       "type": "domain-transfer"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -32869,14 +34514,16 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_DOMAIN_NOT_FOUND",
                      *       "detail": "Domain not found",
                      *       "domain_name": "Additional error context.",
                      *       "status": 404,
                      *       "title": "Domain Management Error",
                      *       "type": "domain-not-found"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -32924,7 +34571,8 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_DOMAIN_TRANSFER",
                      *       "detail": "There was an error transferring the domain",
                      *       "domain_name": "Additional error context.",
@@ -32932,7 +34580,8 @@ export interface operations {
                      *       "status": 400,
                      *       "title": "Domain Transfer Error",
                      *       "type": "domain-transfer"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -32942,14 +34591,16 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_DOMAIN_NOT_FOUND",
                      *       "detail": "Domain not found",
                      *       "domain_name": "Additional error context.",
                      *       "status": 404,
                      *       "title": "Domain Management Error",
                      *       "type": "domain-not-found"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -32997,13 +34648,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_NORID_DECLARATION_NOT_FOUND",
                      *       "detail": "Additional error context.",
                      *       "status": 404,
                      *       "title": "Domain Management Error",
                      *       "type": "nor-id-declaration-not-found"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -33053,14 +34706,16 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_NORID_DECLARATION_EXPIRED",
                      *       "detail": "The applicant declaration request has expired",
                      *       "domain_name": "Additional error context.",
                      *       "status": 400,
                      *       "title": "Domain Management Error",
                      *       "type": "nor-id-declaration-expired"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -33070,13 +34725,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_NORID_DECLARATION_NOT_FOUND",
                      *       "detail": "Additional error context.",
                      *       "status": 404,
                      *       "title": "Domain Management Error",
                      *       "type": "nor-id-declaration-not-found"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -33086,14 +34743,16 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_NORID_DECLARATION_STATE",
                      *       "detail": "The applicant declaration is not in a valid state",
                      *       "domain_name": "Additional error context.",
                      *       "status": 409,
                      *       "title": "Domain Management Error",
                      *       "type": "nor-id-declaration-state"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -33145,14 +34804,16 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_NORID_DECLARATION_EXPIRED",
                      *       "detail": "The applicant declaration request has expired",
                      *       "domain_name": "Additional error context.",
                      *       "status": 400,
                      *       "title": "Domain Management Error",
                      *       "type": "nor-id-declaration-expired"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -33171,14 +34832,16 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_NORID_DECLARATION_STATE",
                      *       "detail": "The applicant declaration is not in a valid state",
                      *       "domain_name": "Additional error context.",
                      *       "status": 409,
                      *       "title": "Domain Management Error",
                      *       "type": "nor-id-declaration-state"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -33233,14 +34896,16 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_NORID_DECLARATION_STATE",
                      *       "detail": "The applicant declaration is not in a valid state",
                      *       "domain_name": "Additional error context.",
                      *       "status": 409,
                      *       "title": "Domain Management Error",
                      *       "type": "nor-id-declaration-state"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -33288,7 +34953,8 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_DOMAIN_TRANSFER",
                      *       "detail": "There was an error transferring the domain",
                      *       "domain_name": "Additional error context.",
@@ -33296,7 +34962,8 @@ export interface operations {
                      *       "status": 400,
                      *       "title": "Domain Transfer Error",
                      *       "type": "domain-transfer"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -33306,14 +34973,16 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_DOMAIN_NOT_FOUND",
                      *       "detail": "Domain not found",
                      *       "domain_name": "Additional error context.",
                      *       "status": 404,
                      *       "title": "Domain Management Error",
                      *       "type": "domain-not-found"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -33361,7 +35030,8 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_DOMAIN_TRANSFER",
                      *       "detail": "There was an error transferring the domain",
                      *       "domain_name": "Additional error context.",
@@ -33369,7 +35039,8 @@ export interface operations {
                      *       "status": 400,
                      *       "title": "Domain Transfer Error",
                      *       "type": "domain-transfer"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -33379,14 +35050,16 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_DOMAIN_NOT_FOUND",
                      *       "detail": "Domain not found",
                      *       "domain_name": "Additional error context.",
                      *       "status": 404,
                      *       "title": "Domain Management Error",
                      *       "type": "domain-not-found"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -33434,7 +35107,8 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_DOMAIN_TRANSFER",
                      *       "detail": "There was an error transferring the domain",
                      *       "domain_name": "Additional error context.",
@@ -33442,7 +35116,8 @@ export interface operations {
                      *       "status": 400,
                      *       "title": "Domain Transfer Error",
                      *       "type": "domain-transfer"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -33452,14 +35127,16 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_DOMAIN_NOT_FOUND",
                      *       "detail": "Domain not found",
                      *       "domain_name": "Additional error context.",
                      *       "status": 404,
                      *       "title": "Domain Management Error",
                      *       "type": "domain-not-found"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -33518,7 +35195,8 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_DOMAIN_TRANSFER_INVALID_AUTH_CODE",
                      *       "detail": "There was an error transferring the domain",
                      *       "domain_name": "Additional error context.",
@@ -33526,7 +35204,8 @@ export interface operations {
                      *       "status": 403,
                      *       "title": "Domain Transfer Error",
                      *       "type": "domain-transfer-invalid-auth"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -33536,14 +35215,16 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_CONTACT_NOT_FOUND",
                      *       "contact_id": "Additional error context.",
                      *       "detail": "Contact not found",
                      *       "status": 404,
                      *       "title": "Contact Management Error",
                      *       "type": "contact-not-found"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -33570,7 +35251,7 @@ export interface operations {
     get_domain_v1_domains__domain_reference__get: {
         parameters: {
             query?: {
-                /** @description Extra data to include in the response. `tags` populates the `tags` and `status_tags` fields, which are otherwise null. `renewal_price` resolves the domain's renewal price. `connected_account` populates the `connected_account` field for domains held at an external registrar or on the organization's own registry accreditation (AMS). `registrant_change` populates the `registrant_change` field with the change of registrant in progress. */
+                /** @description Extra data to include in the response. `tags` populates the `tags` and `status_tags` fields, which are otherwise null. `renewal_price` resolves the domain's renewal price. `connected_account` populates the `connected_account` field for domains held at an external registrar or on the organization's own registry accreditation (AMS). `registrant_change` populates the `registrant_change` field with the change of registrant in progress. `custom_fields` populates the `custom_fields` field with every custom field the domain's owner sees and the domain's value for each. */
                 include?: components["schemas"]["DomainIncludeField"][] | null;
             };
             header?: {
@@ -33603,14 +35284,16 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_DOMAIN_NOT_FOUND",
                      *       "detail": "Domain not found",
                      *       "domain_name": "Additional error context.",
                      *       "status": 404,
                      *       "title": "Domain Management Error",
                      *       "type": "domain-not-found"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -33656,14 +35339,16 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_DOMAIN_NOT_FOUND",
                      *       "detail": "Domain not found",
                      *       "domain_name": "Additional error context.",
                      *       "status": 404,
                      *       "title": "Domain Management Error",
                      *       "type": "domain-not-found"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -33733,14 +35418,16 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_DOMAIN_READ_ONLY",
                      *       "detail": "Domain is held at an external registrar and is read only",
                      *       "domain_name": "Additional error context.",
                      *       "status": 403,
                      *       "title": "Domain Management Error",
                      *       "type": "domain-read-only-external"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -33777,14 +35464,16 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_DOMAIN_REGISTRAR_UPDATE_FAILED",
                      *       "detail": "The registrar holding the domain did not complete the update: Lock change rejected",
                      *       "domain_name": "example.com",
                      *       "status": 502,
                      *       "title": "Registrar Update Failed",
                      *       "type": "domain-registrar-update-failed"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -33794,14 +35483,16 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_DOMAIN_REGISTRAR_UNAVAILABLE",
                      *       "detail": "The registrar currently holding the domain is unavailable, please retry later",
                      *       "domain_name": "example.com",
                      *       "status": 503,
                      *       "title": "Registrar Unavailable",
                      *       "type": "domain-registrar-unavailable"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -33840,7 +35531,8 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_DOMAIN_TRANSFER",
                      *       "detail": "There was an error transferring the domain",
                      *       "domain_name": "Additional error context.",
@@ -33848,7 +35540,8 @@ export interface operations {
                      *       "status": 400,
                      *       "title": "Domain Transfer Error",
                      *       "type": "domain-transfer"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -33858,14 +35551,16 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_DOMAIN_NOT_FOUND",
                      *       "detail": "Domain not found",
                      *       "domain_name": "Additional error context.",
                      *       "status": 404,
                      *       "title": "Domain Management Error",
                      *       "type": "domain-not-found"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -33875,7 +35570,8 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_DOMAIN_AUTH_CODE_NOT_SUPPORTED",
                      *       "detail": "Auth codes are not used",
                      *       "domain_name": "example.lu",
@@ -33883,7 +35579,8 @@ export interface operations {
                      *       "title": "Domain Management Error",
                      *       "tld": "lu",
                      *       "type": "domain-auth-code-not-supported"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -33893,7 +35590,8 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_AUTH_CODE",
                      *       "detail": "The registry did not return an auth code",
                      *       "domain_name": "example.eu",
@@ -33901,7 +35599,8 @@ export interface operations {
                      *       "status": 502,
                      *       "title": "Domain Management Error",
                      *       "type": "domain-auth-code-unavailable"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -33940,14 +35639,16 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_DOMAIN_NOT_FOUND",
                      *       "detail": "Domain not found",
                      *       "domain_name": "Additional error context.",
                      *       "status": 404,
                      *       "title": "Domain Management Error",
                      *       "type": "domain-not-found"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -33999,14 +35700,16 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_DOMAIN_NOT_FOUND",
                      *       "detail": "Domain not found",
                      *       "domain_name": "Additional error context.",
                      *       "status": 404,
                      *       "title": "Domain Management Error",
                      *       "type": "domain-not-found"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -34052,14 +35755,16 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_DOMAIN_NOT_FOUND",
                      *       "detail": "Domain not found",
                      *       "domain_name": "Additional error context.",
                      *       "status": 404,
                      *       "title": "Domain Management Error",
                      *       "type": "domain-not-found"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -34105,14 +35810,16 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_DOMAIN_NOT_FOUND",
                      *       "detail": "Domain not found",
                      *       "domain_name": "Additional error context.",
                      *       "status": 404,
                      *       "title": "Domain Management Error",
                      *       "type": "domain-not-found"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -34169,14 +35876,16 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_DOMAIN_NOT_FOUND",
                      *       "detail": "Domain not found",
                      *       "domain_name": "Additional error context.",
                      *       "status": 404,
                      *       "title": "Domain Management Error",
                      *       "type": "domain-not-found"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -34222,7 +35931,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Successful Response */
+            /** @description The renewal is done. `status` is `renewed` or `already_renewed` and `new_expiry_date` is set. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -34231,13 +35940,13 @@ export interface operations {
                     "application/json": components["schemas"]["DomainRenewResponse"];
                 };
             };
-            /** @description The domain is held at another registrar, so the renewal transfers it into OpusDNS: it is unlocked there, its auth code and contacts are copied, and a transfer-in is requested at the transfer price. The transfer's progress and outcome are reported as domain events, including an inbound-transfer failure event if any step fails. */
+            /** @description The renewal is pending. `status` is `pending` and there is no `new_expiry_date`. Do not send the renewal again. When the domain is transferred in, `request_id` is the transfer job and its result comes as domain events. When the connected registrar renews it, the new expiry date shows on the domain after the next sync. */
             202: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["DomainRenewTransferPendingResponse"];
+                    "application/json": components["schemas"]["DomainRenewResponse"];
                 };
             };
             /** @description Conflict */
@@ -34255,7 +35964,8 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_REGISTRAR_CREDENTIAL_REJECTED",
                      *       "detail": "INTERNETX rejected the connected registrar credential holding the domain. Update the credential under Connected Registrars, then retry the renewal",
                      *       "domain_name": "example.com",
@@ -34263,7 +35973,8 @@ export interface operations {
                      *       "status": 422,
                      *       "title": "Registrar Credential Rejected",
                      *       "type": "domain-registrar-credential-rejected"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -34275,14 +35986,16 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_DOMAIN_REGISTRAR_UNAVAILABLE",
                      *       "detail": "The registrar currently holding the domain is unavailable, please retry later",
                      *       "domain_name": "example.com",
                      *       "status": 503,
                      *       "title": "Registrar Unavailable",
                      *       "type": "domain-registrar-unavailable"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -34361,14 +36074,16 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_DOMAIN_NOT_FOUND",
                      *       "detail": "Domain not found",
                      *       "domain_name": "Additional error context.",
                      *       "status": 404,
                      *       "title": "Domain Management Error",
                      *       "type": "domain-not-found"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -34378,7 +36093,8 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_DOMAIN_TRANSFER",
                      *       "detail": "There was an error transferring the domain",
                      *       "domain_name": "Additional error context.",
@@ -34386,7 +36102,8 @@ export interface operations {
                      *       "status": 400,
                      *       "title": "Domain Transfer Error",
                      *       "type": "domain-transfer"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -34438,7 +36155,8 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_DOMAIN_TRANSFER",
                      *       "detail": "There was an error transferring the domain",
                      *       "domain_name": "Additional error context.",
@@ -34446,7 +36164,8 @@ export interface operations {
                      *       "status": 400,
                      *       "title": "Domain Transfer Error",
                      *       "type": "domain-transfer"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -34456,14 +36175,16 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_DOMAIN_NOT_FOUND",
                      *       "detail": "Domain not found",
                      *       "domain_name": "Additional error context.",
                      *       "status": 404,
                      *       "title": "Domain Management Error",
                      *       "type": "domain-not-found"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -34473,14 +36194,16 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_REGISTRY_POLICY",
                      *       "detail": "The registry rejected the request due to a policy violation",
                      *       "domain_name": "Additional error context.",
                      *       "status": 422,
                      *       "title": "Registry Policy Error",
                      *       "type": "domain-registry-policy"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -34522,14 +36245,16 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_DOMAIN_NOT_FOUND",
                      *       "detail": "Domain not found",
                      *       "domain_name": "Additional error context.",
                      *       "status": 404,
                      *       "title": "Domain Management Error",
                      *       "type": "domain-not-found"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -34578,14 +36303,16 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_DOMAIN_VERIFICATION_NOT_FOUND",
                      *       "detail": "The domain has no such verification case",
                      *       "domain_verification_id": "domain_verification_01m5w99e88f858v5jt43w8v62x",
                      *       "status": 404,
                      *       "title": "Domain Verification Not Found",
                      *       "type": "domain-verification-not-found"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -34613,14 +36340,16 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_DOMAIN_VERIFICATION_RESEND_TOO_SOON",
                      *       "detail": "The registrant's email was mailed moments ago; retry in 540 seconds",
                      *       "domain_verification_id": "domain_verification_01m5w99e88f858v5jt43w8v62x",
                      *       "status": 429,
                      *       "title": "Domain Verification Resend Too Soon",
                      *       "type": "domain-verification-resend-too-soon"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -34668,13 +36397,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_AUTHENTICATION",
                      *       "detail": "Additional error context.",
                      *       "status": 401,
                      *       "title": "Authentication Error",
                      *       "type": "authentication"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -34684,13 +36415,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_PERMISSION_DENIED",
                      *       "detail": "Insufficient permissions to perform this action",
                      *       "status": 403,
                      *       "title": "Permission Denied",
                      *       "type": "permission-denied"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -34749,13 +36482,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_AUTHENTICATION",
                      *       "detail": "Additional error context.",
                      *       "status": 401,
                      *       "title": "Authentication Error",
                      *       "type": "authentication"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -34765,13 +36500,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_PERMISSION_DENIED",
                      *       "detail": "Insufficient permissions to perform this action",
                      *       "status": 403,
                      *       "title": "Permission Denied",
                      *       "type": "permission-denied"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -34781,14 +36518,16 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_ZONE_NOT_FOUND",
                      *       "detail": "Zone not found",
                      *       "status": 404,
                      *       "title": "DNS Error",
                      *       "type": "dns-zone-not-found",
                      *       "zone_name": "example.com."
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -34854,13 +36593,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_AUTHENTICATION",
                      *       "detail": "Additional error context.",
                      *       "status": 401,
                      *       "title": "Authentication Error",
                      *       "type": "authentication"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -34870,13 +36611,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_PERMISSION_DENIED",
                      *       "detail": "Insufficient permissions to perform this action",
                      *       "status": 403,
                      *       "title": "Permission Denied",
                      *       "type": "permission-denied"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -34886,13 +36629,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_EMAIL_FORWARD_NOT_FOUND",
                      *       "detail": "Email forward not found for hostname: Additional error context.",
                      *       "status": 404,
                      *       "title": "Email Forward Error",
                      *       "type": "email-forward-not-found"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -34938,13 +36683,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_AUTHENTICATION",
                      *       "detail": "Additional error context.",
                      *       "status": 401,
                      *       "title": "Authentication Error",
                      *       "type": "authentication"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -34954,13 +36701,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_PERMISSION_DENIED",
                      *       "detail": "Insufficient permissions to perform this action",
                      *       "status": 403,
                      *       "title": "Permission Denied",
                      *       "type": "permission-denied"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -35012,13 +36761,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_AUTHENTICATION",
                      *       "detail": "Additional error context.",
                      *       "status": 401,
                      *       "title": "Authentication Error",
                      *       "type": "authentication"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -35028,13 +36779,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_PERMISSION_DENIED",
                      *       "detail": "Insufficient permissions to perform this action",
                      *       "status": 403,
                      *       "title": "Permission Denied",
                      *       "type": "permission-denied"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -35044,13 +36797,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_EMAIL_FORWARD_NOT_FOUND",
                      *       "detail": "Email forward not found for ID: email_forward_01jx0000000000000000000009",
                      *       "status": 404,
                      *       "title": "Email Forward Error",
                      *       "type": "email-forward-not-found"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -35060,13 +36815,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_EMAIL_FORWARD_ALIAS_ALREADY_EXISTS",
                      *       "detail": "Alias already exists",
                      *       "status": 409,
                      *       "title": "Email Forward Error",
                      *       "type": "email-forward-alias-already-exists"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -35119,13 +36876,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_AUTHENTICATION",
                      *       "detail": "Additional error context.",
                      *       "status": 401,
                      *       "title": "Authentication Error",
                      *       "type": "authentication"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -35135,13 +36894,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_PERMISSION_DENIED",
                      *       "detail": "Insufficient permissions to perform this action",
                      *       "status": 403,
                      *       "title": "Permission Denied",
                      *       "type": "permission-denied"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -35151,14 +36912,16 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_EMAIL_FORWARD_ALIAS_NOT_FOUND",
                      *       "detail": "Alias could not be found",
                      *       "email_forward_id": "Additional error context.",
                      *       "status": 404,
                      *       "title": "Email Forward Error",
                      *       "type": "email-forward-alias-not-found"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -35205,13 +36968,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_AUTHENTICATION",
                      *       "detail": "Additional error context.",
                      *       "status": 401,
                      *       "title": "Authentication Error",
                      *       "type": "authentication"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -35221,13 +36986,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_PERMISSION_DENIED",
                      *       "detail": "Insufficient permissions to perform this action",
                      *       "status": 403,
                      *       "title": "Permission Denied",
                      *       "type": "permission-denied"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -35237,14 +37004,16 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_EMAIL_FORWARD_ALIAS_NOT_FOUND",
                      *       "detail": "Alias could not be found",
                      *       "email_forward_id": "Additional error context.",
                      *       "status": 404,
                      *       "title": "Email Forward Error",
                      *       "type": "email-forward-alias-not-found"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -35290,13 +37059,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_AUTHENTICATION",
                      *       "detail": "Additional error context.",
                      *       "status": 401,
                      *       "title": "Authentication Error",
                      *       "type": "authentication"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -35306,13 +37077,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_PERMISSION_DENIED",
                      *       "detail": "Insufficient permissions to perform this action",
                      *       "status": 403,
                      *       "title": "Permission Denied",
                      *       "type": "permission-denied"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -35322,13 +37095,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_EMAIL_FORWARD_NOT_FOUND",
                      *       "detail": "Email forward not found for hostname: Additional error context.",
                      *       "status": 404,
                      *       "title": "Email Forward Error",
                      *       "type": "email-forward-not-found"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -35374,13 +37149,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_AUTHENTICATION",
                      *       "detail": "Additional error context.",
                      *       "status": 401,
                      *       "title": "Authentication Error",
                      *       "type": "authentication"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -35390,13 +37167,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_PERMISSION_DENIED",
                      *       "detail": "Insufficient permissions to perform this action",
                      *       "status": 403,
                      *       "title": "Permission Denied",
                      *       "type": "permission-denied"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -35406,13 +37185,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_EMAIL_FORWARD_NOT_FOUND",
                      *       "detail": "Email forward not found for hostname: Additional error context.",
                      *       "status": 404,
                      *       "title": "Email Forward Error",
                      *       "type": "email-forward-not-found"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -35465,13 +37246,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_AUTHENTICATION",
                      *       "detail": "Additional error context.",
                      *       "status": 401,
                      *       "title": "Authentication Error",
                      *       "type": "authentication"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -35481,13 +37264,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_PERMISSION_DENIED",
                      *       "detail": "Insufficient permissions to perform this action",
                      *       "status": 403,
                      *       "title": "Permission Denied",
                      *       "type": "permission-denied"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -35497,13 +37282,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_EMAIL_FORWARD_NOT_FOUND",
                      *       "detail": "Email forward not found for hostname: Additional error context.",
                      *       "status": 404,
                      *       "title": "Email Forward Error",
                      *       "type": "email-forward-not-found"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -35566,13 +37353,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_AUTHENTICATION",
                      *       "detail": "Additional error context.",
                      *       "status": 401,
                      *       "title": "Authentication Error",
                      *       "type": "authentication"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -35620,13 +37409,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_AUTHENTICATION",
                      *       "detail": "Additional error context.",
                      *       "status": 401,
                      *       "title": "Authentication Error",
                      *       "type": "authentication"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -35636,14 +37427,16 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_EVENT_NOT_FOUND",
                      *       "detail": "Event not found",
                      *       "event_id": "Additional error context.",
                      *       "status": 404,
                      *       "title": "Event Error",
                      *       "type": "event-not-found"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -35689,13 +37482,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_AUTHENTICATION",
                      *       "detail": "Additional error context.",
                      *       "status": 401,
                      *       "title": "Authentication Error",
                      *       "type": "authentication"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -35705,14 +37500,16 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_EVENT_NOT_FOUND",
                      *       "detail": "Event not found",
                      *       "event_id": "Additional error context.",
                      *       "status": 404,
                      *       "title": "Event Error",
                      *       "type": "event-not-found"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -35762,13 +37559,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_AUTHENTICATION",
                      *       "detail": "Additional error context.",
                      *       "status": 401,
                      *       "title": "Authentication Error",
                      *       "type": "authentication"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -35778,13 +37577,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_PERMISSION_DENIED",
                      *       "detail": "Additional error context.",
                      *       "status": 403,
                      *       "title": "Permission Denied",
                      *       "type": "permission-denied"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -35794,7 +37595,8 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_PARENT_DOMAIN_NOT_FOUND",
                      *       "detail": "Parent domain not found for host 'Additional error context.'",
                      *       "hostname": "Additional error context.",
@@ -35802,7 +37604,8 @@ export interface operations {
                      *       "status": 404,
                      *       "title": "Host Management Error",
                      *       "type": "parent-domain-not-found"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -35812,14 +37615,16 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_HOST_ALREADY_EXISTS",
                      *       "detail": "Host already exists",
                      *       "hostname": "Additional error context.",
                      *       "status": 409,
                      *       "title": "Host Management Error",
                      *       "type": "host-already-exists"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -35829,14 +37634,16 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_HOST_OBJECTS_NOT_SUPPORTED",
                      *       "detail": "Host objects are not supported for this tld",
                      *       "status": 422,
                      *       "title": "Host Management Error",
                      *       "tld": "Additional error context.",
                      *       "type": "host-object-not-supported"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -35875,13 +37682,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_AUTHENTICATION",
                      *       "detail": "Additional error context.",
                      *       "status": 401,
                      *       "title": "Authentication Error",
                      *       "type": "authentication"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -35891,13 +37700,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_PERMISSION_DENIED",
                      *       "detail": "Additional error context.",
                      *       "status": 403,
                      *       "title": "Permission Denied",
                      *       "type": "permission-denied"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -35958,13 +37769,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_AUTHENTICATION",
                      *       "detail": "Additional error context.",
                      *       "status": 401,
                      *       "title": "Authentication Error",
                      *       "type": "authentication"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -35974,13 +37787,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_PERMISSION_DENIED",
                      *       "detail": "Additional error context.",
                      *       "status": 403,
                      *       "title": "Permission Denied",
                      *       "type": "permission-denied"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -36035,13 +37850,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_AUTHENTICATION",
                      *       "detail": "Additional error context.",
                      *       "status": 401,
                      *       "title": "Authentication Error",
                      *       "type": "authentication"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -36051,13 +37868,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_PERMISSION_DENIED",
                      *       "detail": "Additional error context.",
                      *       "status": 403,
                      *       "title": "Permission Denied",
                      *       "type": "permission-denied"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -36076,14 +37895,16 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_HOST_IN_USE",
                      *       "detail": "Host is linked to one or more domains",
                      *       "host_reference": "Additional error context.",
                      *       "status": 409,
                      *       "title": "Host Management Error",
                      *       "type": "host-in-use"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -36132,14 +37953,16 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_JOB_NOT_FOUND",
                      *       "detail": "No job found with id 'Additional error context.'",
                      *       "job_id": "Additional error context.",
                      *       "status": 404,
                      *       "title": "Batch Operation Error",
                      *       "type": "job-not-found"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -36158,14 +37981,16 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_BATCH_STATUS_FETCH_FAILED",
                      *       "correlation_id": "Additional error context.",
                      *       "detail": "Failed to fetch batch status for correlation_id 'Additional error context.'",
                      *       "status": 503,
                      *       "title": "Batch Operation Error",
                      *       "type": "batch-status-fetch"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -36203,14 +38028,34 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_JOB_NOT_FOUND",
                      *       "detail": "No job found with id 'Additional error context.'",
                      *       "job_id": "Additional error context.",
                      *       "status": 404,
                      *       "title": "Batch Operation Error",
                      *       "type": "job-not-found"
-                     *     } */
+                     *     }
+                     */
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "ERROR_JOB_STATUS_CONFLICT",
+                     *       "detail": "Additional error context.",
+                     *       "status": 409,
+                     *       "title": "Batch Operation Error",
+                     *       "type": "job-status-conflict"
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -36221,6 +38066,25 @@ export interface operations {
                 };
                 content: {
                     "application/problem+json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "ERROR_BATCH_STATUS_FETCH_FAILED",
+                     *       "correlation_id": "Additional error context.",
+                     *       "detail": "Failed to fetch batch status for correlation_id 'Additional error context.'",
+                     *       "status": 503,
+                     *       "title": "Batch Operation Error",
+                     *       "type": "batch-status-fetch"
+                     *     }
+                     */
+                    "application/problem+json": components["schemas"]["Problem"];
                 };
             };
         };
@@ -36257,14 +38121,34 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_JOB_NOT_FOUND",
                      *       "detail": "No job found with id 'Additional error context.'",
                      *       "job_id": "Additional error context.",
                      *       "status": 404,
                      *       "title": "Batch Operation Error",
                      *       "type": "job-not-found"
-                     *     } */
+                     *     }
+                     */
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "ERROR_JOB_STATUS_CONFLICT",
+                     *       "detail": "Additional error context.",
+                     *       "status": 409,
+                     *       "title": "Batch Operation Error",
+                     *       "type": "job-status-conflict"
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -36275,6 +38159,25 @@ export interface operations {
                 };
                 content: {
                     "application/problem+json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "ERROR_BATCH_STATUS_FETCH_FAILED",
+                     *       "correlation_id": "Additional error context.",
+                     *       "detail": "Failed to fetch batch status for correlation_id 'Additional error context.'",
+                     *       "status": 503,
+                     *       "title": "Batch Operation Error",
+                     *       "type": "batch-status-fetch"
+                     *     }
+                     */
+                    "application/problem+json": components["schemas"]["Problem"];
                 };
             };
         };
@@ -36313,14 +38216,34 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_JOB_NOT_FOUND",
                      *       "detail": "No job found with id 'Additional error context.'",
                      *       "job_id": "Additional error context.",
                      *       "status": 404,
                      *       "title": "Batch Operation Error",
                      *       "type": "job-not-found"
-                     *     } */
+                     *     }
+                     */
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "ERROR_JOB_STATUS_CONFLICT",
+                     *       "detail": "Additional error context.",
+                     *       "status": 409,
+                     *       "title": "Batch Operation Error",
+                     *       "type": "job-status-conflict"
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -36331,6 +38254,25 @@ export interface operations {
                 };
                 content: {
                     "application/problem+json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "ERROR_BATCH_STATUS_FETCH_FAILED",
+                     *       "correlation_id": "Additional error context.",
+                     *       "detail": "Failed to fetch batch status for correlation_id 'Additional error context.'",
+                     *       "status": 503,
+                     *       "title": "Batch Operation Error",
+                     *       "type": "batch-status-fetch"
+                     *     }
+                     */
+                    "application/problem+json": components["schemas"]["Problem"];
                 };
             };
         };
@@ -36369,14 +38311,16 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_JOB_NOT_FOUND",
                      *       "detail": "No job found with id 'Additional error context.'",
                      *       "job_id": "Additional error context.",
                      *       "status": 404,
                      *       "title": "Batch Operation Error",
                      *       "type": "job-not-found"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -36386,13 +38330,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_JOB_STATUS_CONFLICT",
                      *       "detail": "Additional error context.",
                      *       "status": 409,
                      *       "title": "Batch Operation Error",
                      *       "type": "job-status-conflict"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -36403,6 +38349,25 @@ export interface operations {
                 };
                 content: {
                     "application/problem+json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "ERROR_BATCH_STATUS_FETCH_FAILED",
+                     *       "correlation_id": "Additional error context.",
+                     *       "detail": "Failed to fetch batch status for correlation_id 'Additional error context.'",
+                     *       "status": 503,
+                     *       "title": "Batch Operation Error",
+                     *       "type": "batch-status-fetch"
+                     *     }
+                     */
+                    "application/problem+json": components["schemas"]["Problem"];
                 };
             };
         };
@@ -36489,13 +38454,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_BATCH_EMPTY",
                      *       "detail": "Additional error context.",
                      *       "status": 400,
                      *       "title": "Batch Operation Error",
                      *       "type": "batch-empty"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -36514,13 +38481,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_JOB_SERVICE_UNAVAILABLE",
                      *       "detail": "Additional error context.",
                      *       "status": 503,
                      *       "title": "Job Service Unavailable",
                      *       "type": "job-service-unavailable"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -36560,14 +38529,16 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_BATCH_NOT_FOUND",
                      *       "correlation_id": "Additional error context.",
                      *       "detail": "No batch found with correlation_id 'Additional error context.'",
                      *       "status": 404,
                      *       "title": "Batch Operation Error",
                      *       "type": "batch-not-found"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -36586,14 +38557,16 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_BATCH_STATUS_FETCH_FAILED",
                      *       "correlation_id": "Additional error context.",
                      *       "detail": "Failed to fetch batch status for correlation_id 'Additional error context.'",
                      *       "status": 503,
                      *       "title": "Batch Operation Error",
                      *       "type": "batch-status-fetch"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -36631,14 +38604,16 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_BATCH_NOT_FOUND",
                      *       "correlation_id": "Additional error context.",
                      *       "detail": "No batch found with correlation_id 'Additional error context.'",
                      *       "status": 404,
                      *       "title": "Batch Operation Error",
                      *       "type": "batch-not-found"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -36698,14 +38673,16 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_BATCH_NOT_FOUND",
                      *       "correlation_id": "Additional error context.",
                      *       "detail": "No batch found with correlation_id 'Additional error context.'",
                      *       "status": 404,
                      *       "title": "Batch Operation Error",
                      *       "type": "batch-not-found"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -36724,14 +38701,16 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_BATCH_STATUS_FETCH_FAILED",
                      *       "correlation_id": "Additional error context.",
                      *       "detail": "Failed to fetch batch status for correlation_id 'Additional error context.'",
                      *       "status": 503,
                      *       "title": "Batch Operation Error",
                      *       "type": "batch-status-fetch"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -36769,14 +38748,16 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_BATCH_NOT_FOUND",
                      *       "correlation_id": "Additional error context.",
                      *       "detail": "No batch found with correlation_id 'Additional error context.'",
                      *       "status": 404,
                      *       "title": "Batch Operation Error",
                      *       "type": "batch-not-found"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -36823,14 +38804,16 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_BATCH_NOT_FOUND",
                      *       "correlation_id": "Additional error context.",
                      *       "detail": "No batch found with correlation_id 'Additional error context.'",
                      *       "status": 404,
                      *       "title": "Batch Operation Error",
                      *       "type": "batch-not-found"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -36882,14 +38865,16 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_BATCH_NOT_FOUND",
                      *       "correlation_id": "Additional error context.",
                      *       "detail": "No batch found with correlation_id 'Additional error context.'",
                      *       "status": 404,
                      *       "title": "Batch Operation Error",
                      *       "type": "batch-not-found"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -37041,13 +39026,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_ORDER_UNREADABLE",
                      *       "detail": "The order could not be read",
                      *       "status": 500,
                      *       "title": "Order Unreadable",
                      *       "type": "order-unreadable"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -37059,13 +39046,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_ORDER_SERVICE_UNAVAILABLE",
                      *       "detail": "Orders are temporarily unavailable, please retry shortly",
                      *       "status": 503,
                      *       "title": "Order Service Unavailable",
                      *       "type": "order-service-unavailable"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -37129,13 +39118,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_ORDER_SERVICE_UNAVAILABLE",
                      *       "detail": "Orders are temporarily unavailable, please retry shortly",
                      *       "status": 503,
                      *       "title": "Order Service Unavailable",
                      *       "type": "order-service-unavailable"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -37195,13 +39186,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_ORDER_SERVICE_UNAVAILABLE",
                      *       "detail": "Orders are temporarily unavailable, please retry shortly",
                      *       "status": 503,
                      *       "title": "Order Service Unavailable",
                      *       "type": "order-service-unavailable"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -37249,14 +39242,16 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_ORDER_NOT_FOUND",
                      *       "detail": "Order not found",
                      *       "order_id": "order_01h45ytscbebyvny4gc8cr8ma2",
                      *       "status": 404,
                      *       "title": "Order Not Found",
                      *       "type": "order-not-found"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -37275,13 +39270,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_ORDER_UNREADABLE",
                      *       "detail": "The order could not be read",
                      *       "status": 500,
                      *       "title": "Order Unreadable",
                      *       "type": "order-unreadable"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -37327,14 +39324,16 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_ORDER_NOT_FOUND",
                      *       "detail": "Order not found",
                      *       "order_id": "order_01h45ytscbebyvny4gc8cr8ma2",
                      *       "status": 404,
                      *       "title": "Order Not Found",
                      *       "type": "order-not-found"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -37502,13 +39501,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_ORDER_UNREADABLE",
                      *       "detail": "The order could not be read",
                      *       "status": 500,
                      *       "title": "Order Unreadable",
                      *       "type": "order-unreadable"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -37520,13 +39521,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_ORDER_SERVICE_UNAVAILABLE",
                      *       "detail": "Orders are temporarily unavailable, please retry shortly",
                      *       "status": 503,
                      *       "title": "Order Service Unavailable",
                      *       "type": "order-service-unavailable"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -37584,13 +39587,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_ORDER_DELIVERY_NOT_AVAILABLE",
                      *       "detail": "Nothing can be delivered for this item now",
                      *       "status": 409,
                      *       "title": "Order Delivery Not Available",
                      *       "type": "order-delivery-not-available"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -37609,13 +39614,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_ORDER_DELIVERY_UNREADABLE",
                      *       "detail": "The delivery could not be read",
                      *       "status": 500,
                      *       "title": "Order Delivery Unreadable",
                      *       "type": "order-delivery-unreadable"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -37625,13 +39632,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_AUTHORIZATION_UNAVAILABLE",
                      *       "detail": "The authorization service is currently unavailable, please try again later.",
                      *       "status": 503,
                      *       "title": "Authorization service unavailable.",
                      *       "type": "authorization-unavailable"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -37711,13 +39720,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_ORDER_SERVICE_UNAVAILABLE",
                      *       "detail": "Orders are temporarily unavailable, please retry shortly",
                      *       "status": 503,
                      *       "title": "Order Service Unavailable",
                      *       "type": "order-service-unavailable"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -37765,14 +39776,16 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_ORDER_NOT_FOUND",
                      *       "detail": "Order not found",
                      *       "order_id": "order_01h45ytscbebyvny4gc8cr8ma2",
                      *       "status": 404,
                      *       "title": "Order Not Found",
                      *       "type": "order-not-found"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -37804,13 +39817,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_ORDER_SERVICE_UNAVAILABLE",
                      *       "detail": "Orders are temporarily unavailable, please retry shortly",
                      *       "status": 503,
                      *       "title": "Order Service Unavailable",
                      *       "type": "order-service-unavailable"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -37858,13 +39873,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_AUTHENTICATION",
                      *       "detail": "Additional error context.",
                      *       "status": 401,
                      *       "title": "Authentication Error",
                      *       "type": "authentication"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -37874,13 +39891,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_PERMISSION_DENIED",
                      *       "detail": "Insufficient permissions to perform this action",
                      *       "status": 403,
                      *       "title": "Permission Denied",
                      *       "type": "permission-denied"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -37930,13 +39949,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_AUTHENTICATION",
                      *       "detail": "Additional error context.",
                      *       "status": 401,
                      *       "title": "Authentication Error",
                      *       "type": "authentication"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -37946,13 +39967,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_PERMISSION_DENIED",
                      *       "detail": "Insufficient permissions to perform this action",
                      *       "status": 403,
                      *       "title": "Permission Denied",
                      *       "type": "permission-denied"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -38001,13 +40024,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_AUTHENTICATION",
                      *       "detail": "Additional error context.",
                      *       "status": 401,
                      *       "title": "Authentication Error",
                      *       "type": "authentication"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -38017,13 +40042,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_PERMISSION_DENIED",
                      *       "detail": "Insufficient permissions to perform this action",
                      *       "status": 403,
                      *       "title": "Permission Denied",
                      *       "type": "permission-denied"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -38073,13 +40100,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_AUTHENTICATION",
                      *       "detail": "Additional error context.",
                      *       "status": 401,
                      *       "title": "Authentication Error",
                      *       "type": "authentication"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -38089,13 +40118,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_PERMISSION_DENIED",
                      *       "detail": "Insufficient permissions to perform this action",
                      *       "status": 403,
                      *       "title": "Permission Denied",
                      *       "type": "permission-denied"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -38105,14 +40136,16 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "attribute_key": "email_forward_limit",
                      *       "code": "ERROR_ORGANIZATION_ATTRIBUTE_VALUE_INVALID",
                      *       "detail": "Organization attribute 'email_forward_limit' must be a positive integer, got 'not-a-number'.",
                      *       "status": 422,
                      *       "title": "Organization Management Error",
                      *       "type": "organization-attribute-value-invalid"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -38149,13 +40182,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_AUTHENTICATION",
                      *       "detail": "Additional error context.",
                      *       "status": 401,
                      *       "title": "Authentication Error",
                      *       "type": "authentication"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -38165,13 +40200,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_PERMISSION_DENIED",
                      *       "detail": "Insufficient permissions to perform this action",
                      *       "status": 403,
                      *       "title": "Permission Denied",
                      *       "type": "permission-denied"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -38221,13 +40258,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_AUTHENTICATION",
                      *       "detail": "Additional error context.",
                      *       "status": 401,
                      *       "title": "Authentication Error",
                      *       "type": "authentication"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -38237,13 +40276,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_PERMISSION_DENIED",
                      *       "detail": "Insufficient permissions to perform this action",
                      *       "status": 403,
                      *       "title": "Permission Denied",
                      *       "type": "permission-denied"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -38291,13 +40332,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_AUTHENTICATION",
                      *       "detail": "Additional error context.",
                      *       "status": 401,
                      *       "title": "Authentication Error",
                      *       "type": "authentication"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -38307,13 +40350,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_PERMISSION_DENIED",
                      *       "detail": "Insufficient permissions to perform this action",
                      *       "status": 403,
                      *       "title": "Permission Denied",
                      *       "type": "permission-denied"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -38359,13 +40404,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_AUTHENTICATION",
                      *       "detail": "Additional error context.",
                      *       "status": 401,
                      *       "title": "Authentication Error",
                      *       "type": "authentication"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -38375,13 +40422,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_PERMISSION_DENIED",
                      *       "detail": "Insufficient permissions to perform this action",
                      *       "status": 403,
                      *       "title": "Permission Denied",
                      *       "type": "permission-denied"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -38433,13 +40482,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_AUTHENTICATION",
                      *       "detail": "Additional error context.",
                      *       "status": 401,
                      *       "title": "Authentication Error",
                      *       "type": "authentication"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -38449,13 +40500,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_PERMISSION_DENIED",
                      *       "detail": "Insufficient permissions to perform this action",
                      *       "status": 403,
                      *       "title": "Permission Denied",
                      *       "type": "permission-denied"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -38501,13 +40554,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_AUTHENTICATION",
                      *       "detail": "Additional error context.",
                      *       "status": 401,
                      *       "title": "Authentication Error",
                      *       "type": "authentication"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -38517,13 +40572,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_PERMISSION_DENIED",
                      *       "detail": "Insufficient permissions to perform this action",
                      *       "status": 403,
                      *       "title": "Permission Denied",
                      *       "type": "permission-denied"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -38575,13 +40632,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_AUTHENTICATION",
                      *       "detail": "Additional error context.",
                      *       "status": 401,
                      *       "title": "Authentication Error",
                      *       "type": "authentication"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -38591,13 +40650,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_PERMISSION_DENIED",
                      *       "detail": "Insufficient permissions to perform this action",
                      *       "status": 403,
                      *       "title": "Permission Denied",
                      *       "type": "permission-denied"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -38607,14 +40668,16 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_WAITLIST_NOT_INVITED",
                      *       "detail": "No waitlist is available for ai_concierge",
                      *       "product": "ai_concierge",
                      *       "status": 404,
                      *       "title": "Waitlist Error",
                      *       "type": "waitlist-not-invited"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -38669,13 +40732,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_AUTHENTICATION",
                      *       "detail": "Additional error context.",
                      *       "status": 401,
                      *       "title": "Authentication Error",
                      *       "type": "authentication"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -38685,13 +40750,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_PERMISSION_DENIED",
                      *       "detail": "Insufficient permissions to perform this action",
                      *       "status": 403,
                      *       "title": "Permission Denied",
                      *       "type": "permission-denied"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -38737,13 +40804,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_AUTHENTICATION",
                      *       "detail": "Additional error context.",
                      *       "status": 401,
                      *       "title": "Authentication Error",
                      *       "type": "authentication"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -38753,13 +40822,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_PERMISSION_DENIED",
                      *       "detail": "Insufficient permissions to perform this action",
                      *       "status": 403,
                      *       "title": "Permission Denied",
                      *       "type": "permission-denied"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -38809,13 +40880,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_AUTHENTICATION",
                      *       "detail": "Additional error context.",
                      *       "status": 401,
                      *       "title": "Authentication Error",
                      *       "type": "authentication"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -38825,13 +40898,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_PERMISSION_DENIED",
                      *       "detail": "Insufficient permissions to perform this action",
                      *       "status": 403,
                      *       "title": "Permission Denied",
                      *       "type": "permission-denied"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -38841,13 +40916,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_DUPLICATE_ROLE_NAME",
                      *       "detail": "A role named 'support' already exists in this organization",
                      *       "status": 409,
                      *       "title": "Role Management Error",
                      *       "type": "duplicate-role-name"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -38895,13 +40972,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_AUTHENTICATION",
                      *       "detail": "Additional error context.",
                      *       "status": 401,
                      *       "title": "Authentication Error",
                      *       "type": "authentication"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -38911,13 +40990,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_PERMISSION_DENIED",
                      *       "detail": "Insufficient permissions to perform this action",
                      *       "status": 403,
                      *       "title": "Permission Denied",
                      *       "type": "permission-denied"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -38927,14 +41008,16 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_ROLE_NOT_FOUND",
                      *       "detail": "Role not found",
                      *       "role_name": "support",
                      *       "status": 404,
                      *       "title": "Role Management Error",
                      *       "type": "role-not-found"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -38980,13 +41063,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_AUTHENTICATION",
                      *       "detail": "Additional error context.",
                      *       "status": 401,
                      *       "title": "Authentication Error",
                      *       "type": "authentication"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -38996,13 +41081,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_PERMISSION_DENIED",
                      *       "detail": "Insufficient permissions to perform this action",
                      *       "status": 403,
                      *       "title": "Permission Denied",
                      *       "type": "permission-denied"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -39012,14 +41099,16 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_ROLE_NOT_FOUND",
                      *       "detail": "Role not found",
                      *       "role_name": "support",
                      *       "status": 404,
                      *       "title": "Role Management Error",
                      *       "type": "role-not-found"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -39029,7 +41118,8 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "binding_count": 1,
                      *       "code": "ERROR_ROLE_IN_USE",
                      *       "detail": "Role is still assigned to one or more subjects and cannot be deleted",
@@ -39037,7 +41127,8 @@ export interface operations {
                      *       "status": 409,
                      *       "title": "Role Management Error",
                      *       "type": "role-in-use"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -39089,13 +41180,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_AUTHENTICATION",
                      *       "detail": "Additional error context.",
                      *       "status": 401,
                      *       "title": "Authentication Error",
                      *       "type": "authentication"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -39105,13 +41198,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_PERMISSION_DENIED",
                      *       "detail": "Insufficient permissions to perform this action",
                      *       "status": 403,
                      *       "title": "Permission Denied",
                      *       "type": "permission-denied"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -39121,14 +41216,16 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_ROLE_NOT_FOUND",
                      *       "detail": "Role not found",
                      *       "role_name": "support",
                      *       "status": 404,
                      *       "title": "Role Management Error",
                      *       "type": "role-not-found"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -39138,14 +41235,16 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_BUILT_IN_ROLE_IMMUTABLE",
                      *       "detail": "Built-in roles cannot be modified or deleted",
                      *       "role_name": "viewer",
                      *       "status": 409,
                      *       "title": "Role Management Error",
                      *       "type": "built-in-role-immutable"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -39200,13 +41299,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_AUTHENTICATION",
                      *       "detail": "Additional error context.",
                      *       "status": 401,
                      *       "title": "Authentication Error",
                      *       "type": "authentication"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -39216,13 +41317,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_PERMISSION_DENIED",
                      *       "detail": "Insufficient permissions to perform this action",
                      *       "status": 403,
                      *       "title": "Permission Denied",
                      *       "type": "permission-denied"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -39270,13 +41373,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_AUTHENTICATION",
                      *       "detail": "Additional error context.",
                      *       "status": 401,
                      *       "title": "Authentication Error",
                      *       "type": "authentication"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -39286,13 +41391,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_PERMISSION_DENIED",
                      *       "detail": "Insufficient permissions to perform this action",
                      *       "status": 403,
                      *       "title": "Permission Denied",
                      *       "type": "permission-denied"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -39338,13 +41445,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_AUTHENTICATION",
                      *       "detail": "Additional error context.",
                      *       "status": 401,
                      *       "title": "Authentication Error",
                      *       "type": "authentication"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -39354,13 +41463,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_PERMISSION_DENIED",
                      *       "detail": "Insufficient permissions to perform this action",
                      *       "status": 403,
                      *       "title": "Permission Denied",
                      *       "type": "permission-denied"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -39412,13 +41523,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_AUTHENTICATION",
                      *       "detail": "Additional error context.",
                      *       "status": 401,
                      *       "title": "Authentication Error",
                      *       "type": "authentication"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -39478,13 +41591,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_AUTHENTICATION",
                      *       "detail": "Additional error context.",
                      *       "status": 401,
                      *       "title": "Authentication Error",
                      *       "type": "authentication"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -39494,13 +41609,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_PERMISSION_DENIED",
                      *       "detail": "Insufficient permissions to perform this action",
                      *       "status": 403,
                      *       "title": "Permission Denied",
                      *       "type": "permission-denied"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -39552,13 +41669,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_AUTHENTICATION",
                      *       "detail": "Additional error context.",
                      *       "status": 401,
                      *       "title": "Authentication Error",
                      *       "type": "authentication"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -39568,13 +41687,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_PERMISSION_DENIED",
                      *       "detail": "Insufficient permissions to perform this action",
                      *       "status": 403,
                      *       "title": "Permission Denied",
                      *       "type": "permission-denied"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -39584,14 +41705,16 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "attribute_key": "email_forward_limit",
                      *       "code": "ERROR_ORGANIZATION_ATTRIBUTE_VALUE_INVALID",
                      *       "detail": "Organization attribute 'email_forward_limit' must be a positive integer, got 'not-a-number'.",
                      *       "status": 422,
                      *       "title": "Organization Management Error",
                      *       "type": "organization-attribute-value-invalid"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -39714,13 +41837,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_AUTHENTICATION",
                      *       "detail": "Additional error context.",
                      *       "status": 401,
                      *       "title": "Authentication Error",
                      *       "type": "authentication"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -39790,13 +41915,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_AUTHENTICATION",
                      *       "detail": "Additional error context.",
                      *       "status": 401,
                      *       "title": "Authentication Error",
                      *       "type": "authentication"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -39806,13 +41933,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_PERMISSION_DENIED",
                      *       "detail": "Insufficient permissions to perform this action",
                      *       "status": 403,
                      *       "title": "Permission Denied",
                      *       "type": "permission-denied"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -39883,13 +42012,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_AUTHENTICATION",
                      *       "detail": "Additional error context.",
                      *       "status": 401,
                      *       "title": "Authentication Error",
                      *       "type": "authentication"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -39899,13 +42030,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_PERMISSION_DENIED",
                      *       "detail": "Insufficient permissions to perform this action",
                      *       "status": 403,
                      *       "title": "Permission Denied",
                      *       "type": "permission-denied"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -39954,13 +42087,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_AUTHENTICATION",
                      *       "detail": "Additional error context.",
                      *       "status": 401,
                      *       "title": "Authentication Error",
                      *       "type": "authentication"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -39970,13 +42105,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_PERMISSION_DENIED",
                      *       "detail": "Insufficient permissions to perform this action",
                      *       "status": 403,
                      *       "title": "Permission Denied",
                      *       "type": "permission-denied"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -40032,13 +42169,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_AUTHENTICATION",
                      *       "detail": "Additional error context.",
                      *       "status": 401,
                      *       "title": "Authentication Error",
                      *       "type": "authentication"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -40048,13 +42187,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_PERMISSION_DENIED",
                      *       "detail": "Insufficient permissions to perform this action",
                      *       "status": 403,
                      *       "title": "Permission Denied",
                      *       "type": "permission-denied"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -40108,13 +42249,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_AUTHENTICATION",
                      *       "detail": "Additional error context.",
                      *       "status": 401,
                      *       "title": "Authentication Error",
                      *       "type": "authentication"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -40124,13 +42267,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_PERMISSION_DENIED",
                      *       "detail": "Insufficient permissions to perform this action",
                      *       "status": 403,
                      *       "title": "Permission Denied",
                      *       "type": "permission-denied"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -40191,13 +42336,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_AUTHENTICATION",
                      *       "detail": "Additional error context.",
                      *       "status": 401,
                      *       "title": "Authentication Error",
                      *       "type": "authentication"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -40207,13 +42354,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_PERMISSION_DENIED",
                      *       "detail": "Insufficient permissions to perform this action",
                      *       "status": 403,
                      *       "title": "Permission Denied",
                      *       "type": "permission-denied"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -40264,13 +42413,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_AUTHENTICATION",
                      *       "detail": "Additional error context.",
                      *       "status": 401,
                      *       "title": "Authentication Error",
                      *       "type": "authentication"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -40280,13 +42431,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_PERMISSION_DENIED",
                      *       "detail": "Insufficient permissions to perform this action",
                      *       "status": 403,
                      *       "title": "Permission Denied",
                      *       "type": "permission-denied"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -40336,13 +42489,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_AUTHENTICATION",
                      *       "detail": "Additional error context.",
                      *       "status": 401,
                      *       "title": "Authentication Error",
                      *       "type": "authentication"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -40352,13 +42507,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_PERMISSION_DENIED",
                      *       "detail": "Insufficient permissions to perform this action",
                      *       "status": 403,
                      *       "title": "Permission Denied",
                      *       "type": "permission-denied"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -40404,13 +42561,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_AUTHENTICATION",
                      *       "detail": "Additional error context.",
                      *       "status": 401,
                      *       "title": "Authentication Error",
                      *       "type": "authentication"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -40420,13 +42579,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_PERMISSION_DENIED",
                      *       "detail": "Insufficient permissions to perform this action",
                      *       "status": 403,
                      *       "title": "Permission Denied",
                      *       "type": "permission-denied"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -40479,13 +42640,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_AUTHENTICATION",
                      *       "detail": "Additional error context.",
                      *       "status": 401,
                      *       "title": "Authentication Error",
                      *       "type": "authentication"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -40495,13 +42658,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_PERMISSION_DENIED",
                      *       "detail": "Insufficient permissions to perform this action",
                      *       "status": 403,
                      *       "title": "Permission Denied",
                      *       "type": "permission-denied"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -40511,13 +42676,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_PARKING_NOT_FOUND",
                      *       "detail": "Parking not found for domain: parking_abc123",
                      *       "status": 404,
                      *       "title": "Parking Error",
                      *       "type": "parking-not-found"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -40734,13 +42901,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_AUTHENTICATION",
                      *       "detail": "Additional error context.",
                      *       "status": 401,
                      *       "title": "Authentication Error",
                      *       "type": "authentication"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -40790,13 +42959,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_AUTHENTICATION",
                      *       "detail": "Additional error context.",
                      *       "status": 401,
                      *       "title": "Authentication Error",
                      *       "type": "authentication"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -40806,14 +42977,16 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_TAG_LABEL_ALREADY_EXISTS",
                      *       "detail": "A tag with label 'Additional error context.' already exists",
                      *       "label": "Additional error context.",
                      *       "status": 409,
                      *       "title": "Tag Management Error",
                      *       "type": "tag-label-already-exists"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -40863,14 +43036,16 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_ILLEGAL_OBJECT_TYPE_FOR_TAG",
                      *       "detail": "One or more provided object ids are not valid for this tag",
                      *       "object_ids": "Additional error context.",
                      *       "status": 400,
                      *       "title": "Tag Management Error",
                      *       "type": "illegal-object-type-tag"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -40880,13 +43055,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_AUTHENTICATION",
                      *       "detail": "Additional error context.",
                      *       "status": 401,
                      *       "title": "Authentication Error",
                      *       "type": "authentication"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -40896,14 +43073,16 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_TAG_NOT_FOUND",
                      *       "detail": "Tag not found",
                      *       "status": 404,
                      *       "tag_id": "Additional error context.",
                      *       "title": "Tag Management Error",
                      *       "type": "tag-not-found"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -40951,13 +43130,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_AUTHENTICATION",
                      *       "detail": "Additional error context.",
                      *       "status": 401,
                      *       "title": "Authentication Error",
                      *       "type": "authentication"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -40967,14 +43148,16 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_TAG_NOT_FOUND",
                      *       "detail": "Tag not found",
                      *       "status": 404,
                      *       "tag_id": "Additional error context.",
                      *       "title": "Tag Management Error",
                      *       "type": "tag-not-found"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -41020,13 +43203,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_AUTHENTICATION",
                      *       "detail": "Additional error context.",
                      *       "status": 401,
                      *       "title": "Authentication Error",
                      *       "type": "authentication"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -41036,14 +43221,16 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_TAG_NOT_FOUND",
                      *       "detail": "Tag not found",
                      *       "status": 404,
                      *       "tag_id": "Additional error context.",
                      *       "title": "Tag Management Error",
                      *       "type": "tag-not-found"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -41095,13 +43282,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_AUTHENTICATION",
                      *       "detail": "Additional error context.",
                      *       "status": 401,
                      *       "title": "Authentication Error",
                      *       "type": "authentication"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -41111,14 +43300,16 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_TAG_NOT_FOUND",
                      *       "detail": "Tag not found",
                      *       "status": 404,
                      *       "tag_id": "Additional error context.",
                      *       "title": "Tag Management Error",
                      *       "type": "tag-not-found"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -41128,14 +43319,16 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_TAG_LABEL_ALREADY_EXISTS",
                      *       "detail": "A tag with label 'Additional error context.' already exists",
                      *       "label": "Additional error context.",
                      *       "status": 409,
                      *       "title": "Tag Management Error",
                      *       "type": "tag-label-already-exists"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -41187,13 +43380,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_AUTHENTICATION",
                      *       "detail": "Additional error context.",
                      *       "status": 401,
                      *       "title": "Authentication Error",
                      *       "type": "authentication"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -41203,14 +43398,16 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_TAG_NOT_FOUND",
                      *       "detail": "Tag not found",
                      *       "status": 404,
                      *       "tag_id": "Additional error context.",
                      *       "title": "Tag Management Error",
                      *       "type": "tag-not-found"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -41344,13 +43541,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_TLD_NOT_FOUND",
                      *       "detail": "Unknown TLD",
                      *       "status": 404,
                      *       "title": "TLD ERROR",
                      *       "type": "tld-not-found"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -41523,13 +43722,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_SSO_FALLBACK_ACCOUNT_PROTECTED",
                      *       "detail": "A fallback account cannot be deleted while its organization enforces single sign-on",
                      *       "status": 409,
                      *       "title": "SSO Error",
                      *       "type": "sso-fallback-account-protected"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -41573,6 +43774,27 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["UserPublicWithAttributes"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "ERROR_USER_SIGN_IN_CHANGE_FORBIDDEN",
+                     *       "detail": "Changing another user's username or email requires the authority to set that user's role",
+                     *       "fields": [
+                     *         "email"
+                     *       ],
+                     *       "status": 403,
+                     *       "title": "User Management Error",
+                     *       "type": "user-sign-in-change-forbidden"
+                     *     }
+                     */
+                    "application/problem+json": components["schemas"]["Problem"];
                 };
             };
             /** @description Conflict */
@@ -41708,13 +43930,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_ONLY_OWNER_CAN_MANAGE_ADMIN_ROLE",
                      *       "detail": "Additional error context.",
                      *       "status": 403,
                      *       "title": "User Management Error",
                      *       "type": "only-owner-can-manage-admin-role"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -41724,14 +43948,16 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /** @example {
+                    /**
+                     * @example {
                      *       "code": "ERROR_ROLE_NOT_FOUND",
                      *       "detail": "Role not found",
                      *       "role_name": "support_staff",
                      *       "status": 404,
                      *       "title": "Role Management Error",
                      *       "type": "role-not-found"
-                     *     } */
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };

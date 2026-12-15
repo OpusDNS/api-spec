@@ -27,6 +27,7 @@ import type {
   ContactVerificationProof,
   ContactVerificationState,
   Currency,
+  CustomFieldType,
   DeletePolicyType,
   DnsChangeAction,
   DnsMoverDirection,
@@ -58,6 +59,8 @@ import type {
   DomainPreRegistrationPhase,
   DomainPreRegistrationPublicStage,
   DomainPreRegistrationSignedMarkStatus,
+  DomainRenewMethod,
+  DomainRenewStatus,
   DomainSortField,
   DomainStatisticsBreakdown,
   DomainStatus,
@@ -677,6 +680,24 @@ export const CURRENCY_VALUES = [
   'EUR',
 ] as const satisfies ReadonlyArray<Currency>;
 
+export const CUSTOM_FIELD_TYPE = {
+  STRING: "string",
+  TEXT: "text",
+  NUMBER: "number",
+  BOOLEAN: "boolean",
+  SELECT: "select",
+  PRICE: "price",
+} as const satisfies Record<string, CustomFieldType>;
+
+export const CUSTOM_FIELD_TYPE_VALUES = [
+  'string',
+  'text',
+  'number',
+  'boolean',
+  'select',
+  'price',
+] as const satisfies ReadonlyArray<CustomFieldType>;
+
 export const DELETE_POLICY_TYPE = {
   IMMEDIATE: "immediate",
   EXPIRATION: "expiration",
@@ -1104,6 +1125,7 @@ export const DOMAIN_INCLUDE_FIELD = {
   RENEWAL_PRICE: "renewal_price",
   CONNECTED_ACCOUNT: "connected_account",
   REGISTRANT_CHANGE: "registrant_change",
+  CUSTOM_FIELDS: "custom_fields",
 } as const satisfies Record<string, DomainIncludeField>;
 
 export const DOMAIN_INCLUDE_FIELD_VALUES = [
@@ -1111,16 +1133,19 @@ export const DOMAIN_INCLUDE_FIELD_VALUES = [
   'renewal_price',
   'connected_account',
   'registrant_change',
+  'custom_fields',
 ] as const satisfies ReadonlyArray<DomainIncludeField>;
 
 export const DOMAIN_LIST_INCLUDE_FIELD = {
   TAGS: "tags",
   CONNECTED_ACCOUNT: "connected_account",
+  CUSTOM_FIELDS: "custom_fields",
 } as const satisfies Record<string, DomainListIncludeField>;
 
 export const DOMAIN_LIST_INCLUDE_FIELD_VALUES = [
   'tags',
   'connected_account',
+  'custom_fields',
 ] as const satisfies ReadonlyArray<DomainListIncludeField>;
 
 export const DOMAIN_MODIFICATION_PART_STATUS = {
@@ -1227,6 +1252,30 @@ export const DOMAIN_PRE_REGISTRATION_SIGNED_MARK_STATUS_VALUES = [
   'label_mismatch',
 ] as const satisfies ReadonlyArray<DomainPreRegistrationSignedMarkStatus>;
 
+export const DOMAIN_RENEW_METHOD = {
+  OPUSDNS: "opusdns",
+  TRANSFER_IN: "transfer_in",
+  CONNECTED_REGISTRAR: "connected_registrar",
+} as const satisfies Record<string, DomainRenewMethod>;
+
+export const DOMAIN_RENEW_METHOD_VALUES = [
+  'opusdns',
+  'transfer_in',
+  'connected_registrar',
+] as const satisfies ReadonlyArray<DomainRenewMethod>;
+
+export const DOMAIN_RENEW_STATUS = {
+  RENEWED: "renewed",
+  ALREADY_RENEWED: "already_renewed",
+  PENDING: "pending",
+} as const satisfies Record<string, DomainRenewStatus>;
+
+export const DOMAIN_RENEW_STATUS_VALUES = [
+  'renewed',
+  'already_renewed',
+  'pending',
+] as const satisfies ReadonlyArray<DomainRenewStatus>;
+
 export const DOMAIN_SORT_FIELD = {
   NAME: "name",
   CREATED_ON: "created_on",
@@ -1329,6 +1378,7 @@ export const DOMAIN_VERIFICATION_CLOSE_REASON = {
   DOMAIN_DELETED: "DOMAIN_DELETED",
   TRANSFERRED_OUT: "TRANSFERRED_OUT",
   TRANSFER_ABORTED: "TRANSFER_ABORTED",
+  POLICY_WITHDRAWN: "POLICY_WITHDRAWN",
 } as const satisfies Record<string, DomainVerificationCloseReason>;
 
 export const DOMAIN_VERIFICATION_CLOSE_REASON_VALUES = [
@@ -1339,6 +1389,7 @@ export const DOMAIN_VERIFICATION_CLOSE_REASON_VALUES = [
   'DOMAIN_DELETED',
   'TRANSFERRED_OUT',
   'TRANSFER_ABORTED',
+  'POLICY_WITHDRAWN',
 ] as const satisfies ReadonlyArray<DomainVerificationCloseReason>;
 
 export const DOMAIN_VERIFICATION_KIND = {
@@ -1484,6 +1535,7 @@ export const ERROR_CODE = {
   ERROR_BILLING_CURRENCY_REQUIRED: "ERROR_BILLING_CURRENCY_REQUIRED",
   ERROR_BILLING_CUSTOMER_NOT_FOUND: "ERROR_BILLING_CUSTOMER_NOT_FOUND",
   ERROR_BILLING_DAILY_LIMIT_REACHED: "ERROR_BILLING_DAILY_LIMIT_REACHED",
+  ERROR_BILLING_FIXED_PRICE_REFUSED: "ERROR_BILLING_FIXED_PRICE_REFUSED",
   ERROR_BILLING_INSUFFICIENT_FUNDS: "ERROR_BILLING_INSUFFICIENT_FUNDS",
   ERROR_BILLING_PREMIUM_CURRENCY_UNRESOLVED: "ERROR_BILLING_PREMIUM_CURRENCY_UNRESOLVED",
   ERROR_BILLING_PREMIUM_PRICING_UNAVAILABLE: "ERROR_BILLING_PREMIUM_PRICING_UNAVAILABLE",
@@ -1600,6 +1652,7 @@ export const ERROR_CODE = {
   ERROR_DOMAIN_INITIAL_SYNC: "ERROR_DOMAIN_INITIAL_SYNC",
   ERROR_DOMAIN_INITIAL_SYNC_NOT_RUN: "ERROR_DOMAIN_INITIAL_SYNC_NOT_RUN",
   ERROR_DOMAIN_INPUT_TOO_LONG: "ERROR_DOMAIN_INPUT_TOO_LONG",
+  ERROR_DOMAIN_LAUNCH_PHASE_NOT_OPEN: "ERROR_DOMAIN_LAUNCH_PHASE_NOT_OPEN",
   ERROR_DOMAIN_MODIFICATION_SUPERSEDED_BY_TRANSFER: "ERROR_DOMAIN_MODIFICATION_SUPERSEDED_BY_TRANSFER",
   ERROR_DOMAIN_NAME_INVALID: "ERROR_DOMAIN_NAME_INVALID",
   ERROR_DOMAIN_NOT_DELETED_AT_REGISTRY: "ERROR_DOMAIN_NOT_DELETED_AT_REGISTRY",
@@ -1799,14 +1852,19 @@ export const ERROR_CODE = {
   ERROR_PROCESSING_CREDENTIALS: "ERROR_PROCESSING_CREDENTIALS",
   ERROR_PRODUCT_NOT_FOUND: "ERROR_PRODUCT_NOT_FOUND",
   ERROR_QUOTES_DISABLED: "ERROR_QUOTES_DISABLED",
-  ERROR_QUOTES_NOT_IMPLEMENTED: "ERROR_QUOTES_NOT_IMPLEMENTED",
+  ERROR_QUOTES_UNAVAILABLE: "ERROR_QUOTES_UNAVAILABLE",
+  ERROR_QUOTE_ACCEPTANCE_FAILED: "ERROR_QUOTE_ACCEPTANCE_FAILED",
   ERROR_QUOTE_ALREADY_ACCEPTED: "ERROR_QUOTE_ALREADY_ACCEPTED",
   ERROR_QUOTE_DECLINED: "ERROR_QUOTE_DECLINED",
   ERROR_QUOTE_EXPIRED: "ERROR_QUOTE_EXPIRED",
+  ERROR_QUOTE_IMPERSONATION_NOT_ALLOWED: "ERROR_QUOTE_IMPERSONATION_NOT_ALLOWED",
   ERROR_QUOTE_NOT_FOUND: "ERROR_QUOTE_NOT_FOUND",
+  ERROR_QUOTE_PDF_UNAVAILABLE: "ERROR_QUOTE_PDF_UNAVAILABLE",
   ERROR_QUOTE_PRICING_MODE_CONFIRMATION_REQUIRED: "ERROR_QUOTE_PRICING_MODE_CONFIRMATION_REQUIRED",
   ERROR_QUOTE_PROVISIONING_FAILED: "ERROR_QUOTE_PROVISIONING_FAILED",
+  ERROR_QUOTE_RATE_LIMITED: "ERROR_QUOTE_RATE_LIMITED",
   ERROR_QUOTE_REVISION_MISMATCH: "ERROR_QUOTE_REVISION_MISMATCH",
+  ERROR_QUOTE_SALES_CONTACT_REQUIRED: "ERROR_QUOTE_SALES_CONTACT_REQUIRED",
   ERROR_REGISTRAR_BLOCKED: "ERROR_REGISTRAR_BLOCKED",
   ERROR_REGISTRAR_CREDENTIAL_REJECTED: "ERROR_REGISTRAR_CREDENTIAL_REJECTED",
   ERROR_REGISTRAR_NOT_ENABLED: "ERROR_REGISTRAR_NOT_ENABLED",
@@ -1922,7 +1980,11 @@ export const ERROR_CODE = {
   ERROR_USER_IDENTITY_MANAGED_BY_SSO: "ERROR_USER_IDENTITY_MANAGED_BY_SSO",
   ERROR_USER_INACTIVE: "ERROR_USER_INACTIVE",
   ERROR_USER_NOT_FOUND: "ERROR_USER_NOT_FOUND",
+  ERROR_USER_NO_SIGN_IN_ACCOUNT: "ERROR_USER_NO_SIGN_IN_ACCOUNT",
   ERROR_USER_ROLE_MANAGED_BY_SSO: "ERROR_USER_ROLE_MANAGED_BY_SSO",
+  ERROR_USER_SIGN_IN_CHANGE_FORBIDDEN: "ERROR_USER_SIGN_IN_CHANGE_FORBIDDEN",
+  ERROR_USER_TWO_FACTOR_ACTOR_REQUIRED: "ERROR_USER_TWO_FACTOR_ACTOR_REQUIRED",
+  ERROR_USER_TWO_FACTOR_MANAGED_BY_IDENTITY_PROVIDER: "ERROR_USER_TWO_FACTOR_MANAGED_BY_IDENTITY_PROVIDER",
   ERROR_VANITY_NS_FEATURE_DISABLED: "ERROR_VANITY_NS_FEATURE_DISABLED",
   ERROR_VANITY_NS_OWNER_REPAIR_UNAVAILABLE: "ERROR_VANITY_NS_OWNER_REPAIR_UNAVAILABLE",
   ERROR_VANITY_NS_SET_DELETE_BLOCKED: "ERROR_VANITY_NS_SET_DELETE_BLOCKED",
@@ -1997,6 +2059,7 @@ export const ERROR_CODE_VALUES = [
   'ERROR_BILLING_CURRENCY_REQUIRED',
   'ERROR_BILLING_CUSTOMER_NOT_FOUND',
   'ERROR_BILLING_DAILY_LIMIT_REACHED',
+  'ERROR_BILLING_FIXED_PRICE_REFUSED',
   'ERROR_BILLING_INSUFFICIENT_FUNDS',
   'ERROR_BILLING_PREMIUM_CURRENCY_UNRESOLVED',
   'ERROR_BILLING_PREMIUM_PRICING_UNAVAILABLE',
@@ -2113,6 +2176,7 @@ export const ERROR_CODE_VALUES = [
   'ERROR_DOMAIN_INITIAL_SYNC',
   'ERROR_DOMAIN_INITIAL_SYNC_NOT_RUN',
   'ERROR_DOMAIN_INPUT_TOO_LONG',
+  'ERROR_DOMAIN_LAUNCH_PHASE_NOT_OPEN',
   'ERROR_DOMAIN_MODIFICATION_SUPERSEDED_BY_TRANSFER',
   'ERROR_DOMAIN_NAME_INVALID',
   'ERROR_DOMAIN_NOT_DELETED_AT_REGISTRY',
@@ -2312,14 +2376,19 @@ export const ERROR_CODE_VALUES = [
   'ERROR_PROCESSING_CREDENTIALS',
   'ERROR_PRODUCT_NOT_FOUND',
   'ERROR_QUOTES_DISABLED',
-  'ERROR_QUOTES_NOT_IMPLEMENTED',
+  'ERROR_QUOTES_UNAVAILABLE',
+  'ERROR_QUOTE_ACCEPTANCE_FAILED',
   'ERROR_QUOTE_ALREADY_ACCEPTED',
   'ERROR_QUOTE_DECLINED',
   'ERROR_QUOTE_EXPIRED',
+  'ERROR_QUOTE_IMPERSONATION_NOT_ALLOWED',
   'ERROR_QUOTE_NOT_FOUND',
+  'ERROR_QUOTE_PDF_UNAVAILABLE',
   'ERROR_QUOTE_PRICING_MODE_CONFIRMATION_REQUIRED',
   'ERROR_QUOTE_PROVISIONING_FAILED',
+  'ERROR_QUOTE_RATE_LIMITED',
   'ERROR_QUOTE_REVISION_MISMATCH',
+  'ERROR_QUOTE_SALES_CONTACT_REQUIRED',
   'ERROR_REGISTRAR_BLOCKED',
   'ERROR_REGISTRAR_CREDENTIAL_REJECTED',
   'ERROR_REGISTRAR_NOT_ENABLED',
@@ -2435,7 +2504,11 @@ export const ERROR_CODE_VALUES = [
   'ERROR_USER_IDENTITY_MANAGED_BY_SSO',
   'ERROR_USER_INACTIVE',
   'ERROR_USER_NOT_FOUND',
+  'ERROR_USER_NO_SIGN_IN_ACCOUNT',
   'ERROR_USER_ROLE_MANAGED_BY_SSO',
+  'ERROR_USER_SIGN_IN_CHANGE_FORBIDDEN',
+  'ERROR_USER_TWO_FACTOR_ACTOR_REQUIRED',
+  'ERROR_USER_TWO_FACTOR_MANAGED_BY_IDENTITY_PROVIDER',
   'ERROR_VANITY_NS_FEATURE_DISABLED',
   'ERROR_VANITY_NS_OWNER_REPAIR_UNAVAILABLE',
   'ERROR_VANITY_NS_SET_DELETE_BLOCKED',
@@ -3389,6 +3462,7 @@ export const PROBLEM_TYPE = {
   BILLING_CUSTOMER_CURRENCY_REQUIRED: "billing-customer-currency-required",
   BILLING_CUSTOMER_NOT_FOUND: "billing-customer-not-found",
   BILLING_DAILY_LIMIT_REACHED: "billing-daily-limit-reached",
+  BILLING_FIXED_PRICE_REFUSED: "billing-fixed-price-refused",
   BILLING_GATEWAY: "billing-gateway",
   BILLING_INSUFFICIENT_FUNDS: "billing-insufficient-funds",
   BILLING_ORG_REQUIRED: "billing-org-required",
@@ -3399,6 +3473,7 @@ export const PROBLEM_TYPE = {
   BILLING_UNKNOWN_TLD: "billing-unknown-tld",
   BUILT_IN_ROLE_IMMUTABLE: "built-in-role-immutable",
   CANNOT_DEACTIVATE_OWNER: "cannot-deactivate-owner",
+  CANNOT_DELETE_ADMIN: "cannot-delete-admin",
   CANNOT_DELETE_OWNER: "cannot-delete-owner",
   CANNOT_MODIFY_OWNER_ROLE: "cannot-modify-owner-role",
   CANNOT_SUSPEND_ROOT_ORGANIZATION: "cannot-suspend-root-organization",
@@ -3514,6 +3589,7 @@ export const PROBLEM_TYPE = {
   DOMAIN_INITIAL_SYNC_NOT_RUN: "domain-initial-sync-not-run",
   DOMAIN_INITIAL_SYNC_UPSTREAM: "domain-initial-sync-upstream",
   DOMAIN_INVALID: "domain-invalid",
+  DOMAIN_LAUNCH_PHASE_NOT_OPEN: "domain-launch-phase-not-open",
   DOMAIN_NAMESERVER_CHECK: "domain-nameserver-check",
   DOMAIN_NOT_DELETED_AT_REGISTRY: "domain-not-deleted-at-registry",
   DOMAIN_NOT_FOUND: "domain-not-found",
@@ -3726,6 +3802,7 @@ export const PROBLEM_TYPE = {
   PERMISSION_DENIED: "permission-denied",
   POLICY_VALIDATION_ERROR: "policy-validation-error",
   PRE_REGISTRATIONS_FEATURE_DISABLED: "pre-registrations-feature-disabled",
+  PREMIUM_FEE_REFUSED: "premium-fee-refused",
   PREMIUM_PERIOD_NOT_SUPPORTED: "premium-period-not-supported",
   PREMIUM_PRICE_MISMATCH: "premium-price-mismatch",
   PREMIUM_PRICE_NOT_APPLICABLE: "premium-price-not-applicable",
@@ -3736,15 +3813,20 @@ export const PROBLEM_TYPE = {
   PROXY_COMMUNICATION: "proxy-communication",
   PROXY_REQUEST: "proxy-request",
   QUOTE: "quote",
+  QUOTE_ACCEPTANCE_FAILED: "quote-acceptance-failed",
   QUOTE_ALREADY_ACCEPTED: "quote-already-accepted",
   QUOTE_DECLINED: "quote-declined",
   QUOTE_EXPIRED: "quote-expired",
+  QUOTE_IMPERSONATION_NOT_ALLOWED: "quote-impersonation-not-allowed",
   QUOTE_NOT_FOUND: "quote-not-found",
+  QUOTE_PDF_UNAVAILABLE: "quote-pdf-unavailable",
   QUOTE_PRICING_MODE_CONFIRMATION_REQUIRED: "quote-pricing-mode-confirmation-required",
   QUOTE_PROVISIONING_FAILED: "quote-provisioning-failed",
+  QUOTE_RATE_LIMITED: "quote-rate-limited",
   QUOTE_REVISION_MISMATCH: "quote-revision-mismatch",
+  QUOTE_SALES_CONTACT_REQUIRED: "quote-sales-contact-required",
   QUOTES_FEATURE_DISABLED: "quotes-feature-disabled",
-  QUOTES_NOT_IMPLEMENTED: "quotes-not-implemented",
+  QUOTES_UNAVAILABLE: "quotes-unavailable",
   REGISTRAR_BLOCKED: "registrar-blocked",
   REGISTRAR_CREDENTIAL: "registrar-credential",
   REGISTRAR_CREDENTIAL_ALREADY_EXISTS: "registrar-credential-already-exists",
@@ -3878,8 +3960,12 @@ export const PROBLEM_TYPE = {
   USER_ID_NOT_FOUND: "user-id-not-found",
   USER_IDENTITY_MANAGED_BY_SSO: "user-identity-managed-by-sso",
   USER_INACTIVE: "user-inactive",
+  USER_NO_SIGN_IN_ACCOUNT: "user-no-sign-in-account",
   USER_NOT_FOUND: "user-not-found",
   USER_ROLE_MANAGED_BY_SSO: "user-role-managed-by-sso",
+  USER_SIGN_IN_CHANGE_FORBIDDEN: "user-sign-in-change-forbidden",
+  USER_TWO_FACTOR_ACTOR_REQUIRED: "user-two-factor-actor-required",
+  USER_TWO_FACTOR_MANAGED_BY_IDENTITY_PROVIDER: "user-two-factor-managed-by-identity-provider",
   USERNAME_NOT_FOUND: "username-not-found",
   VANITY_NAMESERVER_FEATURE_DISABLED: "vanity-nameserver-feature-disabled",
   VANITY_NAMESERVER_OWNER_REPAIR_UNAVAILABLE: "vanity-nameserver-owner-repair-unavailable",
@@ -3955,6 +4041,7 @@ export const PROBLEM_TYPE_VALUES = [
   'billing-customer-currency-required',
   'billing-customer-not-found',
   'billing-daily-limit-reached',
+  'billing-fixed-price-refused',
   'billing-gateway',
   'billing-insufficient-funds',
   'billing-org-required',
@@ -3965,6 +4052,7 @@ export const PROBLEM_TYPE_VALUES = [
   'billing-unknown-tld',
   'built-in-role-immutable',
   'cannot-deactivate-owner',
+  'cannot-delete-admin',
   'cannot-delete-owner',
   'cannot-modify-owner-role',
   'cannot-suspend-root-organization',
@@ -4080,6 +4168,7 @@ export const PROBLEM_TYPE_VALUES = [
   'domain-initial-sync-not-run',
   'domain-initial-sync-upstream',
   'domain-invalid',
+  'domain-launch-phase-not-open',
   'domain-nameserver-check',
   'domain-not-deleted-at-registry',
   'domain-not-found',
@@ -4292,6 +4381,7 @@ export const PROBLEM_TYPE_VALUES = [
   'permission-denied',
   'policy-validation-error',
   'pre-registrations-feature-disabled',
+  'premium-fee-refused',
   'premium-period-not-supported',
   'premium-price-mismatch',
   'premium-price-not-applicable',
@@ -4302,15 +4392,20 @@ export const PROBLEM_TYPE_VALUES = [
   'proxy-communication',
   'proxy-request',
   'quote',
+  'quote-acceptance-failed',
   'quote-already-accepted',
   'quote-declined',
   'quote-expired',
+  'quote-impersonation-not-allowed',
   'quote-not-found',
+  'quote-pdf-unavailable',
   'quote-pricing-mode-confirmation-required',
   'quote-provisioning-failed',
+  'quote-rate-limited',
   'quote-revision-mismatch',
+  'quote-sales-contact-required',
   'quotes-feature-disabled',
-  'quotes-not-implemented',
+  'quotes-unavailable',
   'registrar-blocked',
   'registrar-credential',
   'registrar-credential-already-exists',
@@ -4444,8 +4539,12 @@ export const PROBLEM_TYPE_VALUES = [
   'user-id-not-found',
   'user-identity-managed-by-sso',
   'user-inactive',
+  'user-no-sign-in-account',
   'user-not-found',
   'user-role-managed-by-sso',
+  'user-sign-in-change-forbidden',
+  'user-two-factor-actor-required',
+  'user-two-factor-managed-by-identity-provider',
   'username-not-found',
   'vanity-nameserver-feature-disabled',
   'vanity-nameserver-owner-repair-unavailable',

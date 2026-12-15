@@ -31,6 +31,9 @@ export const CONTACTS_BY_CONTACT_ID_VERIFICATION_ENDPOINT = '/v1/contacts/{conta
 export const CONTACTS_BY_CONTACT_ID_VERIFICATION_CASES_ENDPOINT = '/v1/contacts/{contact_id}/verification-cases';
 export const CONTACTS_BY_CONTACT_ID_VERIFICATIONS_ENDPOINT = '/v1/contacts/{contact_id}/verifications';
 export const CONTACTS_BY_CONTACT_ID_VERIFICATIONS_ATTEST_ENDPOINT = '/v1/contacts/{contact_id}/verifications/attest';
+export const CUSTOM_FIELDS_ENDPOINT = '/v1/custom-fields';
+export const CUSTOM_FIELDS_OBJECTS_ENDPOINT = '/v1/custom-fields/objects';
+export const CUSTOM_FIELDS_BY_CUSTOM_FIELD_ID_ENDPOINT = '/v1/custom-fields/{custom_field_id}';
 export const DNS_ENDPOINT = '/v1/dns';
 export const DNS_DOMAIN_FORWARDS_ENDPOINT = '/v1/dns/domain-forwards';
 export const DNS_EMAIL_FORWARDS_ENDPOINT = '/v1/dns/email-forwards';
@@ -210,6 +213,9 @@ export const ENDPOINT_VALUES = [
   CONTACTS_BY_CONTACT_ID_VERIFICATION_CASES_ENDPOINT,
   CONTACTS_BY_CONTACT_ID_VERIFICATIONS_ENDPOINT,
   CONTACTS_BY_CONTACT_ID_VERIFICATIONS_ATTEST_ENDPOINT,
+  CUSTOM_FIELDS_ENDPOINT,
+  CUSTOM_FIELDS_OBJECTS_ENDPOINT,
+  CUSTOM_FIELDS_BY_CUSTOM_FIELD_ID_ENDPOINT,
   DNS_ENDPOINT,
   DNS_DOMAIN_FORWARDS_ENDPOINT,
   DNS_EMAIL_FORWARDS_ENDPOINT,
