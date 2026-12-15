@@ -169,6 +169,8 @@ SENTENCES = {
     "OpusDNS doesn't read the lock at {r}. Check it at {r}.": ("OpusDNS doesn't read the lock at {r}. Check it at {r}.", ""),
     "Reading the transfer lock through OpusDNS isn't verified at {r} yet. Check it at {r}.": (
         "Check the transfer lock at {r}.", ""),
+    "OpusDNS cannot show the transfer lock at {r}. Check it at {r}.": (
+        "OpusDNS can't show the transfer lock at {r}. Check it at {r}.", ""),
     "OpusDNS changes the lock through the {r} API.": ("OpusDNS sets and removes the lock through the {r} API.", ""),
     "OpusDNS doesn't read the lock at {r}. Set and remove it at {r}.": (
         "OpusDNS doesn't read the lock at {r}. Set and remove it at {r}.", ""),
@@ -952,8 +954,8 @@ def render_managing(data: dict) -> str:
         "",
         "You request a change with [`PATCH /v1/domains/{domain_reference}`](/api-reference#tag/domain/PATCH/v1/domains/{domain_reference}): "
         "the [transfer lock](/products/domains/manage#transfer-lock) or the nameservers, one of them per request. "
-        "OpusDNS refuses any other field with `422`. If the registrar hasn't finished the change when it answers, "
-        "the response is `202`, and a domain event reports the outcome.",
+        "[Domains at another registrar](/products/domains/external-registrar) has the request, the rules, "
+        "the answers and the errors.",
         "",
         legend({shown[k][a][0] for k in keys for _, a, _ in MANAGE_ACTIONS}
                | {WHO[c[a].entity][0] for k in keys for c in per[k].values() for _, a, _ in MANAGE_ACTIONS} | {"↗️"}),

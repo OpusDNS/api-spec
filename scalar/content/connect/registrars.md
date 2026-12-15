@@ -2,7 +2,7 @@
 
 Until you transfer a domain to OpusDNS, it stays at your current registrar. OpusDNS syncs it from there and makes some changes there for you. This page shows which ones, for each registrar.
 
-You request a change with [`PATCH /v1/domains/{domain_reference}`](/api-reference#tag/domain/PATCH/v1/domains/{domain_reference}): the [transfer lock](/products/domains/manage#transfer-lock) or the nameservers, one of them per request. OpusDNS refuses any other field with `422`. If the registrar hasn't finished the change when it answers, the response is `202`, and a domain event reports the outcome.
+You request a change with [`PATCH /v1/domains/{domain_reference}`](/api-reference#tag/domain/PATCH/v1/domains/{domain_reference}): the [transfer lock](/products/domains/manage#transfer-lock) or the nameservers, one of them per request. [Domains at another registrar](/products/domains/external-registrar) has the request, the rules, the answers and the errors.
 
 ✅ OpusDNS does it for you · ↗️ you do it at your registrar · ➖ the TLD doesn't have it
 
@@ -26,7 +26,7 @@ You request a change with [`PATCH /v1/domains/{domain_reference}`](/api-referenc
 | [Openprovider](#openprovider) | ✅ | ✅ | ✅ | ✅ |
 | [OpenSRS](#opensrs) | ✅ | ✅ | ✅ | ✅ |
 | [PartnerGate](#partnergate) | ↗️ | ↗️ | ✅ | ✅ |
-| [Realtime Register](#realtime-register) | ↗️ | ↗️ | ✅ | ✅ |
+| [Realtime Register](#realtime-register) | ✅ | ✅ | ✅ | ✅ |
 
 ## CentralNic Reseller
 
@@ -195,7 +195,7 @@ To transfer a domain from NICManager, see [Transfer from NICManager](/transfers/
 
 | Action | Note |
 | --- | --- |
-| ↗️ See the transfer lock | Check the transfer lock at NICManager. Not every TLD has a transfer lock. See the [TLD Knowledge Base](/tld-knowledge-base). |
+| ↗️ See the transfer lock | OpusDNS can't show the transfer lock at NICManager. Check it at NICManager. Not every TLD has a transfer lock. See the [TLD Knowledge Base](/tld-knowledge-base). |
 | ↗️ Set or remove the transfer lock | OpusDNS can't change the transfer lock at NICManager. Change it at NICManager. Not every TLD has a transfer lock. See the [TLD Knowledge Base](/tld-knowledge-base). |
 
 **Nameservers**
@@ -321,8 +321,14 @@ To transfer a domain from Realtime Register, see [Transfer from Realtime Registe
 
 | Action | Note |
 | --- | --- |
-| ↗️ See the transfer lock | Check the transfer lock at Realtime Register. Not every TLD has a transfer lock. See the [TLD Knowledge Base](/tld-knowledge-base). |
-| ↗️ Set or remove the transfer lock | OpusDNS can't change the transfer lock at Realtime Register. Change it at Realtime Register. Not every TLD has a transfer lock. See the [TLD Knowledge Base](/tld-knowledge-base). |
+| ✅ See the transfer lock | OpusDNS reads the transfer lock at Realtime Register. |
+| ✅ Set or remove the transfer lock | OpusDNS sets and removes the lock through the Realtime Register API. |
+
+TLDs where this differs:
+
+| TLDs | What differs |
+| --- | --- |
+| [.at](/tld-knowledge-base/cctlds/at), [.ch](/tld-knowledge-base/cctlds/ch), [.co.za](/tld-knowledge-base/cctlds/co.za), [.cz](/tld-knowledge-base/cctlds/cz), [.de](/tld-knowledge-base/cctlds/de), [.dk](/tld-knowledge-base/cctlds/dk), [.eu](/tld-knowledge-base/cctlds/eu), [.gr](/tld-knowledge-base/cctlds/gr), [.it](/tld-knowledge-base/cctlds/it), [.li](/tld-knowledge-base/cctlds/li), [.lt](/tld-knowledge-base/cctlds/lt), [.lu](/tld-knowledge-base/cctlds/lu), [.lv](/tld-knowledge-base/cctlds/lv), [.net.za](/tld-knowledge-base/cctlds/net.za), [.nl](/tld-knowledge-base/cctlds/nl), [.no](/tld-knowledge-base/cctlds/no), [.nu](/tld-knowledge-base/cctlds/nu), [.org.za](/tld-knowledge-base/cctlds/org.za), [.pl](/tld-knowledge-base/cctlds/pl), [.pt](/tld-knowledge-base/cctlds/pt), [.ro](/tld-knowledge-base/cctlds/ro), [.se](/tld-knowledge-base/cctlds/se), [.si](/tld-knowledge-base/cctlds/si), [.web.za](/tld-knowledge-base/cctlds/web.za) | ➖ No transfer lock |
 
 **Nameservers**
 
