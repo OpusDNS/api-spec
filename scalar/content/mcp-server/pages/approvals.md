@@ -13,6 +13,15 @@ no side effect. In today's API that exception covers exactly one operation,
 
 Reads — every `GET`, plus that one availability call — run without asking.
 
+### What an approval names
+
+An approval for a single operation names the request itself: the path with
+its values filled in, the query, and the body as JSON. A body longer than 600
+bytes is cut, and the approval says so and gives its full size. Secret values
+read `[redacted]`: auth codes, passwords, API and private keys, registrar
+credentials, and tokens, also a verification token in the query. A bulk
+approval names the command and how many domains the selector matched instead.
+
 ### The risk wording
 
 Each approval names the risk of the operation:
@@ -42,16 +51,18 @@ changes what the prompt says, never whether approval is required.
 
 | Client | Path | What you see |
 | --- | --- | --- |
-| Claude Code | A | An approval prompt in the terminal |
-| Claude desktop and web | A | An approval prompt in the conversation |
+| Claude Code | A | Claude Code's own approval prompt |
+| Claude desktop and web (claude.ai connectors) | A | An approval form with Decline and Submit above the message box |
 | Cursor | B | The agent relays the `confirmation_required` payload and asks |
 | VS Code | B | The agent relays the payload and asks |
 | ChatGPT / OpenAI Responses API | B | The agent relays the payload and asks |
 
 Path A needs two things at once: protocol revision `2026-07-28` **and** a
-declared elicitation capability. A client missing either gets Path B, which
-works everywhere. Both enforce the same gate server-side; they differ only in who
-draws the prompt.
+declared elicitation capability. Path C is for a client on `2026-07-28` that
+declares MCP Apps (`io.modelcontextprotocol/ui`) but not elicitation. Any other
+client gets Path B, which works everywhere. All three enforce the same gate
+server-side; they differ only in who draws the prompt and whether the model
+holds the token.
 
 ## Path A — your client asks you directly
 
@@ -67,7 +78,7 @@ client renders its own approval prompt.
       "method": "elicitation/create",
       "params": {
         "mode": "form",
-        "message": "Approve: Renew a domain (POST /v1/domains/{domain_reference}/renew)? Risk: can create costs, writes data, can delete or transfer resources.",
+        "message": "Approve: Renew a domain (POST /v1/domains/example.com/renew)? Body: {\"current_expiry_date\":\"2026-10-01T00:00:00Z\",\"period\":{\"unit\":\"y\",\"value\":1}}. Risk: can create costs, writes data, can delete or transfer resources.",
         "requestedSchema": {
           "type": "object",
           "properties": {
@@ -109,9 +120,46 @@ Only `"action": "accept"` executes.
 
 <scalar-callout type="info">
 On this path the prompt is rendered by your client and the model never holds an
-unapproved token. It is the stronger of the two paths — prefer a client that
-supports it.
+unapproved token. Path C shares that property; Path B does not — prefer a client
+that supports A or C.
 </scalar-callout>
+
+## Path C — an approval card
+
+A client that renders MCP Apps views but cannot be asked through elicitation
+gets an approval card. `call_operation`, `bulk_submit` and `job_batch_control`
+declare the view `ui://opusdns-mcp/approval`; for a result that needs no
+approval it renders nothing. The first call returns:
+
+```json
+{
+  "status": "input_required",
+  "operationId": "pause_batch_v1_jobs__batch_id__pause_post",
+  "message": "The user approves or declines this action in the approval card …",
+  "approval": {
+    "tool": "job_batch_control",
+    "arguments": { "batchId": "batch_01…", "action": "pause" },
+    "prompt": "Approve: pause job batch batch_01… (POST /v1/jobs/{batch_id}/pause)? Risk: writes data.",
+    "safety": { "read": false, "write": true, "cost": false, "destructive": false },
+    "expiresAt": "2026-12-09T16:05:00Z"
+  }
+}
+```
+
+The token is not in it. It travels in the result's `_meta`, which the client
+hands to the card and not to the model. The card shows the prompt and the
+request, and:
+
+- **Approve** repeats the same call with the token, from the card. The card
+  shows the outcome, a batch id included, and tells the model.
+- **Decline** sends nothing. The token expires unused.
+- After `expiresAt` the card offers no buttons; ask again in the chat.
+- A second click, or a card opened again later, cannot run the action twice: the
+  server answers `action_already_approved`.
+
+The model is told to wait for the card and not to repeat the call. If a client
+hands the card the result without its `_meta`, the card asks for the same action
+once more; that leg reaches no API and returns a fresh token for the same action.
 
 ## Path B — the confirmation payload
 
@@ -120,7 +168,7 @@ Every other client gets a payload the model has to relay to you:
 ```json
 {
   "status": "confirmation_required",
-  "message": "Confirmation required before executing POST /v1/domains/{domain_reference}/renew (Renew a domain). Risk: can create costs, writes data, can delete or transfer resources. Ask the user for explicit approval, then retry the exact same action with this confirmation token.",
+  "message": "Confirmation required before executing POST /v1/domains/example.com/renew (Renew a domain). Body: {\"current_expiry_date\":\"2026-10-01T00:00:00Z\",\"period\":{\"unit\":\"y\",\"value\":1}}. Risk: can create costs, writes data, can delete or transfer resources. Ask the user for explicit approval, then retry the exact same action with this confirmation token.",
   "confirmationToken": "eyJ2IjoxLCJvcGVyYXRpb25JZCI6…",
   "expiresAt": "2026-08-25T14:35:12Z",
   "operationId": "renew_domain_v1_domains__domain_reference__renew_post",

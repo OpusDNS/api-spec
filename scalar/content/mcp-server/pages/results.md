@@ -19,7 +19,9 @@ start at [Troubleshooting](/mcp-server/troubleshooting).
 
 A client on protocol revision `2026-07-28` that supports elicitation sees a
 `resultType` of `input_required` instead of the `confirmation_required` payload
-— the same approval, asked in the client's own UI. See
+— the same approval, asked in the client's own UI. A client that renders MCP
+Apps but cannot elicit gets `status: "input_required"` with an `approval`, and
+the user decides in an approval card; nothing has run yet. See
 [Approvals and confirmations](/mcp-server/approvals).
 
 ## A successful call
