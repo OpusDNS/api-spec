@@ -141,7 +141,7 @@ While the change is completing:
 
 When it ends, OpusDNS removes the tag and records a domain event with `type`
 `MODIFICATION` and `object_id` set to the domain name. List these with
-`GET /v1/events`, see [Events overview](/automation/events/events-overview).
+`GET /v1/events`, see [Events overview](/automation/events/overview).
 
 - `SUCCESS`: the registrar shows the change.
 - `FAILURE`: OpusDNS could not confirm the change. `event_data.error.code` is
@@ -245,7 +245,7 @@ the registrar does not support is refused with `422`
 | Openprovider | `OPENPROVIDER` | Yes | Yes. A set other than Openprovider's own nameservers detaches the domain from Openprovider's nameserver group. |
 | OpenSRS (Tucows) | `OPENSRS` | Yes, except where OpenSRS has no lock for the TLD, such as `.se` | Yes, except `.dk` |
 | OpusDNS | `OPUSDNS` | Yes | Yes |
-| PartnerGate (Domain-Bestellsystem) | `DOMAIN_BESTELLSYSTEM` | Yes | Yes |
+| PartnerGate (Domain-Bestellsystem) | `DOMAIN_BESTELLSYSTEM` | Yes. OpusDNS can't read the lock back, so check it at PartnerGate. | Yes |
 | Realtime Register | `REALTIMEREGISTER` | Yes | Yes, up to 10. A zone hosted at Realtime Register is deleted 7 days after the domain's nameservers change. |
 
 Where a registrar takes fewer nameservers than OpusDNS allows, a longer list
