@@ -13,7 +13,8 @@ Track notable updates to the OpusDNS API and developer documentation here.
   `Location` header to follow; today it points at the job following the change,
   [`GET /v1/job/{job_id}`](/api-reference#tag/jobs/GET/v1/job/{job_id}). The
   outcome is still the domain's `MODIFICATION` event, whose `request_id` is
-  that job's id.
+  that job's id. **This is a breaking change** if you read
+  `request_id` from the `202` body.
 - Removed **`tax_rate` from organizations**. It has never affected billing:
   the tax charged on a transaction is the `tax_rate` of that transaction, which
   [`GET /v1/organizations/{organization_id}/transactions`](/api-reference#tag/organization/GET/v1/organizations/{organization_id}/transactions)

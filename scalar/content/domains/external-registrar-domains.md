@@ -124,8 +124,8 @@ Location: /v1/job/job_01kbxk0w2mfcgr2h9xq0a3wq7d
 `Location` points at the job that follows the change. Follow it as given
 rather than building it yourself: what it points at may change. Reading it
 needs the `jobs:read` permission. The job ends once OpusDNS has stopped
-following the change: `succeeded` whatever the registrar's answer, any other
-final status (such as `failed` or `dead_letter`) if following it broke. The
+following the change: `succeeded` whatever the registrar's answer, `failed`
+or `dead_letter` if following it broke. The
 outcome is the domain event below; a job that did not succeed may have none,
 so check the domain then.
 
