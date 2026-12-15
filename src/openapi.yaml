@@ -20513,7 +20513,6 @@ components:
       - ERROR_ONLY_OWNER_CAN_MANAGE_ADMIN_ROLE
       - ERROR_ORDERS_FEATURE_DISABLED
       - ERROR_ORDER_CONFIRMATIONS_REQUIRED
-      - ERROR_ORDER_CURRENCY_NOT_SUPPORTED
       - ERROR_ORDER_DELIVERY_NOT_AVAILABLE
       - ERROR_ORDER_DELIVERY_UNREADABLE
       - ERROR_ORDER_IDEMPOTENCY_KEY_REUSED
@@ -23750,7 +23749,6 @@ components:
     OrderErrorCodes:
       enum:
       - ERROR_ORDERS_FEATURE_DISABLED
-      - ERROR_ORDER_CURRENCY_NOT_SUPPORTED
       - ERROR_ORDER_NOT_FOUND
       - ERROR_ORDER_IDEMPOTENCY_KEY_REUSED
       - ERROR_ORDER_SUBJECT_IN_PROGRESS
@@ -26763,7 +26761,6 @@ components:
       - only-owner-can-manage-admin-role
       - order
       - order-confirmations-required
-      - order-currency-not-supported
       - order-delivery-not-available
       - order-delivery-unreadable
       - order-idempotency-key-conflict
@@ -32458,7 +32455,7 @@ info:
     \n\n"
   summary: OpusDNS - your gateway to a seamless domain management experience.
   title: OpusDNS API
-  version: 2026-12-15-134339
+  version: 2026-12-15-150827
   x-logo:
     altText: OpusDNS API Reference
     url: https://d24lr4zqs1tgqh.cloudfront.net/c9505a20-5ae1-406c-b060-d392569caebf.jpg
@@ -50007,10 +50004,6 @@ paths:
         order with 200. The same key with a different body is refused with 409.
 
 
-        Only organizations billed in EUR can order from a marketplace; others are
-        refused with 403 `ERROR_ORDER_CURRENCY_NOT_SUPPORTED`.
-
-
         A marketplace order''s price is reserved on the organization''s account before
         the order is created; billing''s refusal (403 insufficient funds, 429 daily
         create limit) creates no order. A pre-registration reserves nothing when created:
@@ -50056,14 +50049,6 @@ paths:
                     status: 403
                     title: Billing Error
                     type: billing-insufficient-funds
-                Order Currency Not Supported:
-                  value:
-                    code: ERROR_ORDER_CURRENCY_NOT_SUPPORTED
-                    detail: Marketplace orders are available to organizations billed
-                      in EUR
-                    status: 403
-                    title: Order Currency Not Supported
-                    type: order-currency-not-supported
                 Orders Feature Disabled:
                   value:
                     code: ERROR_ORDERS_FEATURE_DISABLED
@@ -57133,17 +57118,13 @@ tags:
     `; `\"12.1\"`, `\"12\"` and JSON numbers are refused with `422`). If the current\
     \ price differs, the order is refused with `ERROR_ORDER_PRICE_CHANGED`, which\
     \ carries both prices.\n- `type` defaults to `marketplace_domain_purchase` today.\
-    \ It will become required once more item types exist, so send it now.\n\nMarketplace\
-    \ orders are available to organizations billed in EUR. Any other organization\
-    \ is refused with `403` `ERROR_ORDER_CURRENCY_NOT_SUPPORTED` before anything is\
-    \ created, so the same request can be sent again once the organization is billed\
-    \ in EUR.\n\nCreating an order reserves its price on your organization's account:\
-    \ it is charged once the authorization code is delivered and released if the order\
-    \ is canceled or fails. If the account cannot cover it, the order is refused with\
-    \ `403` (`ERROR_BILLING_INSUFFICIENT_FUNDS`).\n\nA new order answers `202 Accepted`:\n\
-    \n```json\n{\n  \"order_id\": \"order_01h2xcejqtf2nbrexx3vqjhp41\",\n  \"status\"\
-    : \"in_progress\",\n  \"total_price\": \"12.10\",\n  \"currency\": \"EUR\",\n\
-    \  \"items\": [\n    {\n      \"item_id\": \"order_item_01h2xcejqtf2nbrexx3vqjhp42\"\
+    \ It will become required once more item types exist, so send it now.\n\nCreating\
+    \ an order reserves its price on your organization's account: it is charged once\
+    \ the authorization code is delivered and released if the order is canceled or\
+    \ fails. If the account cannot cover it, the order is refused with `403` (`ERROR_BILLING_INSUFFICIENT_FUNDS`).\n\
+    \nA new order answers `202 Accepted`:\n\n```json\n{\n  \"order_id\": \"order_01h2xcejqtf2nbrexx3vqjhp41\"\
+    ,\n  \"status\": \"in_progress\",\n  \"total_price\": \"12.10\",\n  \"currency\"\
+    : \"EUR\",\n  \"items\": [\n    {\n      \"item_id\": \"order_item_01h2xcejqtf2nbrexx3vqjhp42\"\
     ,\n      \"type\": \"marketplace_domain_purchase\",\n      \"status\": \"in_progress\"\
     ,\n      \"price\": \"12.10\",\n      \"currency\": \"EUR\",\n      \"delivery_available\"\
     : false,\n      \"marketplace_domain_purchase\": {\n        \"domain\": \"example.com\"\
@@ -57523,11 +57504,9 @@ tags:
     \nErrors follow RFC 9457 problem details; `code` identifies the error. The `ERROR_ORDER_*`\
     \ codes are published in the API spec as the `OrderErrorCodes` enum.\n\n| Status\
     \ | Code | Meaning |\n| --- | --- | --- |\n| 403 | `ERROR_ORDERS_FEATURE_DISABLED`\
-    \ | Orders are not enabled in this environment |\n| 403 | `ERROR_ORDER_CURRENCY_NOT_SUPPORTED`\
-    \ | Marketplace orders are available to organizations billed in EUR |\n| 403 |\
-    \ `ERROR_PRE_REGISTRATIONS_FEATURE_DISABLED` | Domain pre-registrations are not\
-    \ enabled in this environment |\n| 403 | `ERROR_BILLING_INSUFFICIENT_FUNDS` |\
-    \ Your organization's account cannot cover the order |\n| 404 | `ERROR_ORDER_NOT_FOUND`\
+    \ | Orders are not enabled in this environment |\n| 403 | `ERROR_PRE_REGISTRATIONS_FEATURE_DISABLED`\
+    \ | Domain pre-registrations are not enabled in this environment |\n| 403 | `ERROR_BILLING_INSUFFICIENT_FUNDS`\
+    \ | Your organization's account cannot cover the order |\n| 404 | `ERROR_ORDER_NOT_FOUND`\
     \ | No such order for your organization |\n| 404 | `ERROR_ORDER_ITEM_NOT_FOUND`\
     \ | The order has no such item |\n| 409 | `ERROR_ORDER_IDEMPOTENCY_KEY_REUSED`\
     \ | The key was already used with a different body |\n| 409 | `ERROR_ORDER_SUBJECT_IN_PROGRESS`\
