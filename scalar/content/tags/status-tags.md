@@ -21,7 +21,9 @@ your part to manage these tags.
 | `CREATE_REQUESTED` | CREATE REQUESTED | The registration was accepted but the domain does not exist at the registry yet, because it is waiting on an out-of-band step — the signed applicant declaration for a `.no` registration, for example. The domain cannot be updated while this tag is set. Removed once the registry create succeeds. |
 | `INBOUND_TRANSFER_PENDING` | INBOUND TRANSFER PENDING | A transfer of the domain into your account is in progress at the registry. |
 | `OUTBOUND_TRANSFER_PENDING` | OUTBOUND TRANSFER PENDING | A transfer of the domain away from your account is pending. Removed when the transfer completes or is rejected. |
-| `EXTERNAL` | EXTERNAL | The domain is mirrored from a connected external registrar rather than sponsored by OpusDNS. See [Read-only domains](/products/domains/manage#read-only-domains). |
+| `EXTERNAL` | EXTERNAL | The domain is held through a [connected registrar account](/products/connected-registrars/connect) rather than sponsored by OpusDNS. See [Retrieve a connected domain](/products/connected-registrars/retrieve). |
+| `UPDATE_PENDING` | UPDATE PENDING | A change to a connected domain was sent to its registrar, which hasn't finished it. A further update returns `409 ERROR_DOMAIN_UPDATE_PENDING`. Removed when the outcome event is recorded. See [Update a connected domain](/products/connected-registrars/update). |
+| `TRANSFER_ON_RENEW_PENDING` | TRANSFER ON RENEW PENDING | A renewal is transferring the connected domain to OpusDNS. A further renewal or update returns `409 ERROR_DOMAIN_TRANSFER_ON_RENEW_PENDING`. See [Renew a connected domain](/products/connected-registrars/renew). |
 | `IMPORT_REQUESTED` | IMPORT REQUESTED | The domain was bulk-imported and is awaiting its initial registry synchronization. |
 | `IMPORT_PENDING` | IMPORT PENDING | The initial registry synchronization for an imported domain has been queued and is awaiting execution. |
 | `DNSSEC_PENDING` | DNSSEC PENDING | The zone is signed, but the registry has not yet accepted the DS record and the submission is being retried. See [Domain DNSSEC](/products/domains/dnssec). |
