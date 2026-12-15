@@ -130,18 +130,23 @@ you must remove them before making other changes:
 
 ### Read-only domains
 
-A domain with `read_only: true` cannot be managed at all. Updates, renewals
-and deletions answer `423` with `ERROR_DOMAIN_READ_ONLY`. OpusDNS sets this flag
-on domains that are listed in your portfolio but not manageable, for example
-while they await a migration or are locked for legal reasons. OpusDNS removes
-the flag when management becomes available. It can't be changed through the
-API. To find affected domains, filter with the `read_only` query parameter on
+A domain with `read_only: true` cannot be managed at all — updates, renewals,
+and deletions are rejected. OpusDNS sets this flag on domains that are listed
+in your portfolio but not manageable, for example while they await a
+migration or are locked for legal reasons. The flag is removed by OpusDNS when
+management becomes available; it cannot be changed through the API. To find
+affected domains, filter with the `read_only` query parameter on
 `GET /v1/domains`.
 
-A domain held at another registrar normally has `read_only: false`. OpusDNS
-accepts only the changes it can pass on to that registrar: see
-[What OpusDNS can do per registrar](/products/connected-registrars/registrars).
-Other operations, such as a delete, answer `403` with `ERROR_DOMAIN_READ_ONLY`.
+### Domains held at another registrar
+
+A domain mirrored from a connected external registrar carries the `EXTERNAL`
+[status tag](/automation/tags/status-tags). It stays registered at that
+registrar, so `PATCH /v1/domains/{domain_reference}` accepts only the changes
+OpusDNS can forward there: the transfer lock or the nameservers, one of the two
+per request. See [Domains at another registrar](/products/domains/external-registrar)
+for the rules, the asynchronous `202` path and the registrars that support
+each change.
 
 ## Rotate auth code
 

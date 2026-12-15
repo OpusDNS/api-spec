@@ -4,8 +4,19 @@ Track notable updates to the OpusDNS API and developer documentation here.
 
 ## 2026
 
-### 26 November 2026
+### 15 December 2026
 
+- Removed **`tax_rate` from organizations**. It has never affected billing:
+  the tax charged on a transaction is the `tax_rate` of that transaction, which
+  [`GET /v1/organizations/{organization_id}/transactions`](/api-reference#tag/organization/GET/v1/organizations/{organization_id}/transactions)
+  returns.
+  - [`POST /v1/organizations`](/api-reference#tag/organization/POST/v1/organizations),
+    [`PATCH /v1/organizations/{organization_id}`](/api-reference#tag/organization/PATCH/v1/organizations/{organization_id})
+    and [`POST /v1/auth/signup`](/api-reference#tag/authentication/POST/v1/auth/signup)
+    ignore a `tax_rate` sent in the request instead of storing it.
+  - Organization responses, such as
+    [`GET /v1/organizations/{organization_id}`](/api-reference#tag/organization/GET/v1/organizations/{organization_id}),
+    no longer contain `tax_rate`.
 - Added **[Connected registrars](/products/connected-registrars/connect)** to
   the guides: how to connect an account at another registrar and follow its
   sync, and how to
@@ -16,6 +27,153 @@ Track notable updates to the OpusDNS API and developer documentation here.
 - Added the **[Transfers](/transfers/overview)** tab: how a transfer to OpusDNS
   works, one page per transfer pattern, and one page per registrar with the
   steps OpusDNS takes for you and the steps you take.
+
+### 14 December 2026
+
+- Changed **nameservers in domain requests** at registries that manage
+  nameservers as host objects, such as `.com`, `.net` and `.nl`. A domain
+  request now sets glue and creates nameservers only for the domain itself
+  and names below it, such as `ns1.example.com` on `example.com`.
+  - `ip_addresses` on any other nameserver is refused with `422`, naming the
+    nameserver. This holds for
+    [`POST /v1/domains`](/api-reference#tag/domain/POST/v1/domains),
+    [`POST /v1/domains/transfer`](/api-reference#tag/domain/POST/v1/domains/transfer),
+    [`PATCH /v1/domains/{domain_reference}`](/api-reference#tag/domain/PATCH/v1/domains/{domain_reference})
+    and the domain jobs. Send that nameserver without `ip_addresses`, and set
+    its glue with the [host endpoints](/api-reference#tag/host) instead.
+  - A domain request no longer creates a new nameserver under another domain
+    held at OpusDNS, including another of your own; it is refused with `422`.
+    Create the nameserver with
+    [`POST /v1/hosts`](/api-reference#tag/host/POST/v1/hosts) first, then use
+    it.
+  - Any domain can still use a nameserver that already exists. Registries
+    that store glue on each domain, such as `.de`, `.eu` and `.at`, are not
+    affected.
+
+  See [Host objects (glue records)](/products/domains/host-objects).
+
+### 10 December 2026
+
+- Added **custom fields**: your own typed data on domains, such as a cost
+  centre, an order number or the price you charge your customer.
+  - Define fields with
+    [`POST /v1/custom-fields`](/api-reference#tag/custom-field/POST/v1/custom-fields)
+    and manage them with the other
+    [custom field endpoints](/api-reference#tag/custom-field). A field has a
+    `key`, a `type` (`string`, `text`, `number`, `boolean`, `select` or
+    `price`), a `config` with its limits and default, and can be required.
+    Sub-organizations see the fields of the organizations above them,
+    read-only.
+  - Set values when you register or transfer a domain, with `custom_fields`
+    on [`POST /v1/domains`](/api-reference#tag/domain/POST/v1/domains) and
+    [`POST /v1/domains/transfer`](/api-reference#tag/domain/POST/v1/domains/transfer),
+    in batch jobs, or later with `custom_fields` on
+    [`PATCH /v1/domains/{domain_reference}`](/api-reference#tag/domain/PATCH/v1/domains/{domain_reference}).
+    A request that leaves a required field without a value is refused with
+    `422`, naming the missing keys.
+  - Set values on up to 250 domains at once with
+    [`POST /v1/custom-fields/objects`](/api-reference#tag/custom-field/POST/v1/custom-fields/objects),
+    which also works on domains a domain update refuses, such as locked or
+    pending ones.
+  - Read values with `include=custom_fields` on
+    [`GET /v1/domains/{domain_reference}`](/api-reference#tag/domain/GET/v1/domains/{domain_reference})
+    and [`GET /v1/domains`](/api-reference#tag/domain/GET/v1/domains), and
+    filter the list by value with `custom_field=<key>:<term>`. The domain
+    inventory report has a column for each field, and value changes appear in
+    the domain's history.
+
+### 8 December 2026
+
+- Changed **`ALIAS` records**. An `ALIAS` record is now accepted only at the
+  zone apex, and only in a zone without DNSSEC. Our nameservers can serve an
+  `ALIAS` only there.
+  - A request that writes an `ALIAS` below the apex, or into a zone with
+    DNSSEC enabled, is refused with `422`. This holds for
+    [`POST /v1/dns`](/api-reference#tag/dns/POST/v1/dns),
+    [`PUT /v1/dns/{zone_name}/rrsets`](/api-reference#tag/dns/PUT/v1/dns/{zone_name}/rrsets),
+    [`PATCH /v1/dns/{zone_name}/rrsets`](/api-reference#tag/dns/PATCH/v1/dns/{zone_name}/rrsets)
+    and
+    [`PATCH /v1/dns/{zone_name}/records`](/api-reference#tag/dns/PATCH/v1/dns/{zone_name}/records).
+  - [`POST /v1/dns/{zone_name}/dnssec/enable`](/api-reference#tag/dns/POST/v1/dns/{zone_name}/dnssec/enable)
+    is refused with `422` while the zone holds an `ALIAS` record. Replace it
+    with `A` and `AAAA` records first.
+  - Below the apex, use a `CNAME` or `A` and `AAAA` records instead. An `MX`
+    record must point at a host name that has `A` or `AAAA` records, not at a
+    `CNAME`.
+
+  See [Add an ALIAS record at the apex](/products/dns/manage-records#add-an-alias-record-at-the-apex).
+
+### 3 December 2026
+
+- Changed **the answer to a request refused by your IP restrictions**. It is
+  still `401`, now with the `code` `ERROR_IP_NOT_ALLOWED` and the `type`
+  `ip-not-allowed` in place of `ERROR_INVALID_TOKEN` and
+  `invalid-token-authentication`, so it can be told apart from a wrong or
+  expired API key or token. `request_ip` still names the refused address.
+  This holds for an API key, a token request
+  ([`POST /v1/auth/token`](/api-reference#tag/authentication/POST/v1/auth/token))
+  and an organization token. A wrong secret, or an expired or inactive key or
+  token, keeps its answer. See
+  [IP restrictions](/account/organizations/ip-restrictions).
+
+- Added **changes to domains held at another registrar**.
+  [`PATCH /v1/domains/{domain_reference}`](/api-reference#tag/domain/PATCH/v1/domains/{domain_reference})
+  on a domain with the `EXTERNAL` status tag sets or removes its transfer lock
+  (`clientTransferProhibited` in `status_changes`) or replaces its
+  nameservers, one of the two per request, at the registrar that holds it.
+  Other fields are refused with `422`
+  (`ERROR_DOMAIN_UPDATE_NOT_SUPPORTED_BY_REGISTRAR`). If the registrar
+  finishes the change later, the response is `202`, the domain carries the
+  `UPDATE_PENDING` status tag, and the outcome is reported as a `MODIFICATION`
+  domain event. See
+  [Domains at another registrar](/products/domains/external-registrar), which
+  lists the changes each registrar supports.
+
+- Changed **[`.it`](/tld-knowledge-base/cctlds/it) contacts**.
+  `.it` domains now have a registrant only: `admin`, `tech` and `billing` contacts sent on a create, an update or an inbound transfer are ignored rather than refused, and [`GET /v1/tlds/it`](/api-reference#tag/tld/GET/v1/tlds/{tld}) lists the registrant as the only supported role.
+  Domains registered before keep their admin and tech contacts.
+  The registrant is registered under a single name, the organization for a legal entity and the full name for a natural person, and without a fax number.
+
+- Added **the registry's verification page to verification cases**. Each
+  case now carries `verification_url`, the page where the registrant verifies
+  with the registry: in `active_verifications` on domain reads, in
+  [`GET /v1/domains/{domain_reference}/verifications`](/api-reference#tag/domain/GET/v1/domains/{domain_reference}/verifications)
+  and in
+  [`GET /v1/contacts/{contact_id}/verification-cases`](/api-reference#tag/contact/GET/v1/contacts/{contact_id}/verification-cases).
+  It is set on [`.be`](/tld-knowledge-base/cctlds/be) cases and is `null` on
+  the others. A `.be` case has no claims to attest: it closes once the holder
+  verifies on that page, so show the link to the holder. See
+  [Registries](/products/contacts/verification-cases#registries).
+
+- Added **the `EURID_COUNTRY_OF_CITIZENSHIP` contact attribute on
+  [`.eu`](/tld-knowledge-base/cctlds/eu)**. `.eu` is open to citizens of a
+  country of the European Economic Area (EEA) wherever they live, and a natural
+  person registrant who lives outside the EEA declares that citizenship with
+  this attribute. It is required for such a registrant, optional for a natural
+  person who lives in the EEA, and refused for an organization. A registration
+  with [`POST /v1/domains`](/api-reference#tag/domain/POST/v1/domains), a
+  transfer with
+  [`POST /v1/domains/transfer`](/api-reference#tag/domain/POST/v1/domains/transfer)
+  or a change of registrant with
+  [`PATCH /v1/domains/{domain_reference}`](/api-reference#tag/domain/PATCH/v1/domains/{domain_reference})
+  that does not follow these rules is refused with `422`. The registrant's
+  `country` remains the country of residence and must be in the EEA unless the
+  attribute is sent, which `.eu` now declares as its local presence
+  requirement. See
+  [Registrant eligibility](/tld-knowledge-base/cctlds/eu#registrant-eligibility)
+  on the `.eu` TLD Knowledge Base page.
+
+- Changed **[`.ro`](/tld-knowledge-base/cctlds/ro) domains to keep no auth
+  code**. Registrations and transfers no longer store an `auth_code`, so it
+  is `null` on the domain, and one supplied on
+  [`POST /v1/domains`](/api-reference#tag/domain/POST/v1/domains) is ignored.
+  The domain holder requests the transfer key in the registry's domain portal.
+
+- Changed **[`.ro`](/tld-knowledge-base/cctlds/ro) transfers to take no
+  contacts**. A registrant is no longer required on
+  [`POST /v1/domains/transfer`](/api-reference#tag/domain/POST/v1/domains/transfer),
+  and a contact supplied in any role is refused with `422`. The domain keeps
+  its current holder.
 
 ### 23 November 2026
 

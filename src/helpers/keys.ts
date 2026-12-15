@@ -36,6 +36,8 @@ import type {
   BrandingDesignVariant,
   BrandingDesignWrite,
   BrandingDocument,
+  BulkObjectCustomFieldChanges,
+  BulkObjectCustomFieldChangesResponse,
   BulkObjectTagChanges,
   CallOperationResultContext,
   CentralNicCredentialCreate,
@@ -81,17 +83,19 @@ import type {
   Content,
   ContextList,
   ContextMeta,
-  ContextPayload_DomainForward,
-  ContextPayload_DomainSearchSuggestionWithPrice,
-  ContextPayload_EmailForward,
-  ContextPayload_RegistrarContact,
-  ContextPayload_RegistrarDomain,
   Conversation,
   ConversationCreateRequest,
   ConversationList,
   ConversationPatchRequest,
   CreateJobBatch,
   CreateReportReq,
+  CustomFieldChanges,
+  CustomFieldCreate,
+  CustomFieldInitialValue,
+  CustomFieldRef,
+  CustomField,
+  CustomFieldUpdate,
+  CustomFieldValueSet,
   CustomRoleCreate,
   CustomRoleUpdate,
   DnsChange,
@@ -219,13 +223,13 @@ import type {
   DomainPreRegistrationItemCreate,
   DomainPreRegistrationItemUpdate,
   DomainPreRegistrationRegistration,
+  DomainPreRegistrationRegistrationUpdate,
   DomainRecommendationsContext,
   DomainRecommendationsContextCreate,
   DomainRegistrantChange,
   DomainRegistrarCredential,
   DomainRenewRequest,
   DomainRenew,
-  DomainRenewTransferPending,
   DomainRenewalDetails,
   DomainRenewalPrice,
   Domain,
@@ -239,7 +243,7 @@ import type {
   DomainStatisticsBucket,
   DomainStatistics,
   DomainStatisticsTotals,
-  DomainStatus2,
+  DomainStatusResponse,
   DomainStatusesBase,
   DomainSummaryData,
   DomainSummary,
@@ -373,10 +377,12 @@ import type {
   NorIdDeclarationConfirmRequest,
   NorIdDeclaration,
   NorIdResellerDeclarationRequest,
+  ObjectCustomFieldChangeResult,
+  ObjectCustomField,
   ObjectLog,
   ObjectLogChange,
   ObjectTagChanges,
-  ObjectTagChanges2,
+  ObjectTagChangesResponse,
   OpenSrsCredentialCreate,
   OpenSrsCredentialUpdate,
   OpenSrsCredentials,
@@ -395,7 +401,7 @@ import type {
   Organization,
   OrganizationAttribute,
   OrganizationAttributeCreate,
-  OrganizationAttribute2,
+  OrganizationAttributeResponse,
   OrganizationAttributeUpdate,
   OrganizationCreate,
   OrganizationCredential,
@@ -405,12 +411,6 @@ import type {
   OutboundTransferRequest,
   OutboundTransfer,
   OwnershipTransferRequest,
-  PageResponse_EmailForwardLog,
-  PageResponse_JobBatchMetadata,
-  PageResponse_Job,
-  PageResponse_ObjectLog,
-  PageResponse_Parking,
-  PageResponse_RequestHistory,
   PaginationMetadata,
   PaginationMetadataDTO,
   Palette,
@@ -565,15 +565,15 @@ import type {
   ZonesContext,
   ZonesContextCreate,
   ZonesContextPayload,
-  RequestAuthcode,
-  RequestAuthcode2,
-  RequestAuthcode3,
-  RequestAuthcode4,
-  RequestAuthcode5,
-  RequestAuthcode6,
-  RequestAuthcode7,
-  RequestAuthcode8,
-  RequestAuthcode9,
+  RequestAuthcodeBe,
+  RequestAuthcodeCymru,
+  RequestAuthcodeCz,
+  RequestAuthcodeDk,
+  RequestAuthcodeEu,
+  RequestAuthcodeLt,
+  RequestAuthcodeNu,
+  RequestAuthcodeSe,
+  RequestAuthcodeWales,
   DomainAvailabilityList,
   DomainAvailabilityCheck,
 } from './schemas';
@@ -1085,6 +1085,24 @@ export const KEYS_BRANDING_DOCUMENT = [
   KEY_BRANDING_DOCUMENT_THEME,
   KEY_BRANDING_DOCUMENT_VERSION,
 ] as const satisfies (keyof BrandingDocument)[];
+
+export const KEY_BULK_OBJECT_CUSTOM_FIELD_CHANGES_ADD = 'add' satisfies keyof BulkObjectCustomFieldChanges;
+export const KEY_BULK_OBJECT_CUSTOM_FIELD_CHANGES_OBJECTS = 'objects' satisfies keyof BulkObjectCustomFieldChanges;
+export const KEY_BULK_OBJECT_CUSTOM_FIELD_CHANGES_REMOVE = 'remove' satisfies keyof BulkObjectCustomFieldChanges;
+
+export const KEYS_BULK_OBJECT_CUSTOM_FIELD_CHANGES = [
+  KEY_BULK_OBJECT_CUSTOM_FIELD_CHANGES_ADD,
+  KEY_BULK_OBJECT_CUSTOM_FIELD_CHANGES_OBJECTS,
+  KEY_BULK_OBJECT_CUSTOM_FIELD_CHANGES_REMOVE,
+] as const satisfies (keyof BulkObjectCustomFieldChanges)[];
+
+export const KEY_BULK_OBJECT_CUSTOM_FIELD_CHANGES_RESPONSE_RESULTS = 'results' satisfies keyof BulkObjectCustomFieldChangesResponse;
+export const KEY_BULK_OBJECT_CUSTOM_FIELD_CHANGES_RESPONSE_UNRESOLVED = 'unresolved' satisfies keyof BulkObjectCustomFieldChangesResponse;
+
+export const KEYS_BULK_OBJECT_CUSTOM_FIELD_CHANGES_RESPONSE = [
+  KEY_BULK_OBJECT_CUSTOM_FIELD_CHANGES_RESPONSE_RESULTS,
+  KEY_BULK_OBJECT_CUSTOM_FIELD_CHANGES_RESPONSE_UNRESOLVED,
+] as const satisfies (keyof BulkObjectCustomFieldChangesResponse)[];
 
 export const KEY_BULK_OBJECT_TAG_CHANGES_ADD = 'add' satisfies keyof BulkObjectTagChanges;
 export const KEY_BULK_OBJECT_TAG_CHANGES_OBJECTS = 'objects' satisfies keyof BulkObjectTagChanges;
@@ -1756,56 +1774,6 @@ export const KEYS_CONTEXT_META = [
   KEY_CONTEXT_META_TOTAL,
 ] as const satisfies (keyof ContextMeta)[];
 
-export const KEY_CONTEXT_PAYLOAD_DOMAIN_FORWARD_META = 'meta' satisfies keyof ContextPayload_DomainForward;
-export const KEY_CONTEXT_PAYLOAD_DOMAIN_FORWARD_PAGINATION = 'pagination' satisfies keyof ContextPayload_DomainForward;
-export const KEY_CONTEXT_PAYLOAD_DOMAIN_FORWARD_RESULTS = 'results' satisfies keyof ContextPayload_DomainForward;
-
-export const KEYS_CONTEXT_PAYLOAD_DOMAIN_FORWARD = [
-  KEY_CONTEXT_PAYLOAD_DOMAIN_FORWARD_META,
-  KEY_CONTEXT_PAYLOAD_DOMAIN_FORWARD_PAGINATION,
-  KEY_CONTEXT_PAYLOAD_DOMAIN_FORWARD_RESULTS,
-] as const satisfies (keyof ContextPayload_DomainForward)[];
-
-export const KEY_CONTEXT_PAYLOAD_DOMAIN_SEARCH_SUGGESTION_WITH_PRICE_META = 'meta' satisfies keyof ContextPayload_DomainSearchSuggestionWithPrice;
-export const KEY_CONTEXT_PAYLOAD_DOMAIN_SEARCH_SUGGESTION_WITH_PRICE_PAGINATION = 'pagination' satisfies keyof ContextPayload_DomainSearchSuggestionWithPrice;
-export const KEY_CONTEXT_PAYLOAD_DOMAIN_SEARCH_SUGGESTION_WITH_PRICE_RESULTS = 'results' satisfies keyof ContextPayload_DomainSearchSuggestionWithPrice;
-
-export const KEYS_CONTEXT_PAYLOAD_DOMAIN_SEARCH_SUGGESTION_WITH_PRICE = [
-  KEY_CONTEXT_PAYLOAD_DOMAIN_SEARCH_SUGGESTION_WITH_PRICE_META,
-  KEY_CONTEXT_PAYLOAD_DOMAIN_SEARCH_SUGGESTION_WITH_PRICE_PAGINATION,
-  KEY_CONTEXT_PAYLOAD_DOMAIN_SEARCH_SUGGESTION_WITH_PRICE_RESULTS,
-] as const satisfies (keyof ContextPayload_DomainSearchSuggestionWithPrice)[];
-
-export const KEY_CONTEXT_PAYLOAD_EMAIL_FORWARD_META = 'meta' satisfies keyof ContextPayload_EmailForward;
-export const KEY_CONTEXT_PAYLOAD_EMAIL_FORWARD_PAGINATION = 'pagination' satisfies keyof ContextPayload_EmailForward;
-export const KEY_CONTEXT_PAYLOAD_EMAIL_FORWARD_RESULTS = 'results' satisfies keyof ContextPayload_EmailForward;
-
-export const KEYS_CONTEXT_PAYLOAD_EMAIL_FORWARD = [
-  KEY_CONTEXT_PAYLOAD_EMAIL_FORWARD_META,
-  KEY_CONTEXT_PAYLOAD_EMAIL_FORWARD_PAGINATION,
-  KEY_CONTEXT_PAYLOAD_EMAIL_FORWARD_RESULTS,
-] as const satisfies (keyof ContextPayload_EmailForward)[];
-
-export const KEY_CONTEXT_PAYLOAD_REGISTRAR_CONTACT_META = 'meta' satisfies keyof ContextPayload_RegistrarContact;
-export const KEY_CONTEXT_PAYLOAD_REGISTRAR_CONTACT_PAGINATION = 'pagination' satisfies keyof ContextPayload_RegistrarContact;
-export const KEY_CONTEXT_PAYLOAD_REGISTRAR_CONTACT_RESULTS = 'results' satisfies keyof ContextPayload_RegistrarContact;
-
-export const KEYS_CONTEXT_PAYLOAD_REGISTRAR_CONTACT = [
-  KEY_CONTEXT_PAYLOAD_REGISTRAR_CONTACT_META,
-  KEY_CONTEXT_PAYLOAD_REGISTRAR_CONTACT_PAGINATION,
-  KEY_CONTEXT_PAYLOAD_REGISTRAR_CONTACT_RESULTS,
-] as const satisfies (keyof ContextPayload_RegistrarContact)[];
-
-export const KEY_CONTEXT_PAYLOAD_REGISTRAR_DOMAIN_META = 'meta' satisfies keyof ContextPayload_RegistrarDomain;
-export const KEY_CONTEXT_PAYLOAD_REGISTRAR_DOMAIN_PAGINATION = 'pagination' satisfies keyof ContextPayload_RegistrarDomain;
-export const KEY_CONTEXT_PAYLOAD_REGISTRAR_DOMAIN_RESULTS = 'results' satisfies keyof ContextPayload_RegistrarDomain;
-
-export const KEYS_CONTEXT_PAYLOAD_REGISTRAR_DOMAIN = [
-  KEY_CONTEXT_PAYLOAD_REGISTRAR_DOMAIN_META,
-  KEY_CONTEXT_PAYLOAD_REGISTRAR_DOMAIN_PAGINATION,
-  KEY_CONTEXT_PAYLOAD_REGISTRAR_DOMAIN_RESULTS,
-] as const satisfies (keyof ContextPayload_RegistrarDomain)[];
-
 export const KEY_CONVERSATION_CONVERSATION_ID = 'conversation_id' satisfies keyof Conversation;
 export const KEY_CONVERSATION_CREATED_AT = 'created_at' satisfies keyof Conversation;
 export const KEY_CONVERSATION_LAST_MESSAGE_AT = 'last_message_at' satisfies keyof Conversation;
@@ -1881,6 +1849,102 @@ export const KEYS_CREATE_REPORT_REQ = [
   KEY_CREATE_REPORT_REQ_REGISTRAR_CREDENTIAL_ID,
   KEY_CREATE_REPORT_REQ_REPORT_TYPE,
 ] as const satisfies (keyof CreateReportReq)[];
+
+export const KEY_CUSTOM_FIELD_CHANGES_ADD = 'add' satisfies keyof CustomFieldChanges;
+export const KEY_CUSTOM_FIELD_CHANGES_REMOVE = 'remove' satisfies keyof CustomFieldChanges;
+
+export const KEYS_CUSTOM_FIELD_CHANGES = [
+  KEY_CUSTOM_FIELD_CHANGES_ADD,
+  KEY_CUSTOM_FIELD_CHANGES_REMOVE,
+] as const satisfies (keyof CustomFieldChanges)[];
+
+export const KEY_CUSTOM_FIELD_CREATE_CONFIG = 'config' satisfies keyof CustomFieldCreate;
+export const KEY_CUSTOM_FIELD_CREATE_KEY = 'key' satisfies keyof CustomFieldCreate;
+export const KEY_CUSTOM_FIELD_CREATE_LABEL = 'label' satisfies keyof CustomFieldCreate;
+export const KEY_CUSTOM_FIELD_CREATE_PRIORITY = 'priority' satisfies keyof CustomFieldCreate;
+export const KEY_CUSTOM_FIELD_CREATE_REQUIRED = 'required' satisfies keyof CustomFieldCreate;
+export const KEY_CUSTOM_FIELD_CREATE_TYPE = 'type' satisfies keyof CustomFieldCreate;
+export const KEY_CUSTOM_FIELD_CREATE_VISIBLE = 'visible' satisfies keyof CustomFieldCreate;
+
+export const KEYS_CUSTOM_FIELD_CREATE = [
+  KEY_CUSTOM_FIELD_CREATE_CONFIG,
+  KEY_CUSTOM_FIELD_CREATE_KEY,
+  KEY_CUSTOM_FIELD_CREATE_LABEL,
+  KEY_CUSTOM_FIELD_CREATE_PRIORITY,
+  KEY_CUSTOM_FIELD_CREATE_REQUIRED,
+  KEY_CUSTOM_FIELD_CREATE_TYPE,
+  KEY_CUSTOM_FIELD_CREATE_VISIBLE,
+] as const satisfies (keyof CustomFieldCreate)[];
+
+export const KEY_CUSTOM_FIELD_INITIAL_VALUE_CUSTOM_FIELD_ID = 'custom_field_id' satisfies keyof CustomFieldInitialValue;
+export const KEY_CUSTOM_FIELD_INITIAL_VALUE_KEY = 'key' satisfies keyof CustomFieldInitialValue;
+export const KEY_CUSTOM_FIELD_INITIAL_VALUE_VALUE = 'value' satisfies keyof CustomFieldInitialValue;
+
+export const KEYS_CUSTOM_FIELD_INITIAL_VALUE = [
+  KEY_CUSTOM_FIELD_INITIAL_VALUE_CUSTOM_FIELD_ID,
+  KEY_CUSTOM_FIELD_INITIAL_VALUE_KEY,
+  KEY_CUSTOM_FIELD_INITIAL_VALUE_VALUE,
+] as const satisfies (keyof CustomFieldInitialValue)[];
+
+export const KEY_CUSTOM_FIELD_REF_CUSTOM_FIELD_ID = 'custom_field_id' satisfies keyof CustomFieldRef;
+export const KEY_CUSTOM_FIELD_REF_KEY = 'key' satisfies keyof CustomFieldRef;
+
+export const KEYS_CUSTOM_FIELD_REF = [
+  KEY_CUSTOM_FIELD_REF_CUSTOM_FIELD_ID,
+  KEY_CUSTOM_FIELD_REF_KEY,
+] as const satisfies (keyof CustomFieldRef)[];
+
+export const KEY_CUSTOM_FIELD_CONFIG = 'config' satisfies keyof CustomField;
+export const KEY_CUSTOM_FIELD_CREATED_ON = 'created_on' satisfies keyof CustomField;
+export const KEY_CUSTOM_FIELD_CUSTOM_FIELD_ID = 'custom_field_id' satisfies keyof CustomField;
+export const KEY_CUSTOM_FIELD_INHERITED = 'inherited' satisfies keyof CustomField;
+export const KEY_CUSTOM_FIELD_KEY = 'key' satisfies keyof CustomField;
+export const KEY_CUSTOM_FIELD_LABEL = 'label' satisfies keyof CustomField;
+export const KEY_CUSTOM_FIELD_ORGANIZATION_ID = 'organization_id' satisfies keyof CustomField;
+export const KEY_CUSTOM_FIELD_PRIORITY = 'priority' satisfies keyof CustomField;
+export const KEY_CUSTOM_FIELD_REQUIRED = 'required' satisfies keyof CustomField;
+export const KEY_CUSTOM_FIELD_TYPE = 'type' satisfies keyof CustomField;
+export const KEY_CUSTOM_FIELD_UPDATED_ON = 'updated_on' satisfies keyof CustomField;
+export const KEY_CUSTOM_FIELD_VISIBLE = 'visible' satisfies keyof CustomField;
+
+export const KEYS_CUSTOM_FIELD = [
+  KEY_CUSTOM_FIELD_CONFIG,
+  KEY_CUSTOM_FIELD_CREATED_ON,
+  KEY_CUSTOM_FIELD_CUSTOM_FIELD_ID,
+  KEY_CUSTOM_FIELD_INHERITED,
+  KEY_CUSTOM_FIELD_KEY,
+  KEY_CUSTOM_FIELD_LABEL,
+  KEY_CUSTOM_FIELD_ORGANIZATION_ID,
+  KEY_CUSTOM_FIELD_PRIORITY,
+  KEY_CUSTOM_FIELD_REQUIRED,
+  KEY_CUSTOM_FIELD_TYPE,
+  KEY_CUSTOM_FIELD_UPDATED_ON,
+  KEY_CUSTOM_FIELD_VISIBLE,
+] as const satisfies (keyof CustomField)[];
+
+export const KEY_CUSTOM_FIELD_UPDATE_CONFIG = 'config' satisfies keyof CustomFieldUpdate;
+export const KEY_CUSTOM_FIELD_UPDATE_LABEL = 'label' satisfies keyof CustomFieldUpdate;
+export const KEY_CUSTOM_FIELD_UPDATE_PRIORITY = 'priority' satisfies keyof CustomFieldUpdate;
+export const KEY_CUSTOM_FIELD_UPDATE_REQUIRED = 'required' satisfies keyof CustomFieldUpdate;
+export const KEY_CUSTOM_FIELD_UPDATE_VISIBLE = 'visible' satisfies keyof CustomFieldUpdate;
+
+export const KEYS_CUSTOM_FIELD_UPDATE = [
+  KEY_CUSTOM_FIELD_UPDATE_CONFIG,
+  KEY_CUSTOM_FIELD_UPDATE_LABEL,
+  KEY_CUSTOM_FIELD_UPDATE_PRIORITY,
+  KEY_CUSTOM_FIELD_UPDATE_REQUIRED,
+  KEY_CUSTOM_FIELD_UPDATE_VISIBLE,
+] as const satisfies (keyof CustomFieldUpdate)[];
+
+export const KEY_CUSTOM_FIELD_VALUE_SET_CUSTOM_FIELD_ID = 'custom_field_id' satisfies keyof CustomFieldValueSet;
+export const KEY_CUSTOM_FIELD_VALUE_SET_KEY = 'key' satisfies keyof CustomFieldValueSet;
+export const KEY_CUSTOM_FIELD_VALUE_SET_VALUE = 'value' satisfies keyof CustomFieldValueSet;
+
+export const KEYS_CUSTOM_FIELD_VALUE_SET = [
+  KEY_CUSTOM_FIELD_VALUE_SET_CUSTOM_FIELD_ID,
+  KEY_CUSTOM_FIELD_VALUE_SET_KEY,
+  KEY_CUSTOM_FIELD_VALUE_SET_VALUE,
+] as const satisfies (keyof CustomFieldValueSet)[];
 
 export const KEY_CUSTOM_ROLE_CREATE_DESCRIPTION = 'description' satisfies keyof CustomRoleCreate;
 export const KEY_CUSTOM_ROLE_CREATE_NAME = 'name' satisfies keyof CustomRoleCreate;
@@ -2675,6 +2739,7 @@ export const KEY_DOMAIN_CREATE_AUTH_CODE = 'auth_code' satisfies keyof DomainCre
 export const KEY_DOMAIN_CREATE_CLAIMS_NOTICE_ACCEPTANCE_HASH = 'claims_notice_acceptance_hash' satisfies keyof DomainCreate;
 export const KEY_DOMAIN_CREATE_CONTACTS = 'contacts' satisfies keyof DomainCreate;
 export const KEY_DOMAIN_CREATE_CREATE_ZONE = 'create_zone' satisfies keyof DomainCreate;
+export const KEY_DOMAIN_CREATE_CUSTOM_FIELDS = 'custom_fields' satisfies keyof DomainCreate;
 export const KEY_DOMAIN_CREATE_EXPECTED_PRICE = 'expected_price' satisfies keyof DomainCreate;
 export const KEY_DOMAIN_CREATE_NAME = 'name' satisfies keyof DomainCreate;
 export const KEY_DOMAIN_CREATE_NAMESERVERS = 'nameservers' satisfies keyof DomainCreate;
@@ -2687,6 +2752,7 @@ export const KEYS_DOMAIN_CREATE = [
   KEY_DOMAIN_CREATE_CLAIMS_NOTICE_ACCEPTANCE_HASH,
   KEY_DOMAIN_CREATE_CONTACTS,
   KEY_DOMAIN_CREATE_CREATE_ZONE,
+  KEY_DOMAIN_CREATE_CUSTOM_FIELDS,
   KEY_DOMAIN_CREATE_EXPECTED_PRICE,
   KEY_DOMAIN_CREATE_NAME,
   KEY_DOMAIN_CREATE_NAMESERVERS,
@@ -2710,6 +2776,7 @@ export const KEY_DOMAIN_CREATE_BULK_INSTANCE_ATTRIBUTES = 'attributes' satisfies
 export const KEY_DOMAIN_CREATE_BULK_INSTANCE_AUTH_CODE = 'auth_code' satisfies keyof DomainCreateBulkInstance;
 export const KEY_DOMAIN_CREATE_BULK_INSTANCE_CONTACTS = 'contacts' satisfies keyof DomainCreateBulkInstance;
 export const KEY_DOMAIN_CREATE_BULK_INSTANCE_CREATE_ZONE = 'create_zone' satisfies keyof DomainCreateBulkInstance;
+export const KEY_DOMAIN_CREATE_BULK_INSTANCE_CUSTOM_FIELDS = 'custom_fields' satisfies keyof DomainCreateBulkInstance;
 export const KEY_DOMAIN_CREATE_BULK_INSTANCE_EXPECTED_PRICE = 'expected_price' satisfies keyof DomainCreateBulkInstance;
 export const KEY_DOMAIN_CREATE_BULK_INSTANCE_NAME = 'name' satisfies keyof DomainCreateBulkInstance;
 export const KEY_DOMAIN_CREATE_BULK_INSTANCE_NAMESERVERS = 'nameservers' satisfies keyof DomainCreateBulkInstance;
@@ -2721,6 +2788,7 @@ export const KEYS_DOMAIN_CREATE_BULK_INSTANCE = [
   KEY_DOMAIN_CREATE_BULK_INSTANCE_AUTH_CODE,
   KEY_DOMAIN_CREATE_BULK_INSTANCE_CONTACTS,
   KEY_DOMAIN_CREATE_BULK_INSTANCE_CREATE_ZONE,
+  KEY_DOMAIN_CREATE_BULK_INSTANCE_CUSTOM_FIELDS,
   KEY_DOMAIN_CREATE_BULK_INSTANCE_EXPECTED_PRICE,
   KEY_DOMAIN_CREATE_BULK_INSTANCE_NAME,
   KEY_DOMAIN_CREATE_BULK_INSTANCE_NAMESERVERS,
@@ -2740,6 +2808,7 @@ export const KEY_DOMAIN_CREATE_BULK_TEMPLATE_ATTRIBUTES = 'attributes' satisfies
 export const KEY_DOMAIN_CREATE_BULK_TEMPLATE_AUTH_CODE = 'auth_code' satisfies keyof DomainCreateBulkTemplate;
 export const KEY_DOMAIN_CREATE_BULK_TEMPLATE_CONTACTS = 'contacts' satisfies keyof DomainCreateBulkTemplate;
 export const KEY_DOMAIN_CREATE_BULK_TEMPLATE_CREATE_ZONE = 'create_zone' satisfies keyof DomainCreateBulkTemplate;
+export const KEY_DOMAIN_CREATE_BULK_TEMPLATE_CUSTOM_FIELDS = 'custom_fields' satisfies keyof DomainCreateBulkTemplate;
 export const KEY_DOMAIN_CREATE_BULK_TEMPLATE_NAMESERVERS = 'nameservers' satisfies keyof DomainCreateBulkTemplate;
 export const KEY_DOMAIN_CREATE_BULK_TEMPLATE_PERIOD = 'period' satisfies keyof DomainCreateBulkTemplate;
 export const KEY_DOMAIN_CREATE_BULK_TEMPLATE_RENEWAL_MODE = 'renewal_mode' satisfies keyof DomainCreateBulkTemplate;
@@ -2749,6 +2818,7 @@ export const KEYS_DOMAIN_CREATE_BULK_TEMPLATE = [
   KEY_DOMAIN_CREATE_BULK_TEMPLATE_AUTH_CODE,
   KEY_DOMAIN_CREATE_BULK_TEMPLATE_CONTACTS,
   KEY_DOMAIN_CREATE_BULK_TEMPLATE_CREATE_ZONE,
+  KEY_DOMAIN_CREATE_BULK_TEMPLATE_CUSTOM_FIELDS,
   KEY_DOMAIN_CREATE_BULK_TEMPLATE_NAMESERVERS,
   KEY_DOMAIN_CREATE_BULK_TEMPLATE_PERIOD,
   KEY_DOMAIN_CREATE_BULK_TEMPLATE_RENEWAL_MODE,
@@ -2771,6 +2841,7 @@ export const KEY_DOMAIN_CREATE_PAYLOAD_DATA_AUTH_CODE = 'auth_code' satisfies ke
 export const KEY_DOMAIN_CREATE_PAYLOAD_DATA_CLAIMS_NOTICE_ACCEPTANCE_HASH = 'claims_notice_acceptance_hash' satisfies keyof DomainCreatePayloadData;
 export const KEY_DOMAIN_CREATE_PAYLOAD_DATA_CONTACTS = 'contacts' satisfies keyof DomainCreatePayloadData;
 export const KEY_DOMAIN_CREATE_PAYLOAD_DATA_CREATE_ZONE = 'create_zone' satisfies keyof DomainCreatePayloadData;
+export const KEY_DOMAIN_CREATE_PAYLOAD_DATA_CUSTOM_FIELDS = 'custom_fields' satisfies keyof DomainCreatePayloadData;
 export const KEY_DOMAIN_CREATE_PAYLOAD_DATA_EXPECTED_PRICE = 'expected_price' satisfies keyof DomainCreatePayloadData;
 export const KEY_DOMAIN_CREATE_PAYLOAD_DATA_NAME = 'name' satisfies keyof DomainCreatePayloadData;
 export const KEY_DOMAIN_CREATE_PAYLOAD_DATA_NAMESERVERS = 'nameservers' satisfies keyof DomainCreatePayloadData;
@@ -2783,6 +2854,7 @@ export const KEYS_DOMAIN_CREATE_PAYLOAD_DATA = [
   KEY_DOMAIN_CREATE_PAYLOAD_DATA_CLAIMS_NOTICE_ACCEPTANCE_HASH,
   KEY_DOMAIN_CREATE_PAYLOAD_DATA_CONTACTS,
   KEY_DOMAIN_CREATE_PAYLOAD_DATA_CREATE_ZONE,
+  KEY_DOMAIN_CREATE_PAYLOAD_DATA_CUSTOM_FIELDS,
   KEY_DOMAIN_CREATE_PAYLOAD_DATA_EXPECTED_PRICE,
   KEY_DOMAIN_CREATE_PAYLOAD_DATA_NAME,
   KEY_DOMAIN_CREATE_PAYLOAD_DATA_NAMESERVERS,
@@ -3336,29 +3408,39 @@ export const KEYS_DOMAIN_PERIOD = [
   KEY_DOMAIN_PERIOD_VALUE,
 ] as const satisfies (keyof DomainPeriod)[];
 
+export const KEY_DOMAIN_PRE_REGISTRATION_DETAIL_CONTACTS = 'contacts' satisfies keyof DomainPreRegistrationDetail;
 export const KEY_DOMAIN_PRE_REGISTRATION_DETAIL_DOMAIN = 'domain' satisfies keyof DomainPreRegistrationDetail;
+export const KEY_DOMAIN_PRE_REGISTRATION_DETAIL_DOMAIN_ID = 'domain_id' satisfies keyof DomainPreRegistrationDetail;
 export const KEY_DOMAIN_PRE_REGISTRATION_DETAIL_ELIGIBLE_FROM = 'eligible_from' satisfies keyof DomainPreRegistrationDetail;
 export const KEY_DOMAIN_PRE_REGISTRATION_DETAIL_HOLD_ON = 'hold_on' satisfies keyof DomainPreRegistrationDetail;
 export const KEY_DOMAIN_PRE_REGISTRATION_DETAIL_MATCHING_DOMAIN = 'matching_domain' satisfies keyof DomainPreRegistrationDetail;
 export const KEY_DOMAIN_PRE_REGISTRATION_DETAIL_MISSING_CONFIRMATIONS = 'missing_confirmations' satisfies keyof DomainPreRegistrationDetail;
+export const KEY_DOMAIN_PRE_REGISTRATION_DETAIL_MISSING_CONTACTS = 'missing_contacts' satisfies keyof DomainPreRegistrationDetail;
 export const KEY_DOMAIN_PRE_REGISTRATION_DETAIL_NEEDS_ACTION = 'needs_action' satisfies keyof DomainPreRegistrationDetail;
+export const KEY_DOMAIN_PRE_REGISTRATION_DETAIL_NEW_PRICE = 'new_price' satisfies keyof DomainPreRegistrationDetail;
+export const KEY_DOMAIN_PRE_REGISTRATION_DETAIL_NEW_PRICE_CURRENCY = 'new_price_currency' satisfies keyof DomainPreRegistrationDetail;
 export const KEY_DOMAIN_PRE_REGISTRATION_DETAIL_PHASE = 'phase' satisfies keyof DomainPreRegistrationDetail;
 export const KEY_DOMAIN_PRE_REGISTRATION_DETAIL_PHASE_STARTS_ON = 'phase_starts_on' satisfies keyof DomainPreRegistrationDetail;
 export const KEY_DOMAIN_PRE_REGISTRATION_DETAIL_PREMIUM = 'premium' satisfies keyof DomainPreRegistrationDetail;
-export const KEY_DOMAIN_PRE_REGISTRATION_DETAIL_REGISTRANT = 'registrant' satisfies keyof DomainPreRegistrationDetail;
+export const KEY_DOMAIN_PRE_REGISTRATION_DETAIL_SIGNED_MARK_STATUS = 'signed_mark_status' satisfies keyof DomainPreRegistrationDetail;
 export const KEY_DOMAIN_PRE_REGISTRATION_DETAIL_STAGE = 'stage' satisfies keyof DomainPreRegistrationDetail;
 
 export const KEYS_DOMAIN_PRE_REGISTRATION_DETAIL = [
+  KEY_DOMAIN_PRE_REGISTRATION_DETAIL_CONTACTS,
   KEY_DOMAIN_PRE_REGISTRATION_DETAIL_DOMAIN,
+  KEY_DOMAIN_PRE_REGISTRATION_DETAIL_DOMAIN_ID,
   KEY_DOMAIN_PRE_REGISTRATION_DETAIL_ELIGIBLE_FROM,
   KEY_DOMAIN_PRE_REGISTRATION_DETAIL_HOLD_ON,
   KEY_DOMAIN_PRE_REGISTRATION_DETAIL_MATCHING_DOMAIN,
   KEY_DOMAIN_PRE_REGISTRATION_DETAIL_MISSING_CONFIRMATIONS,
+  KEY_DOMAIN_PRE_REGISTRATION_DETAIL_MISSING_CONTACTS,
   KEY_DOMAIN_PRE_REGISTRATION_DETAIL_NEEDS_ACTION,
+  KEY_DOMAIN_PRE_REGISTRATION_DETAIL_NEW_PRICE,
+  KEY_DOMAIN_PRE_REGISTRATION_DETAIL_NEW_PRICE_CURRENCY,
   KEY_DOMAIN_PRE_REGISTRATION_DETAIL_PHASE,
   KEY_DOMAIN_PRE_REGISTRATION_DETAIL_PHASE_STARTS_ON,
   KEY_DOMAIN_PRE_REGISTRATION_DETAIL_PREMIUM,
-  KEY_DOMAIN_PRE_REGISTRATION_DETAIL_REGISTRANT,
+  KEY_DOMAIN_PRE_REGISTRATION_DETAIL_SIGNED_MARK_STATUS,
   KEY_DOMAIN_PRE_REGISTRATION_DETAIL_STAGE,
 ] as const satisfies (keyof DomainPreRegistrationDetail)[];
 
@@ -3407,6 +3489,22 @@ export const KEYS_DOMAIN_PRE_REGISTRATION_REGISTRATION = [
   KEY_DOMAIN_PRE_REGISTRATION_REGISTRATION_PERIOD,
   KEY_DOMAIN_PRE_REGISTRATION_REGISTRATION_RENEWAL_MODE,
 ] as const satisfies (keyof DomainPreRegistrationRegistration)[];
+
+export const KEY_DOMAIN_PRE_REGISTRATION_REGISTRATION_UPDATE_ATTRIBUTES = 'attributes' satisfies keyof DomainPreRegistrationRegistrationUpdate;
+export const KEY_DOMAIN_PRE_REGISTRATION_REGISTRATION_UPDATE_CONTACTS = 'contacts' satisfies keyof DomainPreRegistrationRegistrationUpdate;
+export const KEY_DOMAIN_PRE_REGISTRATION_REGISTRATION_UPDATE_CREATE_ZONE = 'create_zone' satisfies keyof DomainPreRegistrationRegistrationUpdate;
+export const KEY_DOMAIN_PRE_REGISTRATION_REGISTRATION_UPDATE_NAMESERVERS = 'nameservers' satisfies keyof DomainPreRegistrationRegistrationUpdate;
+export const KEY_DOMAIN_PRE_REGISTRATION_REGISTRATION_UPDATE_PERIOD = 'period' satisfies keyof DomainPreRegistrationRegistrationUpdate;
+export const KEY_DOMAIN_PRE_REGISTRATION_REGISTRATION_UPDATE_RENEWAL_MODE = 'renewal_mode' satisfies keyof DomainPreRegistrationRegistrationUpdate;
+
+export const KEYS_DOMAIN_PRE_REGISTRATION_REGISTRATION_UPDATE = [
+  KEY_DOMAIN_PRE_REGISTRATION_REGISTRATION_UPDATE_ATTRIBUTES,
+  KEY_DOMAIN_PRE_REGISTRATION_REGISTRATION_UPDATE_CONTACTS,
+  KEY_DOMAIN_PRE_REGISTRATION_REGISTRATION_UPDATE_CREATE_ZONE,
+  KEY_DOMAIN_PRE_REGISTRATION_REGISTRATION_UPDATE_NAMESERVERS,
+  KEY_DOMAIN_PRE_REGISTRATION_REGISTRATION_UPDATE_PERIOD,
+  KEY_DOMAIN_PRE_REGISTRATION_REGISTRATION_UPDATE_RENEWAL_MODE,
+] as const satisfies (keyof DomainPreRegistrationRegistrationUpdate)[];
 
 export const KEY_DOMAIN_RECOMMENDATIONS_CONTEXT_CONTEXT_ID = 'context_id' satisfies keyof DomainRecommendationsContext;
 export const KEY_DOMAIN_RECOMMENDATIONS_CONTEXT_CONVERSATION_ID = 'conversation_id' satisfies keyof DomainRecommendationsContext;
@@ -3484,25 +3582,21 @@ export const KEYS_DOMAIN_RENEW_REQUEST = [
   KEY_DOMAIN_RENEW_REQUEST_PERIOD,
 ] as const satisfies (keyof DomainRenewRequest)[];
 
+export const KEY_DOMAIN_RENEW_METHOD = 'method' satisfies keyof DomainRenew;
 export const KEY_DOMAIN_RENEW_NAME = 'name' satisfies keyof DomainRenew;
 export const KEY_DOMAIN_RENEW_NEW_EXPIRY_DATE = 'new_expiry_date' satisfies keyof DomainRenew;
 export const KEY_DOMAIN_RENEW_PERIOD_EXTENDED = 'period_extended' satisfies keyof DomainRenew;
+export const KEY_DOMAIN_RENEW_REQUEST_ID = 'request_id' satisfies keyof DomainRenew;
+export const KEY_DOMAIN_RENEW_STATUS = 'status' satisfies keyof DomainRenew;
 
 export const KEYS_DOMAIN_RENEW = [
+  KEY_DOMAIN_RENEW_METHOD,
   KEY_DOMAIN_RENEW_NAME,
   KEY_DOMAIN_RENEW_NEW_EXPIRY_DATE,
   KEY_DOMAIN_RENEW_PERIOD_EXTENDED,
+  KEY_DOMAIN_RENEW_REQUEST_ID,
+  KEY_DOMAIN_RENEW_STATUS,
 ] as const satisfies (keyof DomainRenew)[];
-
-export const KEY_DOMAIN_RENEW_TRANSFER_PENDING_NAME = 'name' satisfies keyof DomainRenewTransferPending;
-export const KEY_DOMAIN_RENEW_TRANSFER_PENDING_REQUEST_ID = 'request_id' satisfies keyof DomainRenewTransferPending;
-export const KEY_DOMAIN_RENEW_TRANSFER_PENDING_STATUS = 'status' satisfies keyof DomainRenewTransferPending;
-
-export const KEYS_DOMAIN_RENEW_TRANSFER_PENDING = [
-  KEY_DOMAIN_RENEW_TRANSFER_PENDING_NAME,
-  KEY_DOMAIN_RENEW_TRANSFER_PENDING_REQUEST_ID,
-  KEY_DOMAIN_RENEW_TRANSFER_PENDING_STATUS,
-] as const satisfies (keyof DomainRenewTransferPending)[];
 
 export const KEY_DOMAIN_RENEWAL_DETAILS_DETAIL_TYPE = 'detail_type' satisfies keyof DomainRenewalDetails;
 export const KEY_DOMAIN_RENEWAL_DETAILS_EXPIRES_ON = 'expires_on' satisfies keyof DomainRenewalDetails;
@@ -3531,6 +3625,7 @@ export const KEY_DOMAIN_CANCELED_ON = 'canceled_on' satisfies keyof Domain;
 export const KEY_DOMAIN_CONNECTED_ACCOUNT = 'connected_account' satisfies keyof Domain;
 export const KEY_DOMAIN_CONTACTS = 'contacts' satisfies keyof Domain;
 export const KEY_DOMAIN_CREATED_ON = 'created_on' satisfies keyof Domain;
+export const KEY_DOMAIN_CUSTOM_FIELDS = 'custom_fields' satisfies keyof Domain;
 export const KEY_DOMAIN_DELETED_ON = 'deleted_on' satisfies keyof Domain;
 export const KEY_DOMAIN_DOMAIN_ID = 'domain_id' satisfies keyof Domain;
 export const KEY_DOMAIN_EXPIRES_ON = 'expires_on' satisfies keyof Domain;
@@ -3569,6 +3664,7 @@ export const KEYS_DOMAIN = [
   KEY_DOMAIN_CONNECTED_ACCOUNT,
   KEY_DOMAIN_CONTACTS,
   KEY_DOMAIN_CREATED_ON,
+  KEY_DOMAIN_CUSTOM_FIELDS,
   KEY_DOMAIN_DELETED_ON,
   KEY_DOMAIN_DOMAIN_ID,
   KEY_DOMAIN_EXPIRES_ON,
@@ -3760,11 +3856,11 @@ export const KEYS_DOMAIN_STATISTICS_TOTALS = [
   KEY_DOMAIN_STATISTICS_TOTALS_TRANSFER_OUT,
 ] as const satisfies (keyof DomainStatisticsTotals)[];
 
-export const KEY_DOMAIN_STATUS2_STATUS = 'status' satisfies keyof DomainStatus2;
+export const KEY_DOMAIN_STATUS_RESPONSE_STATUS = 'status' satisfies keyof DomainStatusResponse;
 
-export const KEYS_DOMAIN_STATUS2 = [
-  KEY_DOMAIN_STATUS2_STATUS,
-] as const satisfies (keyof DomainStatus2)[];
+export const KEYS_DOMAIN_STATUS_RESPONSE = [
+  KEY_DOMAIN_STATUS_RESPONSE_STATUS,
+] as const satisfies (keyof DomainStatusResponse)[];
 
 export const KEY_DOMAIN_STATUSES_BASE_DEFAULT = 'default' satisfies keyof DomainStatusesBase;
 export const KEY_DOMAIN_STATUSES_BASE_STATUS_MAPPING = 'status_mapping' satisfies keyof DomainStatusesBase;
@@ -3818,6 +3914,7 @@ export const KEY_DOMAIN_TRANSFER_BULK_INSTANCE_ATTRIBUTES = 'attributes' satisfi
 export const KEY_DOMAIN_TRANSFER_BULK_INSTANCE_AUTH_CODE = 'auth_code' satisfies keyof DomainTransferBulkInstance;
 export const KEY_DOMAIN_TRANSFER_BULK_INSTANCE_CONTACTS = 'contacts' satisfies keyof DomainTransferBulkInstance;
 export const KEY_DOMAIN_TRANSFER_BULK_INSTANCE_CREATE_ZONE = 'create_zone' satisfies keyof DomainTransferBulkInstance;
+export const KEY_DOMAIN_TRANSFER_BULK_INSTANCE_CUSTOM_FIELDS = 'custom_fields' satisfies keyof DomainTransferBulkInstance;
 export const KEY_DOMAIN_TRANSFER_BULK_INSTANCE_EXPECTED_PRICE = 'expected_price' satisfies keyof DomainTransferBulkInstance;
 export const KEY_DOMAIN_TRANSFER_BULK_INSTANCE_NAME = 'name' satisfies keyof DomainTransferBulkInstance;
 export const KEY_DOMAIN_TRANSFER_BULK_INSTANCE_NAMESERVERS = 'nameservers' satisfies keyof DomainTransferBulkInstance;
@@ -3829,6 +3926,7 @@ export const KEYS_DOMAIN_TRANSFER_BULK_INSTANCE = [
   KEY_DOMAIN_TRANSFER_BULK_INSTANCE_AUTH_CODE,
   KEY_DOMAIN_TRANSFER_BULK_INSTANCE_CONTACTS,
   KEY_DOMAIN_TRANSFER_BULK_INSTANCE_CREATE_ZONE,
+  KEY_DOMAIN_TRANSFER_BULK_INSTANCE_CUSTOM_FIELDS,
   KEY_DOMAIN_TRANSFER_BULK_INSTANCE_EXPECTED_PRICE,
   KEY_DOMAIN_TRANSFER_BULK_INSTANCE_NAME,
   KEY_DOMAIN_TRANSFER_BULK_INSTANCE_NAMESERVERS,
@@ -3847,6 +3945,7 @@ export const KEYS_DOMAIN_TRANSFER_BULK_PAYLOAD = [
 export const KEY_DOMAIN_TRANSFER_BULK_TEMPLATE_ATTRIBUTES = 'attributes' satisfies keyof DomainTransferBulkTemplate;
 export const KEY_DOMAIN_TRANSFER_BULK_TEMPLATE_CONTACTS = 'contacts' satisfies keyof DomainTransferBulkTemplate;
 export const KEY_DOMAIN_TRANSFER_BULK_TEMPLATE_CREATE_ZONE = 'create_zone' satisfies keyof DomainTransferBulkTemplate;
+export const KEY_DOMAIN_TRANSFER_BULK_TEMPLATE_CUSTOM_FIELDS = 'custom_fields' satisfies keyof DomainTransferBulkTemplate;
 export const KEY_DOMAIN_TRANSFER_BULK_TEMPLATE_NAMESERVERS = 'nameservers' satisfies keyof DomainTransferBulkTemplate;
 export const KEY_DOMAIN_TRANSFER_BULK_TEMPLATE_PERIOD = 'period' satisfies keyof DomainTransferBulkTemplate;
 export const KEY_DOMAIN_TRANSFER_BULK_TEMPLATE_RENEWAL_MODE = 'renewal_mode' satisfies keyof DomainTransferBulkTemplate;
@@ -3855,6 +3954,7 @@ export const KEYS_DOMAIN_TRANSFER_BULK_TEMPLATE = [
   KEY_DOMAIN_TRANSFER_BULK_TEMPLATE_ATTRIBUTES,
   KEY_DOMAIN_TRANSFER_BULK_TEMPLATE_CONTACTS,
   KEY_DOMAIN_TRANSFER_BULK_TEMPLATE_CREATE_ZONE,
+  KEY_DOMAIN_TRANSFER_BULK_TEMPLATE_CUSTOM_FIELDS,
   KEY_DOMAIN_TRANSFER_BULK_TEMPLATE_NAMESERVERS,
   KEY_DOMAIN_TRANSFER_BULK_TEMPLATE_PERIOD,
   KEY_DOMAIN_TRANSFER_BULK_TEMPLATE_RENEWAL_MODE,
@@ -3876,6 +3976,7 @@ export const KEY_DOMAIN_TRANSFER_IN_ATTRIBUTES = 'attributes' satisfies keyof Do
 export const KEY_DOMAIN_TRANSFER_IN_AUTH_CODE = 'auth_code' satisfies keyof DomainTransferIn;
 export const KEY_DOMAIN_TRANSFER_IN_CONTACTS = 'contacts' satisfies keyof DomainTransferIn;
 export const KEY_DOMAIN_TRANSFER_IN_CREATE_ZONE = 'create_zone' satisfies keyof DomainTransferIn;
+export const KEY_DOMAIN_TRANSFER_IN_CUSTOM_FIELDS = 'custom_fields' satisfies keyof DomainTransferIn;
 export const KEY_DOMAIN_TRANSFER_IN_EXPECTED_PRICE = 'expected_price' satisfies keyof DomainTransferIn;
 export const KEY_DOMAIN_TRANSFER_IN_NAME = 'name' satisfies keyof DomainTransferIn;
 export const KEY_DOMAIN_TRANSFER_IN_NAMESERVERS = 'nameservers' satisfies keyof DomainTransferIn;
@@ -3887,6 +3988,7 @@ export const KEYS_DOMAIN_TRANSFER_IN = [
   KEY_DOMAIN_TRANSFER_IN_AUTH_CODE,
   KEY_DOMAIN_TRANSFER_IN_CONTACTS,
   KEY_DOMAIN_TRANSFER_IN_CREATE_ZONE,
+  KEY_DOMAIN_TRANSFER_IN_CUSTOM_FIELDS,
   KEY_DOMAIN_TRANSFER_IN_EXPECTED_PRICE,
   KEY_DOMAIN_TRANSFER_IN_NAME,
   KEY_DOMAIN_TRANSFER_IN_NAMESERVERS,
@@ -3898,6 +4000,7 @@ export const KEY_DOMAIN_TRANSFER_PAYLOAD_DATA_ATTRIBUTES = 'attributes' satisfie
 export const KEY_DOMAIN_TRANSFER_PAYLOAD_DATA_AUTH_CODE = 'auth_code' satisfies keyof DomainTransferPayloadData;
 export const KEY_DOMAIN_TRANSFER_PAYLOAD_DATA_CONTACTS = 'contacts' satisfies keyof DomainTransferPayloadData;
 export const KEY_DOMAIN_TRANSFER_PAYLOAD_DATA_CREATE_ZONE = 'create_zone' satisfies keyof DomainTransferPayloadData;
+export const KEY_DOMAIN_TRANSFER_PAYLOAD_DATA_CUSTOM_FIELDS = 'custom_fields' satisfies keyof DomainTransferPayloadData;
 export const KEY_DOMAIN_TRANSFER_PAYLOAD_DATA_EXPECTED_PRICE = 'expected_price' satisfies keyof DomainTransferPayloadData;
 export const KEY_DOMAIN_TRANSFER_PAYLOAD_DATA_NAME = 'name' satisfies keyof DomainTransferPayloadData;
 export const KEY_DOMAIN_TRANSFER_PAYLOAD_DATA_NAMESERVERS = 'nameservers' satisfies keyof DomainTransferPayloadData;
@@ -3909,6 +4012,7 @@ export const KEYS_DOMAIN_TRANSFER_PAYLOAD_DATA = [
   KEY_DOMAIN_TRANSFER_PAYLOAD_DATA_AUTH_CODE,
   KEY_DOMAIN_TRANSFER_PAYLOAD_DATA_CONTACTS,
   KEY_DOMAIN_TRANSFER_PAYLOAD_DATA_CREATE_ZONE,
+  KEY_DOMAIN_TRANSFER_PAYLOAD_DATA_CUSTOM_FIELDS,
   KEY_DOMAIN_TRANSFER_PAYLOAD_DATA_EXPECTED_PRICE,
   KEY_DOMAIN_TRANSFER_PAYLOAD_DATA_NAME,
   KEY_DOMAIN_TRANSFER_PAYLOAD_DATA_NAMESERVERS,
@@ -3943,6 +4047,7 @@ export const KEYS_DOMAIN_TRANSIT = [
 export const KEY_DOMAIN_UPDATE_ATTRIBUTES = 'attributes' satisfies keyof DomainUpdate;
 export const KEY_DOMAIN_UPDATE_AUTH_CODE = 'auth_code' satisfies keyof DomainUpdate;
 export const KEY_DOMAIN_UPDATE_CONTACTS = 'contacts' satisfies keyof DomainUpdate;
+export const KEY_DOMAIN_UPDATE_CUSTOM_FIELDS = 'custom_fields' satisfies keyof DomainUpdate;
 export const KEY_DOMAIN_UPDATE_NAMESERVERS = 'nameservers' satisfies keyof DomainUpdate;
 export const KEY_DOMAIN_UPDATE_RENEWAL_MODE = 'renewal_mode' satisfies keyof DomainUpdate;
 export const KEY_DOMAIN_UPDATE_STATUS_CHANGES = 'status_changes' satisfies keyof DomainUpdate;
@@ -3952,6 +4057,7 @@ export const KEYS_DOMAIN_UPDATE = [
   KEY_DOMAIN_UPDATE_ATTRIBUTES,
   KEY_DOMAIN_UPDATE_AUTH_CODE,
   KEY_DOMAIN_UPDATE_CONTACTS,
+  KEY_DOMAIN_UPDATE_CUSTOM_FIELDS,
   KEY_DOMAIN_UPDATE_NAMESERVERS,
   KEY_DOMAIN_UPDATE_RENEWAL_MODE,
   KEY_DOMAIN_UPDATE_STATUS_CHANGES,
@@ -3973,6 +4079,7 @@ export const KEYS_DOMAIN_UPDATE_BULK_COMMAND = [
 export const KEY_DOMAIN_UPDATE_BULK_INSTANCE_ATTRIBUTES = 'attributes' satisfies keyof DomainUpdateBulkInstance;
 export const KEY_DOMAIN_UPDATE_BULK_INSTANCE_AUTH_CODE = 'auth_code' satisfies keyof DomainUpdateBulkInstance;
 export const KEY_DOMAIN_UPDATE_BULK_INSTANCE_CONTACTS = 'contacts' satisfies keyof DomainUpdateBulkInstance;
+export const KEY_DOMAIN_UPDATE_BULK_INSTANCE_CUSTOM_FIELDS = 'custom_fields' satisfies keyof DomainUpdateBulkInstance;
 export const KEY_DOMAIN_UPDATE_BULK_INSTANCE_DOMAIN_ID = 'domain_id' satisfies keyof DomainUpdateBulkInstance;
 export const KEY_DOMAIN_UPDATE_BULK_INSTANCE_NAME = 'name' satisfies keyof DomainUpdateBulkInstance;
 export const KEY_DOMAIN_UPDATE_BULK_INSTANCE_NAMESERVERS = 'nameservers' satisfies keyof DomainUpdateBulkInstance;
@@ -3984,6 +4091,7 @@ export const KEYS_DOMAIN_UPDATE_BULK_INSTANCE = [
   KEY_DOMAIN_UPDATE_BULK_INSTANCE_ATTRIBUTES,
   KEY_DOMAIN_UPDATE_BULK_INSTANCE_AUTH_CODE,
   KEY_DOMAIN_UPDATE_BULK_INSTANCE_CONTACTS,
+  KEY_DOMAIN_UPDATE_BULK_INSTANCE_CUSTOM_FIELDS,
   KEY_DOMAIN_UPDATE_BULK_INSTANCE_DOMAIN_ID,
   KEY_DOMAIN_UPDATE_BULK_INSTANCE_NAME,
   KEY_DOMAIN_UPDATE_BULK_INSTANCE_NAMESERVERS,
@@ -4002,6 +4110,7 @@ export const KEYS_DOMAIN_UPDATE_BULK_PAYLOAD = [
 
 export const KEY_DOMAIN_UPDATE_BULK_TEMPLATE_ATTRIBUTES = 'attributes' satisfies keyof DomainUpdateBulkTemplate;
 export const KEY_DOMAIN_UPDATE_BULK_TEMPLATE_CONTACTS = 'contacts' satisfies keyof DomainUpdateBulkTemplate;
+export const KEY_DOMAIN_UPDATE_BULK_TEMPLATE_CUSTOM_FIELDS = 'custom_fields' satisfies keyof DomainUpdateBulkTemplate;
 export const KEY_DOMAIN_UPDATE_BULK_TEMPLATE_NAMESERVERS = 'nameservers' satisfies keyof DomainUpdateBulkTemplate;
 export const KEY_DOMAIN_UPDATE_BULK_TEMPLATE_RENEWAL_MODE = 'renewal_mode' satisfies keyof DomainUpdateBulkTemplate;
 export const KEY_DOMAIN_UPDATE_BULK_TEMPLATE_STATUS_CHANGES = 'status_changes' satisfies keyof DomainUpdateBulkTemplate;
@@ -4010,6 +4119,7 @@ export const KEY_DOMAIN_UPDATE_BULK_TEMPLATE_STATUSES = 'statuses' satisfies key
 export const KEYS_DOMAIN_UPDATE_BULK_TEMPLATE = [
   KEY_DOMAIN_UPDATE_BULK_TEMPLATE_ATTRIBUTES,
   KEY_DOMAIN_UPDATE_BULK_TEMPLATE_CONTACTS,
+  KEY_DOMAIN_UPDATE_BULK_TEMPLATE_CUSTOM_FIELDS,
   KEY_DOMAIN_UPDATE_BULK_TEMPLATE_NAMESERVERS,
   KEY_DOMAIN_UPDATE_BULK_TEMPLATE_RENEWAL_MODE,
   KEY_DOMAIN_UPDATE_BULK_TEMPLATE_STATUS_CHANGES,
@@ -4031,6 +4141,7 @@ export const KEYS_DOMAIN_UPDATE_COMMAND = [
 export const KEY_DOMAIN_UPDATE_PAYLOAD_DATA_ATTRIBUTES = 'attributes' satisfies keyof DomainUpdatePayloadData;
 export const KEY_DOMAIN_UPDATE_PAYLOAD_DATA_AUTH_CODE = 'auth_code' satisfies keyof DomainUpdatePayloadData;
 export const KEY_DOMAIN_UPDATE_PAYLOAD_DATA_CONTACTS = 'contacts' satisfies keyof DomainUpdatePayloadData;
+export const KEY_DOMAIN_UPDATE_PAYLOAD_DATA_CUSTOM_FIELDS = 'custom_fields' satisfies keyof DomainUpdatePayloadData;
 export const KEY_DOMAIN_UPDATE_PAYLOAD_DATA_DOMAIN_ID = 'domain_id' satisfies keyof DomainUpdatePayloadData;
 export const KEY_DOMAIN_UPDATE_PAYLOAD_DATA_NAMESERVERS = 'nameservers' satisfies keyof DomainUpdatePayloadData;
 export const KEY_DOMAIN_UPDATE_PAYLOAD_DATA_RENEWAL_MODE = 'renewal_mode' satisfies keyof DomainUpdatePayloadData;
@@ -4041,6 +4152,7 @@ export const KEYS_DOMAIN_UPDATE_PAYLOAD_DATA = [
   KEY_DOMAIN_UPDATE_PAYLOAD_DATA_ATTRIBUTES,
   KEY_DOMAIN_UPDATE_PAYLOAD_DATA_AUTH_CODE,
   KEY_DOMAIN_UPDATE_PAYLOAD_DATA_CONTACTS,
+  KEY_DOMAIN_UPDATE_PAYLOAD_DATA_CUSTOM_FIELDS,
   KEY_DOMAIN_UPDATE_PAYLOAD_DATA_DOMAIN_ID,
   KEY_DOMAIN_UPDATE_PAYLOAD_DATA_NAMESERVERS,
   KEY_DOMAIN_UPDATE_PAYLOAD_DATA_RENEWAL_MODE,
@@ -4645,9 +4757,11 @@ export const KEYS_FOOTER = [
 ] as const satisfies (keyof Footer)[];
 
 export const KEY_GENERAL_AVAILABILITY_BASE_START_DATE = 'start_date' satisfies keyof GeneralAvailabilityBase;
+export const KEY_GENERAL_AVAILABILITY_BASE_SUPPORTED_ROLES = 'supported_roles' satisfies keyof GeneralAvailabilityBase;
 
 export const KEYS_GENERAL_AVAILABILITY_BASE = [
   KEY_GENERAL_AVAILABILITY_BASE_START_DATE,
+  KEY_GENERAL_AVAILABILITY_BASE_SUPPORTED_ROLES,
 ] as const satisfies (keyof GeneralAvailabilityBase)[];
 
 export const KEY_GET_PRICES_PRICES = 'prices' satisfies keyof GetPrices;
@@ -4842,12 +4956,14 @@ export const KEYS_INTERNET_X_CREDENTIAL_UPDATE = [
   KEY_INTERNET_X_CREDENTIAL_UPDATE_REGISTRAR,
 ] as const satisfies (keyof InternetXCredentialUpdate)[];
 
+export const KEY_INTERNET_X_CREDENTIALS_ALLOW_WHOIS_PRIVACY_OFF = 'allow_whois_privacy_off' satisfies keyof InternetXCredentials;
 export const KEY_INTERNET_X_CREDENTIALS_CONTEXT = 'context' satisfies keyof InternetXCredentials;
 export const KEY_INTERNET_X_CREDENTIALS_INCLUDE_SUB_ACCOUNTS = 'include_sub_accounts' satisfies keyof InternetXCredentials;
 export const KEY_INTERNET_X_CREDENTIALS_PASSWORD = 'password' satisfies keyof InternetXCredentials;
 export const KEY_INTERNET_X_CREDENTIALS_USERNAME = 'username' satisfies keyof InternetXCredentials;
 
 export const KEYS_INTERNET_X_CREDENTIALS = [
+  KEY_INTERNET_X_CREDENTIALS_ALLOW_WHOIS_PRIVACY_OFF,
   KEY_INTERNET_X_CREDENTIALS_CONTEXT,
   KEY_INTERNET_X_CREDENTIALS_INCLUDE_SUB_ACCOUNTS,
   KEY_INTERNET_X_CREDENTIALS_PASSWORD,
@@ -5054,6 +5170,7 @@ export const KEY_LAUNCH_PHASE_BASE_SMD_REQUIRED = 'smd_required' satisfies keyof
 export const KEY_LAUNCH_PHASE_BASE_START_DATE = 'start_date' satisfies keyof LaunchPhaseBase;
 export const KEY_LAUNCH_PHASE_BASE_SUBMIT_MODE = 'submit_mode' satisfies keyof LaunchPhaseBase;
 export const KEY_LAUNCH_PHASE_BASE_SUPPORTED = 'supported' satisfies keyof LaunchPhaseBase;
+export const KEY_LAUNCH_PHASE_BASE_SUPPORTED_ROLES = 'supported_roles' satisfies keyof LaunchPhaseBase;
 export const KEY_LAUNCH_PHASE_BASE_TYPE = 'type' satisfies keyof LaunchPhaseBase;
 
 export const KEYS_LAUNCH_PHASE_BASE = [
@@ -5063,6 +5180,7 @@ export const KEYS_LAUNCH_PHASE_BASE = [
   KEY_LAUNCH_PHASE_BASE_START_DATE,
   KEY_LAUNCH_PHASE_BASE_SUBMIT_MODE,
   KEY_LAUNCH_PHASE_BASE_SUPPORTED,
+  KEY_LAUNCH_PHASE_BASE_SUPPORTED_ROLES,
   KEY_LAUNCH_PHASE_BASE_TYPE,
 ] as const satisfies (keyof LaunchPhaseBase)[];
 
@@ -5432,6 +5550,40 @@ export const KEYS_NOR_ID_RESELLER_DECLARATION_REQUEST = [
   KEY_NOR_ID_RESELLER_DECLARATION_REQUEST_ACCEPT_NAME,
 ] as const satisfies (keyof NorIdResellerDeclarationRequest)[];
 
+export const KEY_OBJECT_CUSTOM_FIELD_CHANGE_RESULT_CHANGED = 'changed' satisfies keyof ObjectCustomFieldChangeResult;
+export const KEY_OBJECT_CUSTOM_FIELD_CHANGE_RESULT_NAME = 'name' satisfies keyof ObjectCustomFieldChangeResult;
+export const KEY_OBJECT_CUSTOM_FIELD_CHANGE_RESULT_OBJECT_ID = 'object_id' satisfies keyof ObjectCustomFieldChangeResult;
+
+export const KEYS_OBJECT_CUSTOM_FIELD_CHANGE_RESULT = [
+  KEY_OBJECT_CUSTOM_FIELD_CHANGE_RESULT_CHANGED,
+  KEY_OBJECT_CUSTOM_FIELD_CHANGE_RESULT_NAME,
+  KEY_OBJECT_CUSTOM_FIELD_CHANGE_RESULT_OBJECT_ID,
+] as const satisfies (keyof ObjectCustomFieldChangeResult)[];
+
+export const KEY_OBJECT_CUSTOM_FIELD_CONFIG = 'config' satisfies keyof ObjectCustomField;
+export const KEY_OBJECT_CUSTOM_FIELD_CUSTOM_FIELD_ID = 'custom_field_id' satisfies keyof ObjectCustomField;
+export const KEY_OBJECT_CUSTOM_FIELD_INHERITED = 'inherited' satisfies keyof ObjectCustomField;
+export const KEY_OBJECT_CUSTOM_FIELD_KEY = 'key' satisfies keyof ObjectCustomField;
+export const KEY_OBJECT_CUSTOM_FIELD_LABEL = 'label' satisfies keyof ObjectCustomField;
+export const KEY_OBJECT_CUSTOM_FIELD_PRIORITY = 'priority' satisfies keyof ObjectCustomField;
+export const KEY_OBJECT_CUSTOM_FIELD_REQUIRED = 'required' satisfies keyof ObjectCustomField;
+export const KEY_OBJECT_CUSTOM_FIELD_TYPE = 'type' satisfies keyof ObjectCustomField;
+export const KEY_OBJECT_CUSTOM_FIELD_VALUE = 'value' satisfies keyof ObjectCustomField;
+export const KEY_OBJECT_CUSTOM_FIELD_VISIBLE = 'visible' satisfies keyof ObjectCustomField;
+
+export const KEYS_OBJECT_CUSTOM_FIELD = [
+  KEY_OBJECT_CUSTOM_FIELD_CONFIG,
+  KEY_OBJECT_CUSTOM_FIELD_CUSTOM_FIELD_ID,
+  KEY_OBJECT_CUSTOM_FIELD_INHERITED,
+  KEY_OBJECT_CUSTOM_FIELD_KEY,
+  KEY_OBJECT_CUSTOM_FIELD_LABEL,
+  KEY_OBJECT_CUSTOM_FIELD_PRIORITY,
+  KEY_OBJECT_CUSTOM_FIELD_REQUIRED,
+  KEY_OBJECT_CUSTOM_FIELD_TYPE,
+  KEY_OBJECT_CUSTOM_FIELD_VALUE,
+  KEY_OBJECT_CUSTOM_FIELD_VISIBLE,
+] as const satisfies (keyof ObjectCustomField)[];
+
 export const KEY_OBJECT_LOG_ACTION = 'action' satisfies keyof ObjectLog;
 export const KEY_OBJECT_LOG_CHANGES = 'changes' satisfies keyof ObjectLog;
 export const KEY_OBJECT_LOG_CREATED_ON = 'created_on' satisfies keyof ObjectLog;
@@ -5474,15 +5626,15 @@ export const KEYS_OBJECT_TAG_CHANGES = [
   KEY_OBJECT_TAG_CHANGES_REMOVE,
 ] as const satisfies (keyof ObjectTagChanges)[];
 
-export const KEY_OBJECT_TAG_CHANGES2_ADDED = 'added' satisfies keyof ObjectTagChanges2;
-export const KEY_OBJECT_TAG_CHANGES2_REMOVED = 'removed' satisfies keyof ObjectTagChanges2;
-export const KEY_OBJECT_TAG_CHANGES2_UNRESOLVED = 'unresolved' satisfies keyof ObjectTagChanges2;
+export const KEY_OBJECT_TAG_CHANGES_RESPONSE_ADDED = 'added' satisfies keyof ObjectTagChangesResponse;
+export const KEY_OBJECT_TAG_CHANGES_RESPONSE_REMOVED = 'removed' satisfies keyof ObjectTagChangesResponse;
+export const KEY_OBJECT_TAG_CHANGES_RESPONSE_UNRESOLVED = 'unresolved' satisfies keyof ObjectTagChangesResponse;
 
-export const KEYS_OBJECT_TAG_CHANGES2 = [
-  KEY_OBJECT_TAG_CHANGES2_ADDED,
-  KEY_OBJECT_TAG_CHANGES2_REMOVED,
-  KEY_OBJECT_TAG_CHANGES2_UNRESOLVED,
-] as const satisfies (keyof ObjectTagChanges2)[];
+export const KEYS_OBJECT_TAG_CHANGES_RESPONSE = [
+  KEY_OBJECT_TAG_CHANGES_RESPONSE_ADDED,
+  KEY_OBJECT_TAG_CHANGES_RESPONSE_REMOVED,
+  KEY_OBJECT_TAG_CHANGES_RESPONSE_UNRESOLVED,
+] as const satisfies (keyof ObjectTagChangesResponse)[];
 
 export const KEY_OPEN_SRS_CREDENTIAL_CREATE_CREDENTIALS = 'credentials' satisfies keyof OpenSrsCredentialCreate;
 export const KEY_OPEN_SRS_CREDENTIAL_CREATE_NAME = 'name' satisfies keyof OpenSrsCredentialCreate;
@@ -5503,10 +5655,12 @@ export const KEYS_OPEN_SRS_CREDENTIAL_UPDATE = [
 ] as const satisfies (keyof OpenSrsCredentialUpdate)[];
 
 export const KEY_OPEN_SRS_CREDENTIALS_API_KEY = 'api_key' satisfies keyof OpenSrsCredentials;
+export const KEY_OPEN_SRS_CREDENTIALS_API_URL = 'api_url' satisfies keyof OpenSrsCredentials;
 export const KEY_OPEN_SRS_CREDENTIALS_USERNAME = 'username' satisfies keyof OpenSrsCredentials;
 
 export const KEYS_OPEN_SRS_CREDENTIALS = [
   KEY_OPEN_SRS_CREDENTIALS_API_KEY,
+  KEY_OPEN_SRS_CREDENTIALS_API_URL,
   KEY_OPEN_SRS_CREDENTIALS_USERNAME,
 ] as const satisfies (keyof OpenSrsCredentials)[];
 
@@ -5662,7 +5816,6 @@ export const KEY_ORGANIZATION_STATE = 'state' satisfies keyof Organization;
 export const KEY_ORGANIZATION_STATUS = 'status' satisfies keyof Organization;
 export const KEY_ORGANIZATION_TAX_ID = 'tax_id' satisfies keyof Organization;
 export const KEY_ORGANIZATION_TAX_ID_TYPE = 'tax_id_type' satisfies keyof Organization;
-export const KEY_ORGANIZATION_TAX_RATE = 'tax_rate' satisfies keyof Organization;
 export const KEY_ORGANIZATION_USERS = 'users' satisfies keyof Organization;
 
 export const KEYS_ORGANIZATION = [
@@ -5686,7 +5839,6 @@ export const KEYS_ORGANIZATION = [
   KEY_ORGANIZATION_STATUS,
   KEY_ORGANIZATION_TAX_ID,
   KEY_ORGANIZATION_TAX_ID_TYPE,
-  KEY_ORGANIZATION_TAX_RATE,
   KEY_ORGANIZATION_USERS,
 ] as const satisfies (keyof Organization)[];
 
@@ -5720,21 +5872,21 @@ export const KEYS_ORGANIZATION_ATTRIBUTE_CREATE = [
   KEY_ORGANIZATION_ATTRIBUTE_CREATE_VALUE,
 ] as const satisfies (keyof OrganizationAttributeCreate)[];
 
-export const KEY_ORGANIZATION_ATTRIBUTE2_CREATED_ON = 'created_on' satisfies keyof OrganizationAttribute2;
-export const KEY_ORGANIZATION_ATTRIBUTE2_KEY = 'key' satisfies keyof OrganizationAttribute2;
-export const KEY_ORGANIZATION_ATTRIBUTE2_ORGANIZATION_ATTRIBUTE_ID = 'organization_attribute_id' satisfies keyof OrganizationAttribute2;
-export const KEY_ORGANIZATION_ATTRIBUTE2_PROTECTED = 'protected' satisfies keyof OrganizationAttribute2;
-export const KEY_ORGANIZATION_ATTRIBUTE2_UPDATED_ON = 'updated_on' satisfies keyof OrganizationAttribute2;
-export const KEY_ORGANIZATION_ATTRIBUTE2_VALUE = 'value' satisfies keyof OrganizationAttribute2;
+export const KEY_ORGANIZATION_ATTRIBUTE_RESPONSE_CREATED_ON = 'created_on' satisfies keyof OrganizationAttributeResponse;
+export const KEY_ORGANIZATION_ATTRIBUTE_RESPONSE_KEY = 'key' satisfies keyof OrganizationAttributeResponse;
+export const KEY_ORGANIZATION_ATTRIBUTE_RESPONSE_ORGANIZATION_ATTRIBUTE_ID = 'organization_attribute_id' satisfies keyof OrganizationAttributeResponse;
+export const KEY_ORGANIZATION_ATTRIBUTE_RESPONSE_PROTECTED = 'protected' satisfies keyof OrganizationAttributeResponse;
+export const KEY_ORGANIZATION_ATTRIBUTE_RESPONSE_UPDATED_ON = 'updated_on' satisfies keyof OrganizationAttributeResponse;
+export const KEY_ORGANIZATION_ATTRIBUTE_RESPONSE_VALUE = 'value' satisfies keyof OrganizationAttributeResponse;
 
-export const KEYS_ORGANIZATION_ATTRIBUTE2 = [
-  KEY_ORGANIZATION_ATTRIBUTE2_CREATED_ON,
-  KEY_ORGANIZATION_ATTRIBUTE2_KEY,
-  KEY_ORGANIZATION_ATTRIBUTE2_ORGANIZATION_ATTRIBUTE_ID,
-  KEY_ORGANIZATION_ATTRIBUTE2_PROTECTED,
-  KEY_ORGANIZATION_ATTRIBUTE2_UPDATED_ON,
-  KEY_ORGANIZATION_ATTRIBUTE2_VALUE,
-] as const satisfies (keyof OrganizationAttribute2)[];
+export const KEYS_ORGANIZATION_ATTRIBUTE_RESPONSE = [
+  KEY_ORGANIZATION_ATTRIBUTE_RESPONSE_CREATED_ON,
+  KEY_ORGANIZATION_ATTRIBUTE_RESPONSE_KEY,
+  KEY_ORGANIZATION_ATTRIBUTE_RESPONSE_ORGANIZATION_ATTRIBUTE_ID,
+  KEY_ORGANIZATION_ATTRIBUTE_RESPONSE_PROTECTED,
+  KEY_ORGANIZATION_ATTRIBUTE_RESPONSE_UPDATED_ON,
+  KEY_ORGANIZATION_ATTRIBUTE_RESPONSE_VALUE,
+] as const satisfies (keyof OrganizationAttributeResponse)[];
 
 export const KEY_ORGANIZATION_ATTRIBUTE_UPDATE_KEY = 'key' satisfies keyof OrganizationAttributeUpdate;
 export const KEY_ORGANIZATION_ATTRIBUTE_UPDATE_PRIVATE = 'private' satisfies keyof OrganizationAttributeUpdate;
@@ -5763,7 +5915,6 @@ export const KEY_ORGANIZATION_CREATE_POSTAL_CODE = 'postal_code' satisfies keyof
 export const KEY_ORGANIZATION_CREATE_STATE = 'state' satisfies keyof OrganizationCreate;
 export const KEY_ORGANIZATION_CREATE_TAX_ID = 'tax_id' satisfies keyof OrganizationCreate;
 export const KEY_ORGANIZATION_CREATE_TAX_ID_TYPE = 'tax_id_type' satisfies keyof OrganizationCreate;
-export const KEY_ORGANIZATION_CREATE_TAX_RATE = 'tax_rate' satisfies keyof OrganizationCreate;
 export const KEY_ORGANIZATION_CREATE_USERS = 'users' satisfies keyof OrganizationCreate;
 
 export const KEYS_ORGANIZATION_CREATE = [
@@ -5782,7 +5933,6 @@ export const KEYS_ORGANIZATION_CREATE = [
   KEY_ORGANIZATION_CREATE_STATE,
   KEY_ORGANIZATION_CREATE_TAX_ID,
   KEY_ORGANIZATION_CREATE_TAX_ID_TYPE,
-  KEY_ORGANIZATION_CREATE_TAX_RATE,
   KEY_ORGANIZATION_CREATE_USERS,
 ] as const satisfies (keyof OrganizationCreate)[];
 
@@ -5831,7 +5981,6 @@ export const KEY_ORGANIZATION_UPDATE_POSTAL_CODE = 'postal_code' satisfies keyof
 export const KEY_ORGANIZATION_UPDATE_STATE = 'state' satisfies keyof OrganizationUpdate;
 export const KEY_ORGANIZATION_UPDATE_TAX_ID = 'tax_id' satisfies keyof OrganizationUpdate;
 export const KEY_ORGANIZATION_UPDATE_TAX_ID_TYPE = 'tax_id_type' satisfies keyof OrganizationUpdate;
-export const KEY_ORGANIZATION_UPDATE_TAX_RATE = 'tax_rate' satisfies keyof OrganizationUpdate;
 
 export const KEYS_ORGANIZATION_UPDATE = [
   KEY_ORGANIZATION_UPDATE_ADDRESS_1,
@@ -5845,7 +5994,6 @@ export const KEYS_ORGANIZATION_UPDATE = [
   KEY_ORGANIZATION_UPDATE_STATE,
   KEY_ORGANIZATION_UPDATE_TAX_ID,
   KEY_ORGANIZATION_UPDATE_TAX_ID_TYPE,
-  KEY_ORGANIZATION_UPDATE_TAX_RATE,
 ] as const satisfies (keyof OrganizationUpdate)[];
 
 export const KEY_ORGANIZATION_WITH_BILLING_DATA_ACCOUNT_BALANCE = 'account_balance' satisfies keyof OrganizationWithBillingData;
@@ -5859,6 +6007,7 @@ export const KEY_ORGANIZATION_WITH_BILLING_DATA_CITY = 'city' satisfies keyof Or
 export const KEY_ORGANIZATION_WITH_BILLING_DATA_COUNTRY_CODE = 'country_code' satisfies keyof OrganizationWithBillingData;
 export const KEY_ORGANIZATION_WITH_BILLING_DATA_CREATED_ON = 'created_on' satisfies keyof OrganizationWithBillingData;
 export const KEY_ORGANIZATION_WITH_BILLING_DATA_CURRENCY = 'currency' satisfies keyof OrganizationWithBillingData;
+export const KEY_ORGANIZATION_WITH_BILLING_DATA_CUSTOM_FIELDS = 'custom_fields' satisfies keyof OrganizationWithBillingData;
 export const KEY_ORGANIZATION_WITH_BILLING_DATA_DEFAULT_LOCALE = 'default_locale' satisfies keyof OrganizationWithBillingData;
 export const KEY_ORGANIZATION_WITH_BILLING_DATA_DELETED_ON = 'deleted_on' satisfies keyof OrganizationWithBillingData;
 export const KEY_ORGANIZATION_WITH_BILLING_DATA_KEYCLOAK_ORGANIZATION_ID = 'keycloak_organization_id' satisfies keyof OrganizationWithBillingData;
@@ -5870,7 +6019,6 @@ export const KEY_ORGANIZATION_WITH_BILLING_DATA_STATE = 'state' satisfies keyof 
 export const KEY_ORGANIZATION_WITH_BILLING_DATA_STATUS = 'status' satisfies keyof OrganizationWithBillingData;
 export const KEY_ORGANIZATION_WITH_BILLING_DATA_TAX_ID = 'tax_id' satisfies keyof OrganizationWithBillingData;
 export const KEY_ORGANIZATION_WITH_BILLING_DATA_TAX_ID_TYPE = 'tax_id_type' satisfies keyof OrganizationWithBillingData;
-export const KEY_ORGANIZATION_WITH_BILLING_DATA_TAX_RATE = 'tax_rate' satisfies keyof OrganizationWithBillingData;
 export const KEY_ORGANIZATION_WITH_BILLING_DATA_USERS = 'users' satisfies keyof OrganizationWithBillingData;
 
 export const KEYS_ORGANIZATION_WITH_BILLING_DATA = [
@@ -5885,6 +6033,7 @@ export const KEYS_ORGANIZATION_WITH_BILLING_DATA = [
   KEY_ORGANIZATION_WITH_BILLING_DATA_COUNTRY_CODE,
   KEY_ORGANIZATION_WITH_BILLING_DATA_CREATED_ON,
   KEY_ORGANIZATION_WITH_BILLING_DATA_CURRENCY,
+  KEY_ORGANIZATION_WITH_BILLING_DATA_CUSTOM_FIELDS,
   KEY_ORGANIZATION_WITH_BILLING_DATA_DEFAULT_LOCALE,
   KEY_ORGANIZATION_WITH_BILLING_DATA_DELETED_ON,
   KEY_ORGANIZATION_WITH_BILLING_DATA_KEYCLOAK_ORGANIZATION_ID,
@@ -5896,7 +6045,6 @@ export const KEYS_ORGANIZATION_WITH_BILLING_DATA = [
   KEY_ORGANIZATION_WITH_BILLING_DATA_STATUS,
   KEY_ORGANIZATION_WITH_BILLING_DATA_TAX_ID,
   KEY_ORGANIZATION_WITH_BILLING_DATA_TAX_ID_TYPE,
-  KEY_ORGANIZATION_WITH_BILLING_DATA_TAX_RATE,
   KEY_ORGANIZATION_WITH_BILLING_DATA_USERS,
 ] as const satisfies (keyof OrganizationWithBillingData)[];
 
@@ -5921,54 +6069,6 @@ export const KEY_OWNERSHIP_TRANSFER_REQUEST_TO_USER_ID = 'to_user_id' satisfies 
 export const KEYS_OWNERSHIP_TRANSFER_REQUEST = [
   KEY_OWNERSHIP_TRANSFER_REQUEST_TO_USER_ID,
 ] as const satisfies (keyof OwnershipTransferRequest)[];
-
-export const KEY_PAGE_RESPONSE_EMAIL_FORWARD_LOG_PAGINATION = 'pagination' satisfies keyof PageResponse_EmailForwardLog;
-export const KEY_PAGE_RESPONSE_EMAIL_FORWARD_LOG_RESULTS = 'results' satisfies keyof PageResponse_EmailForwardLog;
-
-export const KEYS_PAGE_RESPONSE_EMAIL_FORWARD_LOG = [
-  KEY_PAGE_RESPONSE_EMAIL_FORWARD_LOG_PAGINATION,
-  KEY_PAGE_RESPONSE_EMAIL_FORWARD_LOG_RESULTS,
-] as const satisfies (keyof PageResponse_EmailForwardLog)[];
-
-export const KEY_PAGE_RESPONSE_JOB_BATCH_METADATA_PAGINATION = 'pagination' satisfies keyof PageResponse_JobBatchMetadata;
-export const KEY_PAGE_RESPONSE_JOB_BATCH_METADATA_RESULTS = 'results' satisfies keyof PageResponse_JobBatchMetadata;
-
-export const KEYS_PAGE_RESPONSE_JOB_BATCH_METADATA = [
-  KEY_PAGE_RESPONSE_JOB_BATCH_METADATA_PAGINATION,
-  KEY_PAGE_RESPONSE_JOB_BATCH_METADATA_RESULTS,
-] as const satisfies (keyof PageResponse_JobBatchMetadata)[];
-
-export const KEY_PAGE_RESPONSE_JOB_PAGINATION = 'pagination' satisfies keyof PageResponse_Job;
-export const KEY_PAGE_RESPONSE_JOB_RESULTS = 'results' satisfies keyof PageResponse_Job;
-
-export const KEYS_PAGE_RESPONSE_JOB = [
-  KEY_PAGE_RESPONSE_JOB_PAGINATION,
-  KEY_PAGE_RESPONSE_JOB_RESULTS,
-] as const satisfies (keyof PageResponse_Job)[];
-
-export const KEY_PAGE_RESPONSE_OBJECT_LOG_PAGINATION = 'pagination' satisfies keyof PageResponse_ObjectLog;
-export const KEY_PAGE_RESPONSE_OBJECT_LOG_RESULTS = 'results' satisfies keyof PageResponse_ObjectLog;
-
-export const KEYS_PAGE_RESPONSE_OBJECT_LOG = [
-  KEY_PAGE_RESPONSE_OBJECT_LOG_PAGINATION,
-  KEY_PAGE_RESPONSE_OBJECT_LOG_RESULTS,
-] as const satisfies (keyof PageResponse_ObjectLog)[];
-
-export const KEY_PAGE_RESPONSE_PARKING_PAGINATION = 'pagination' satisfies keyof PageResponse_Parking;
-export const KEY_PAGE_RESPONSE_PARKING_RESULTS = 'results' satisfies keyof PageResponse_Parking;
-
-export const KEYS_PAGE_RESPONSE_PARKING = [
-  KEY_PAGE_RESPONSE_PARKING_PAGINATION,
-  KEY_PAGE_RESPONSE_PARKING_RESULTS,
-] as const satisfies (keyof PageResponse_Parking)[];
-
-export const KEY_PAGE_RESPONSE_REQUEST_HISTORY_PAGINATION = 'pagination' satisfies keyof PageResponse_RequestHistory;
-export const KEY_PAGE_RESPONSE_REQUEST_HISTORY_RESULTS = 'results' satisfies keyof PageResponse_RequestHistory;
-
-export const KEYS_PAGE_RESPONSE_REQUEST_HISTORY = [
-  KEY_PAGE_RESPONSE_REQUEST_HISTORY_PAGINATION,
-  KEY_PAGE_RESPONSE_REQUEST_HISTORY_RESULTS,
-] as const satisfies (keyof PageResponse_RequestHistory)[];
 
 export const KEY_PAGINATION_METADATA_CURRENT_PAGE = 'current_page' satisfies keyof PaginationMetadata;
 export const KEY_PAGINATION_METADATA_HAS_NEXT_PAGE = 'has_next_page' satisfies keyof PaginationMetadata;
@@ -6343,11 +6443,19 @@ export const KEYS_PREMIUM_DOMAINS_BASE = [
 export const KEY_PREMIUM_PRICE_ENTRY_RES_ACTION = 'action' satisfies keyof PremiumPriceEntryRes;
 export const KEY_PREMIUM_PRICE_ENTRY_RES_CURRENCY = 'currency' satisfies keyof PremiumPriceEntryRes;
 export const KEY_PREMIUM_PRICE_ENTRY_RES_PRICE = 'price' satisfies keyof PremiumPriceEntryRes;
+export const KEY_PREMIUM_PRICE_ENTRY_RES_QUOTE_CURRENCY = 'quote_currency' satisfies keyof PremiumPriceEntryRes;
+export const KEY_PREMIUM_PRICE_ENTRY_RES_QUOTE_PRICE = 'quote_price' satisfies keyof PremiumPriceEntryRes;
+export const KEY_PREMIUM_PRICE_ENTRY_RES_REGISTRY_FEE = 'registry_fee' satisfies keyof PremiumPriceEntryRes;
+export const KEY_PREMIUM_PRICE_ENTRY_RES_REGISTRY_FEE_CURRENCY = 'registry_fee_currency' satisfies keyof PremiumPriceEntryRes;
 
 export const KEYS_PREMIUM_PRICE_ENTRY_RES = [
   KEY_PREMIUM_PRICE_ENTRY_RES_ACTION,
   KEY_PREMIUM_PRICE_ENTRY_RES_CURRENCY,
   KEY_PREMIUM_PRICE_ENTRY_RES_PRICE,
+  KEY_PREMIUM_PRICE_ENTRY_RES_QUOTE_CURRENCY,
+  KEY_PREMIUM_PRICE_ENTRY_RES_QUOTE_PRICE,
+  KEY_PREMIUM_PRICE_ENTRY_RES_REGISTRY_FEE,
+  KEY_PREMIUM_PRICE_ENTRY_RES_REGISTRY_FEE_CURRENCY,
 ] as const satisfies (keyof PremiumPriceEntryRes)[];
 
 export const KEY_PREMIUM_PRICING_ACTION_ACTION = 'action' satisfies keyof PremiumPricingAction;
@@ -6434,12 +6542,14 @@ export const KEYS_PRIORITY_ACCESS_DOMAIN = [
   KEY_PRIORITY_ACCESS_DOMAIN_REASON,
 ] as const satisfies (keyof PriorityAccessDomain)[];
 
+export const KEY_PROBLEM_CODE = 'code' satisfies keyof Problem;
 export const KEY_PROBLEM_DETAIL = 'detail' satisfies keyof Problem;
 export const KEY_PROBLEM_STATUS = 'status' satisfies keyof Problem;
 export const KEY_PROBLEM_TITLE = 'title' satisfies keyof Problem;
 export const KEY_PROBLEM_TYPE = 'type' satisfies keyof Problem;
 
 export const KEYS_PROBLEM = [
+  KEY_PROBLEM_CODE,
   KEY_PROBLEM_DETAIL,
   KEY_PROBLEM_STATUS,
   KEY_PROBLEM_TITLE,
@@ -6839,7 +6949,6 @@ export const KEY_SIGNUP_ORGANIZATION_CREATE_POSTAL_CODE = 'postal_code' satisfie
 export const KEY_SIGNUP_ORGANIZATION_CREATE_STATE = 'state' satisfies keyof SignupOrganizationCreate;
 export const KEY_SIGNUP_ORGANIZATION_CREATE_TAX_ID = 'tax_id' satisfies keyof SignupOrganizationCreate;
 export const KEY_SIGNUP_ORGANIZATION_CREATE_TAX_ID_TYPE = 'tax_id_type' satisfies keyof SignupOrganizationCreate;
-export const KEY_SIGNUP_ORGANIZATION_CREATE_TAX_RATE = 'tax_rate' satisfies keyof SignupOrganizationCreate;
 export const KEY_SIGNUP_ORGANIZATION_CREATE_USERS = 'users' satisfies keyof SignupOrganizationCreate;
 
 export const KEYS_SIGNUP_ORGANIZATION_CREATE = [
@@ -6858,7 +6967,6 @@ export const KEYS_SIGNUP_ORGANIZATION_CREATE = [
   KEY_SIGNUP_ORGANIZATION_CREATE_STATE,
   KEY_SIGNUP_ORGANIZATION_CREATE_TAX_ID,
   KEY_SIGNUP_ORGANIZATION_CREATE_TAX_ID_TYPE,
-  KEY_SIGNUP_ORGANIZATION_CREATE_TAX_RATE,
   KEY_SIGNUP_ORGANIZATION_CREATE_USERS,
 ] as const satisfies (keyof SignupOrganizationCreate)[];
 
@@ -8064,117 +8172,117 @@ export const KEYS_ZONES_CONTEXT_PAYLOAD = [
   KEY_ZONES_CONTEXT_PAYLOAD_RESULTS,
 ] as const satisfies (keyof ZonesContextPayload)[];
 
-export const KEY_REQUEST_AUTHCODE_DETAIL = 'detail' satisfies keyof RequestAuthcode;
-export const KEY_REQUEST_AUTHCODE_NAME = 'name' satisfies keyof RequestAuthcode;
-export const KEY_REQUEST_AUTHCODE_SUCCESS = 'success' satisfies keyof RequestAuthcode;
+export const KEY_REQUEST_AUTHCODE_BE_DETAIL = 'detail' satisfies keyof RequestAuthcodeBe;
+export const KEY_REQUEST_AUTHCODE_BE_NAME = 'name' satisfies keyof RequestAuthcodeBe;
+export const KEY_REQUEST_AUTHCODE_BE_SUCCESS = 'success' satisfies keyof RequestAuthcodeBe;
 
-export const KEYS_REQUEST_AUTHCODE = [
-  KEY_REQUEST_AUTHCODE_DETAIL,
-  KEY_REQUEST_AUTHCODE_NAME,
-  KEY_REQUEST_AUTHCODE_SUCCESS,
-] as const satisfies (keyof RequestAuthcode)[];
+export const KEYS_REQUEST_AUTHCODE_BE = [
+  KEY_REQUEST_AUTHCODE_BE_DETAIL,
+  KEY_REQUEST_AUTHCODE_BE_NAME,
+  KEY_REQUEST_AUTHCODE_BE_SUCCESS,
+] as const satisfies (keyof RequestAuthcodeBe)[];
 
-export const KEY_REQUEST_AUTHCODE2_AUTH_CODE = 'auth_code' satisfies keyof RequestAuthcode2;
-export const KEY_REQUEST_AUTHCODE2_DETAIL = 'detail' satisfies keyof RequestAuthcode2;
-export const KEY_REQUEST_AUTHCODE2_NAME = 'name' satisfies keyof RequestAuthcode2;
-export const KEY_REQUEST_AUTHCODE2_SUCCESS = 'success' satisfies keyof RequestAuthcode2;
+export const KEY_REQUEST_AUTHCODE_CYMRU_AUTH_CODE = 'auth_code' satisfies keyof RequestAuthcodeCymru;
+export const KEY_REQUEST_AUTHCODE_CYMRU_DETAIL = 'detail' satisfies keyof RequestAuthcodeCymru;
+export const KEY_REQUEST_AUTHCODE_CYMRU_NAME = 'name' satisfies keyof RequestAuthcodeCymru;
+export const KEY_REQUEST_AUTHCODE_CYMRU_SUCCESS = 'success' satisfies keyof RequestAuthcodeCymru;
 
-export const KEYS_REQUEST_AUTHCODE2 = [
-  KEY_REQUEST_AUTHCODE2_AUTH_CODE,
-  KEY_REQUEST_AUTHCODE2_DETAIL,
-  KEY_REQUEST_AUTHCODE2_NAME,
-  KEY_REQUEST_AUTHCODE2_SUCCESS,
-] as const satisfies (keyof RequestAuthcode2)[];
+export const KEYS_REQUEST_AUTHCODE_CYMRU = [
+  KEY_REQUEST_AUTHCODE_CYMRU_AUTH_CODE,
+  KEY_REQUEST_AUTHCODE_CYMRU_DETAIL,
+  KEY_REQUEST_AUTHCODE_CYMRU_NAME,
+  KEY_REQUEST_AUTHCODE_CYMRU_SUCCESS,
+] as const satisfies (keyof RequestAuthcodeCymru)[];
 
-export const KEY_REQUEST_AUTHCODE3_DETAIL = 'detail' satisfies keyof RequestAuthcode3;
-export const KEY_REQUEST_AUTHCODE3_NAME = 'name' satisfies keyof RequestAuthcode3;
-export const KEY_REQUEST_AUTHCODE3_RECIPIENTS = 'recipients' satisfies keyof RequestAuthcode3;
-export const KEY_REQUEST_AUTHCODE3_SUCCESS = 'success' satisfies keyof RequestAuthcode3;
+export const KEY_REQUEST_AUTHCODE_CZ_DETAIL = 'detail' satisfies keyof RequestAuthcodeCz;
+export const KEY_REQUEST_AUTHCODE_CZ_NAME = 'name' satisfies keyof RequestAuthcodeCz;
+export const KEY_REQUEST_AUTHCODE_CZ_RECIPIENTS = 'recipients' satisfies keyof RequestAuthcodeCz;
+export const KEY_REQUEST_AUTHCODE_CZ_SUCCESS = 'success' satisfies keyof RequestAuthcodeCz;
 
-export const KEYS_REQUEST_AUTHCODE3 = [
-  KEY_REQUEST_AUTHCODE3_DETAIL,
-  KEY_REQUEST_AUTHCODE3_NAME,
-  KEY_REQUEST_AUTHCODE3_RECIPIENTS,
-  KEY_REQUEST_AUTHCODE3_SUCCESS,
-] as const satisfies (keyof RequestAuthcode3)[];
+export const KEYS_REQUEST_AUTHCODE_CZ = [
+  KEY_REQUEST_AUTHCODE_CZ_DETAIL,
+  KEY_REQUEST_AUTHCODE_CZ_NAME,
+  KEY_REQUEST_AUTHCODE_CZ_RECIPIENTS,
+  KEY_REQUEST_AUTHCODE_CZ_SUCCESS,
+] as const satisfies (keyof RequestAuthcodeCz)[];
 
-export const KEY_REQUEST_AUTHCODE4_AUTH_CODE = 'auth_code' satisfies keyof RequestAuthcode4;
-export const KEY_REQUEST_AUTHCODE4_AUTH_CODE_EXPIRES_ON = 'auth_code_expires_on' satisfies keyof RequestAuthcode4;
-export const KEY_REQUEST_AUTHCODE4_DETAIL = 'detail' satisfies keyof RequestAuthcode4;
-export const KEY_REQUEST_AUTHCODE4_NAME = 'name' satisfies keyof RequestAuthcode4;
-export const KEY_REQUEST_AUTHCODE4_SUCCESS = 'success' satisfies keyof RequestAuthcode4;
+export const KEY_REQUEST_AUTHCODE_DK_AUTH_CODE = 'auth_code' satisfies keyof RequestAuthcodeDk;
+export const KEY_REQUEST_AUTHCODE_DK_AUTH_CODE_EXPIRES_ON = 'auth_code_expires_on' satisfies keyof RequestAuthcodeDk;
+export const KEY_REQUEST_AUTHCODE_DK_DETAIL = 'detail' satisfies keyof RequestAuthcodeDk;
+export const KEY_REQUEST_AUTHCODE_DK_NAME = 'name' satisfies keyof RequestAuthcodeDk;
+export const KEY_REQUEST_AUTHCODE_DK_SUCCESS = 'success' satisfies keyof RequestAuthcodeDk;
 
-export const KEYS_REQUEST_AUTHCODE4 = [
-  KEY_REQUEST_AUTHCODE4_AUTH_CODE,
-  KEY_REQUEST_AUTHCODE4_AUTH_CODE_EXPIRES_ON,
-  KEY_REQUEST_AUTHCODE4_DETAIL,
-  KEY_REQUEST_AUTHCODE4_NAME,
-  KEY_REQUEST_AUTHCODE4_SUCCESS,
-] as const satisfies (keyof RequestAuthcode4)[];
+export const KEYS_REQUEST_AUTHCODE_DK = [
+  KEY_REQUEST_AUTHCODE_DK_AUTH_CODE,
+  KEY_REQUEST_AUTHCODE_DK_AUTH_CODE_EXPIRES_ON,
+  KEY_REQUEST_AUTHCODE_DK_DETAIL,
+  KEY_REQUEST_AUTHCODE_DK_NAME,
+  KEY_REQUEST_AUTHCODE_DK_SUCCESS,
+] as const satisfies (keyof RequestAuthcodeDk)[];
 
-export const KEY_REQUEST_AUTHCODE5_AUTH_CODE = 'auth_code' satisfies keyof RequestAuthcode5;
-export const KEY_REQUEST_AUTHCODE5_AUTH_CODE_EXPIRES_ON = 'auth_code_expires_on' satisfies keyof RequestAuthcode5;
-export const KEY_REQUEST_AUTHCODE5_DETAIL = 'detail' satisfies keyof RequestAuthcode5;
-export const KEY_REQUEST_AUTHCODE5_NAME = 'name' satisfies keyof RequestAuthcode5;
-export const KEY_REQUEST_AUTHCODE5_SUCCESS = 'success' satisfies keyof RequestAuthcode5;
+export const KEY_REQUEST_AUTHCODE_EU_AUTH_CODE = 'auth_code' satisfies keyof RequestAuthcodeEu;
+export const KEY_REQUEST_AUTHCODE_EU_AUTH_CODE_EXPIRES_ON = 'auth_code_expires_on' satisfies keyof RequestAuthcodeEu;
+export const KEY_REQUEST_AUTHCODE_EU_DETAIL = 'detail' satisfies keyof RequestAuthcodeEu;
+export const KEY_REQUEST_AUTHCODE_EU_NAME = 'name' satisfies keyof RequestAuthcodeEu;
+export const KEY_REQUEST_AUTHCODE_EU_SUCCESS = 'success' satisfies keyof RequestAuthcodeEu;
 
-export const KEYS_REQUEST_AUTHCODE5 = [
-  KEY_REQUEST_AUTHCODE5_AUTH_CODE,
-  KEY_REQUEST_AUTHCODE5_AUTH_CODE_EXPIRES_ON,
-  KEY_REQUEST_AUTHCODE5_DETAIL,
-  KEY_REQUEST_AUTHCODE5_NAME,
-  KEY_REQUEST_AUTHCODE5_SUCCESS,
-] as const satisfies (keyof RequestAuthcode5)[];
+export const KEYS_REQUEST_AUTHCODE_EU = [
+  KEY_REQUEST_AUTHCODE_EU_AUTH_CODE,
+  KEY_REQUEST_AUTHCODE_EU_AUTH_CODE_EXPIRES_ON,
+  KEY_REQUEST_AUTHCODE_EU_DETAIL,
+  KEY_REQUEST_AUTHCODE_EU_NAME,
+  KEY_REQUEST_AUTHCODE_EU_SUCCESS,
+] as const satisfies (keyof RequestAuthcodeEu)[];
 
-export const KEY_REQUEST_AUTHCODE6_AUTH_CODE = 'auth_code' satisfies keyof RequestAuthcode6;
-export const KEY_REQUEST_AUTHCODE6_AUTH_CODE_EXPIRES_ON = 'auth_code_expires_on' satisfies keyof RequestAuthcode6;
-export const KEY_REQUEST_AUTHCODE6_DETAIL = 'detail' satisfies keyof RequestAuthcode6;
-export const KEY_REQUEST_AUTHCODE6_NAME = 'name' satisfies keyof RequestAuthcode6;
-export const KEY_REQUEST_AUTHCODE6_SUCCESS = 'success' satisfies keyof RequestAuthcode6;
+export const KEY_REQUEST_AUTHCODE_LT_AUTH_CODE = 'auth_code' satisfies keyof RequestAuthcodeLt;
+export const KEY_REQUEST_AUTHCODE_LT_AUTH_CODE_EXPIRES_ON = 'auth_code_expires_on' satisfies keyof RequestAuthcodeLt;
+export const KEY_REQUEST_AUTHCODE_LT_DETAIL = 'detail' satisfies keyof RequestAuthcodeLt;
+export const KEY_REQUEST_AUTHCODE_LT_NAME = 'name' satisfies keyof RequestAuthcodeLt;
+export const KEY_REQUEST_AUTHCODE_LT_SUCCESS = 'success' satisfies keyof RequestAuthcodeLt;
 
-export const KEYS_REQUEST_AUTHCODE6 = [
-  KEY_REQUEST_AUTHCODE6_AUTH_CODE,
-  KEY_REQUEST_AUTHCODE6_AUTH_CODE_EXPIRES_ON,
-  KEY_REQUEST_AUTHCODE6_DETAIL,
-  KEY_REQUEST_AUTHCODE6_NAME,
-  KEY_REQUEST_AUTHCODE6_SUCCESS,
-] as const satisfies (keyof RequestAuthcode6)[];
+export const KEYS_REQUEST_AUTHCODE_LT = [
+  KEY_REQUEST_AUTHCODE_LT_AUTH_CODE,
+  KEY_REQUEST_AUTHCODE_LT_AUTH_CODE_EXPIRES_ON,
+  KEY_REQUEST_AUTHCODE_LT_DETAIL,
+  KEY_REQUEST_AUTHCODE_LT_NAME,
+  KEY_REQUEST_AUTHCODE_LT_SUCCESS,
+] as const satisfies (keyof RequestAuthcodeLt)[];
 
-export const KEY_REQUEST_AUTHCODE7_AUTH_CODE = 'auth_code' satisfies keyof RequestAuthcode7;
-export const KEY_REQUEST_AUTHCODE7_DETAIL = 'detail' satisfies keyof RequestAuthcode7;
-export const KEY_REQUEST_AUTHCODE7_NAME = 'name' satisfies keyof RequestAuthcode7;
-export const KEY_REQUEST_AUTHCODE7_SUCCESS = 'success' satisfies keyof RequestAuthcode7;
+export const KEY_REQUEST_AUTHCODE_NU_AUTH_CODE = 'auth_code' satisfies keyof RequestAuthcodeNu;
+export const KEY_REQUEST_AUTHCODE_NU_DETAIL = 'detail' satisfies keyof RequestAuthcodeNu;
+export const KEY_REQUEST_AUTHCODE_NU_NAME = 'name' satisfies keyof RequestAuthcodeNu;
+export const KEY_REQUEST_AUTHCODE_NU_SUCCESS = 'success' satisfies keyof RequestAuthcodeNu;
 
-export const KEYS_REQUEST_AUTHCODE7 = [
-  KEY_REQUEST_AUTHCODE7_AUTH_CODE,
-  KEY_REQUEST_AUTHCODE7_DETAIL,
-  KEY_REQUEST_AUTHCODE7_NAME,
-  KEY_REQUEST_AUTHCODE7_SUCCESS,
-] as const satisfies (keyof RequestAuthcode7)[];
+export const KEYS_REQUEST_AUTHCODE_NU = [
+  KEY_REQUEST_AUTHCODE_NU_AUTH_CODE,
+  KEY_REQUEST_AUTHCODE_NU_DETAIL,
+  KEY_REQUEST_AUTHCODE_NU_NAME,
+  KEY_REQUEST_AUTHCODE_NU_SUCCESS,
+] as const satisfies (keyof RequestAuthcodeNu)[];
 
-export const KEY_REQUEST_AUTHCODE8_AUTH_CODE = 'auth_code' satisfies keyof RequestAuthcode8;
-export const KEY_REQUEST_AUTHCODE8_DETAIL = 'detail' satisfies keyof RequestAuthcode8;
-export const KEY_REQUEST_AUTHCODE8_NAME = 'name' satisfies keyof RequestAuthcode8;
-export const KEY_REQUEST_AUTHCODE8_SUCCESS = 'success' satisfies keyof RequestAuthcode8;
+export const KEY_REQUEST_AUTHCODE_SE_AUTH_CODE = 'auth_code' satisfies keyof RequestAuthcodeSe;
+export const KEY_REQUEST_AUTHCODE_SE_DETAIL = 'detail' satisfies keyof RequestAuthcodeSe;
+export const KEY_REQUEST_AUTHCODE_SE_NAME = 'name' satisfies keyof RequestAuthcodeSe;
+export const KEY_REQUEST_AUTHCODE_SE_SUCCESS = 'success' satisfies keyof RequestAuthcodeSe;
 
-export const KEYS_REQUEST_AUTHCODE8 = [
-  KEY_REQUEST_AUTHCODE8_AUTH_CODE,
-  KEY_REQUEST_AUTHCODE8_DETAIL,
-  KEY_REQUEST_AUTHCODE8_NAME,
-  KEY_REQUEST_AUTHCODE8_SUCCESS,
-] as const satisfies (keyof RequestAuthcode8)[];
+export const KEYS_REQUEST_AUTHCODE_SE = [
+  KEY_REQUEST_AUTHCODE_SE_AUTH_CODE,
+  KEY_REQUEST_AUTHCODE_SE_DETAIL,
+  KEY_REQUEST_AUTHCODE_SE_NAME,
+  KEY_REQUEST_AUTHCODE_SE_SUCCESS,
+] as const satisfies (keyof RequestAuthcodeSe)[];
 
-export const KEY_REQUEST_AUTHCODE9_AUTH_CODE = 'auth_code' satisfies keyof RequestAuthcode9;
-export const KEY_REQUEST_AUTHCODE9_DETAIL = 'detail' satisfies keyof RequestAuthcode9;
-export const KEY_REQUEST_AUTHCODE9_NAME = 'name' satisfies keyof RequestAuthcode9;
-export const KEY_REQUEST_AUTHCODE9_SUCCESS = 'success' satisfies keyof RequestAuthcode9;
+export const KEY_REQUEST_AUTHCODE_WALES_AUTH_CODE = 'auth_code' satisfies keyof RequestAuthcodeWales;
+export const KEY_REQUEST_AUTHCODE_WALES_DETAIL = 'detail' satisfies keyof RequestAuthcodeWales;
+export const KEY_REQUEST_AUTHCODE_WALES_NAME = 'name' satisfies keyof RequestAuthcodeWales;
+export const KEY_REQUEST_AUTHCODE_WALES_SUCCESS = 'success' satisfies keyof RequestAuthcodeWales;
 
-export const KEYS_REQUEST_AUTHCODE9 = [
-  KEY_REQUEST_AUTHCODE9_AUTH_CODE,
-  KEY_REQUEST_AUTHCODE9_DETAIL,
-  KEY_REQUEST_AUTHCODE9_NAME,
-  KEY_REQUEST_AUTHCODE9_SUCCESS,
-] as const satisfies (keyof RequestAuthcode9)[];
+export const KEYS_REQUEST_AUTHCODE_WALES = [
+  KEY_REQUEST_AUTHCODE_WALES_AUTH_CODE,
+  KEY_REQUEST_AUTHCODE_WALES_DETAIL,
+  KEY_REQUEST_AUTHCODE_WALES_NAME,
+  KEY_REQUEST_AUTHCODE_WALES_SUCCESS,
+] as const satisfies (keyof RequestAuthcodeWales)[];
 
 export const KEY_DOMAIN_AVAILABILITY_LIST_META = 'meta' satisfies keyof DomainAvailabilityList;
 export const KEY_DOMAIN_AVAILABILITY_LIST_RESULTS = 'results' satisfies keyof DomainAvailabilityList;

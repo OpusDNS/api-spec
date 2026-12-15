@@ -28,6 +28,7 @@
 	--scalar-header-height: 72px;
 	--scalar-heading-1: 28px;
 	--opusdns-tabs-height: 50px;
+	--scalar-header-tabs-height: var(--opusdns-tabs-height);
 
 	--opusdns-primary: #000b6e;
 	--opusdns-blue: #4e7fef;

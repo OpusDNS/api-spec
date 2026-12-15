@@ -8,7 +8,22 @@ restrictions are enabled, requests from unauthorized networks are rejected
 
 IP restrictions are configured per organization. Once you add at least one
 restriction, only requests originating from an allowed network are accepted.
-Requests from any other IP address receive a `403 Forbidden` response.
+A request from any other IP address is refused with `401`. Its `code` is
+`ERROR_IP_NOT_ALLOWED`, and `request_ip` names the address that was refused:
+
+```json
+{
+  "type": "ip-not-allowed",
+  "title": "IP Not Allowed",
+  "status": 401,
+  "detail": "IP not whitelisted for this organization",
+  "code": "ERROR_IP_NOT_ALLOWED",
+  "request_ip": "198.51.100.7"
+}
+```
+
+The API key or token is checked first, so a wrong or expired one is answered
+as such, from any address.
 
 <scalar-callout type="danger">
 Make sure to add all IP addresses your application uses before enabling restrictions. If you lock yourself out, contact <a href="mailto:support@opusdns.com">OpusDNS Support</a> for assistance.

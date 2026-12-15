@@ -1,9 +1,11 @@
+import type { paths } from '../schema';
 import type {
   AiInferenceUsageSeries,
   AiInferenceUsageSummary,
   BillingTransaction,
   BrandingAsset,
   BrandingDocument,
+  BulkObjectCustomFieldChangesResponse,
   ClaimsNotices,
   ClearVanityNameserverSetDefaultRes,
   Contact,
@@ -15,6 +17,7 @@ import type {
   Conversation,
   ConversationList,
   CreateJobBatch,
+  CustomField,
   DnsChanges,
   DnsInactiveZones,
   DnsStatistics,
@@ -35,7 +38,6 @@ import type {
   DomainForwardStatistics,
   DomainForwardZone,
   DomainRenew,
-  DomainRenewTransferPending,
   DomainRestore,
   DomainSearch,
   DomainStatistics,
@@ -65,11 +67,11 @@ import type {
   Message,
   MessageList,
   NorIdDeclaration,
-  ObjectTagChanges2,
+  ObjectTagChangesResponse,
   Order,
   OrderItemDelivery,
   Organization,
-  OrganizationAttribute2,
+  OrganizationAttributeResponse,
   OrganizationCredential,
   OrganizationWithBillingData,
   OutboundTransfer,
@@ -113,15 +115,15 @@ import type {
   PublicRoleAssignment,
   PublicRoleDefinition,
   RegistrarCredential,
-  RequestAuthcode,
-  RequestAuthcode2,
-  RequestAuthcode3,
-  RequestAuthcode4,
-  RequestAuthcode5,
-  RequestAuthcode6,
-  RequestAuthcode7,
-  RequestAuthcode8,
-  RequestAuthcode9,
+  RequestAuthcodeBe,
+  RequestAuthcodeCymru,
+  RequestAuthcodeCz,
+  RequestAuthcodeDk,
+  RequestAuthcodeEu,
+  RequestAuthcodeLt,
+  RequestAuthcodeNu,
+  RequestAuthcodeSe,
+  RequestAuthcodeWales,
   SetVanityNameserverSetDefaultRes,
   Signup,
   SyncStatus,
@@ -183,6 +185,13 @@ export type DELETE_ContactsByContactIdVerification_Response_401 = Problem;
 export type DELETE_ContactsByContactIdVerification_Response_404 = Problem;
 export type DELETE_ContactsByContactIdVerification_Response_422 = HTTPValidationError;
 
+export type DELETE_CustomFieldsByCustomFieldId_Response = DELETE_CustomFieldsByCustomFieldId_Response_401 | DELETE_CustomFieldsByCustomFieldId_Response_403 | DELETE_CustomFieldsByCustomFieldId_Response_404 | DELETE_CustomFieldsByCustomFieldId_Response_422;
+
+export type DELETE_CustomFieldsByCustomFieldId_Response_401 = Problem;
+export type DELETE_CustomFieldsByCustomFieldId_Response_403 = Problem;
+export type DELETE_CustomFieldsByCustomFieldId_Response_404 = Problem;
+export type DELETE_CustomFieldsByCustomFieldId_Response_422 = HTTPValidationError;
+
 export type DELETE_DnsByZoneName_Response = DELETE_DnsByZoneName_Response_422;
 
 export type DELETE_DnsByZoneName_Response_422 = HTTPValidationError;
@@ -239,10 +248,12 @@ export type DELETE_HostsByHostReference_Response_404 = Problem;
 export type DELETE_HostsByHostReference_Response_409 = Problem;
 export type DELETE_HostsByHostReference_Response_422 = HTTPValidationError;
 
-export type DELETE_JobByJobId_Response = DELETE_JobByJobId_Response_404 | DELETE_JobByJobId_Response_422;
+export type DELETE_JobByJobId_Response = DELETE_JobByJobId_Response_404 | DELETE_JobByJobId_Response_409 | DELETE_JobByJobId_Response_422 | DELETE_JobByJobId_Response_503;
 
 export type DELETE_JobByJobId_Response_404 = Problem;
+export type DELETE_JobByJobId_Response_409 = Problem;
 export type DELETE_JobByJobId_Response_422 = HTTPValidationError;
+export type DELETE_JobByJobId_Response_503 = Problem;
 
 export type DELETE_JobsByBatchId_Response = DELETE_JobsByBatchId_Response_404 | DELETE_JobsByBatchId_Response_422;
 
@@ -295,8 +306,9 @@ export type DELETE_UsersByUserId_Response_403 = Problem;
 export type DELETE_UsersByUserId_Response_409 = Problem;
 export type DELETE_UsersByUserId_Response_422 = HTTPValidationError;
 
-export type DELETE_VanityNameserverSetsBySetId_Response = DELETE_VanityNameserverSetsBySetId_Response_422;
+export type DELETE_VanityNameserverSetsBySetId_Response = DELETE_VanityNameserverSetsBySetId_Response_202 | DELETE_VanityNameserverSetsBySetId_Response_422;
 
+export type DELETE_VanityNameserverSetsBySetId_Response_202 = paths['/v1/vanity-nameserver-sets/{set_id}']['delete']['responses'][202]['content']['application/json'];
 export type DELETE_VanityNameserverSetsBySetId_Response_422 = HTTPValidationError;
 
 export type DELETE_VanityNameserverSetsDefault_Response = DELETE_VanityNameserverSetsDefault_Response_200 | DELETE_VanityNameserverSetsDefault_Response_422;
@@ -308,8 +320,9 @@ export type DELETE_WhitelabelBrandingAssetsByAssetId_Response = DELETE_Whitelabe
 
 export type DELETE_WhitelabelBrandingAssetsByAssetId_Response_422 = HTTPValidationError;
 
-export type GET_AiConciergeContextsByContextId_Response = GET_AiConciergeContextsByContextId_Response_401 | GET_AiConciergeContextsByContextId_Response_404 | GET_AiConciergeContextsByContextId_Response_422 | GET_AiConciergeContextsByContextId_Response_502;
+export type GET_AiConciergeContextsByContextId_Response = GET_AiConciergeContextsByContextId_Response_200 | GET_AiConciergeContextsByContextId_Response_401 | GET_AiConciergeContextsByContextId_Response_404 | GET_AiConciergeContextsByContextId_Response_422 | GET_AiConciergeContextsByContextId_Response_502;
 
+export type GET_AiConciergeContextsByContextId_Response_200 = paths['/v1/ai-concierge/contexts/{context_id}']['get']['responses'][200]['content']['application/json'];
 export type GET_AiConciergeContextsByContextId_Response_401 = Problem;
 export type GET_AiConciergeContextsByContextId_Response_404 = Problem;
 export type GET_AiConciergeContextsByContextId_Response_422 = HTTPValidationError;
@@ -401,8 +414,9 @@ export type GET_Availability_Response_200 = DomainAvailabilityList;
 export type GET_Availability_Response_401 = Problem;
 export type GET_Availability_Response_422 = HTTPValidationError;
 
-export type GET_AvailabilityStream_Response = GET_AvailabilityStream_Response_401 | GET_AvailabilityStream_Response_422;
+export type GET_AvailabilityStream_Response = GET_AvailabilityStream_Response_200 | GET_AvailabilityStream_Response_401 | GET_AvailabilityStream_Response_422;
 
+export type GET_AvailabilityStream_Response_200 = paths['/v1/availability/stream']['get']['responses'][200]['content']['text/event-stream'];
 export type GET_AvailabilityStream_Response_401 = Problem;
 export type GET_AvailabilityStream_Response_422 = HTTPValidationError;
 
@@ -486,9 +500,25 @@ export type GET_ContactsVerification_Response_410 = Problem;
 export type GET_ContactsVerification_Response_422 = HTTPValidationError;
 export type GET_ContactsVerification_Response_502 = Problem;
 
-export type GET_ContactsVerify_Response = GET_ContactsVerify_Response_422;
+export type GET_ContactsVerify_Response = GET_ContactsVerify_Response_200 | GET_ContactsVerify_Response_422;
 
+export type GET_ContactsVerify_Response_200 = paths['/v1/contacts/verify']['get']['responses'][200]['content']['application/json'];
 export type GET_ContactsVerify_Response_422 = HTTPValidationError;
+
+export type GET_CustomFields_Response = GET_CustomFields_Response_200 | GET_CustomFields_Response_401 | GET_CustomFields_Response_403 | GET_CustomFields_Response_422;
+
+export type GET_CustomFields_Response_200 = CustomField[];
+export type GET_CustomFields_Response_401 = Problem;
+export type GET_CustomFields_Response_403 = Problem;
+export type GET_CustomFields_Response_422 = HTTPValidationError;
+
+export type GET_CustomFieldsByCustomFieldId_Response = GET_CustomFieldsByCustomFieldId_Response_200 | GET_CustomFieldsByCustomFieldId_Response_401 | GET_CustomFieldsByCustomFieldId_Response_403 | GET_CustomFieldsByCustomFieldId_Response_404 | GET_CustomFieldsByCustomFieldId_Response_422;
+
+export type GET_CustomFieldsByCustomFieldId_Response_200 = CustomField;
+export type GET_CustomFieldsByCustomFieldId_Response_401 = Problem;
+export type GET_CustomFieldsByCustomFieldId_Response_403 = Problem;
+export type GET_CustomFieldsByCustomFieldId_Response_404 = Problem;
+export type GET_CustomFieldsByCustomFieldId_Response_422 = HTTPValidationError;
 
 export type GET_Dns_Response = GET_Dns_Response_200 | GET_Dns_Response_422;
 
@@ -808,7 +838,7 @@ export type GET_Organizations_Response_422 = HTTPValidationError;
 
 export type GET_OrganizationsAttributes_Response = GET_OrganizationsAttributes_Response_200 | GET_OrganizationsAttributes_Response_401 | GET_OrganizationsAttributes_Response_403 | GET_OrganizationsAttributes_Response_422;
 
-export type GET_OrganizationsAttributes_Response_200 = OrganizationAttribute2[];
+export type GET_OrganizationsAttributes_Response_200 = OrganizationAttributeResponse[];
 export type GET_OrganizationsAttributes_Response_401 = Problem;
 export type GET_OrganizationsAttributes_Response_403 = Problem;
 export type GET_OrganizationsAttributes_Response_422 = HTTPValidationError;
@@ -822,7 +852,7 @@ export type GET_OrganizationsByOrganizationId_Response_422 = HTTPValidationError
 
 export type GET_OrganizationsByOrganizationIdAttributes_Response = GET_OrganizationsByOrganizationIdAttributes_Response_200 | GET_OrganizationsByOrganizationIdAttributes_Response_401 | GET_OrganizationsByOrganizationIdAttributes_Response_403 | GET_OrganizationsByOrganizationIdAttributes_Response_422;
 
-export type GET_OrganizationsByOrganizationIdAttributes_Response_200 = OrganizationAttribute2[];
+export type GET_OrganizationsByOrganizationIdAttributes_Response_200 = OrganizationAttributeResponse[];
 export type GET_OrganizationsByOrganizationIdAttributes_Response_401 = Problem;
 export type GET_OrganizationsByOrganizationIdAttributes_Response_403 = Problem;
 export type GET_OrganizationsByOrganizationIdAttributes_Response_422 = HTTPValidationError;
@@ -961,8 +991,9 @@ export type GET_ReportsByReportId_Response = GET_ReportsByReportId_Response_200 
 export type GET_ReportsByReportId_Response_200 = PublicReportRes;
 export type GET_ReportsByReportId_Response_422 = HTTPValidationError;
 
-export type GET_ReportsByReportIdDownload_Response = GET_ReportsByReportIdDownload_Response_422;
+export type GET_ReportsByReportIdDownload_Response = GET_ReportsByReportIdDownload_Response_200 | GET_ReportsByReportIdDownload_Response_422;
 
+export type GET_ReportsByReportIdDownload_Response_200 = paths['/v1/reports/{report_id}/download']['get']['responses'][200]['content']['application/json'];
 export type GET_ReportsByReportIdDownload_Response_422 = HTTPValidationError;
 
 export type GET_Tags_Response = GET_Tags_Response_200 | GET_Tags_Response_401 | GET_Tags_Response_422;
@@ -978,8 +1009,9 @@ export type GET_TagsByTagId_Response_401 = Problem;
 export type GET_TagsByTagId_Response_404 = Problem;
 export type GET_TagsByTagId_Response_422 = HTTPValidationError;
 
-export type GET_Tlds_Response = GET_Tlds_Response_422;
+export type GET_Tlds_Response = GET_Tlds_Response_200 | GET_Tlds_Response_422;
 
+export type GET_Tlds_Response_200 = paths['/v1/tlds/']['get']['responses'][200]['content']['application/json'];
 export type GET_Tlds_Response_422 = HTTPValidationError;
 
 export type GET_TldsByTld_Response = GET_TldsByTld_Response_200 | GET_TldsByTld_Response_404 | GET_TldsByTld_Response_422;
@@ -1078,6 +1110,14 @@ export type PATCH_ContactsByContactIdLinkByContactAttributeSetId_Response_404 = 
 export type PATCH_ContactsByContactIdLinkByContactAttributeSetId_Response_409 = Problem;
 export type PATCH_ContactsByContactIdLinkByContactAttributeSetId_Response_422 = HTTPValidationError;
 
+export type PATCH_CustomFieldsByCustomFieldId_Response = PATCH_CustomFieldsByCustomFieldId_Response_200 | PATCH_CustomFieldsByCustomFieldId_Response_401 | PATCH_CustomFieldsByCustomFieldId_Response_403 | PATCH_CustomFieldsByCustomFieldId_Response_404 | PATCH_CustomFieldsByCustomFieldId_Response_422;
+
+export type PATCH_CustomFieldsByCustomFieldId_Response_200 = CustomField;
+export type PATCH_CustomFieldsByCustomFieldId_Response_401 = Problem;
+export type PATCH_CustomFieldsByCustomFieldId_Response_403 = Problem;
+export type PATCH_CustomFieldsByCustomFieldId_Response_404 = Problem;
+export type PATCH_CustomFieldsByCustomFieldId_Response_422 = Problem;
+
 export type PATCH_DnsByZoneNameRecords_Response = PATCH_DnsByZoneNameRecords_Response_400 | PATCH_DnsByZoneNameRecords_Response_422 | PATCH_DnsByZoneNameRecords_Response_429;
 
 export type PATCH_DnsByZoneNameRecords_Response_400 = Problem;
@@ -1158,7 +1198,7 @@ export type PATCH_OrdersByOrderIdItemsByItemId_Response_503 = Problem;
 
 export type PATCH_OrganizationsAttributes_Response = PATCH_OrganizationsAttributes_Response_200 | PATCH_OrganizationsAttributes_Response_401 | PATCH_OrganizationsAttributes_Response_403 | PATCH_OrganizationsAttributes_Response_422;
 
-export type PATCH_OrganizationsAttributes_Response_200 = OrganizationAttribute2[];
+export type PATCH_OrganizationsAttributes_Response_200 = OrganizationAttributeResponse[];
 export type PATCH_OrganizationsAttributes_Response_401 = Problem;
 export type PATCH_OrganizationsAttributes_Response_403 = Problem;
 export type PATCH_OrganizationsAttributes_Response_422 = Problem;
@@ -1172,7 +1212,7 @@ export type PATCH_OrganizationsByOrganizationId_Response_422 = HTTPValidationErr
 
 export type PATCH_OrganizationsByOrganizationIdAttributes_Response = PATCH_OrganizationsByOrganizationIdAttributes_Response_200 | PATCH_OrganizationsByOrganizationIdAttributes_Response_401 | PATCH_OrganizationsByOrganizationIdAttributes_Response_403 | PATCH_OrganizationsByOrganizationIdAttributes_Response_422;
 
-export type PATCH_OrganizationsByOrganizationIdAttributes_Response_200 = OrganizationAttribute2[];
+export type PATCH_OrganizationsByOrganizationIdAttributes_Response_200 = OrganizationAttributeResponse[];
 export type PATCH_OrganizationsByOrganizationIdAttributes_Response_401 = Problem;
 export type PATCH_OrganizationsByOrganizationIdAttributes_Response_403 = Problem;
 export type PATCH_OrganizationsByOrganizationIdAttributes_Response_422 = Problem;
@@ -1201,9 +1241,10 @@ export type PATCH_TagsByTagId_Response_404 = Problem;
 export type PATCH_TagsByTagId_Response_409 = Problem;
 export type PATCH_TagsByTagId_Response_422 = HTTPValidationError;
 
-export type PATCH_UsersByUserId_Response = PATCH_UsersByUserId_Response_200 | PATCH_UsersByUserId_Response_409 | PATCH_UsersByUserId_Response_422;
+export type PATCH_UsersByUserId_Response = PATCH_UsersByUserId_Response_200 | PATCH_UsersByUserId_Response_403 | PATCH_UsersByUserId_Response_409 | PATCH_UsersByUserId_Response_422;
 
 export type PATCH_UsersByUserId_Response_200 = UserPublicWithAttributes;
+export type PATCH_UsersByUserId_Response_403 = Problem;
 export type PATCH_UsersByUserId_Response_409 = Problem;
 export type PATCH_UsersByUserId_Response_422 = HTTPValidationError;
 
@@ -1230,8 +1271,9 @@ export type POST_AiConciergeConversations_Response_404 = Problem;
 export type POST_AiConciergeConversations_Response_422 = HTTPValidationError;
 export type POST_AiConciergeConversations_Response_502 = Problem;
 
-export type POST_AiConciergeConversationsByConversationIdContexts_Response = POST_AiConciergeConversationsByConversationIdContexts_Response_401 | POST_AiConciergeConversationsByConversationIdContexts_Response_404 | POST_AiConciergeConversationsByConversationIdContexts_Response_422 | POST_AiConciergeConversationsByConversationIdContexts_Response_502;
+export type POST_AiConciergeConversationsByConversationIdContexts_Response = POST_AiConciergeConversationsByConversationIdContexts_Response_201 | POST_AiConciergeConversationsByConversationIdContexts_Response_401 | POST_AiConciergeConversationsByConversationIdContexts_Response_404 | POST_AiConciergeConversationsByConversationIdContexts_Response_422 | POST_AiConciergeConversationsByConversationIdContexts_Response_502;
 
+export type POST_AiConciergeConversationsByConversationIdContexts_Response_201 = paths['/v1/ai-concierge/conversations/{conversation_id}/contexts']['post']['responses'][201]['content']['application/json'];
 export type POST_AiConciergeConversationsByConversationIdContexts_Response_401 = Problem;
 export type POST_AiConciergeConversationsByConversationIdContexts_Response_404 = Problem;
 export type POST_AiConciergeConversationsByConversationIdContexts_Response_422 = HTTPValidationError;
@@ -1261,12 +1303,14 @@ export type POST_AuthSignup_Response_403 = Problem;
 export type POST_AuthSignup_Response_409 = Problem;
 export type POST_AuthSignup_Response_422 = Problem;
 
-export type POST_AuthToken_Response = POST_AuthToken_Response_401;
+export type POST_AuthToken_Response = POST_AuthToken_Response_200 | POST_AuthToken_Response_401;
 
+export type POST_AuthToken_Response_200 = paths['/v1/auth/token']['post']['responses'][200]['content']['application/json'];
 export type POST_AuthToken_Response_401 = Problem;
 
-export type POST_AvailabilityStream_Response = POST_AvailabilityStream_Response_401 | POST_AvailabilityStream_Response_422;
+export type POST_AvailabilityStream_Response = POST_AvailabilityStream_Response_200 | POST_AvailabilityStream_Response_401 | POST_AvailabilityStream_Response_422;
 
+export type POST_AvailabilityStream_Response_200 = paths['/v1/availability/stream']['post']['responses'][200]['content']['text/event-stream'];
 export type POST_AvailabilityStream_Response_401 = Problem;
 export type POST_AvailabilityStream_Response_422 = HTTPValidationError;
 
@@ -1296,8 +1340,9 @@ export type POST_ContactsAttributeSets_Response_201 = ContactAttributeSet;
 export type POST_ContactsAttributeSets_Response_409 = Problem;
 export type POST_ContactsAttributeSets_Response_422 = HTTPValidationError;
 
-export type POST_ContactsByContactIdVerification_Response = POST_ContactsByContactIdVerification_Response_401 | POST_ContactsByContactIdVerification_Response_404 | POST_ContactsByContactIdVerification_Response_405 | POST_ContactsByContactIdVerification_Response_422;
+export type POST_ContactsByContactIdVerification_Response = POST_ContactsByContactIdVerification_Response_201 | POST_ContactsByContactIdVerification_Response_401 | POST_ContactsByContactIdVerification_Response_404 | POST_ContactsByContactIdVerification_Response_405 | POST_ContactsByContactIdVerification_Response_422;
 
+export type POST_ContactsByContactIdVerification_Response_201 = paths['/v1/contacts/{contact_id}/verification']['post']['responses'][201]['content']['application/json'];
 export type POST_ContactsByContactIdVerification_Response_401 = Problem;
 export type POST_ContactsByContactIdVerification_Response_404 = Problem;
 export type POST_ContactsByContactIdVerification_Response_405 = Problem;
@@ -1312,8 +1357,26 @@ export type POST_ContactsByContactIdVerificationsAttest_Response_404 = Problem;
 export type POST_ContactsByContactIdVerificationsAttest_Response_422 = Problem;
 export type POST_ContactsByContactIdVerificationsAttest_Response_502 = Problem;
 
-export type POST_Dns_Response = POST_Dns_Response_400 | POST_Dns_Response_422;
+export type POST_CustomFields_Response = POST_CustomFields_Response_201 | POST_CustomFields_Response_401 | POST_CustomFields_Response_403 | POST_CustomFields_Response_409 | POST_CustomFields_Response_422;
 
+export type POST_CustomFields_Response_201 = CustomField;
+export type POST_CustomFields_Response_401 = Problem;
+export type POST_CustomFields_Response_403 = Problem;
+export type POST_CustomFields_Response_409 = Problem;
+export type POST_CustomFields_Response_422 = Problem;
+
+export type POST_CustomFieldsObjects_Response = POST_CustomFieldsObjects_Response_200 | POST_CustomFieldsObjects_Response_401 | POST_CustomFieldsObjects_Response_403 | POST_CustomFieldsObjects_Response_404 | POST_CustomFieldsObjects_Response_409 | POST_CustomFieldsObjects_Response_422;
+
+export type POST_CustomFieldsObjects_Response_200 = BulkObjectCustomFieldChangesResponse;
+export type POST_CustomFieldsObjects_Response_401 = Problem;
+export type POST_CustomFieldsObjects_Response_403 = Problem;
+export type POST_CustomFieldsObjects_Response_404 = Problem;
+export type POST_CustomFieldsObjects_Response_409 = Problem;
+export type POST_CustomFieldsObjects_Response_422 = Problem;
+
+export type POST_Dns_Response = POST_Dns_Response_201 | POST_Dns_Response_400 | POST_Dns_Response_422;
+
+export type POST_Dns_Response_201 = paths['/v1/dns']['post']['responses'][201]['content']['application/json'];
 export type POST_Dns_Response_400 = Problem;
 export type POST_Dns_Response_422 = HTTPValidationError;
 
@@ -1381,7 +1444,7 @@ export type POST_DomainsByDomainReferenceDnssecEnable_Response_422 = Problem;
 export type POST_DomainsByDomainReferenceRenew_Response = POST_DomainsByDomainReferenceRenew_Response_200 | POST_DomainsByDomainReferenceRenew_Response_202 | POST_DomainsByDomainReferenceRenew_Response_409 | POST_DomainsByDomainReferenceRenew_Response_422 | POST_DomainsByDomainReferenceRenew_Response_503;
 
 export type POST_DomainsByDomainReferenceRenew_Response_200 = DomainRenew;
-export type POST_DomainsByDomainReferenceRenew_Response_202 = DomainRenewTransferPending;
+export type POST_DomainsByDomainReferenceRenew_Response_202 = DomainRenew;
 export type POST_DomainsByDomainReferenceRenew_Response_409 = Problem;
 export type POST_DomainsByDomainReferenceRenew_Response_422 = Problem;
 export type POST_DomainsByDomainReferenceRenew_Response_503 = Problem;
@@ -1421,21 +1484,21 @@ export type POST_DomainsTldSpecificAtByDomainReferenceWithdraw_Response_422 = HT
 
 export type POST_DomainsTldSpecificBeByDomainReferenceAuthCodeRequest_Response = POST_DomainsTldSpecificBeByDomainReferenceAuthCodeRequest_Response_200 | POST_DomainsTldSpecificBeByDomainReferenceAuthCodeRequest_Response_400 | POST_DomainsTldSpecificBeByDomainReferenceAuthCodeRequest_Response_404 | POST_DomainsTldSpecificBeByDomainReferenceAuthCodeRequest_Response_422;
 
-export type POST_DomainsTldSpecificBeByDomainReferenceAuthCodeRequest_Response_200 = RequestAuthcode;
+export type POST_DomainsTldSpecificBeByDomainReferenceAuthCodeRequest_Response_200 = RequestAuthcodeBe;
 export type POST_DomainsTldSpecificBeByDomainReferenceAuthCodeRequest_Response_400 = Problem;
 export type POST_DomainsTldSpecificBeByDomainReferenceAuthCodeRequest_Response_404 = Problem;
 export type POST_DomainsTldSpecificBeByDomainReferenceAuthCodeRequest_Response_422 = HTTPValidationError;
 
 export type POST_DomainsTldSpecificCymruByDomainReferenceAuthCodeRequest_Response = POST_DomainsTldSpecificCymruByDomainReferenceAuthCodeRequest_Response_200 | POST_DomainsTldSpecificCymruByDomainReferenceAuthCodeRequest_Response_400 | POST_DomainsTldSpecificCymruByDomainReferenceAuthCodeRequest_Response_404 | POST_DomainsTldSpecificCymruByDomainReferenceAuthCodeRequest_Response_422;
 
-export type POST_DomainsTldSpecificCymruByDomainReferenceAuthCodeRequest_Response_200 = RequestAuthcode2;
+export type POST_DomainsTldSpecificCymruByDomainReferenceAuthCodeRequest_Response_200 = RequestAuthcodeCymru;
 export type POST_DomainsTldSpecificCymruByDomainReferenceAuthCodeRequest_Response_400 = Problem;
 export type POST_DomainsTldSpecificCymruByDomainReferenceAuthCodeRequest_Response_404 = Problem;
 export type POST_DomainsTldSpecificCymruByDomainReferenceAuthCodeRequest_Response_422 = HTTPValidationError;
 
 export type POST_DomainsTldSpecificCzByDomainReferenceAuthCodeRequest_Response = POST_DomainsTldSpecificCzByDomainReferenceAuthCodeRequest_Response_200 | POST_DomainsTldSpecificCzByDomainReferenceAuthCodeRequest_Response_400 | POST_DomainsTldSpecificCzByDomainReferenceAuthCodeRequest_Response_404 | POST_DomainsTldSpecificCzByDomainReferenceAuthCodeRequest_Response_422;
 
-export type POST_DomainsTldSpecificCzByDomainReferenceAuthCodeRequest_Response_200 = RequestAuthcode3;
+export type POST_DomainsTldSpecificCzByDomainReferenceAuthCodeRequest_Response_200 = RequestAuthcodeCz;
 export type POST_DomainsTldSpecificCzByDomainReferenceAuthCodeRequest_Response_400 = Problem;
 export type POST_DomainsTldSpecificCzByDomainReferenceAuthCodeRequest_Response_404 = Problem;
 export type POST_DomainsTldSpecificCzByDomainReferenceAuthCodeRequest_Response_422 = HTTPValidationError;
@@ -1454,21 +1517,21 @@ export type POST_DomainsTldSpecificDeByDomainReferenceTransit_Response_422 = HTT
 
 export type POST_DomainsTldSpecificDkByDomainReferenceAuthCodeRequest_Response = POST_DomainsTldSpecificDkByDomainReferenceAuthCodeRequest_Response_200 | POST_DomainsTldSpecificDkByDomainReferenceAuthCodeRequest_Response_400 | POST_DomainsTldSpecificDkByDomainReferenceAuthCodeRequest_Response_404 | POST_DomainsTldSpecificDkByDomainReferenceAuthCodeRequest_Response_422;
 
-export type POST_DomainsTldSpecificDkByDomainReferenceAuthCodeRequest_Response_200 = RequestAuthcode4;
+export type POST_DomainsTldSpecificDkByDomainReferenceAuthCodeRequest_Response_200 = RequestAuthcodeDk;
 export type POST_DomainsTldSpecificDkByDomainReferenceAuthCodeRequest_Response_400 = Problem;
 export type POST_DomainsTldSpecificDkByDomainReferenceAuthCodeRequest_Response_404 = Problem;
 export type POST_DomainsTldSpecificDkByDomainReferenceAuthCodeRequest_Response_422 = HTTPValidationError;
 
 export type POST_DomainsTldSpecificEuByDomainReferenceAuthCodeRequest_Response = POST_DomainsTldSpecificEuByDomainReferenceAuthCodeRequest_Response_200 | POST_DomainsTldSpecificEuByDomainReferenceAuthCodeRequest_Response_400 | POST_DomainsTldSpecificEuByDomainReferenceAuthCodeRequest_Response_404 | POST_DomainsTldSpecificEuByDomainReferenceAuthCodeRequest_Response_422;
 
-export type POST_DomainsTldSpecificEuByDomainReferenceAuthCodeRequest_Response_200 = RequestAuthcode5;
+export type POST_DomainsTldSpecificEuByDomainReferenceAuthCodeRequest_Response_200 = RequestAuthcodeEu;
 export type POST_DomainsTldSpecificEuByDomainReferenceAuthCodeRequest_Response_400 = Problem;
 export type POST_DomainsTldSpecificEuByDomainReferenceAuthCodeRequest_Response_404 = Problem;
 export type POST_DomainsTldSpecificEuByDomainReferenceAuthCodeRequest_Response_422 = HTTPValidationError;
 
 export type POST_DomainsTldSpecificLtByDomainReferenceAuthCodeRequest_Response = POST_DomainsTldSpecificLtByDomainReferenceAuthCodeRequest_Response_200 | POST_DomainsTldSpecificLtByDomainReferenceAuthCodeRequest_Response_400 | POST_DomainsTldSpecificLtByDomainReferenceAuthCodeRequest_Response_404 | POST_DomainsTldSpecificLtByDomainReferenceAuthCodeRequest_Response_422;
 
-export type POST_DomainsTldSpecificLtByDomainReferenceAuthCodeRequest_Response_200 = RequestAuthcode6;
+export type POST_DomainsTldSpecificLtByDomainReferenceAuthCodeRequest_Response_200 = RequestAuthcodeLt;
 export type POST_DomainsTldSpecificLtByDomainReferenceAuthCodeRequest_Response_400 = Problem;
 export type POST_DomainsTldSpecificLtByDomainReferenceAuthCodeRequest_Response_404 = Problem;
 export type POST_DomainsTldSpecificLtByDomainReferenceAuthCodeRequest_Response_422 = HTTPValidationError;
@@ -1489,21 +1552,21 @@ export type POST_DomainsTldSpecificNoByDomainReferenceResendDeclarationEmail_Res
 
 export type POST_DomainsTldSpecificNuByDomainReferenceAuthCodeRequest_Response = POST_DomainsTldSpecificNuByDomainReferenceAuthCodeRequest_Response_200 | POST_DomainsTldSpecificNuByDomainReferenceAuthCodeRequest_Response_400 | POST_DomainsTldSpecificNuByDomainReferenceAuthCodeRequest_Response_404 | POST_DomainsTldSpecificNuByDomainReferenceAuthCodeRequest_Response_422;
 
-export type POST_DomainsTldSpecificNuByDomainReferenceAuthCodeRequest_Response_200 = RequestAuthcode7;
+export type POST_DomainsTldSpecificNuByDomainReferenceAuthCodeRequest_Response_200 = RequestAuthcodeNu;
 export type POST_DomainsTldSpecificNuByDomainReferenceAuthCodeRequest_Response_400 = Problem;
 export type POST_DomainsTldSpecificNuByDomainReferenceAuthCodeRequest_Response_404 = Problem;
 export type POST_DomainsTldSpecificNuByDomainReferenceAuthCodeRequest_Response_422 = HTTPValidationError;
 
 export type POST_DomainsTldSpecificSeByDomainReferenceAuthCodeRequest_Response = POST_DomainsTldSpecificSeByDomainReferenceAuthCodeRequest_Response_200 | POST_DomainsTldSpecificSeByDomainReferenceAuthCodeRequest_Response_400 | POST_DomainsTldSpecificSeByDomainReferenceAuthCodeRequest_Response_404 | POST_DomainsTldSpecificSeByDomainReferenceAuthCodeRequest_Response_422;
 
-export type POST_DomainsTldSpecificSeByDomainReferenceAuthCodeRequest_Response_200 = RequestAuthcode8;
+export type POST_DomainsTldSpecificSeByDomainReferenceAuthCodeRequest_Response_200 = RequestAuthcodeSe;
 export type POST_DomainsTldSpecificSeByDomainReferenceAuthCodeRequest_Response_400 = Problem;
 export type POST_DomainsTldSpecificSeByDomainReferenceAuthCodeRequest_Response_404 = Problem;
 export type POST_DomainsTldSpecificSeByDomainReferenceAuthCodeRequest_Response_422 = HTTPValidationError;
 
 export type POST_DomainsTldSpecificWalesByDomainReferenceAuthCodeRequest_Response = POST_DomainsTldSpecificWalesByDomainReferenceAuthCodeRequest_Response_200 | POST_DomainsTldSpecificWalesByDomainReferenceAuthCodeRequest_Response_400 | POST_DomainsTldSpecificWalesByDomainReferenceAuthCodeRequest_Response_404 | POST_DomainsTldSpecificWalesByDomainReferenceAuthCodeRequest_Response_422;
 
-export type POST_DomainsTldSpecificWalesByDomainReferenceAuthCodeRequest_Response_200 = RequestAuthcode9;
+export type POST_DomainsTldSpecificWalesByDomainReferenceAuthCodeRequest_Response_200 = RequestAuthcodeWales;
 export type POST_DomainsTldSpecificWalesByDomainReferenceAuthCodeRequest_Response_400 = Problem;
 export type POST_DomainsTldSpecificWalesByDomainReferenceAuthCodeRequest_Response_404 = Problem;
 export type POST_DomainsTldSpecificWalesByDomainReferenceAuthCodeRequest_Response_422 = HTTPValidationError;
@@ -1546,23 +1609,28 @@ export type POST_Hosts_Response_404 = Problem;
 export type POST_Hosts_Response_409 = Problem;
 export type POST_Hosts_Response_422 = Problem;
 
-export type POST_JobByJobIdPause_Response = POST_JobByJobIdPause_Response_404 | POST_JobByJobIdPause_Response_422;
+export type POST_JobByJobIdPause_Response = POST_JobByJobIdPause_Response_404 | POST_JobByJobIdPause_Response_409 | POST_JobByJobIdPause_Response_422 | POST_JobByJobIdPause_Response_503;
 
 export type POST_JobByJobIdPause_Response_404 = Problem;
+export type POST_JobByJobIdPause_Response_409 = Problem;
 export type POST_JobByJobIdPause_Response_422 = HTTPValidationError;
+export type POST_JobByJobIdPause_Response_503 = Problem;
 
-export type POST_JobByJobIdResume_Response = POST_JobByJobIdResume_Response_200 | POST_JobByJobIdResume_Response_404 | POST_JobByJobIdResume_Response_422;
+export type POST_JobByJobIdResume_Response = POST_JobByJobIdResume_Response_200 | POST_JobByJobIdResume_Response_404 | POST_JobByJobIdResume_Response_409 | POST_JobByJobIdResume_Response_422 | POST_JobByJobIdResume_Response_503;
 
 export type POST_JobByJobIdResume_Response_200 = Job;
 export type POST_JobByJobIdResume_Response_404 = Problem;
+export type POST_JobByJobIdResume_Response_409 = Problem;
 export type POST_JobByJobIdResume_Response_422 = HTTPValidationError;
+export type POST_JobByJobIdResume_Response_503 = Problem;
 
-export type POST_JobByJobIdRetry_Response = POST_JobByJobIdRetry_Response_200 | POST_JobByJobIdRetry_Response_404 | POST_JobByJobIdRetry_Response_409 | POST_JobByJobIdRetry_Response_422;
+export type POST_JobByJobIdRetry_Response = POST_JobByJobIdRetry_Response_200 | POST_JobByJobIdRetry_Response_404 | POST_JobByJobIdRetry_Response_409 | POST_JobByJobIdRetry_Response_422 | POST_JobByJobIdRetry_Response_503;
 
 export type POST_JobByJobIdRetry_Response_200 = Job;
 export type POST_JobByJobIdRetry_Response_404 = Problem;
 export type POST_JobByJobIdRetry_Response_409 = Problem;
 export type POST_JobByJobIdRetry_Response_422 = HTTPValidationError;
+export type POST_JobByJobIdRetry_Response_503 = Problem;
 
 export type POST_Jobs_Response = POST_Jobs_Response_201 | POST_Jobs_Response_400 | POST_Jobs_Response_422 | POST_Jobs_Response_503;
 
@@ -1660,8 +1728,9 @@ export type POST_ParkingSignup_Response_401 = Problem;
 export type POST_ParkingSignup_Response_403 = Problem;
 export type POST_ParkingSignup_Response_422 = HTTPValidationError;
 
-export type POST_Reports_Response = POST_Reports_Response_422;
+export type POST_Reports_Response = POST_Reports_Response_202 | POST_Reports_Response_422;
 
+export type POST_Reports_Response_202 = paths['/v1/reports']['post']['responses'][202]['content']['application/json'];
 export type POST_Reports_Response_422 = HTTPValidationError;
 
 export type POST_Tags_Response = POST_Tags_Response_201 | POST_Tags_Response_401 | POST_Tags_Response_409 | POST_Tags_Response_422;
@@ -1673,14 +1742,14 @@ export type POST_Tags_Response_422 = HTTPValidationError;
 
 export type POST_TagsByTagIdObjects_Response = POST_TagsByTagIdObjects_Response_200 | POST_TagsByTagIdObjects_Response_401 | POST_TagsByTagIdObjects_Response_404 | POST_TagsByTagIdObjects_Response_422;
 
-export type POST_TagsByTagIdObjects_Response_200 = ObjectTagChanges2;
+export type POST_TagsByTagIdObjects_Response_200 = ObjectTagChangesResponse;
 export type POST_TagsByTagIdObjects_Response_401 = Problem;
 export type POST_TagsByTagIdObjects_Response_404 = Problem;
 export type POST_TagsByTagIdObjects_Response_422 = HTTPValidationError;
 
 export type POST_TagsObjects_Response = POST_TagsObjects_Response_200 | POST_TagsObjects_Response_400 | POST_TagsObjects_Response_401 | POST_TagsObjects_Response_404 | POST_TagsObjects_Response_422;
 
-export type POST_TagsObjects_Response_200 = ObjectTagChanges2;
+export type POST_TagsObjects_Response_200 = ObjectTagChangesResponse;
 export type POST_TagsObjects_Response_400 = Problem;
 export type POST_TagsObjects_Response_401 = Problem;
 export type POST_TagsObjects_Response_404 = Problem;

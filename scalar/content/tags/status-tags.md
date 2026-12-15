@@ -21,10 +21,11 @@ your part to manage these tags.
 | `CREATE_REQUESTED` | CREATE REQUESTED | The registration was accepted but the domain does not exist at the registry yet, because it is waiting on an out-of-band step — the signed applicant declaration for a `.no` registration, for example. The domain cannot be updated while this tag is set. Removed once the registry create succeeds. |
 | `INBOUND_TRANSFER_PENDING` | INBOUND TRANSFER PENDING | A transfer of the domain into your account is in progress at the registry. |
 | `OUTBOUND_TRANSFER_PENDING` | OUTBOUND TRANSFER PENDING | A transfer of the domain away from your account is pending. Removed when the transfer completes or is rejected. |
-| `EXTERNAL` | EXTERNAL | The domain is mirrored from a connected external registrar rather than sponsored by OpusDNS. See [Read-only domains](/products/domains/manage#read-only-domains). |
+| `EXTERNAL` | EXTERNAL | The domain is mirrored from a connected external registrar rather than sponsored by OpusDNS. See [Domains at another registrar](/products/domains/external-registrar). |
 | `IMPORT_REQUESTED` | IMPORT REQUESTED | The domain was bulk-imported and is awaiting its initial registry synchronization. |
 | `IMPORT_PENDING` | IMPORT PENDING | The initial registry synchronization for an imported domain has been queued and is awaiting execution. |
 | `DNSSEC_PENDING` | DNSSEC PENDING | The zone is signed, but the registry has not yet accepted the DS record and the submission is being retried. See [Domain DNSSEC](/products/domains/dnssec). |
+| `UPDATE_PENDING` | UPDATE PENDING | An update of the domain was accepted but is still being completed at the registry or at the registrar holding the domain. Further updates that need the registry or the registrar are refused with `409` (`ERROR_DOMAIN_UPDATE_PENDING`) until the tag is removed. For a domain held at another registrar, see [Changes completed in the background](/products/domains/external-registrar#changes-completed-in-the-background). |
 
 <scalar-callout type="info">
 Additional status tag types may be introduced over time. Your integration should handle unknown <code>tag_type</code> values gracefully.

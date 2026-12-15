@@ -105,8 +105,8 @@ throwaway domains, run the same steps against the sandbox — step 5.
 
 The model calls `bulk_submit` with the same arguments. This one writes, so it
 stops and asks you first. Depending on your client you either get an approval
-prompt in the client itself, or a `confirmation_required` payload the model
-relays to you; both are described in
+prompt in the client itself, an approval card under the tool call, or a
+`confirmation_required` payload the model relays to you; all three are described in
 [Approvals and confirmations](/mcp-server/approvals).
 
 The prompt names the command, the count and the filters:

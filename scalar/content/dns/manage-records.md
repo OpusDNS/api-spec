@@ -233,6 +233,29 @@ This replaces all modifiable RRsets. Any existing RRsets not included in the req
 }
 ```
 
+### Add an ALIAS record at the apex
+
+A `CNAME` cannot sit at the zone apex. Use an `ALIAS` record there instead:
+the nameservers resolve its target when they are queried and answer with the
+target's `A` and `AAAA` records.
+
+```json
+{
+  "ops": [{
+    "op": "upsert",
+    "record": { "name": "example.com.", "type": "ALIAS", "ttl": 3600, "rdata": "app.hosting-provider.example." }
+  }]
+}
+```
+
+- `ALIAS` is accepted only at the zone apex. Below the apex, use a `CNAME`.
+- `ALIAS` is not available in a zone with DNSSEC enabled. Use `A` and `AAAA`
+  records there. See [DNSSEC for zones](/products/dns/dnssec).
+- An `MX` record must point at a host name that has `A` or `AAAA` records, not
+  at a `CNAME`.
+
+A request that breaks one of these rules is refused with `422`.
+
 ### Add a TXT record (SPF)
 
 ```json

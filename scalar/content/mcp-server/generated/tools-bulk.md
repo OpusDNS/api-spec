@@ -105,7 +105,7 @@ Unknown parameters are rejected.
 
 **Submit a bulk domain operation** — approval required: **yes**
 
-Submit a bulk operation as an OpusDNS Job. Resolves the selector to domains server-side, builds a Jobs template batch, and requires explicit user approval before it runs. The approval is bound to the exact resolved set: if the selector resolves differently on retry, you must confirm again.
+Submit a bulk operation as an OpusDNS Job. Resolves the selector to domains server-side, builds a Jobs template batch, and requires explicit user approval before it runs (an approval card, status input_required, means wait for the user, do not retry). The approval is bound to the exact resolved set: if the selector resolves differently on retry, you must confirm again.
 
 **When to use it.** Run it with the same arguments you previewed. The approval you give is bound to
 the exact set of domains that were resolved, so if that set changes before you
@@ -233,7 +233,7 @@ Unknown parameters are rejected.
 
 **Control a job batch** — approval required: **yes**
 
-Control a submitted job batch: pause, resume, retry (optionally only a given errorClass), or cancel queued jobs. These are write operations and require explicit user approval before they run.
+Control a submitted job batch: pause, resume, retry (optionally only a given errorClass), or cancel queued jobs. These are write operations and require explicit user approval before they run (an approval card, status input_required, means wait for the user, do not retry).
 
 **When to use it.** Steer a batch that is already running: pause it, resume it, cancel the jobs still
 queued, or retry the failures. `retry` with an `errorClass` retries only the jobs

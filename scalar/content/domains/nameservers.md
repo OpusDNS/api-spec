@@ -52,6 +52,12 @@ a host object with glue records before domains can reference it. Create one
 with the host endpoints first — see
 [Host objects (glue records)](/products/domains/host-objects).
 
+A domain request sets glue (`ip_addresses`) and creates new nameservers only
+for the domain itself and names below it. For any other nameserver, leave out
+`ip_addresses`. A new nameserver under another domain held at OpusDNS,
+including another of your own, has to be created with the host endpoints
+before a domain can use it.
+
 ## When to set nameservers
 
 You can set nameservers at several points:
