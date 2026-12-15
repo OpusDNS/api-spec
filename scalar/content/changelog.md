@@ -27,6 +27,10 @@ Track notable updates to the OpusDNS API and developer documentation here.
 - Added the **[Transfers](/transfers/overview)** tab: how a transfer to OpusDNS
   works, one page per transfer pattern, and one page per registrar with the
   steps OpusDNS takes for you and the steps you take.
+- Added [Retrieve a connected domain](/products/connected-registrars/retrieve)
+  and, marked experimental,
+  [Renew a connected domain](/products/connected-registrars/renew) to the
+  Connected registrars guides.
 
 ### 14 December 2026
 
@@ -84,6 +88,14 @@ Track notable updates to the OpusDNS API and developer documentation here.
 
 ### 8 December 2026
 
+- Changed **the renewal answer**. Every renewal now answers with `status`
+  (`renewed` | `already_renewed` | `pending`) and `method` (`opusdns` |
+  `transfer_in` | `connected_registrar`). `method` tells how the domain is
+  renewed and who pays for it. The answer is `200` when the renewal is done
+  and `202` while it is pending. A pending answer has no `new_expiry_date`.
+  The `202` of a renewal that transfers the domain into OpusDNS now answers
+  `status: pending` and `method: transfer_in` instead of
+  `status: transfer_pending`.
 - Changed **`ALIAS` records**. An `ALIAS` record is now accepted only at the
   zone apex, and only in a zone without DNSSEC. Our nameservers can serve an
   `ALIAS` only there.
