@@ -4,6 +4,20 @@ Track notable updates to the OpusDNS API and developer documentation here.
 
 ## 2026
 
+### 15 December 2026
+
+- Removed **`tax_rate` from organizations**. It has never affected billing:
+  the tax charged on a transaction is the `tax_rate` of that transaction, which
+  [`GET /v1/organizations/{organization_id}/transactions`](/api-reference#tag/organization/GET/v1/organizations/{organization_id}/transactions)
+  returns.
+  - [`POST /v1/organizations`](/api-reference#tag/organization/POST/v1/organizations),
+    [`PATCH /v1/organizations/{organization_id}`](/api-reference#tag/organization/PATCH/v1/organizations/{organization_id})
+    and [`POST /v1/auth/signup`](/api-reference#tag/authentication/POST/v1/auth/signup)
+    ignore a `tax_rate` sent in the request instead of storing it.
+  - Organization responses, such as
+    [`GET /v1/organizations/{organization_id}`](/api-reference#tag/organization/GET/v1/organizations/{organization_id}),
+    no longer contain `tax_rate`.
+
 ### 14 December 2026
 
 - Changed **nameservers in domain requests** at registries that manage
@@ -27,17 +41,6 @@ Track notable updates to the OpusDNS API and developer documentation here.
     affected.
 
   See [Host objects (glue records)](/products/domains/host-objects).
-
-- Deprecated **`tax_rate` on organizations**. It has never affected billing:
-  the tax charged on a transaction is the `tax_rate` of that transaction, which
-  [`GET /v1/organizations/{organization_id}/transactions`](/api-reference#tag/organization/GET/v1/organizations/{organization_id}/transactions)
-  returns.
-  [`POST /v1/organizations`](/api-reference#tag/organization/POST/v1/organizations),
-  [`PATCH /v1/organizations/{organization_id}`](/api-reference#tag/organization/PATCH/v1/organizations/{organization_id})
-  and [`POST /v1/auth/signup`](/api-reference#tag/authentication/POST/v1/auth/signup)
-  now ignore a `tax_rate` sent in the request instead of storing it. The
-  organization responses still carry the field, marked deprecated; it will be
-  removed from them in a later release.
 
 ### 10 December 2026
 
