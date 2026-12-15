@@ -399,6 +399,7 @@ import type {
   OrderProblem,
   Order,
   Organization,
+  OrganizationAccess,
   OrganizationAttribute,
   OrganizationAttributeCreate,
   OrganizationAttributeResponse,
@@ -489,6 +490,7 @@ import type {
   SldLength,
   StatusChanges,
   StatusTag,
+  SubOrganizationAccess,
   Support,
   SupportTicketContext,
   SupportTicketContextPayload,
@@ -1948,22 +1950,30 @@ export const KEYS_CUSTOM_FIELD_VALUE_SET = [
 
 export const KEY_CUSTOM_ROLE_CREATE_DESCRIPTION = 'description' satisfies keyof CustomRoleCreate;
 export const KEY_CUSTOM_ROLE_CREATE_NAME = 'name' satisfies keyof CustomRoleCreate;
+export const KEY_CUSTOM_ROLE_CREATE_OWN_ORGANIZATION = 'own_organization' satisfies keyof CustomRoleCreate;
 export const KEY_CUSTOM_ROLE_CREATE_PERMISSIONS = 'permissions' satisfies keyof CustomRoleCreate;
+export const KEY_CUSTOM_ROLE_CREATE_SUB_ORGANIZATIONS = 'sub_organizations' satisfies keyof CustomRoleCreate;
 
 export const KEYS_CUSTOM_ROLE_CREATE = [
   KEY_CUSTOM_ROLE_CREATE_DESCRIPTION,
   KEY_CUSTOM_ROLE_CREATE_NAME,
+  KEY_CUSTOM_ROLE_CREATE_OWN_ORGANIZATION,
   KEY_CUSTOM_ROLE_CREATE_PERMISSIONS,
+  KEY_CUSTOM_ROLE_CREATE_SUB_ORGANIZATIONS,
 ] as const satisfies (keyof CustomRoleCreate)[];
 
 export const KEY_CUSTOM_ROLE_UPDATE_DESCRIPTION = 'description' satisfies keyof CustomRoleUpdate;
 export const KEY_CUSTOM_ROLE_UPDATE_NAME = 'name' satisfies keyof CustomRoleUpdate;
+export const KEY_CUSTOM_ROLE_UPDATE_OWN_ORGANIZATION = 'own_organization' satisfies keyof CustomRoleUpdate;
 export const KEY_CUSTOM_ROLE_UPDATE_PERMISSIONS = 'permissions' satisfies keyof CustomRoleUpdate;
+export const KEY_CUSTOM_ROLE_UPDATE_SUB_ORGANIZATIONS = 'sub_organizations' satisfies keyof CustomRoleUpdate;
 
 export const KEYS_CUSTOM_ROLE_UPDATE = [
   KEY_CUSTOM_ROLE_UPDATE_DESCRIPTION,
   KEY_CUSTOM_ROLE_UPDATE_NAME,
+  KEY_CUSTOM_ROLE_UPDATE_OWN_ORGANIZATION,
   KEY_CUSTOM_ROLE_UPDATE_PERMISSIONS,
+  KEY_CUSTOM_ROLE_UPDATE_SUB_ORGANIZATIONS,
 ] as const satisfies (keyof CustomRoleUpdate)[];
 
 export const KEY_DNS_CHANGE_ACTION = 'action' satisfies keyof DnsChange;
@@ -5842,6 +5852,14 @@ export const KEYS_ORGANIZATION = [
   KEY_ORGANIZATION_USERS,
 ] as const satisfies (keyof Organization)[];
 
+export const KEY_ORGANIZATION_ACCESS_OWN_ORGANIZATION = 'own_organization' satisfies keyof OrganizationAccess;
+export const KEY_ORGANIZATION_ACCESS_SUB_ORGANIZATIONS = 'sub_organizations' satisfies keyof OrganizationAccess;
+
+export const KEYS_ORGANIZATION_ACCESS = [
+  KEY_ORGANIZATION_ACCESS_OWN_ORGANIZATION,
+  KEY_ORGANIZATION_ACCESS_SUB_ORGANIZATIONS,
+] as const satisfies (keyof OrganizationAccess)[];
+
 export const KEY_ORGANIZATION_ATTRIBUTE_CREATED_ON = 'created_on' satisfies keyof OrganizationAttribute;
 export const KEY_ORGANIZATION_ATTRIBUTE_KEY = 'key' satisfies keyof OrganizationAttribute;
 export const KEY_ORGANIZATION_ATTRIBUTE_ORGANIZATION_ATTRIBUTE_ID = 'organization_attribute_id' satisfies keyof OrganizationAttribute;
@@ -6633,7 +6651,9 @@ export const KEY_PUBLIC_ROLE_DEFINITION_CREATED_ON = 'created_on' satisfies keyo
 export const KEY_PUBLIC_ROLE_DEFINITION_DESCRIPTION = 'description' satisfies keyof PublicRoleDefinition;
 export const KEY_PUBLIC_ROLE_DEFINITION_LABEL = 'label' satisfies keyof PublicRoleDefinition;
 export const KEY_PUBLIC_ROLE_DEFINITION_NAME = 'name' satisfies keyof PublicRoleDefinition;
+export const KEY_PUBLIC_ROLE_DEFINITION_OWN_ORGANIZATION = 'own_organization' satisfies keyof PublicRoleDefinition;
 export const KEY_PUBLIC_ROLE_DEFINITION_PERMISSIONS = 'permissions' satisfies keyof PublicRoleDefinition;
+export const KEY_PUBLIC_ROLE_DEFINITION_SUB_ORGANIZATIONS = 'sub_organizations' satisfies keyof PublicRoleDefinition;
 export const KEY_PUBLIC_ROLE_DEFINITION_UPDATED_ON = 'updated_on' satisfies keyof PublicRoleDefinition;
 
 export const KEYS_PUBLIC_ROLE_DEFINITION = [
@@ -6642,7 +6662,9 @@ export const KEYS_PUBLIC_ROLE_DEFINITION = [
   KEY_PUBLIC_ROLE_DEFINITION_DESCRIPTION,
   KEY_PUBLIC_ROLE_DEFINITION_LABEL,
   KEY_PUBLIC_ROLE_DEFINITION_NAME,
+  KEY_PUBLIC_ROLE_DEFINITION_OWN_ORGANIZATION,
   KEY_PUBLIC_ROLE_DEFINITION_PERMISSIONS,
+  KEY_PUBLIC_ROLE_DEFINITION_SUB_ORGANIZATIONS,
   KEY_PUBLIC_ROLE_DEFINITION_UPDATED_ON,
 ] as const satisfies (keyof PublicRoleDefinition)[];
 
@@ -7005,6 +7027,14 @@ export const KEYS_STATUS_TAG = [
   KEY_STATUS_TAG_LABEL,
   KEY_STATUS_TAG_TAG_TYPE,
 ] as const satisfies (keyof StatusTag)[];
+
+export const KEY_SUB_ORGANIZATION_ACCESS_MODE = 'mode' satisfies keyof SubOrganizationAccess;
+export const KEY_SUB_ORGANIZATION_ACCESS_ORGANIZATION_IDS = 'organization_ids' satisfies keyof SubOrganizationAccess;
+
+export const KEYS_SUB_ORGANIZATION_ACCESS = [
+  KEY_SUB_ORGANIZATION_ACCESS_MODE,
+  KEY_SUB_ORGANIZATION_ACCESS_ORGANIZATION_IDS,
+] as const satisfies (keyof SubOrganizationAccess)[];
 
 export const KEY_SUPPORT_EMAIL = 'email' satisfies keyof Support;
 export const KEY_SUPPORT_HELP_CENTER_URL = 'help_center_url' satisfies keyof Support;
@@ -7561,6 +7591,7 @@ export const KEY_USER_PROFILE_IDENTITY_PROVIDER = 'identity_provider' satisfies 
 export const KEY_USER_PROFILE_LAST_NAME = 'last_name' satisfies keyof UserProfile;
 export const KEY_USER_PROFILE_LOCALE = 'locale' satisfies keyof UserProfile;
 export const KEY_USER_PROFILE_ORGANIZATION = 'organization' satisfies keyof UserProfile;
+export const KEY_USER_PROFILE_ORGANIZATION_ACCESS = 'organization_access' satisfies keyof UserProfile;
 export const KEY_USER_PROFILE_ORGANIZATION_ID = 'organization_id' satisfies keyof UserProfile;
 export const KEY_USER_PROFILE_PERMISSIONS = 'permissions' satisfies keyof UserProfile;
 export const KEY_USER_PROFILE_PHONE = 'phone' satisfies keyof UserProfile;
@@ -7580,6 +7611,7 @@ export const KEYS_USER_PROFILE = [
   KEY_USER_PROFILE_LAST_NAME,
   KEY_USER_PROFILE_LOCALE,
   KEY_USER_PROFILE_ORGANIZATION,
+  KEY_USER_PROFILE_ORGANIZATION_ACCESS,
   KEY_USER_PROFILE_ORGANIZATION_ID,
   KEY_USER_PROFILE_PERMISSIONS,
   KEY_USER_PROFILE_PHONE,

@@ -12066,6 +12066,12 @@ components:
           minLength: 1
           title: Name
           type: string
+        own_organization:
+          default: true
+          description: 'Whether the role''s holders reach the organization itself;
+            false: only its sub-organizations'
+          title: Own Organization
+          type: boolean
         permissions:
           description: Permissions the role grants, as `resource:scope` (e.g. `domains:read`).
             The escalation-bearing admin/owner permissions cannot be granted.
@@ -12073,6 +12079,12 @@ components:
             $ref: '#/components/schemas/PublicPermission'
           title: Permissions
           type: array
+        sub_organizations:
+          anyOf:
+          - $ref: '#/components/schemas/SubOrganizationAccess'
+          - type: 'null'
+          description: 'Which direct sub-organizations the role''s holders reach;
+            omitted: all of them'
       required:
       - name
       - permissions
@@ -12100,6 +12112,13 @@ components:
           - type: 'null'
           description: New display name.
           title: Name
+        own_organization:
+          anyOf:
+          - type: boolean
+          - type: 'null'
+          description: 'Whether the role''s holders reach the organization itself;
+            omitted: unchanged'
+          title: Own Organization
         permissions:
           anyOf:
           - items:
@@ -12109,6 +12128,12 @@ components:
           description: Full replacement set of `resource:scope` permissions the role
             grants.
           title: Permissions
+        sub_organizations:
+          anyOf:
+          - $ref: '#/components/schemas/SubOrganizationAccess'
+          - type: 'null'
+          description: 'Which direct sub-organizations the role''s holders reach;
+            omitted: unchanged'
       title: CustomRoleUpdate
       type: object
     DeletePolicyType:
@@ -20479,6 +20504,7 @@ components:
       - ERROR_NORID_DECLARATION_NAME_MISMATCH
       - ERROR_NORID_DECLARATION_NOT_FOUND
       - ERROR_NORID_DECLARATION_STATE
+      - ERROR_NOT_A_SUB_ORGANIZATION
       - ERROR_NOT_FOUND
       - ERROR_OBJECT_LOG
       - ERROR_OBJECT_LOG_QUERY
@@ -24140,6 +24166,22 @@ components:
       - name
       title: Organization
       type: object
+    OrganizationAccess:
+      description: 'Where the holder of a role reaches: the organization itself, and
+        which of its sub-organizations.'
+      properties:
+        own_organization:
+          default: true
+          description: 'Whether the organization itself is reachable; false: only
+            sub-organizations'
+          title: Own Organization
+          type: boolean
+        sub_organizations:
+          $ref: '#/components/schemas/SubOrganizationAccess'
+          description: Which direct sub-organizations are reachable, with everything
+            below them
+      title: OrganizationAccess
+      type: object
     OrganizationAttribute:
       properties:
         created_on:
@@ -26710,6 +26752,7 @@ components:
       - nor-id-declaration-name-mismatch
       - nor-id-declaration-not-found
       - nor-id-declaration-state
+      - not-a-sub-organization
       - object-custom-field-prune
       - object-log-query-rejected
       - object-log-unavailable
@@ -27232,12 +27275,22 @@ components:
           description: Display name of the role (e.g. 'Support Staff').
           title: Name
           type: string
+        own_organization:
+          default: true
+          description: 'Whether the role''s holders reach the organization itself
+            (built-in roles: yes).'
+          title: Own Organization
+          type: boolean
         permissions:
           description: Permissions the role grants, as `resource:scope` strings.
           items:
             $ref: '#/components/schemas/PublicPermission'
           title: Permissions
           type: array
+        sub_organizations:
+          $ref: '#/components/schemas/SubOrganizationAccess'
+          description: 'Which direct sub-organizations of the organization the role''s
+            holders reach (built-in roles: all of them).'
         updated_on:
           anyOf:
           - format: date-time
@@ -28446,6 +28499,35 @@ components:
       examples:
       - '12.50'
       pattern: ^\d{1,8}\.\d{2}$
+      type: string
+    SubOrganizationAccess:
+      properties:
+        mode:
+          $ref: '#/components/schemas/SubOrganizationAccessMode'
+          description: 'all: every sub-organization, as by default. selected: only
+            organization_ids and what is below them'
+        organization_ids:
+          description: The direct sub-organizations the role's holders may enter,
+            when selected
+          items:
+            examples:
+            - organization_01h45ytscbebyvny4gc8cr8ma2
+            format: typeid
+            pattern: ^organization_[0-7][0-9a-hjkmnpq-tv-z]{25}$
+            type: string
+            x-typeid-prefix: organization
+          maxItems: 400
+          title: Organization Ids
+          type: array
+      required:
+      - mode
+      title: SubOrganizationAccess
+      type: object
+    SubOrganizationAccessMode:
+      enum:
+      - all
+      - selected
+      title: SubOrganizationAccessMode
       type: string
     Support:
       properties:
@@ -29971,6 +30053,13 @@ components:
           anyOf:
           - $ref: '#/components/schemas/UserOrganizationMeta'
           - type: 'null'
+        organization_access:
+          anyOf:
+          - $ref: '#/components/schemas/OrganizationAccess'
+          - type: 'null'
+          description: 'Where the user''s role reaches in its organization: the organization
+            itself and which sub-organizations. A user with own_organization false
+            should switch into one of the sub-organizations.'
         organization_id:
           default: None
           description: The user's organization id
@@ -32366,7 +32455,7 @@ info:
     \n\n"
   summary: OpusDNS - your gateway to a seamless domain management experience.
   title: OpusDNS API
-  version: 2026-12-15-085300
+  version: 2026-12-15-095458
   x-logo:
     altText: OpusDNS API Reference
     url: https://d24lr4zqs1tgqh.cloudfront.net/c9505a20-5ae1-406c-b060-d392569caebf.jpg

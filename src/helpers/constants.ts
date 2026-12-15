@@ -149,6 +149,7 @@ import type {
   ReservedSourceType,
   SortOrder,
   StatusTagType,
+  SubOrganizationAccessMode,
   SyncOperationType,
   SyncStatusEnum,
   TLDType,
@@ -1772,6 +1773,7 @@ export const ERROR_CODE = {
   ERROR_NORID_DECLARATION_NAME_MISMATCH: "ERROR_NORID_DECLARATION_NAME_MISMATCH",
   ERROR_NORID_DECLARATION_NOT_FOUND: "ERROR_NORID_DECLARATION_NOT_FOUND",
   ERROR_NORID_DECLARATION_STATE: "ERROR_NORID_DECLARATION_STATE",
+  ERROR_NOT_A_SUB_ORGANIZATION: "ERROR_NOT_A_SUB_ORGANIZATION",
   ERROR_NOT_FOUND: "ERROR_NOT_FOUND",
   ERROR_OBJECT_LOG: "ERROR_OBJECT_LOG",
   ERROR_OBJECT_LOG_QUERY: "ERROR_OBJECT_LOG_QUERY",
@@ -2296,6 +2298,7 @@ export const ERROR_CODE_VALUES = [
   'ERROR_NORID_DECLARATION_NAME_MISMATCH',
   'ERROR_NORID_DECLARATION_NOT_FOUND',
   'ERROR_NORID_DECLARATION_STATE',
+  'ERROR_NOT_A_SUB_ORGANIZATION',
   'ERROR_NOT_FOUND',
   'ERROR_OBJECT_LOG',
   'ERROR_OBJECT_LOG_QUERY',
@@ -3727,6 +3730,7 @@ export const PROBLEM_TYPE = {
   NOR_ID_DECLARATION_NAME_MISMATCH: "nor-id-declaration-name-mismatch",
   NOR_ID_DECLARATION_NOT_FOUND: "nor-id-declaration-not-found",
   NOR_ID_DECLARATION_STATE: "nor-id-declaration-state",
+  NOT_A_SUB_ORGANIZATION: "not-a-sub-organization",
   OBJECT_CUSTOM_FIELD_PRUNE: "object-custom-field-prune",
   OBJECT_LOG_QUERY_REJECTED: "object-log-query-rejected",
   OBJECT_LOG_UNAVAILABLE: "object-log-unavailable",
@@ -4306,6 +4310,7 @@ export const PROBLEM_TYPE_VALUES = [
   'nor-id-declaration-name-mismatch',
   'nor-id-declaration-not-found',
   'nor-id-declaration-state',
+  'not-a-sub-organization',
   'object-custom-field-prune',
   'object-log-query-rejected',
   'object-log-unavailable',
@@ -5231,6 +5236,16 @@ export const STATUS_TAG_TYPE_VALUES = [
   'REGISTRANT_CHANGE_LOCKED',
   'UPDATE_PENDING',
 ] as const satisfies ReadonlyArray<StatusTagType>;
+
+export const SUB_ORGANIZATION_ACCESS_MODE = {
+  ALL: "all",
+  SELECTED: "selected",
+} as const satisfies Record<string, SubOrganizationAccessMode>;
+
+export const SUB_ORGANIZATION_ACCESS_MODE_VALUES = [
+  'all',
+  'selected',
+] as const satisfies ReadonlyArray<SubOrganizationAccessMode>;
 
 export const SYNC_OPERATION_TYPE = {
   REGISTRATION: "registration",

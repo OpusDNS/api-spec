@@ -188,6 +188,7 @@ import type {
   OpusDnsCredentialCreate,
   OrderCreate,
   Organization,
+  OrganizationAccess,
   OrganizationAttribute,
   OrganizationAttributeCreate,
   OrganizationAttributeResponse,
@@ -215,6 +216,7 @@ import type {
   PremiumPricingAction,
   PricingPeriod,
   PublicRoleAssignment,
+  PublicRoleDefinition,
   RdapBase,
   RealtimeRegisterCredentialCreate,
   RegistrantChangeDetails,
@@ -229,6 +231,7 @@ import type {
   SignupOrganizationCreate,
   SldLength,
   StatusTag,
+  SubOrganizationAccess,
   Support,
   SupportTicketContext,
   SupportTicketContextPayload,
@@ -984,6 +987,10 @@ export const CUSTOM_ROLE_CREATE_CONSTRAINTS = {
   name: { minLength: 1, maxLength: 64 },
 } as const satisfies { readonly [K in keyof CustomRoleCreate]?: FieldConstraints };
 
+export const CUSTOM_ROLE_CREATE_DEFAULTS = {
+  own_organization: true,
+} satisfies Partial<CustomRoleCreate>;
+
 export const CUSTOM_ROLE_UPDATE_CONSTRAINTS = {
   name: { minLength: 1, maxLength: 64 },
 } as const satisfies { readonly [K in keyof CustomRoleUpdate]?: FieldConstraints };
@@ -1623,6 +1630,10 @@ export const ORGANIZATION_DEFAULTS = {
   status: "active",
 } satisfies Partial<Organization>;
 
+export const ORGANIZATION_ACCESS_DEFAULTS = {
+  own_organization: true,
+} satisfies Partial<OrganizationAccess>;
+
 export const ORGANIZATION_ATTRIBUTE_CONSTRAINTS = {
   key: { minLength: 1 },
 } as const satisfies { readonly [K in keyof OrganizationAttribute]?: FieldConstraints };
@@ -1825,6 +1836,10 @@ export const PUBLIC_ROLE_ASSIGNMENT_DEFAULTS = {
   managed_by_sso: false,
 } satisfies Partial<PublicRoleAssignment>;
 
+export const PUBLIC_ROLE_DEFINITION_DEFAULTS = {
+  own_organization: true,
+} satisfies Partial<PublicRoleDefinition>;
+
 export const RDAP_BASE_CONSTRAINTS = {
   rdap_server: { minLength: 1, maxLength: 2083 },
 } as const satisfies { readonly [K in keyof RdapBase]?: FieldConstraints };
@@ -1900,6 +1915,10 @@ export const SLD_LENGTH_CONSTRAINTS = {
 export const STATUS_TAG_CONSTRAINTS = {
   label: { minLength: 1, maxLength: 255 },
 } as const satisfies { readonly [K in keyof StatusTag]?: FieldConstraints };
+
+export const SUB_ORGANIZATION_ACCESS_CONSTRAINTS = {
+  organization_ids: { maxItems: 400 },
+} as const satisfies { readonly [K in keyof SubOrganizationAccess]?: FieldConstraints };
 
 export const SUPPORT_CONSTRAINTS = {
   email: { pattern: /^[^@\s]+@[^@\s]+\.[^@\s]+$/u },
