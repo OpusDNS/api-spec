@@ -5816,7 +5816,6 @@ export const KEY_ORGANIZATION_STATE = 'state' satisfies keyof Organization;
 export const KEY_ORGANIZATION_STATUS = 'status' satisfies keyof Organization;
 export const KEY_ORGANIZATION_TAX_ID = 'tax_id' satisfies keyof Organization;
 export const KEY_ORGANIZATION_TAX_ID_TYPE = 'tax_id_type' satisfies keyof Organization;
-export const KEY_ORGANIZATION_TAX_RATE = 'tax_rate' satisfies keyof Organization;
 export const KEY_ORGANIZATION_USERS = 'users' satisfies keyof Organization;
 
 export const KEYS_ORGANIZATION = [
@@ -5840,7 +5839,6 @@ export const KEYS_ORGANIZATION = [
   KEY_ORGANIZATION_STATUS,
   KEY_ORGANIZATION_TAX_ID,
   KEY_ORGANIZATION_TAX_ID_TYPE,
-  KEY_ORGANIZATION_TAX_RATE,
   KEY_ORGANIZATION_USERS,
 ] as const satisfies (keyof Organization)[];
 
@@ -6021,7 +6019,6 @@ export const KEY_ORGANIZATION_WITH_BILLING_DATA_STATE = 'state' satisfies keyof 
 export const KEY_ORGANIZATION_WITH_BILLING_DATA_STATUS = 'status' satisfies keyof OrganizationWithBillingData;
 export const KEY_ORGANIZATION_WITH_BILLING_DATA_TAX_ID = 'tax_id' satisfies keyof OrganizationWithBillingData;
 export const KEY_ORGANIZATION_WITH_BILLING_DATA_TAX_ID_TYPE = 'tax_id_type' satisfies keyof OrganizationWithBillingData;
-export const KEY_ORGANIZATION_WITH_BILLING_DATA_TAX_RATE = 'tax_rate' satisfies keyof OrganizationWithBillingData;
 export const KEY_ORGANIZATION_WITH_BILLING_DATA_USERS = 'users' satisfies keyof OrganizationWithBillingData;
 
 export const KEYS_ORGANIZATION_WITH_BILLING_DATA = [
@@ -6048,7 +6045,6 @@ export const KEYS_ORGANIZATION_WITH_BILLING_DATA = [
   KEY_ORGANIZATION_WITH_BILLING_DATA_STATUS,
   KEY_ORGANIZATION_WITH_BILLING_DATA_TAX_ID,
   KEY_ORGANIZATION_WITH_BILLING_DATA_TAX_ID_TYPE,
-  KEY_ORGANIZATION_WITH_BILLING_DATA_TAX_RATE,
   KEY_ORGANIZATION_WITH_BILLING_DATA_USERS,
 ] as const satisfies (keyof OrganizationWithBillingData)[];
 

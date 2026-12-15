@@ -1616,7 +1616,6 @@ export const ORGANIZATION_CONSTRAINTS = {
   state: { minLength: 1, maxLength: 255 },
   tax_id: { minLength: 1, maxLength: 50 },
   tax_id_type: { minLength: 1, maxLength: 50 },
-  tax_rate: { pattern: /^(?!^[-+.]*$)[+-]?0*(?:\d{0,8}|(?=[\d.]{1,11}0*$)\d{0,8}\.\d{0,2}0*$)/u },
 } as const satisfies { readonly [K in keyof Organization]?: FieldConstraints };
 
 export const ORGANIZATION_DEFAULTS = {
@@ -1705,7 +1704,6 @@ export const ORGANIZATION_WITH_BILLING_DATA_CONSTRAINTS = {
   state: { minLength: 1, maxLength: 255 },
   tax_id: { minLength: 1, maxLength: 50 },
   tax_id_type: { minLength: 1, maxLength: 50 },
-  tax_rate: { pattern: /^(?!^[-+.]*$)[+-]?0*(?:\d{0,8}|(?=[\d.]{1,11}0*$)\d{0,8}\.\d{0,2}0*$)/u },
 } as const satisfies { readonly [K in keyof OrganizationWithBillingData]?: FieldConstraints };
 
 export const ORGANIZATION_WITH_BILLING_DATA_DEFAULTS = {

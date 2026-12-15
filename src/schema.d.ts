@@ -20306,12 +20306,6 @@ export interface components {
              * @description Type of tax ID for the organization.
              */
             tax_id_type?: string | null;
-            /**
-             * Tax Rate
-             * @deprecated
-             * @description Deprecated, has no effect on billing. The tax charged on a transaction is that transaction's `tax_rate`.
-             */
-            tax_rate?: string | null;
             /** Users */
             users?: components["schemas"]["User"][];
         };
@@ -20762,12 +20756,6 @@ export interface components {
              * @description Type of tax ID for the organization.
              */
             tax_id_type?: string | null;
-            /**
-             * Tax Rate
-             * @deprecated
-             * @description Deprecated, has no effect on billing. The tax charged on a transaction is that transaction's `tax_rate`.
-             */
-            tax_rate?: string | null;
             /** Users */
             users?: components["schemas"]["User"][];
         };
