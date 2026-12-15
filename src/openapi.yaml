@@ -20412,6 +20412,7 @@ components:
       - ERROR_DOMAIN_REGISTRY_ACCOUNT_MISMATCH
       - ERROR_DOMAIN_RENEWAL_NOT_ALLOWED
       - ERROR_DOMAIN_RENEWAL_PRICE_UNAVAILABLE
+      - ERROR_DOMAIN_RESTORE_IN_PROGRESS
       - ERROR_DOMAIN_RESTORE_NOT_ALLOWED
       - ERROR_DOMAIN_SEARCH
       - ERROR_DOMAIN_SEARCH_NOT_FOUND
@@ -26646,6 +26647,7 @@ components:
       - domain-registry-temporary
       - domain-renewal-not-allowed
       - domain-renewal-price-unavailable
+      - domain-restore-in-progress
       - domain-restore-not-allowed
       - domain-search
       - domain-search-provider
@@ -28493,6 +28495,7 @@ components:
       - TRANSFER_ON_RENEW_PENDING
       - REGISTRANT_CHANGE_LOCKED
       - UPDATE_PENDING
+      - RESTORE_PROCESSING
       title: StatusTagType
       type: string
     StrictMoneyDecimal:
@@ -32455,7 +32458,7 @@ info:
     \n\n"
   summary: OpusDNS - your gateway to a seamless domain management experience.
   title: OpusDNS API
-  version: 2026-12-15-095458
+  version: 2026-12-15-134339
   x-logo:
     altText: OpusDNS API Reference
     url: https://d24lr4zqs1tgqh.cloudfront.net/c9505a20-5ae1-406c-b060-d392569caebf.jpg
