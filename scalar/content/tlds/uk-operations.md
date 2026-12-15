@@ -3,7 +3,8 @@
 `.uk` domains (including `.co.uk`, `.org.uk`, `.me.uk`, `.ltd.uk`, `.plc.uk`,
 and `.net.uk`) are managed by [Nominet](https://www.nominet.uk). The `.uk`
 namespace uses a tag-based transfer system that differs from the standard EPP
-auth code model used by most other TLDs.
+auth code model used by most other TLDs. From 11 May 2027, Nominet replaces it
+with an auth code (see [Nominet's FAQ](https://registrars.nominet.uk/registry/dot-uk/faq/)).
 
 <scalar-callout type="info">
 OpusDNS's Nominet tag is <strong>OPUSDNS</strong>.
@@ -13,7 +14,7 @@ OpusDNS's Nominet tag is <strong>OPUSDNS</strong>.
 
 To transfer a `.uk` domain into OpusDNS, the process works differently from
 other TLDs. You must first create the transfer request in OpusDNS, then have
-the current registrar release the domain to OpusDNS's Nominet tag.
+the current registrar push (release) the domain to OpusDNS's Nominet tag.
 
 ### Step 1: Submit the transfer request
 

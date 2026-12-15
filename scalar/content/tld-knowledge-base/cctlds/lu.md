@@ -84,8 +84,7 @@
 | Transfer Lock Enabled | ❌ No |
 | Transfer Duration | 12 days |
 | Transfer Extends Domain | ❌ No |
-| Transfer via AuthInfo | ❌ No |
-| Confirmation Required | ✅ Yes (Registrant) |
+| Transfer to OpusDNS | [No auth code, the admin contact approves](/transfers/patterns/no-auth-code-admin-approval) |
 
 ## WHOIS & RDAP
 

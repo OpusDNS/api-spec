@@ -7,7 +7,7 @@ transfer of a domain away from OpusDNS.
 
 ## Flow overview
 
-1. Prepare the domain at the current registrar (unlock, get auth code).
+1. Prepare the domain at the current registrar (unlock, get auth code), unless OpusDNS does it at your [connected registrar account](/products/connected-registrars/transfer-to-opusdns).
 2. Create or select contacts.
 3. Start the transfer with `POST /v1/domains/transfer`.
 4. Monitor the transfer status.
@@ -19,26 +19,30 @@ Transferring a domain involves coordination between the losing registrar (where
 the domain currently lives) and OpusDNS (the gaining registrar). A few things
 must be true before you can start:
 
-- The domain must be **unlocked** at the current registrar (no `clientTransferProhibited` status).
-- You need the **auth code** (also called EPP code or transfer key) from the current registrar.
-- The domain must have been registered for at least **60 days** (ICANN policy for most gTLDs).
-- The domain must not have been transferred within the last **60 days**.
+- The domain must be **unlocked** at the current registrar (no `clientTransferProhibited` status), where the TLD has a transfer lock.
+- You need the **auth code** (also called EPP code or transfer key), where the TLD uses one. It usually comes from the current registrar. At some TLDs, such as [.be](/tld-knowledge-base/cctlds/be), the registry sends it only to the domain's holder.
+- At gTLDs, the current registrar can deny a transfer within **60 days** of the domain's registration or its last transfer ([ICANN Transfer Policy, I.A.3.7](https://www.icann.org/resources/pages/transfer-policy-2024-02-21-en#I.A.3.7)).
 - The domain must not be in a **redemption** or **pending delete** state.
 
 <scalar-callout type="info">
-Transfer policies vary by TLD. Some ccTLDs (country-code domains) have different requirements. Check the <a href="/products/tlds/specifications">TLD specifications</a> for specifics.
+Transfer policies vary by TLD. Some ccTLDs (country-code domains) have different requirements. Check the <a href="/products/tlds/specifications">TLD specifications</a> for specifics. <a href="/transfers/overview">Transfers</a> shows the steps for each TLD and registrar.
 </scalar-callout>
 
 ## 1. Collect the auth code
 
-Contact your current registrar to obtain the domain's authorization code. This
-code proves you have the right to transfer the domain.
+Where the TLD uses an auth code, get it from your current registrar. At some
+TLDs, such as [.be](/tld-knowledge-base/cctlds/be), the registry sends it to the
+domain's holder instead: see [Transfer patterns](/transfers/overview#transfer-patterns).
+This code proves you have the right to transfer the domain.
 
 - Most registrars provide this through their control panel or support team.
-- Auth codes typically expire after a set period (often 5–14 days).
-- Some TLDs use alternative transfer mechanisms — see
-  [.uk operations](/products/tld-operations/uk) for `.uk` releases
-  and [.eu operations](/products/tld-operations/eu) / [.be operations](/products/tld-operations/be) for auth code requests.
+- Some auth codes expire, such as `.se` codes after 14 days.
+- Until 11 May 2027, a `.uk` domain is pushed to OpusDNS's tag instead: see
+  [.uk operations](/products/tld-operations/uk).
+- If your organization holds the domain through a connected registrar account,
+  OpusDNS gets the auth code there at most registrars, and you can leave it
+  out: see
+  [Transfer a connected domain to OpusDNS](/products/connected-registrars/transfer-to-opusdns).
 
 ## 2. Prepare contacts
 
@@ -107,7 +111,7 @@ curl "$OPUSDNS_API_BASE/v1/domains/transfer" \
 | Field | Required | Description |
 | --- | --- | --- |
 | `name` | Yes | The fully qualified domain name to transfer (e.g., `example.com`). |
-| `auth_code` | Yes | The authorization code from the current registrar. |
+| `auth_code` | Conditional | The authorization code from the current registrar. Not needed where the TLD has no auth code, such as `.uk` until 11 May 2027 (see [Transfer patterns](/transfers/overview#transfer-patterns)), or where OpusDNS gets it at your [connected registrar account](/products/connected-registrars/transfer-to-opusdns). |
 | `contacts` | Conditional | Contact IDs keyed by role. Required for most TLDs (a `registrant` is the minimum). Optional for TLDs where every supported contact role has a minimum of `0` (e.g. `.ca`, `.ch`). |
 | `renewal_mode` | Yes | `"renew"` for automatic renewal or `"expire"` to let the domain expire. |
 | `period` | No | Additional registration period added on transfer completion. If omitted, the registry default policy applies. |
@@ -145,8 +149,8 @@ curl "$OPUSDNS_API_BASE/v1/domains/example.com" \
 | Phase | Duration | What happens |
 | --- | --- | --- |
 | Initiated | Immediate | OpusDNS sends the transfer request to the registry. |
-| Pending | 1–5 days | The losing registrar can approve or reject. If no action, auto-approval kicks in (for most gTLDs). |
-| Completed | After approval | The domain moves to OpusDNS. Status changes to `ok`. |
+| Pending | Up to 5 days at gTLDs | The losing registrar can approve or reject. Without an answer, a gTLD registry completes the transfer after five days ([ICANN Transfer Policy, I.A.6.2](https://www.icann.org/resources/pages/transfer-policy-2024-02-21-en#I.A.6.2)). ccTLDs set their own rules: see the TLD's page in the [TLD Knowledge Base](/tld-knowledge-base). |
+| Completed | After approval or the pending period | OpusDNS becomes the domain's registrar. Status changes to `ok`. |
 | Failed | Varies | Auth code invalid, domain locked, or losing registrar rejected. |
 
 <scalar-callout type="success">
@@ -225,8 +229,8 @@ A few things to know:
   transfer has completed; only then is it removed and its subscription ended.
 - **Rejecting** denies the request and the domain stays in your account
   unchanged.
-- **If you do nothing**, most gTLD registries auto-approve the transfer after
-  the pending period (typically 5 days).
+- **If you do nothing**, a gTLD registry completes the transfer after five
+  calendar days. A ccTLD registry follows its own rules.
 - The domain must currently have a **pending outbound transfer**; otherwise the
   request fails with `400`.
 - Explicit resolution is only available for TLDs whose registry allows the
@@ -242,15 +246,13 @@ A few things to know:
 | Invalid auth code | The code is wrong or has expired. | Get a fresh auth code from the current registrar. |
 | Domain is locked | `clientTransferProhibited` is set at the losing registrar. | Ask the current registrar to unlock the domain. |
 | Transfer rejected | The losing registrar or registrant rejected the transfer. | Confirm consent with the domain owner and retry. |
-| Domain too new | The domain was registered less than 60 days ago. | Wait until the 60-day period has passed. |
-| Recent transfer | The domain was transferred within the last 60 days. | Wait until 60 days have passed since the last transfer. |
+| Domain too new | At gTLDs, the domain was registered less than 60 days ago. | Wait until the 60-day period has passed. |
+| Recent transfer | At gTLDs, the domain was transferred within the last 60 days. | Wait until 60 days have passed since the last transfer. |
+| Recent change of registrant | At gTLDs, the current registrar locked the domain for 60 days after a change of registrant, and the holder didn't opt out of that lock ([ICANN Transfer Policy, I.A.3.8](https://www.icann.org/resources/pages/transfer-policy-2024-02-21-en#I.A.3.8)). | Wait until 60 days have passed since the change. |
 
 ### TLD-specific transfer mechanisms
 
-Not all TLDs follow the standard auth-code-based transfer process:
-
-- **.uk domains** require a registrar tag change (release). See [.uk operations](/products/tld-operations/uk).
-- **.eu / .be domains** have specific auth code request endpoints. See [.eu operations](/products/tld-operations/eu) and [.be operations](/products/tld-operations/be).
+[Transfer patterns](/transfers/overview#transfer-patterns) lists the steps for each TLD.
 
 ## Next steps
 
