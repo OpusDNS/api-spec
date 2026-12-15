@@ -32455,7 +32455,7 @@ info:
     \n\n"
   summary: OpusDNS - your gateway to a seamless domain management experience.
   title: OpusDNS API
-  version: 2026-12-15-150827
+  version: 2026-12-15-151450
   x-logo:
     altText: OpusDNS API Reference
     url: https://d24lr4zqs1tgqh.cloudfront.net/c9505a20-5ae1-406c-b060-d392569caebf.jpg
@@ -34842,11 +34842,9 @@ paths:
         until the `done` event is received.
 
 
-        With `marketplaces` (e.g. `["fruits"]`, or `["all"]`), for organizations billed
-        in EUR, a taken domain that can be bought on one of them is reported as `market_available`
-        with `marketplace: {"name": ...}` (best-effort); taken domains may then arrive
-        slightly later. For other organizations `marketplaces` is ignored and taken
-        domains are reported as `unavailable`.'
+        With `marketplaces` (e.g. `["fruits"]`, or `["all"]`), a taken domain that
+        can be bought on one of them is reported as `market_available` with `marketplace:
+        {"name": ...}` (best-effort); taken domains may then arrive slightly later.'
       operationId: stream_availability_post_v1_availability_stream_post
       parameters:
       - $ref: '#/components/parameters/DatetimeFormatHeader'
@@ -42774,8 +42772,7 @@ paths:
         \ organization's TLD restriction\nand `premium` do not apply to them. `meta.total`\
         \ counts all items in `results`, both entries of a\ndomain included. Marketplace\
         \ domains are best-effort and left out when the marketplace does not\nanswer\
-        \ in time. They are only added for organizations billed in EUR; for others\
-        \ `marketplaces` is ignored."
+        \ in time."
       operationId: suggest_v1_domain_search_suggest_get
       parameters:
       - description: The primary keyword or phrase for the domain search. A full domain
