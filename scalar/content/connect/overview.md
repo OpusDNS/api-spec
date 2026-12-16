@@ -47,6 +47,10 @@ curl "$OPUSDNS_API_BASE/v1/connect/registrars" \
   }'
 ```
 
+For `INTERNETX` you can also send `context`, your AutoDNS context ID. It
+defaults to 4. To find yours, open **Users** in AutoDNS and select the user you
+connect with. The number at the end of the page URL is your context ID.
+
 The response is the connected account. Keep its `registrar_credential_id`: the
 sync endpoints take it.
 
@@ -89,7 +93,7 @@ When the sync itself fails:
 
 | error_code | What to do |
 | --- | --- |
-| `ERROR_CREDENTIAL_AUTH` | The registrar rejected the login details. [Update them](/api-reference#tag/connect/PUT/v1/connect/registrars/{registrar_credential_id}). |
+| `ERROR_CREDENTIAL_AUTH` | The registrar rejected the login details. [Update them](/api-reference#tag/connect/PUT/v1/connect/registrars/{registrar_credential_id}). InterNetX rejects a wrong `context` the same way. |
 | `ERROR_CREDENTIAL_ACCESS` | The registrar refused access, for example because OpusDNS's IP address isn't allowed for this account. |
 | `ERROR_CREDENTIAL_SYNC` | The registrar couldn't be reached or returned an error. Try again later. |
 
