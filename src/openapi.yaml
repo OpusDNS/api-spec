@@ -20392,6 +20392,7 @@ components:
       - ERROR_DOMAIN_REGISTRANT_CHANGE_UNAVAILABLE
       - ERROR_DOMAIN_REGISTRAR_UNAVAILABLE
       - ERROR_DOMAIN_REGISTRAR_UPDATE_FAILED
+      - ERROR_DOMAIN_REGISTRAR_UPDATE_REJECTED
       - ERROR_DOMAIN_REGISTRATION_PENDING
       - ERROR_DOMAIN_REGISTRY_ACCOUNT_MISMATCH
       - ERROR_DOMAIN_RENEWAL_NOT_ALLOWED
@@ -26638,6 +26639,7 @@ components:
       - domain-registrar-credential-rejected
       - domain-registrar-unavailable
       - domain-registrar-update-failed
+      - domain-registrar-update-rejected
       - domain-registration-pending
       - domain-registry-account-mismatch
       - domain-registry-dispute
@@ -32473,7 +32475,7 @@ info:
     \n\n"
   summary: OpusDNS - your gateway to a seamless domain management experience.
   title: OpusDNS API
-  version: 2026-12-16-133232
+  version: 2026-12-16-135236
   x-logo:
     altText: OpusDNS API Reference
     url: https://d24lr4zqs1tgqh.cloudfront.net/c9505a20-5ae1-406c-b060-d392569caebf.jpg
@@ -45668,6 +45670,15 @@ paths:
                     status: 409
                     title: Domain Update Pending
                     type: domain-update-pending
+                Registrar Update Rejected:
+                  value:
+                    code: ERROR_DOMAIN_REGISTRAR_UPDATE_REJECTED
+                    detail: 'The registrar holding the domain refused the update:
+                      Another request is waiting on this domain. Nothing was changed'
+                    domain_name: example.com
+                    status: 409
+                    title: Registrar Update Rejected
+                    type: domain-registrar-update-rejected
               schema:
                 $ref: '#/components/schemas/Problem'
           description: Conflict
@@ -45708,6 +45719,15 @@ paths:
                     status: 422
                     title: Registrar Credential Rejected
                     type: domain-registrar-credential-rejected
+                Registrar Update Rejected:
+                  value:
+                    code: ERROR_DOMAIN_REGISTRAR_UPDATE_REJECTED
+                    detail: 'The registrar holding the domain refused the update:
+                      Nameserver doesn''t exist. Nothing was changed'
+                    domain_name: example.com
+                    status: 422
+                    title: Registrar Update Rejected
+                    type: domain-registrar-update-rejected
                 Update Not Supported By Registrar:
                   value:
                     code: ERROR_DOMAIN_UPDATE_NOT_SUPPORTED_BY_REGISTRAR
@@ -45728,7 +45748,7 @@ paths:
               example:
                 code: ERROR_DOMAIN_REGISTRAR_UPDATE_FAILED
                 detail: 'The registrar holding the domain did not complete the update:
-                  Lock change rejected'
+                  Command failed'
                 domain_name: example.com
                 status: 502
                 title: Registrar Update Failed
