@@ -20476,6 +20476,7 @@ components:
       - ERROR_INVALID_AMOUNT
       - ERROR_INVALID_API_KEY
       - ERROR_INVALID_CREDENTIALS
+      - ERROR_INVALID_LOGOUT_TOKEN
       - ERROR_INVALID_ORGANIZATION_CONTEXT
       - ERROR_INVALID_ORGANIZATION_CREDENTIALS
       - ERROR_INVALID_TOKEN
@@ -20624,6 +20625,7 @@ components:
       - ERROR_ROLE_NOT_FOUND
       - ERROR_ROOT_ORGANIZATION_REQUIRED
       - ERROR_RRSET
+      - ERROR_SESSION_REVOCATION_UNAVAILABLE
       - ERROR_SIGNUP_NOT_ALLOWED
       - ERROR_SSO
       - ERROR_SSO_BAD_GATEWAY
@@ -26739,6 +26741,7 @@ components:
       - invalid-api-key
       - invalid-context
       - invalid-credentials
+      - invalid-logout-token
       - invalid-organization-context
       - invalid-organization-credentials
       - invalid-token-authentication
@@ -26748,6 +26751,8 @@ components:
       - job-service-unavailable
       - job-status-conflict
       - keycloak-client-not-allowed
+      - keycloak-keys-unavailable
+      - keycloak-session-ended
       - marketplace
       - marketplace-already-listed
       - marketplace-domain-mismatch
@@ -26920,6 +26925,7 @@ components:
       - scim-unauthorized
       - scim-user-conflict
       - scim-user-not-found
+      - session-revocation-unavailable
       - signup-not-allowed
       - sso
       - sso-bad-gateway
@@ -32475,7 +32481,7 @@ info:
     \n\n"
   summary: OpusDNS - your gateway to a seamless domain management experience.
   title: OpusDNS API
-  version: 2026-12-16-135236
+  version: 2026-12-16-223452
   x-logo:
     altText: OpusDNS API Reference
     url: https://d24lr4zqs1tgqh.cloudfront.net/c9505a20-5ae1-406c-b060-d392569caebf.jpg
