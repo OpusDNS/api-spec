@@ -6,6 +6,15 @@ Track notable updates to the OpusDNS API and developer documentation here.
 
 ### 15 December 2026
 
+- Changed the **`202` of
+  [`PATCH /v1/domains/{domain_reference}`](/api-reference#tag/domain/PATCH/v1/domains/{domain_reference})**
+  for a [domain at another registrar](/products/domains/external-registrar)
+  whose registrar finishes the change later. It has no body any more, only a
+  `Location` header to follow; today it points at the job following the change,
+  [`GET /v1/job/{job_id}`](/api-reference#tag/jobs/GET/v1/job/{job_id}). The
+  outcome is still the domain's `MODIFICATION` event, whose `request_id` is
+  that job's id. **This is a breaking change** if you read
+  `request_id` from the `202` body.
 - Removed **`tax_rate` from organizations**. It has never affected billing:
   the tax charged on a transaction is the `tax_rate` of that transaction, which
   [`GET /v1/organizations/{organization_id}/transactions`](/api-reference#tag/organization/GET/v1/organizations/{organization_id}/transactions)
