@@ -264,7 +264,6 @@ import type {
   DomainUpdateBulkTemplate,
   DomainUpdateCommand,
   DomainUpdatePayloadData,
-  DomainUpdatePending,
   DomainUpdateWorkerPayload,
   DomainValidationIssue,
   DomainVerificationDetails,
@@ -4169,16 +4168,6 @@ export const KEYS_DOMAIN_UPDATE_PAYLOAD_DATA = [
   KEY_DOMAIN_UPDATE_PAYLOAD_DATA_STATUS_CHANGES,
   KEY_DOMAIN_UPDATE_PAYLOAD_DATA_STATUSES,
 ] as const satisfies (keyof DomainUpdatePayloadData)[];
-
-export const KEY_DOMAIN_UPDATE_PENDING_NAME = 'name' satisfies keyof DomainUpdatePending;
-export const KEY_DOMAIN_UPDATE_PENDING_REQUEST_ID = 'request_id' satisfies keyof DomainUpdatePending;
-export const KEY_DOMAIN_UPDATE_PENDING_STATUS = 'status' satisfies keyof DomainUpdatePending;
-
-export const KEYS_DOMAIN_UPDATE_PENDING = [
-  KEY_DOMAIN_UPDATE_PENDING_NAME,
-  KEY_DOMAIN_UPDATE_PENDING_REQUEST_ID,
-  KEY_DOMAIN_UPDATE_PENDING_STATUS,
-] as const satisfies (keyof DomainUpdatePending)[];
 
 export const KEY_DOMAIN_UPDATE_WORKER_PAYLOAD_DOMAIN = 'domain' satisfies keyof DomainUpdateWorkerPayload;
 export const KEY_DOMAIN_UPDATE_WORKER_PAYLOAD_OPERATION = 'operation' satisfies keyof DomainUpdateWorkerPayload;

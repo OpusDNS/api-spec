@@ -1832,7 +1832,7 @@ export interface paths {
          *     lock or its nameservers can be changed, one of the two per request; any other
          *     field, glue records (`ip_addresses`), or both in one request are refused with 422 before anything is
          *     sent to that registrar. If the registrar has not finished
-         *     the change when it answers, the response is 202 and the outcome is reported as a domain event.
+         *     the change when it answers, the response is 202 with no body and a `Location` to follow.
          */
         patch: operations["update_domain_v1_domains__domain_reference__patch"];
         trace?: never;
@@ -10470,7 +10470,7 @@ export interface components {
              */
             truncated: boolean;
         } | {
-            data?: components["schemas"]["DomainResponse"] | components["schemas"]["DomainUpdatePendingResponse"] | string;
+            data?: components["schemas"]["DomainResponse"] | string;
             /**
              * Headers
              * @description Selected response headers
@@ -15243,8 +15243,8 @@ export interface components {
          * DomainModificationDetails
          * @description The outcome of one part of an update that completed after the request was answered with 202.
          *
-         *     One event per part, each carrying the request id the 202 returned, so an update made of several
-         *     parts reports each one without the shape changing.
+         *     One event per part, each carrying the id of the job that followed the update as `request_id`, so an
+         *     update made of several parts reports each one without the shape changing.
          */
         DomainModificationDetails: {
             /**
@@ -17067,26 +17067,6 @@ export interface components {
              * @description The new statuses of the domain
              */
             statuses?: components["schemas"]["DomainClientStatus"][] | null;
-        };
-        /** DomainUpdatePendingResponse */
-        DomainUpdatePendingResponse: {
-            /**
-             * Name
-             * @description The domain name the update was requested for
-             */
-            name: string;
-            /**
-             * Request Id
-             * @description Identifier of this update, carried by its outcome events
-             */
-            request_id: string;
-            /**
-             * Status
-             * @description The registrar holding the domain has taken the update and is still completing it. The outcome is reported as domain events carrying `request_id`.
-             * @default update_pending
-             * @constant
-             */
-            status: "update_pending";
         };
         /** DomainUpdateWorkerPayload */
         DomainUpdateWorkerPayload: {
@@ -35455,14 +35435,14 @@ export interface operations {
                     "application/json": components["schemas"]["DomainResponse"];
                 };
             };
-            /** @description The domain is held at another registrar, which has taken the transfer-lock or nameserver change but not finished it. Its outcome is reported as a domain modification event carrying `request_id`; until then a further update of the domain is refused with 409. */
+            /** @description The domain is held at another registrar, which has taken the transfer-lock or nameserver change but not finished it. No body; `Location` says where to follow the update. Until it ends, a further update of the domain is refused with 409. */
             202: {
                 headers: {
+                    /** @description Where to follow the update. */
+                    Location?: string;
                     [name: string]: unknown;
                 };
-                content: {
-                    "application/json": components["schemas"]["DomainUpdatePendingResponse"];
-                };
+                content?: never;
             };
             /** @description Forbidden */
             403: {

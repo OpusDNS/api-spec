@@ -8967,7 +8967,6 @@ components:
           data:
             anyOf:
             - $ref: '#/components/schemas/DomainResponse'
-            - $ref: '#/components/schemas/DomainUpdatePendingResponse'
             - type: string
           headers:
             additionalProperties:
@@ -16119,10 +16118,10 @@ components:
         request was answered with 202.
 
 
-        One event per part, each carrying the request id the 202 returned, so an update
-        made of several
+        One event per part, each carrying the id of the job that followed the update
+        as `request_id`, so an
 
-        parts reports each one without the shape changing.'
+        update made of several parts reports each one without the shape changing.'
       properties:
         detail_type:
           const: domain_modification
@@ -18859,29 +18858,6 @@ components:
       required:
       - domain_id
       title: DomainUpdatePayloadData
-      type: object
-    DomainUpdatePendingResponse:
-      properties:
-        name:
-          description: The domain name the update was requested for
-          title: Name
-          type: string
-        request_id:
-          description: Identifier of this update, carried by its outcome events
-          title: Request Id
-          type: string
-        status:
-          const: update_pending
-          default: update_pending
-          description: The registrar holding the domain has taken the update and is
-            still completing it. The outcome is reported as domain events carrying
-            `request_id`.
-          title: Status
-          type: string
-      required:
-      - name
-      - request_id
-      title: DomainUpdatePendingResponse
       type: object
     DomainUpdateWorkerPayload:
       properties:
@@ -32484,7 +32460,7 @@ info:
     \n\n"
   summary: OpusDNS - your gateway to a seamless domain management experience.
   title: OpusDNS API
-  version: 2026-12-16-022429
+  version: 2026-12-16-090941
   x-logo:
     altText: OpusDNS API Reference
     url: https://d24lr4zqs1tgqh.cloudfront.net/c9505a20-5ae1-406c-b060-d392569caebf.jpg
@@ -45556,8 +45532,8 @@ paths:
 
         sent to that registrar. If the registrar has not finished
 
-        the change when it answers, the response is 202 and the outcome is reported
-        as a domain event.'
+        the change when it answers, the response is 202 with no body and a `Location`
+        to follow.'
       operationId: update_domain_v1_domains__domain_reference__patch
       parameters:
       - in: path
@@ -45588,14 +45564,15 @@ paths:
                 $ref: '#/components/schemas/DomainResponse'
           description: Successful Response
         '202':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/DomainUpdatePendingResponse'
           description: The domain is held at another registrar, which has taken the
-            transfer-lock or nameserver change but not finished it. Its outcome is
-            reported as a domain modification event carrying `request_id`; until then
-            a further update of the domain is refused with 409.
+            transfer-lock or nameserver change but not finished it. No body; `Location`
+            says where to follow the update. Until it ends, a further update of the
+            domain is refused with 409.
+          headers:
+            Location:
+              description: Where to follow the update.
+              schema:
+                type: string
         '403':
           content:
             application/problem+json:

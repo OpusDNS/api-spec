@@ -340,7 +340,6 @@ export type DomainUpdateBulkPayload = components['schemas']['DomainUpdateBulkPay
 export type DomainUpdateBulkTemplate = components['schemas']['DomainUpdateBulkTemplate'];
 export type DomainUpdateCommand = components['schemas']['DomainUpdateCommand'];
 export type DomainUpdatePayloadData = components['schemas']['DomainUpdatePayloadData'];
-export type DomainUpdatePending = components['schemas']['DomainUpdatePendingResponse'];
 export type DomainUpdateWorkerPayload = components['schemas']['DomainUpdateWorkerPayload'];
 export type DomainValidationIssue = components['schemas']['DomainValidationIssue'];
 export type DomainVerificationCloseReason = components['schemas']['DomainVerificationCloseReason'];

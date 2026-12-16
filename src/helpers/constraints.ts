@@ -128,7 +128,6 @@ import type {
   DomainUpdateBulkPayload,
   DomainUpdateCommand,
   DomainUpdatePayloadData,
-  DomainUpdatePending,
   DomainVerificationDetails,
   DomainsContext,
   DomainsContextCreate,
@@ -1332,10 +1331,6 @@ export const DOMAIN_UPDATE_COMMAND_DEFAULTS = {
 export const DOMAIN_UPDATE_PAYLOAD_DATA_CONSTRAINTS = {
   auth_code: { minLength: 1, maxLength: 255 },
 } as const satisfies { readonly [K in keyof DomainUpdatePayloadData]?: FieldConstraints };
-
-export const DOMAIN_UPDATE_PENDING_DEFAULTS = {
-  status: "update_pending",
-} satisfies Partial<DomainUpdatePending>;
 
 export const DOMAIN_VERIFICATION_DETAILS_DEFAULTS = {
   detail_type: "domain_verification",
