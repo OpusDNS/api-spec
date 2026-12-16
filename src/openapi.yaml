@@ -20484,6 +20484,7 @@ components:
       - ERROR_MARKETPLACE_DUPLICATE_IN_REQUEST
       - ERROR_MARKETPLACE_ITEMS_REFUSED
       - ERROR_MARKETPLACE_ITEMS_UNAVAILABLE
+      - ERROR_MARKETPLACE_LISTINGS_FEATURE_DISABLED
       - ERROR_MARKETPLACE_LISTING_LIMIT_REACHED
       - ERROR_MARKETPLACE_LISTING_NOT_FOUND
       - ERROR_MARKETPLACE_LISTING_SOLD
@@ -26748,6 +26749,7 @@ components:
       - marketplace-listing-limit-reached
       - marketplace-listing-not-found
       - marketplace-listing-sold
+      - marketplace-listings-feature-disabled
       - marketplace-price-too-low
       - marketplace-seller-consolidated
       - marketplace-seller-currency-unknown
@@ -32462,7 +32464,7 @@ info:
     \n\n"
   summary: OpusDNS - your gateway to a seamless domain management experience.
   title: OpusDNS API
-  version: 2026-12-16-094451
+  version: 2026-12-16-095324
   x-logo:
     altText: OpusDNS API Reference
     url: https://d24lr4zqs1tgqh.cloudfront.net/c9505a20-5ae1-406c-b060-d392569caebf.jpg
