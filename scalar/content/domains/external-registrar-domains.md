@@ -33,8 +33,12 @@ registrar:
 - **A change the registrar does not support**, with the same code. See
   [Supported registrars](#supported-registrars).
 
-A request that changes nothing at the registrar, such as locking a domain that
-is already locked, is answered with `200` and the domain; nothing is sent.
+A request that asks for what the domain already shows, such as locking a
+domain that is already locked or sending its nameservers again, in any order,
+is answered with `200` and the domain; nothing is sent. OpusDNS compares with
+the domain as it last read it from the registrar, so after a change made
+directly at the registrar, wait for the domain to show it before you send the
+old value back.
 
 <scalar-callout type="info">
 Use <code>status_changes</code> for the lock. <code>statuses</code> replaces the whole list, so any other status the registrar reports for the domain would count as a change OpusDNS cannot forward, and the request would be refused. The <code>transfer_lock</code> field is read-only: sent in the request body it is ignored.
@@ -222,10 +226,12 @@ When it ends, OpusDNS removes the tag and records a domain event with `type`
 | `422` | `ERROR_DOMAIN_UPDATE_NOT_SUPPORTED_BY_REGISTRAR` | A field other than the lock or the nameservers, both in one request, or a change the registrar does not support. Nothing was changed. |
 | `422` | `ERROR_POLICY_VALIDATION` | The nameservers break a [nameserver rule](#nameserver-rules). Nothing was sent. |
 | `422` | `ERROR_REGISTRAR_CREDENTIAL_REJECTED` | The registrar rejected the connected registrar credential that holds the domain. Update the credential under Connected Registrars, then retry. |
+| `422` | `ERROR_DOMAIN_REGISTRAR_UPDATE_REJECTED` | The registrar refused the change, for example a nameserver hostname its registry does not know. `detail` carries the registrar's own words where it gave some. Nothing was changed: correct the request before you send it again. |
 | `409` | `ERROR_DOMAIN_UPDATE_PENDING` | An earlier change of the domain is still completing at the registrar. Retry once its job has ended. |
+| `409` | `ERROR_DOMAIN_REGISTRAR_UPDATE_REJECTED` | The domain's state at the registrar refuses the change, for example another request waiting on the domain there or a status that prohibits updates. `detail` carries the registrar's own words where it gave some. Nothing was changed. Retry once that state has changed. |
 | `409` | `ERROR_REGISTRAR_BLOCKED` | A setting on the domain at the registrar refuses the change until you change it there. `detail` says which, for example WHOIS privacy at InternetX, which must be turned off before the domain can be unlocked. |
 | `403` | `ERROR_DOMAIN_READ_ONLY` | The domain cannot be changed through its connected registrar. |
-| `502` | `ERROR_DOMAIN_REGISTRAR_UPDATE_FAILED` | The registrar refused the change or reported that it failed. `detail` carries the registrar's own words where it gave some. OpusDNS refreshes the domain from the registrar. |
+| `502` | `ERROR_DOMAIN_REGISTRAR_UPDATE_FAILED` | The registrar or OpusDNS failed the change, or the registrar reported it as failed without refusing it. `detail` carries the registrar's own words where it gave some. Where the change may have reached the registrar, OpusDNS refreshes the domain from it: check the domain before you retry. |
 | `503` | `ERROR_DOMAIN_REGISTRAR_UNAVAILABLE` | The registrar was unavailable or did not answer in time. Retry after the seconds in the `Retry-After` header. The change may have reached the registrar, so OpusDNS refreshes the domain from it: check the domain before you retry. |
 
 ## Supported registrars
@@ -249,9 +255,9 @@ the registrar does not support is refused with `422`
 | Realtime Register | `REALTIMEREGISTER` | Yes | Yes, up to 10. A zone hosted at Realtime Register is deleted 7 days after the domain's nameservers change. |
 
 Where a registrar takes fewer nameservers than OpusDNS allows, a longer list
-is refused by the registrar with `502` (`ERROR_DOMAIN_REGISTRAR_UPDATE_FAILED`).
-A registrar can also refuse nameserver hostnames that its registry does not
-know yet, with the same error.
+is refused with `502` (`ERROR_DOMAIN_REGISTRAR_UPDATE_FAILED`). A registrar can
+also refuse nameserver hostnames that its registry does not know yet, with
+`422` (`ERROR_DOMAIN_REGISTRAR_UPDATE_REJECTED`).
 
 ## Related API Reference
 
