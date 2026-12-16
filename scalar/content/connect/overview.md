@@ -47,9 +47,9 @@ curl "$OPUSDNS_API_BASE/v1/connect/registrars" \
   }'
 ```
 
-An `INTERNETX` account also takes `context`, its AutoDNS context ID. It
+For `INTERNETX` you can also send `context`, your AutoDNS context ID. It
 defaults to 4. To find yours, open **Users** in AutoDNS and select the user you
-connect with: the page URL ends in `/users/<user name>/<context ID>`.
+connect with. The number at the end of the page URL is your context ID.
 
 The response is the connected account. Keep its `registrar_credential_id`: the
 sync endpoints take it.
