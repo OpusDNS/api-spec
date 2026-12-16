@@ -1829,9 +1829,11 @@ export interface paths {
          *     transfer out, for example
          *     `{"status_changes": {"remove": ["clientTransferProhibited"]}}`. <br>
          *     A `read_only` domain held at another registrar is refused with 403. Otherwise only its transfer
-         *     lock or its nameservers can be changed, one of the two per request; any other
-         *     field, glue records (`ip_addresses`), or both in one request are refused with 422 before anything is
-         *     sent to that registrar. If the registrar has not finished
+         *     lock, its nameservers or, where OpusDNS keeps its contacts, its admin, tech or billing contact can be
+         *     changed, one of the three per request. `contacts` is the domain's complete set, and a role can only be
+         *     re-pointed to a contact synced from the same registrar account. Any other field, glue records
+         *     (`ip_addresses`), a registrant change, a removed role, or two of the three in one request are refused with
+         *     422 before anything is sent to that registrar. If the registrar has not finished
          *     the change when it answers, the response is 202 with no body and a `Location` to follow.
          */
         patch: operations["update_domain_v1_domains__domain_reference__patch"];
@@ -35460,7 +35462,7 @@ export interface operations {
                     "application/json": components["schemas"]["DomainResponse"];
                 };
             };
-            /** @description The domain is held at another registrar, which has taken the transfer-lock or nameserver change but not finished it. No body; `Location` says where to follow the update. Until it ends, a further update of the domain is refused with 409. */
+            /** @description The domain is held at another registrar, which has taken the transfer-lock, nameserver or contact change but not finished it. No body; `Location` says where to follow the update. Until it ends, a further update of the domain is refused with 409. */
             202: {
                 headers: {
                     /** @description Where to follow the update. */

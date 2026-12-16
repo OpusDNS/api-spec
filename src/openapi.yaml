@@ -32473,7 +32473,7 @@ info:
     \n\n"
   summary: OpusDNS - your gateway to a seamless domain management experience.
   title: OpusDNS API
-  version: 2026-12-16-101138
+  version: 2026-12-16-104658
   x-logo:
     altText: OpusDNS API Reference
     url: https://d24lr4zqs1tgqh.cloudfront.net/c9505a20-5ae1-406c-b060-d392569caebf.jpg
@@ -45555,12 +45555,19 @@ paths:
         A `read_only` domain held at another registrar is refused with 403. Otherwise
         only its transfer
 
-        lock or its nameservers can be changed, one of the two per request; any other
+        lock, its nameservers or, where OpusDNS keeps its contacts, its admin, tech
+        or billing contact can be
 
-        field, glue records (`ip_addresses`), or both in one request are refused with
-        422 before anything is
+        changed, one of the three per request. `contacts` is the domain''s complete
+        set, and a role can only be
 
-        sent to that registrar. If the registrar has not finished
+        re-pointed to a contact synced from the same registrar account. Any other
+        field, glue records
+
+        (`ip_addresses`), a registrant change, a removed role, or two of the three
+        in one request are refused with
+
+        422 before anything is sent to that registrar. If the registrar has not finished
 
         the change when it answers, the response is 202 with no body and a `Location`
         to follow.'
@@ -45595,9 +45602,9 @@ paths:
           description: Successful Response
         '202':
           description: The domain is held at another registrar, which has taken the
-            transfer-lock or nameserver change but not finished it. No body; `Location`
-            says where to follow the update. Until it ends, a further update of the
-            domain is refused with 409.
+            transfer-lock, nameserver or contact change but not finished it. No body;
+            `Location` says where to follow the update. Until it ends, a further update
+            of the domain is refused with 409.
           headers:
             Location:
               description: Where to follow the update.
@@ -45647,8 +45654,7 @@ paths:
                   value:
                     code: ERROR_DOMAIN_TRANSFER_ON_RENEW_PENDING
                     detail: A renewal is transferring this domain into OpusDNS; its
-                      nameservers cannot be changed until the transfer completes or
-                      fails
+                      contacts cannot be changed until the transfer completes or fails
                     domain_name: example.com
                     status: 409
                     title: Domain Management Error
