@@ -21537,7 +21537,7 @@ components:
           type: boolean
         context:
           default: 4
-          description: Your AutoDNS context; keep 4 unless your account uses another
+          description: Context ID at AutoDNS
           title: Context
           type: integer
         include_sub_accounts:
@@ -32473,7 +32473,7 @@ info:
     \n\n"
   summary: OpusDNS - your gateway to a seamless domain management experience.
   title: OpusDNS API
-  version: 2026-12-16-104658
+  version: 2026-12-16-133232
   x-logo:
     altText: OpusDNS API Reference
     url: https://d24lr4zqs1tgqh.cloudfront.net/c9505a20-5ae1-406c-b060-d392569caebf.jpg

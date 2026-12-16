@@ -18536,7 +18536,7 @@ export interface components {
             allow_whois_privacy_off: boolean;
             /**
              * Context
-             * @description Your AutoDNS context; keep 4 unless your account uses another
+             * @description Context ID at AutoDNS
              * @default 4
              */
             context: number;
