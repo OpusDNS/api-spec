@@ -13531,8 +13531,11 @@ export interface components {
         };
         /** DnsZoneRrsetsCreate */
         DnsZoneRrsetsCreate: {
-            /** Rrsets */
-            rrsets?: components["schemas"]["DnsRrsetCreate"][];
+            /**
+             * Rrsets
+             * @description The complete set of user RRsets the zone should hold. Every RRset not listed is deleted, except the system-managed apex NS and every SOA, DNSKEY and DS, which must not be included (refused with 409). An empty list deletes all user RRsets. Removing or changing a protected RRset or record (email forwarding, domain forwarding, whitelabel) is refused with 409. To change single RRsets, use PATCH.
+             */
+            rrsets: components["schemas"]["DnsRrsetCreate"][];
         };
         /** DnsZoneRrsetsPatchOps */
         DnsZoneRrsetsPatchOps: {
@@ -31583,6 +31586,28 @@ export interface operations {
                      *       "status": 400,
                      *       "title": "DNS Error",
                      *       "type": "dns"
+                     *     }
+                     */
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "ERROR_DNS_RRSET_PROTECTED",
+                     *       "detail": "Cannot modify or delete protected DNS RRset",
+                     *       "protected_reason": "WHITELABEL",
+                     *       "rrset_name": "www.example.com.",
+                     *       "rrset_type": "CNAME",
+                     *       "status": 409,
+                     *       "title": "DNS Error",
+                     *       "type": "dns-rrset-protected",
+                     *       "zone_name": "example.com."
                      *     }
                      */
                     "application/problem+json": components["schemas"]["Problem"];

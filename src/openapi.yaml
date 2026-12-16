@@ -13492,10 +13492,18 @@ components:
     DnsZoneRrsetsCreate:
       properties:
         rrsets:
+          description: The complete set of user RRsets the zone should hold. Every
+            RRset not listed is deleted, except the system-managed apex NS and every
+            SOA, DNSKEY and DS, which must not be included (refused with 409). An
+            empty list deletes all user RRsets. Removing or changing a protected RRset
+            or record (email forwarding, domain forwarding, whitelabel) is refused
+            with 409. To change single RRsets, use PATCH.
           items:
             $ref: '#/components/schemas/DnsRrsetCreate'
           title: Rrsets
           type: array
+      required:
+      - rrsets
       title: DnsZoneRrsetsCreate
       type: object
     DnsZoneRrsetsPatchOps:
@@ -32465,7 +32473,7 @@ info:
     \n\n"
   summary: OpusDNS - your gateway to a seamless domain management experience.
   title: OpusDNS API
-  version: 2026-12-16-100153
+  version: 2026-12-16-101138
   x-logo:
     altText: OpusDNS API Reference
     url: https://d24lr4zqs1tgqh.cloudfront.net/c9505a20-5ae1-406c-b060-d392569caebf.jpg
@@ -40171,9 +40179,9 @@ paths:
           application/json:
             examples:
               update_a_record:
-                description: Replace all RRsets with a single A record for the zone
-                  apex
-                summary: Update A record
+                description: Deletes every other user RRset; only the apex A record
+                  remains
+                summary: Replace all RRsets with one A record
                 value:
                   rrsets:
                   - name: '@'
@@ -40182,9 +40190,9 @@ paths:
                     ttl: 300
                     type: A
               update_advanced_rrsets:
-                description: Replace all RRsets with HTTPS, SVCB, NAPTR, SSHFP, and
-                  CERT records
-                summary: Update with advanced service binding and security RRsets
+                description: Deletes every user RRset not listed; only the HTTPS,
+                  SVCB, NAPTR, SSHFP and CERT records remain
+                summary: Replace all RRsets with service binding and security RRsets
                 value:
                   rrsets:
                   - name: _443._https
@@ -40213,9 +40221,9 @@ paths:
                     ttl: 300
                     type: CERT
               update_multiple_rrsets:
-                description: Replace all RRsets with multiple record sets (A, CNAME,
-                  MX)
-                summary: Update multiple RRsets
+                description: Deletes every user RRset not listed; only these three
+                  remain
+                summary: Replace all RRsets with A, CNAME and MX
                 value:
                   rrsets:
                   - name: '@'
@@ -40235,9 +40243,9 @@ paths:
                     ttl: 300
                     type: MX
               update_mx_records:
-                description: Replace all RRsets with MX records for email forwarding
-                  (returns 204 No Content)
-                summary: Update MX records
+                description: Deletes every other user RRset; only the MX records for
+                  email forwarding remain
+                summary: Replace all RRsets with MX records
                 value:
                   rrsets:
                   - name: '@'
@@ -40247,8 +40255,9 @@ paths:
                     ttl: 600
                     type: MX
               update_txt_records:
-                description: Replace all RRsets with TXT records (SPF, verification)
-                summary: Update TXT records
+                description: Deletes every other user RRset; only the apex TXT records
+                  (SPF, verification) remain
+                summary: Replace all RRsets with TXT records
                 value:
                   rrsets:
                   - name: '@'
@@ -40275,6 +40284,22 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
           description: Bad Request
+        '409':
+          content:
+            application/problem+json:
+              example:
+                code: ERROR_DNS_RRSET_PROTECTED
+                detail: Cannot modify or delete protected DNS RRset
+                protected_reason: WHITELABEL
+                rrset_name: www.example.com.
+                rrset_type: CNAME
+                status: 409
+                title: DNS Error
+                type: dns-rrset-protected
+                zone_name: example.com.
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Conflict
         '422':
           content:
             application/problem+json:

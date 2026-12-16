@@ -1839,9 +1839,10 @@ export type PUT_ContactsVerification_Response_410 = Problem;
 export type PUT_ContactsVerification_Response_422 = HTTPValidationError;
 export type PUT_ContactsVerification_Response_502 = Problem;
 
-export type PUT_DnsByZoneNameRrsets_Response = PUT_DnsByZoneNameRrsets_Response_400 | PUT_DnsByZoneNameRrsets_Response_422 | PUT_DnsByZoneNameRrsets_Response_429;
+export type PUT_DnsByZoneNameRrsets_Response = PUT_DnsByZoneNameRrsets_Response_400 | PUT_DnsByZoneNameRrsets_Response_409 | PUT_DnsByZoneNameRrsets_Response_422 | PUT_DnsByZoneNameRrsets_Response_429;
 
 export type PUT_DnsByZoneNameRrsets_Response_400 = Problem;
+export type PUT_DnsByZoneNameRrsets_Response_409 = Problem;
 export type PUT_DnsByZoneNameRrsets_Response_422 = Problem;
 export type PUT_DnsByZoneNameRrsets_Response_429 = Problem;
 
