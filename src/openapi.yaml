@@ -20763,6 +20763,7 @@ components:
       - ERROR_ZONE_ALREADY_EXISTS
       - ERROR_ZONE_NOT_FOUND
       - ERROR_ZONE_OWNER_MISMATCH
+      - ERROR_ZONE_PARENT_NOT_OWNED
       - ERROR_ZONE_STATISTICS_NOT_AVAILABLE
       - ERROR_ZONE_STATISTICS_QUERY
       - ERROR_ZONE_STATISTICS_UNAVAILABLE
@@ -26570,6 +26571,7 @@ components:
       - dns-zone-already-exists
       - dns-zone-not-found
       - dns-zone-owner-mismatch
+      - dns-zone-parent-not-owned
       - dns-zone-validation
       - dns-zone-workflow-in-progress
       - dns-zone-write-busy
@@ -32481,7 +32483,7 @@ info:
     \n\n"
   summary: OpusDNS - your gateway to a seamless domain management experience.
   title: OpusDNS API
-  version: 2026-12-16-223452
+  version: 2026-12-17-010820
   x-logo:
     altText: OpusDNS API Reference
     url: https://d24lr4zqs1tgqh.cloudfront.net/c9505a20-5ae1-406c-b060-d392569caebf.jpg
