@@ -20399,6 +20399,7 @@ components:
       - ERROR_DOMAIN_RENEWAL_PRICE_UNAVAILABLE
       - ERROR_DOMAIN_RESTORE_IN_PROGRESS
       - ERROR_DOMAIN_RESTORE_NOT_ALLOWED
+      - ERROR_DOMAIN_RESTORE_RENEWAL_REFUSED
       - ERROR_DOMAIN_SEARCH
       - ERROR_DOMAIN_SEARCH_NOT_FOUND
       - ERROR_DOMAIN_SEARCH_PROVIDER
@@ -26653,6 +26654,7 @@ components:
       - domain-renewal-price-unavailable
       - domain-restore-in-progress
       - domain-restore-not-allowed
+      - domain-restore-renewal-refused
       - domain-search
       - domain-search-provider
       - domain-sponsor-mismatch
@@ -32483,7 +32485,7 @@ info:
     \n\n"
   summary: OpusDNS - your gateway to a seamless domain management experience.
   title: OpusDNS API
-  version: 2026-12-17-010820
+  version: 2026-12-17-084423
   x-logo:
     altText: OpusDNS API Reference
     url: https://d24lr4zqs1tgqh.cloudfront.net/c9505a20-5ae1-406c-b060-d392569caebf.jpg
