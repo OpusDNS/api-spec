@@ -33604,6 +33604,10 @@ export interface operations {
                 sld?: string | null;
                 /** @description Filter domains whose nameserver hostnames contain this text, e.g. `cloudflare` or `ns1.example.com`. Matches the nameservers the domain currently delegates to. The text is matched literally, so `%` and `_` are not wildcards; a trailing dot on a single label anchors at a label boundary, so `ns1.` matches `ns1.example.com` but not `ns10.example.com`. Unlike the other filters this one reads the nameservers of every domain in scope, so expect a slower response, the more so the larger the portfolio. */
                 nameserver?: string | null;
+                /** @description Filter domains that use this contact in any role. Can be specified multiple times (union of all provided values); combined with `contact_type`, the contact must hold one of those roles. */
+                contact_id?: TypeId<"contact">[] | null;
+                /** @description Narrow `contact_id` to the domains where the contact holds one of these roles. Can be specified multiple times (union of all provided values). Requires `contact_id`. */
+                contact_type?: components["schemas"]["DomainContactType"][] | null;
                 /** @description Filter by transfer lock status */
                 transfer_lock?: boolean | null;
                 /** @description Filter by read-only status */

@@ -32557,7 +32557,7 @@ info:
     \n\n"
   summary: OpusDNS - your gateway to a seamless domain management experience.
   title: OpusDNS API
-  version: 2026-12-17-123128
+  version: 2026-12-17-124111
   x-logo:
     altText: OpusDNS API Reference
     url: https://d24lr4zqs1tgqh.cloudfront.net/c9505a20-5ae1-406c-b060-d392569caebf.jpg
@@ -43207,6 +43207,43 @@ paths:
             Unlike the other filters this one reads the nameservers of every domain
             in scope, so expect a slower response, the more so the larger the portfolio.
           title: Nameserver
+      - description: Filter domains that use this contact in any role. Can be specified
+          multiple times (union of all provided values); combined with `contact_type`,
+          the contact must hold one of those roles.
+        in: query
+        name: contact_id
+        required: false
+        schema:
+          anyOf:
+          - items:
+              examples:
+              - contact_01h45ytscbebyvny4gc8cr8ma2
+              format: typeid
+              pattern: ^contact_[0-7][0-9a-hjkmnpq-tv-z]{25}$
+              type: string
+              x-typeid-prefix: contact
+            type: array
+          - type: 'null'
+          description: Filter domains that use this contact in any role. Can be specified
+            multiple times (union of all provided values); combined with `contact_type`,
+            the contact must hold one of those roles.
+          title: Contact Id
+      - description: Narrow `contact_id` to the domains where the contact holds one
+          of these roles. Can be specified multiple times (union of all provided values).
+          Requires `contact_id`.
+        in: query
+        name: contact_type
+        required: false
+        schema:
+          anyOf:
+          - items:
+              $ref: '#/components/schemas/DomainContactType'
+            type: array
+          - type: 'null'
+          description: Narrow `contact_id` to the domains where the contact holds
+            one of these roles. Can be specified multiple times (union of all provided
+            values). Requires `contact_id`.
+          title: Contact Type
       - description: Filter by transfer lock status
         in: query
         name: transfer_lock
