@@ -1373,6 +1373,7 @@ export interface paths {
          *
          *     - **Premium domains** - when the registry classifies the domain as premium, an `expected_price` must be supplied to confirm the non-standard price returned by the availability check. See the [Premium domains](/products/domains/premium) guide for background on how premium domains are priced and registered.
          *     - **Trademark claims (TMCH)** - when the TLD is in its claims phase and the domain matches a trademark in the Trademark Clearinghouse, a `claims_notice_acceptance_hash` must be supplied to acknowledge the corresponding claims notice. See the [Trademarked domains](/products/domains/trademarked-domains) guide for the full workflow.
+         *     - **DNS zone** - with `create_zone` set to `true` the caller needs `dns:manage` as well as `domains:manage`. Without it the request is refused with 403 and nothing is registered.
          */
         post: operations["create_domain_v1_domains_post"];
         delete?: never;
@@ -1788,7 +1789,9 @@ export interface paths {
          * Transfer a domain
          * @description Start the transfer process for a domain <br>
          *     The domain will be in state `pending_transfer` until the transfer is completed.
-         *     This process can take up to 5 days, until the transfer is approved
+         *     This process can take up to 5 days, until the transfer is approved <br>
+         *     With `create_zone` set to `true` the caller needs `dns:manage` as well as `domains:manage`.
+         *     Without it the request is refused with 403 and no transfer is started.
          */
         post: operations["transfer_domain_v1_domains_transfer_post"];
         delete?: never;
@@ -2363,7 +2366,10 @@ export interface paths {
         /** List batches for organization */
         get: operations["list_batches_v1_jobs_get"];
         put?: never;
-        /** Create a batch of commands for async execution */
+        /**
+         * Create a batch of commands for async execution
+         * @description A batch needs the permissions of its commands; `x-required-permissions-by-command` lists them per command. A domain create or transfer with `create_zone`, and a domain forward create with `auto_create_zone`, needs `dns:manage` as well. In `domain_create_bulk` and `domain_transfer_bulk` an instance's `create_zone` replaces the template's. When a permission is missing, the whole batch is refused, and the error names each missing permission and the commands that need it.
+         */
         post: operations["create_batch_v1_jobs_post"];
         delete?: never;
         options?: never;
@@ -2479,6 +2485,8 @@ export interface paths {
          *     A marketplace order's price is reserved on the organization's account before the order is created; billing's refusal (403 insufficient funds, 429 daily create limit) creates no order. A pre-registration reserves nothing when created: its funds are held shortly before its launch phase opens.
          *
          *     An order holds one marketplace item, or up to 100 pre-registrations, each domain once. Every item is checked as if ordered alone: the order holds those that pass and lists the others in `refused`, with the error each gets alone. When none passes, a one-item request gets its item's error, a longer one 422 `ERROR_ORDER_ITEMS_REFUSED` with the same `refused` list. Key on `code`: request validation errors are 422 too.
+         *
+         *     A pre-registration with `registration.create_zone` set to `true` needs `dns:manage` as well as `domains:manage`. Without it the whole request is refused with 403 and no order is created.
          */
         post: operations["create_order_v1_orders_post"];
         delete?: never;
@@ -2574,6 +2582,8 @@ export interface paths {
          * @description Changes a `domain_pre_registration` item while it is `requested` (including `needs_action`): another launch `phase`, fields of its `registration`, the SMD file (`signed_mark`, `null` removes it) or the `expected_price`. Fields left out keep their value. Inside `registration`, as on `PATCH /v1/domains/{domain_reference}`, a field left out or `null` keeps its value and a field sent replaces that field as a whole (every role of `contacts`, every name server; `[]` removes the name servers). The changed item is checked again as on creation, with the same errors, and gets a new `needs_action` and `hold_on`; a refused change leaves the item as it was. The item keeps the price it locked; another `phase` or `registration.period`, or an `expected_price`, is priced again, and a different price is refused with 409 `ERROR_ORDER_PRICE_CHANGED` carrying the new one, to confirm with `expected_price`.
          *
          *     Other item types and items past `requested` cannot be changed (409 `ERROR_ORDER_ITEM_NOT_EDITABLE`). 409 `ERROR_ORDER_ITEM_BUSY` means the item is being processed at that moment: retry after `Retry-After`.
+         *
+         *     Setting `registration.create_zone` to `true` needs `dns:manage` as well as `domains:manage`. Without it the change is refused with 403 and the item stays as it was.
          */
         patch: operations["update_order_item_v1_orders__order_id__items__item_id__patch"];
         trace?: never;
@@ -3667,12 +3677,18 @@ export interface paths {
         /** Get the organization's whitelabel branding config */
         get: operations["get_whitelabel_branding_v1_whitelabel_branding_get"];
         put?: never;
-        /** Buy the organization's whitelabel branding (base or plus tier) */
+        /**
+         * Buy the organization's whitelabel branding (base or plus tier)
+         * @description Needs `dns:manage` as well as `whitelabel_branding:manage`: onboarding creates the customer's zone when `create_zone` asks for it.
+         */
         post: operations["create_whitelabel_branding_v1_whitelabel_branding_post"];
         delete?: never;
         options?: never;
         head?: never;
-        /** Change the organization's whitelabel branding config (relabel / enable / renewal mode) */
+        /**
+         * Change the organization's whitelabel branding config (relabel / enable / renewal mode)
+         * @description Needs `dns:manage` as well as `whitelabel_branding:manage`, whatever the change: a new label or `enabled` re-runs onboarding, which creates the customer's zone when the config's `create_zone` asks for it.
+         */
         patch: operations["patch_whitelabel_branding_v1_whitelabel_branding_patch"];
         trace?: never;
     };
@@ -3773,7 +3789,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Re-run onboarding for the organization's whitelabel branding config */
+        /**
+         * Re-run onboarding for the organization's whitelabel branding config
+         * @description Needs `dns:manage` as well as `whitelabel_branding:manage`: onboarding creates the customer's zone when the config's `create_zone` asks for it, also when the request does not send it.
+         */
         post: operations["recheck_whitelabel_branding_v1_whitelabel_branding_recheck_post"];
         delete?: never;
         options?: never;
@@ -3790,7 +3809,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Restore a terminated whitelabel (re-enable and reprovision from the preserved state) */
+        /**
+         * Restore a terminated whitelabel (re-enable and reprovision from the preserved state)
+         * @description Needs `dns:manage` as well as `whitelabel_branding:manage`: the restore re-runs onboarding, which creates the customer's zone when the config's `create_zone` asks for it.
+         */
         post: operations["restore_whitelabel_branding_v1_whitelabel_branding_restore_post"];
         delete?: never;
         options?: never;
@@ -3807,7 +3829,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Upgrade the whitelabel to the plus tier (served on the customer's own domain) */
+        /**
+         * Upgrade the whitelabel to the plus tier (served on the customer's own domain)
+         * @description Needs `dns:manage` as well as `whitelabel_branding:manage`: onboarding creates the customer's zone when `create_zone` asks for it.
+         */
         post: operations["upgrade_whitelabel_to_plus_v1_whitelabel_branding_tier_post"];
         delete?: never;
         options?: never;
@@ -14069,7 +14094,7 @@ export interface components {
             contacts: components["schemas"]["DomainContactHandles"] | components["schemas"]["ContactIdList"];
             /**
              * Create Zone
-             * @description Create a zone for the domain on OpusDNS nameserver infrastructure
+             * @description Create a zone for the domain on OpusDNS nameserver infrastructure. `true` needs `dns:manage`.
              * @default false
              */
             create_zone: boolean;
@@ -14366,7 +14391,7 @@ export interface components {
             contacts: components["schemas"]["DomainContactHandles"] | components["schemas"]["ContactIdList"];
             /**
              * Create Zone
-             * @description Create a zone for the domain on OpusDNS nameserver infrastructure
+             * @description Create a zone for the domain on OpusDNS nameserver infrastructure. `true` needs `dns:manage`.
              * @default false
              */
             create_zone: boolean;
@@ -15506,7 +15531,7 @@ export interface components {
             contacts?: components["schemas"]["DomainContactHandles"] | components["schemas"]["ContactIdList"];
             /**
              * Create Zone
-             * @description Create a zone for the domain on OpusDNS nameserver infrastructure
+             * @description Create a zone for the domain on OpusDNS nameserver infrastructure. `true` needs `dns:manage`.
              * @default false
              */
             create_zone: boolean;
@@ -15541,7 +15566,7 @@ export interface components {
             contacts?: components["schemas"]["DomainContactHandles"] | components["schemas"]["ContactIdList"] | null;
             /**
              * Create Zone
-             * @description Create a zone for the domain on OpusDNS nameserver infrastructure
+             * @description Create a zone for the domain on OpusDNS nameserver infrastructure. `true` needs `dns:manage`.
              */
             create_zone?: boolean | null;
             /**
@@ -16595,7 +16620,7 @@ export interface components {
             contacts?: components["schemas"]["DomainContactHandles"] | components["schemas"]["ContactIdList"];
             /**
              * Create Zone
-             * @description Create a zone for the domain on OpusDNS nameserver infrastructure
+             * @description Create a zone for the domain on OpusDNS nameserver infrastructure. `true` needs `dns:manage`.
              * @default false
              */
             create_zone: boolean;
@@ -16684,7 +16709,7 @@ export interface components {
             contacts?: components["schemas"]["DomainContactHandles"] | components["schemas"]["ContactIdList"];
             /**
              * Create Zone
-             * @description Create a zone for the domain on OpusDNS nameserver infrastructure
+             * @description Create a zone for the domain on OpusDNS nameserver infrastructure. `true` needs `dns:manage`.
              * @default false
              */
             create_zone: boolean;
@@ -33726,6 +33751,24 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "ERROR_PERMISSION_DENIED",
+                     *       "detail": "Insufficient permissions to perform this action",
+                     *       "status": 403,
+                     *       "title": "Permission Denied",
+                     *       "type": "permission-denied"
+                     *     }
+                     */
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
             /** @description Not Found */
             404: {
                 headers: {
@@ -35291,17 +35334,6 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /**
-                     * @example {
-                     *       "code": "ERROR_DOMAIN_TRANSFER_INVALID_AUTH_CODE",
-                     *       "detail": "There was an error transferring the domain",
-                     *       "domain_name": "Additional error context.",
-                     *       "reason": "Domain transfer failed, invalid auth code provided",
-                     *       "status": 403,
-                     *       "title": "Domain Transfer Error",
-                     *       "type": "domain-transfer-invalid-auth"
-                     *     }
-                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };

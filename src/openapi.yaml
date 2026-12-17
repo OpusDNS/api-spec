@@ -14377,7 +14377,8 @@ components:
           title: Contacts
         create_zone:
           default: false
-          description: Create a zone for the domain on OpusDNS nameserver infrastructure
+          description: Create a zone for the domain on OpusDNS nameserver infrastructure.
+            `true` needs `dns:manage`.
           title: Create Zone
           type: boolean
         custom_fields:
@@ -14774,7 +14775,8 @@ components:
           title: Contacts
         create_zone:
           default: false
-          description: Create a zone for the domain on OpusDNS nameserver infrastructure
+          description: Create a zone for the domain on OpusDNS nameserver infrastructure.
+            `true` needs `dns:manage`.
           title: Create Zone
           type: boolean
         custom_fields:
@@ -16588,7 +16590,8 @@ components:
           title: Contacts
         create_zone:
           default: false
-          description: Create a zone for the domain on OpusDNS nameserver infrastructure
+          description: Create a zone for the domain on OpusDNS nameserver infrastructure.
+            `true` needs `dns:manage`.
           title: Create Zone
           type: boolean
         nameservers:
@@ -16645,7 +16648,8 @@ components:
           anyOf:
           - type: boolean
           - type: 'null'
-          description: Create a zone for the domain on OpusDNS nameserver infrastructure
+          description: Create a zone for the domain on OpusDNS nameserver infrastructure.
+            `true` needs `dns:manage`.
           title: Create Zone
         nameservers:
           anyOf:
@@ -18245,7 +18249,8 @@ components:
           title: Contacts
         create_zone:
           default: false
-          description: Create a zone for the domain on OpusDNS nameserver infrastructure
+          description: Create a zone for the domain on OpusDNS nameserver infrastructure.
+            `true` needs `dns:manage`.
           title: Create Zone
           type: boolean
         custom_fields:
@@ -18364,7 +18369,8 @@ components:
           title: Contacts
         create_zone:
           default: false
-          description: Create a zone for the domain on OpusDNS nameserver infrastructure
+          description: Create a zone for the domain on OpusDNS nameserver infrastructure.
+            `true` needs `dns:manage`.
           title: Create Zone
           type: boolean
         custom_fields:
@@ -32557,7 +32563,7 @@ info:
     \n\n"
   summary: OpusDNS - your gateway to a seamless domain management experience.
   title: OpusDNS API
-  version: 2026-12-17-124111
+  version: 2026-12-17-144640
   x-logo:
     altText: OpusDNS API Reference
     url: https://d24lr4zqs1tgqh.cloudfront.net/c9505a20-5ae1-406c-b060-d392569caebf.jpg
@@ -43596,7 +43602,11 @@ paths:
         - **Trademark claims (TMCH)** - when the TLD is in its claims phase and the
         domain matches a trademark in the Trademark Clearinghouse, a `claims_notice_acceptance_hash`
         must be supplied to acknowledge the corresponding claims notice. See the [Trademarked
-        domains](/products/domains/trademarked-domains) guide for the full workflow.'
+        domains](/products/domains/trademarked-domains) guide for the full workflow.
+
+        - **DNS zone** - with `create_zone` set to `true` the caller needs `dns:manage`
+        as well as `domains:manage`. Without it the request is refused with 403 and
+        nothing is registered.'
       operationId: create_domain_v1_domains_post
       parameters:
       - $ref: '#/components/parameters/DatetimeFormatHeader'
@@ -43630,6 +43640,18 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
           description: Bad Request
+        '403':
+          content:
+            application/problem+json:
+              example:
+                code: ERROR_PERMISSION_DENIED
+                detail: Insufficient permissions to perform this action
+                status: 403
+                title: Permission Denied
+                type: permission-denied
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Forbidden
         '404':
           content:
             application/problem+json:
@@ -45334,7 +45356,12 @@ paths:
 
         The domain will be in state `pending_transfer` until the transfer is completed.
 
-        This process can take up to 5 days, until the transfer is approved'
+        This process can take up to 5 days, until the transfer is approved <br>
+
+        With `create_zone` set to `true` the caller needs `dns:manage` as well as
+        `domains:manage`.
+
+        Without it the request is refused with 403 and no transfer is started.'
       operationId: transfer_domain_v1_domains_transfer_post
       parameters:
       - $ref: '#/components/parameters/DatetimeFormatHeader'
@@ -45387,14 +45414,23 @@ paths:
         '403':
           content:
             application/problem+json:
-              example:
-                code: ERROR_DOMAIN_TRANSFER_INVALID_AUTH_CODE
-                detail: There was an error transferring the domain
-                domain_name: Additional error context.
-                reason: Domain transfer failed, invalid auth code provided
-                status: 403
-                title: Domain Transfer Error
-                type: domain-transfer-invalid-auth
+              examples:
+                Domain Transfer Error:
+                  value:
+                    code: ERROR_DOMAIN_TRANSFER_INVALID_AUTH_CODE
+                    detail: There was an error transferring the domain
+                    domain_name: Additional error context.
+                    reason: Domain transfer failed, invalid auth code provided
+                    status: 403
+                    title: Domain Transfer Error
+                    type: domain-transfer-invalid-auth
+                Permission Denied:
+                  value:
+                    code: ERROR_PERMISSION_DENIED
+                    detail: Insufficient permissions to perform this action
+                    status: 403
+                    title: Permission Denied
+                    type: permission-denied
               schema:
                 $ref: '#/components/schemas/Problem'
           description: Forbidden
@@ -48867,6 +48903,13 @@ paths:
       x-required-permissions:
       - jobs:read
     post:
+      description: A batch needs the permissions of its commands; `x-required-permissions-by-command`
+        lists them per command. A domain create or transfer with `create_zone`, and
+        a domain forward create with `auto_create_zone`, needs `dns:manage` as well.
+        In `domain_create_bulk` and `domain_transfer_bulk` an instance's `create_zone`
+        replaces the template's. When a permission is missing, the whole batch is
+        refused, and the error names each missing permission and the commands that
+        need it.
       operationId: create_batch_v1_jobs_post
       parameters:
       - $ref: '#/components/parameters/DatetimeFormatHeader'
@@ -49388,13 +49431,108 @@ paths:
       summary: Create a batch of commands for async execution
       tags:
       - jobs
-      x-required-permissions:
-      - contacts:manage
-      - dns:manage
-      - domains:manage
-      - jobs:manage
-      - parking:manage
-      - vanity_ns:manage
+      x-required-permissions-by-command:
+        contact_create:
+          always:
+          - contacts:manage
+        contact_create_bulk:
+          always:
+          - contacts:manage
+        dns_zone_create:
+          always:
+          - dns:manage
+        dns_zone_create_bulk:
+          always:
+          - dns:manage
+        dns_zone_patch_records_bulk:
+          always:
+          - dns:manage
+        dns_zone_patch_rrsets_bulk:
+          always:
+          - dns:manage
+        dns_zone_restamp_vanity_ns_bulk:
+          always:
+          - dns:manage
+          - vanity_ns:manage
+        dns_zone_update:
+          always:
+          - dns:manage
+        dns_zone_update_bulk:
+          always:
+          - dns:manage
+        domain_create:
+          always:
+          - domains:manage
+          when_creating_a_zone:
+          - dns:manage
+        domain_create_bulk:
+          always:
+          - domains:manage
+          when_creating_a_zone:
+          - dns:manage
+        domain_forward_create_bulk:
+          always:
+          - domain_forwards:manage
+          when_creating_a_zone:
+          - dns:manage
+        domain_forward_delete_bulk:
+          always:
+          - domain_forwards:delete
+        domain_forward_disable_bulk:
+          always:
+          - domain_forwards:manage
+        domain_forward_enable_bulk:
+          always:
+          - domain_forwards:manage
+        domain_forward_update_bulk:
+          always:
+          - domain_forwards:manage
+        domain_transfer:
+          always:
+          - domains:manage
+          when_creating_a_zone:
+          - dns:manage
+        domain_transfer_bulk:
+          always:
+          - domains:manage
+          when_creating_a_zone:
+          - dns:manage
+        domain_update:
+          always:
+          - domains:manage
+        domain_update_bulk:
+          always:
+          - domains:manage
+        email_forward_create_bulk:
+          always:
+          - dns:manage
+          - email_forwards:manage
+        email_forward_delete_bulk:
+          always:
+          - email_forwards:delete
+        email_forward_disable_bulk:
+          always:
+          - email_forwards:manage
+        email_forward_enable_bulk:
+          always:
+          - email_forwards:manage
+        email_forward_update_bulk:
+          always:
+          - email_forwards:manage
+        parking_create_bulk:
+          always:
+          - dns:manage
+          - parking:manage
+        parking_delete_bulk:
+          always:
+          - parking:delete
+        parking_disable_bulk:
+          always:
+          - parking:manage
+        parking_enable_bulk:
+          always:
+          - dns:manage
+          - parking:manage
   /v1/jobs/{batch_id}:
     delete:
       operationId: delete_batch_v1_jobs__batch_id__delete
@@ -50194,7 +50332,12 @@ paths:
         that pass and lists the others in `refused`, with the error each gets alone.
         When none passes, a one-item request gets its item''s error, a longer one
         422 `ERROR_ORDER_ITEMS_REFUSED` with the same `refused` list. Key on `code`:
-        request validation errors are 422 too.'
+        request validation errors are 422 too.
+
+
+        A pre-registration with `registration.create_zone` set to `true` needs `dns:manage`
+        as well as `domains:manage`. Without it the whole request is refused with
+        403 and no order is created.'
       operationId: create_order_v1_orders_post
       parameters:
       - $ref: '#/components/parameters/DatetimeFormatHeader'
@@ -51061,7 +51204,12 @@ paths:
 
         Other item types and items past `requested` cannot be changed (409 `ERROR_ORDER_ITEM_NOT_EDITABLE`).
         409 `ERROR_ORDER_ITEM_BUSY` means the item is being processed at that moment:
-        retry after `Retry-After`.'
+        retry after `Retry-After`.
+
+
+        Setting `registration.create_zone` to `true` needs `dns:manage` as well as
+        `domains:manage`. Without it the change is refused with 403 and the item stays
+        as it was.'
       operationId: update_order_item_v1_orders__order_id__items__item_id__patch
       parameters:
       - in: path
@@ -56299,6 +56447,9 @@ paths:
       x-required-permissions:
       - whitelabel_branding:read
     patch:
+      description: 'Needs `dns:manage` as well as `whitelabel_branding:manage`, whatever
+        the change: a new label or `enabled` re-runs onboarding, which creates the
+        customer''s zone when the config''s `create_zone` asks for it.'
       operationId: patch_whitelabel_branding_v1_whitelabel_branding_patch
       parameters:
       - $ref: '#/components/parameters/DatetimeFormatHeader'
@@ -56329,8 +56480,11 @@ paths:
       tags:
       - whitelabel
       x-required-permissions:
+      - dns:manage
       - whitelabel_branding:manage
     post:
+      description: 'Needs `dns:manage` as well as `whitelabel_branding:manage`: onboarding
+        creates the customer''s zone when `create_zone` asks for it.'
       operationId: create_whitelabel_branding_v1_whitelabel_branding_post
       parameters:
       - $ref: '#/components/parameters/DatetimeFormatHeader'
@@ -56368,6 +56522,7 @@ paths:
       tags:
       - whitelabel
       x-required-permissions:
+      - dns:manage
       - whitelabel_branding:manage
   /v1/whitelabel-branding/assets:
     get:
@@ -56602,6 +56757,9 @@ paths:
       - whitelabel_branding:read
   /v1/whitelabel-branding/recheck:
     post:
+      description: 'Needs `dns:manage` as well as `whitelabel_branding:manage`: onboarding
+        creates the customer''s zone when the config''s `create_zone` asks for it,
+        also when the request does not send it.'
       operationId: recheck_whitelabel_branding_v1_whitelabel_branding_recheck_post
       parameters:
       - $ref: '#/components/parameters/DatetimeFormatHeader'
@@ -56633,9 +56791,13 @@ paths:
       tags:
       - whitelabel
       x-required-permissions:
+      - dns:manage
       - whitelabel_branding:manage
   /v1/whitelabel-branding/restore:
     post:
+      description: 'Needs `dns:manage` as well as `whitelabel_branding:manage`: the
+        restore re-runs onboarding, which creates the customer''s zone when the config''s
+        `create_zone` asks for it.'
       operationId: restore_whitelabel_branding_v1_whitelabel_branding_restore_post
       parameters:
       - $ref: '#/components/parameters/DatetimeFormatHeader'
@@ -56660,9 +56822,12 @@ paths:
       tags:
       - whitelabel
       x-required-permissions:
+      - dns:manage
       - whitelabel_branding:manage
   /v1/whitelabel-branding/tier:
     post:
+      description: 'Needs `dns:manage` as well as `whitelabel_branding:manage`: onboarding
+        creates the customer''s zone when `create_zone` asks for it.'
       operationId: upgrade_whitelabel_to_plus_v1_whitelabel_branding_tier_post
       parameters:
       - $ref: '#/components/parameters/DatetimeFormatHeader'
@@ -56693,6 +56858,7 @@ paths:
       tags:
       - whitelabel
       x-required-permissions:
+      - dns:manage
       - whitelabel_branding:manage
 servers:
 - description: Production environment

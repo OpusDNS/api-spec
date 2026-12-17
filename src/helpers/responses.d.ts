@@ -1409,10 +1409,11 @@ export type POST_DomainForwardsByHostname_Response_404 = Problem;
 export type POST_DomainForwardsByHostname_Response_409 = Problem;
 export type POST_DomainForwardsByHostname_Response_422 = HTTPValidationError;
 
-export type POST_Domains_Response = POST_Domains_Response_201 | POST_Domains_Response_400 | POST_Domains_Response_404 | POST_Domains_Response_409 | POST_Domains_Response_422 | POST_Domains_Response_503;
+export type POST_Domains_Response = POST_Domains_Response_201 | POST_Domains_Response_400 | POST_Domains_Response_403 | POST_Domains_Response_404 | POST_Domains_Response_409 | POST_Domains_Response_422 | POST_Domains_Response_503;
 
 export type POST_Domains_Response_201 = Domain;
 export type POST_Domains_Response_400 = Problem;
+export type POST_Domains_Response_403 = Problem;
 export type POST_Domains_Response_404 = Problem;
 export type POST_Domains_Response_409 = Problem;
 export type POST_Domains_Response_422 = Problem;
