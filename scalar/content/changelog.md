@@ -4,6 +4,22 @@ Track notable updates to the OpusDNS API and developer documentation here.
 
 ## 2026
 
+### 16 December 2026
+
+- Changed **registrar refusals on
+  [`PATCH /v1/domains/{domain_reference}`](/api-reference#tag/domain/PATCH/v1/domains/{domain_reference})**
+  for a [domain at another registrar](/products/domains/external-registrar).
+  When the registrar refuses the change, for example a nameserver hostname its
+  registry does not know, the response is now `422` with the new code
+  `ERROR_DOMAIN_REGISTRAR_UPDATE_REJECTED` instead of `502`
+  (`ERROR_DOMAIN_REGISTRAR_UPDATE_FAILED`). When the domain's state at the
+  registrar refuses the change, the response is `409` with the same code.
+  Nothing was changed in either case. `502` remains for a change the registrar
+  or OpusDNS failed.
+- Fixed **nameservers a domain at another registrar already shows**: sent
+  again, in any order, they are answered with `200` and nothing is sent to the
+  registrar, as documented.
+
 ### 15 December 2026
 
 - Changed the **`202` of
