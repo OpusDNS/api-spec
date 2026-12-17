@@ -16,6 +16,9 @@ import type {
   ComplianceStatus,
   ConditionOperator,
   ConnectedAccountType,
+  ContactAddressScoringAdvice,
+  ContactAddressScoringScore,
+  ContactAddressScoringStatus,
   ContactAttributeSetSortField,
   ContactCompleteness,
   ContactIncludeField,
@@ -509,6 +512,64 @@ export const CONNECTED_ACCOUNT_TYPE_VALUES = [
   'ras',
 ] as const satisfies ReadonlyArray<ConnectedAccountType>;
 
+export const CONTACT_ADDRESS_SCORING_ADVICE = {
+  OK: "OK",
+  INCONCLUSIVE: "INCONCLUSIVE",
+  REVIEW: "REVIEW",
+  VERIFIED: "VERIFIED",
+} as const satisfies Record<string, ContactAddressScoringAdvice>;
+
+export const CONTACT_ADDRESS_SCORING_ADVICE_VALUES = [
+  'OK',
+  'INCONCLUSIVE',
+  'REVIEW',
+  'VERIFIED',
+] as const satisfies ReadonlyArray<ContactAddressScoringAdvice>;
+
+export const CONTACT_ADDRESS_SCORING_SCORE = {
+  AE00: "AE00",
+  ERROR: "ERROR",
+  AC11: "AC11",
+  AC12: "AC12",
+  AC13: "AC13",
+  AC14: "AC14",
+  AC21: "AC21",
+  AC22: "AC22",
+  AC23: "AC23",
+  AC24: "AC24",
+} as const satisfies Record<string, ContactAddressScoringScore>;
+
+export const CONTACT_ADDRESS_SCORING_SCORE_VALUES = [
+  'AE00',
+  'ERROR',
+  'AC11',
+  'AC12',
+  'AC13',
+  'AC14',
+  'AC21',
+  'AC22',
+  'AC23',
+  'AC24',
+] as const satisfies ReadonlyArray<ContactAddressScoringScore>;
+
+export const CONTACT_ADDRESS_SCORING_STATUS = {
+  DISABLED: "DISABLED",
+  UNSCORED: "UNSCORED",
+  PENDING: "PENDING",
+  PROCESSING: "PROCESSING",
+  COMPLETED: "COMPLETED",
+  FAILED: "FAILED",
+} as const satisfies Record<string, ContactAddressScoringStatus>;
+
+export const CONTACT_ADDRESS_SCORING_STATUS_VALUES = [
+  'DISABLED',
+  'UNSCORED',
+  'PENDING',
+  'PROCESSING',
+  'COMPLETED',
+  'FAILED',
+] as const satisfies ReadonlyArray<ContactAddressScoringStatus>;
+
 export const CONTACT_ATTRIBUTE_SET_SORT_FIELD = {
   LABEL: "label",
   TLD: "tld",
@@ -535,10 +596,12 @@ export const CONTACT_COMPLETENESS_VALUES = [
 
 export const CONTACT_INCLUDE_FIELD = {
   TAGS: "tags",
+  ADDRESS_SCORING: "address-scoring",
 } as const satisfies Record<string, ContactIncludeField>;
 
 export const CONTACT_INCLUDE_FIELD_VALUES = [
   'tags',
+  'address-scoring',
 ] as const satisfies ReadonlyArray<ContactIncludeField>;
 
 export const CONTACT_SORT_FIELD = {

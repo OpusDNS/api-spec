@@ -11146,6 +11146,37 @@ export interface components {
          * @enum {string}
          */
         ConnectedAccountType: "default" | "ams" | "ras";
+        /** ContactAddressScoring */
+        ContactAddressScoring: {
+            /** @description What the score suggests doing with the address. VERIFIED means the contact's address claim is verified, whatever the score. */
+            advice?: components["schemas"]["ContactAddressScoringAdvice"] | null;
+            /**
+             * Completed At
+             * @description When the address was last scored
+             */
+            completed_at?: Date | null;
+            /** @description How far reference data confirms the address; not a probability */
+            score?: components["schemas"]["ContactAddressScoringScore"] | null;
+            /** @description The state of the scoring of the contact's address */
+            status: components["schemas"]["ContactAddressScoringStatus"];
+        };
+        /**
+         * ContactAddressScoringAdvice
+         * @enum {string}
+         */
+        ContactAddressScoringAdvice: "OK" | "INCONCLUSIVE" | "REVIEW" | "VERIFIED";
+        /**
+         * ContactAddressScoringScore
+         * @description The first digit is 1 for a contradiction with reference data and 2 for none; the second is the deepest part of
+         *     the address that was confirmed: area (1), locality (2), street (3) or premise (4).
+         * @enum {string}
+         */
+        ContactAddressScoringScore: "AE00" | "ERROR" | "AC11" | "AC12" | "AC13" | "AC14" | "AC21" | "AC22" | "AC23" | "AC24";
+        /**
+         * ContactAddressScoringStatus
+         * @enum {string}
+         */
+        ContactAddressScoringStatus: "DISABLED" | "UNSCORED" | "PENDING" | "PROCESSING" | "COMPLETED" | "FAILED";
         /** ContactAttestReq */
         ContactAttestReq: {
             /** Attestations */
@@ -11702,9 +11733,11 @@ export interface components {
          * ContactIncludeField
          * @enum {string}
          */
-        ContactIncludeField: "tags";
+        ContactIncludeField: "tags" | "address-scoring";
         /** ContactResponse */
         ContactResponse: {
+            /** @description How the contact's address scores against reference data. Only included when ?include=address-scoring is specified, and null for a contact that has not been submitted for verification. */
+            address_scoring?: components["schemas"]["ContactAddressScoring"] | null;
             /**
              * Attribute Sets
              * @description Linked attribute sets for this contact
@@ -28766,7 +28799,7 @@ export interface operations {
     get_contact_v1_contacts__contact_id__get: {
         parameters: {
             query?: {
-                include?: components["schemas"]["ContactIncludeField"][] | null;
+                include?: "tags"[] | null;
             };
             header?: {
                 /**

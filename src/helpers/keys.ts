@@ -49,6 +49,7 @@ import type {
   ClearVanityNameserverSetDefaultRes,
   CommandError,
   Communication,
+  ContactAddressScoring,
   ContactAttestReq,
   ContactAttestRes,
   ContactAttestVerificationReq,
@@ -1229,6 +1230,18 @@ export const KEYS_COMMUNICATION = [
   KEY_COMMUNICATION_TYPE,
 ] as const satisfies (keyof Communication)[];
 
+export const KEY_CONTACT_ADDRESS_SCORING_ADVICE = 'advice' satisfies keyof ContactAddressScoring;
+export const KEY_CONTACT_ADDRESS_SCORING_COMPLETED_AT = 'completed_at' satisfies keyof ContactAddressScoring;
+export const KEY_CONTACT_ADDRESS_SCORING_SCORE = 'score' satisfies keyof ContactAddressScoring;
+export const KEY_CONTACT_ADDRESS_SCORING_STATUS = 'status' satisfies keyof ContactAddressScoring;
+
+export const KEYS_CONTACT_ADDRESS_SCORING = [
+  KEY_CONTACT_ADDRESS_SCORING_ADVICE,
+  KEY_CONTACT_ADDRESS_SCORING_COMPLETED_AT,
+  KEY_CONTACT_ADDRESS_SCORING_SCORE,
+  KEY_CONTACT_ADDRESS_SCORING_STATUS,
+] as const satisfies (keyof ContactAddressScoring)[];
+
 export const KEY_CONTACT_ATTEST_REQ_ATTESTATIONS = 'attestations' satisfies keyof ContactAttestReq;
 
 export const KEYS_CONTACT_ATTEST_REQ = [
@@ -1505,6 +1518,7 @@ export const KEYS_CONTACT_HANDLE = [
   KEY_CONTACT_HANDLE_CONTACT_ID,
 ] as const satisfies (keyof ContactHandle)[];
 
+export const KEY_CONTACT_ADDRESS_SCORING = 'address_scoring' satisfies keyof Contact;
 export const KEY_CONTACT_ATTRIBUTE_SETS = 'attribute_sets' satisfies keyof Contact;
 export const KEY_CONTACT_CITY = 'city' satisfies keyof Contact;
 export const KEY_CONTACT_COMPLETENESS = 'completeness' satisfies keyof Contact;
@@ -1528,6 +1542,7 @@ export const KEY_CONTACT_TAGS = 'tags' satisfies keyof Contact;
 export const KEY_CONTACT_TITLE = 'title' satisfies keyof Contact;
 
 export const KEYS_CONTACT = [
+  KEY_CONTACT_ADDRESS_SCORING,
   KEY_CONTACT_ATTRIBUTE_SETS,
   KEY_CONTACT_CITY,
   KEY_CONTACT_COMPLETENESS,

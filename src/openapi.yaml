@@ -9844,6 +9844,70 @@ components:
       - ras
       title: ConnectedAccountType
       type: string
+    ContactAddressScoring:
+      properties:
+        advice:
+          anyOf:
+          - $ref: '#/components/schemas/ContactAddressScoringAdvice'
+          - type: 'null'
+          description: What the score suggests doing with the address. VERIFIED means
+            the contact's address claim is verified, whatever the score.
+        completed_at:
+          anyOf:
+          - format: date-time
+            type: string
+          - type: 'null'
+          description: When the address was last scored
+          title: Completed At
+        score:
+          anyOf:
+          - $ref: '#/components/schemas/ContactAddressScoringScore'
+          - type: 'null'
+          description: How far reference data confirms the address; not a probability
+        status:
+          $ref: '#/components/schemas/ContactAddressScoringStatus'
+          description: The state of the scoring of the contact's address
+      required:
+      - status
+      title: ContactAddressScoring
+      type: object
+    ContactAddressScoringAdvice:
+      enum:
+      - OK
+      - INCONCLUSIVE
+      - REVIEW
+      - VERIFIED
+      title: ContactAddressScoringAdvice
+      type: string
+    ContactAddressScoringScore:
+      description: 'The first digit is 1 for a contradiction with reference data and
+        2 for none; the second is the deepest part of
+
+        the address that was confirmed: area (1), locality (2), street (3) or premise
+        (4).'
+      enum:
+      - AE00
+      - ERROR
+      - AC11
+      - AC12
+      - AC13
+      - AC14
+      - AC21
+      - AC22
+      - AC23
+      - AC24
+      title: ContactAddressScoringScore
+      type: string
+    ContactAddressScoringStatus:
+      enum:
+      - DISABLED
+      - UNSCORED
+      - PENDING
+      - PROCESSING
+      - COMPLETED
+      - FAILED
+      title: ContactAddressScoringStatus
+      type: string
     ContactAttestReq:
       properties:
         attestations:
@@ -10635,10 +10699,18 @@ components:
     ContactIncludeField:
       enum:
       - tags
+      - address-scoring
       title: ContactIncludeField
       type: string
     ContactResponse:
       properties:
+        address_scoring:
+          anyOf:
+          - $ref: '#/components/schemas/ContactAddressScoring'
+          - type: 'null'
+          description: How the contact's address scores against reference data. Only
+            included when ?include=address-scoring is specified, and null for a contact
+            that has not been submitted for verification.
         attribute_sets:
           description: Linked attribute sets for this contact
           items:
@@ -32485,7 +32557,7 @@ info:
     \n\n"
   summary: OpusDNS - your gateway to a seamless domain management experience.
   title: OpusDNS API
-  version: 2026-12-17-084423
+  version: 2026-12-17-123128
   x-logo:
     altText: OpusDNS API Reference
     url: https://d24lr4zqs1tgqh.cloudfront.net/c9505a20-5ae1-406c-b060-d392569caebf.jpg
@@ -36565,7 +36637,8 @@ paths:
         schema:
           anyOf:
           - items:
-              $ref: '#/components/schemas/ContactIncludeField'
+              const: tags
+              type: string
             type: array
           - type: 'null'
           title: Include
