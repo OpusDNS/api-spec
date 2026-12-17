@@ -26757,6 +26757,7 @@ components:
       - domain-update
       - domain-update-not-allowed
       - domain-update-not-supported-by-registrar
+      - domain-update-of-deleted-domain
       - domain-update-pending
       - domain-update-prohibited
       - domain-verification-busy
@@ -32563,7 +32564,7 @@ info:
     \n\n"
   summary: OpusDNS - your gateway to a seamless domain management experience.
   title: OpusDNS API
-  version: 2026-12-17-144640
+  version: 2026-12-17-153354
   x-logo:
     altText: OpusDNS API Reference
     url: https://d24lr4zqs1tgqh.cloudfront.net/c9505a20-5ae1-406c-b060-d392569caebf.jpg
@@ -45710,6 +45711,9 @@ paths:
 
         `{"status_changes": {"remove": ["clientTransferProhibited"]}}`. <br>
 
+        A domain that has been deleted and not yet purged is refused with 409 until
+        it is restored. <br>
+
         A `read_only` domain held at another registrar is refused with 403. Otherwise
         only its transfer
 
@@ -45808,6 +45812,16 @@ paths:
           content:
             application/problem+json:
               examples:
+                Domain Deleted:
+                  value:
+                    code: ERROR_DOMAIN_UPDATE_NOT_ALLOWED
+                    detail: 'Domain update not allowed: the domain has been deleted;
+                      restore it first'
+                    domain_name: example.com
+                    reason: the domain has been deleted; restore it first
+                    status: 409
+                    title: Domain Deleted
+                    type: domain-update-of-deleted-domain
                 Domain Management Error:
                   value:
                     code: ERROR_DOMAIN_TRANSFER_ON_RENEW_PENDING
