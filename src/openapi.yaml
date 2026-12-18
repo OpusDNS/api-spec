@@ -32564,7 +32564,7 @@ info:
     \n\n"
   summary: OpusDNS - your gateway to a seamless domain management experience.
   title: OpusDNS API
-  version: 2026-12-17-153354
+  version: 2026-12-18-021809
   x-logo:
     altText: OpusDNS API Reference
     url: https://d24lr4zqs1tgqh.cloudfront.net/c9505a20-5ae1-406c-b060-d392569caebf.jpg
@@ -37014,6 +37014,13 @@ paths:
               examples:
                 Contact Management Error:
                   value:
+                    code: ERROR_CONTACT_VERIFICATION_TOKEN_EXPIRED
+                    detail: Verification token expired
+                    status: 400
+                    title: Contact Management Error
+                    type: contact-verification-token-expired
+                Contact Management Error (2):
+                  value:
                     code: ERROR_INVALID_VERIFICATION_TOKEN
                     contact_id: Additional error context.
                     detail: Invalid verification token
@@ -37615,6 +37622,32 @@ paths:
             application/problem+json:
               examples:
                 Custom Field Error:
+                  value:
+                    code: ERROR_CUSTOM_FIELD_UNKNOWN
+                    detail: No custom field 'cost_center' applies here
+                    key: cost_center
+                    status: 422
+                    title: Custom Field Error
+                    type: custom-field-unknown
+                Custom Field Error (2):
+                  value:
+                    code: ERROR_CUSTOM_FIELD_VALUE_INVALID
+                    detail: 'Invalid value for custom field ''cost_center'': must
+                      be a string'
+                    key: cost_center
+                    status: 422
+                    title: Custom Field Error
+                    type: custom-field-value-invalid
+                Custom Field Error (3):
+                  value:
+                    code: ERROR_CUSTOM_FIELD_REQUIRED
+                    detail: Custom field 'cost_center' is required, so its value cannot
+                      be removed
+                    key: cost_center
+                    status: 422
+                    title: Custom Field Error
+                    type: custom-field-required
+                Custom Field Error (4):
                   value:
                     code: ERROR_CUSTOM_FIELD_NAMED_TWICE
                     detail: Custom field 'cost_center' is named more than once
@@ -43630,6 +43663,23 @@ paths:
               examples:
                 Domain Management Error:
                   value:
+                    code: ERROR_TLD_NOT_AVAILABLE
+                    detail: This TLD is not available
+                    status: 400
+                    title: Domain Management Error
+                    tld: Additional error context.
+                    type: domain-tld-not-available
+                Domain Management Error (2):
+                  value:
+                    code: ERROR_PREMIUM_PRICE_REQUIRED
+                    detail: Domain is premium-priced. Provide expected_price from
+                      the domain check response to confirm.
+                    domain_name: Additional error context.
+                    status: 400
+                    title: Domain Management Error
+                    type: premium-price-required
+                Domain Management Error (3):
+                  value:
                     code: ERROR_PREMIUM_PRICE_NOT_APPLICABLE
                     detail: 'Domain is not premium-priced; expected_price must not
                       be supplied. Provided price: 100.00.'
@@ -43681,6 +43731,14 @@ paths:
             application/problem+json:
               examples:
                 Domain Management Error:
+                  value:
+                    code: ERROR_DOMAIN_EXISTS
+                    detail: Domain already exists
+                    domain_name: Additional error context.
+                    status: 409
+                    title: Domain Management Error
+                    type: domain-exists
+                Domain Management Error (2):
                   value:
                     actual_price: '125.00'
                     code: ERROR_PREMIUM_PRICE_MISMATCH
@@ -45032,6 +45090,14 @@ paths:
               examples:
                 Domain Management Error:
                   value:
+                    code: ERROR_DOMAIN_NOT_FOUND
+                    detail: Domain not found
+                    domain_name: Additional error context.
+                    status: 404
+                    title: Domain Management Error
+                    type: domain-not-found
+                Domain Management Error (2):
+                  value:
                     code: ERROR_NORID_DECLARATION_NOT_FOUND
                     detail: Additional error context.
                     status: 404
@@ -45094,6 +45160,14 @@ paths:
             application/problem+json:
               examples:
                 Domain Management Error:
+                  value:
+                    code: ERROR_DOMAIN_NOT_FOUND
+                    detail: Domain not found
+                    domain_name: Additional error context.
+                    status: 404
+                    title: Domain Management Error
+                    type: domain-not-found
+                Domain Management Error (2):
                   value:
                     code: ERROR_NORID_DECLARATION_NOT_FOUND
                     detail: Additional error context.
@@ -45384,6 +45458,14 @@ paths:
             application/problem+json:
               examples:
                 Domain Management Error:
+                  value:
+                    code: ERROR_DOMAIN
+                    detail: Domain is not in a valid format
+                    domain_name: Additional error context.
+                    status: 400
+                    title: Domain Management Error
+                    type: domain-invalid
+                Domain Management Error (2):
                   value:
                     code: ERROR_TLD_NOT_AVAILABLE
                     detail: This TLD is not available
@@ -45823,6 +45905,26 @@ paths:
                     title: Domain Deleted
                     type: domain-update-of-deleted-domain
                 Domain Management Error:
+                  value:
+                    code: ERROR_DOMAIN_TRANSFER_ON_RENEW_PENDING
+                    detail: A renewal is transferring this domain into OpusDNS; its
+                      transfer lock cannot be changed until the transfer completes
+                      or fails
+                    domain_name: example.com
+                    status: 409
+                    title: Domain Management Error
+                    type: domain-transfer-on-renew-pending
+                Domain Management Error (2):
+                  value:
+                    code: ERROR_DOMAIN_TRANSFER_ON_RENEW_PENDING
+                    detail: A renewal is transferring this domain into OpusDNS; its
+                      nameservers cannot be changed until the transfer completes or
+                      fails
+                    domain_name: example.com
+                    status: 409
+                    title: Domain Management Error
+                    type: domain-transfer-on-renew-pending
+                Domain Management Error (3):
                   value:
                     code: ERROR_DOMAIN_TRANSFER_ON_RENEW_PENDING
                     detail: A renewal is transferring this domain into OpusDNS; its
@@ -48277,6 +48379,14 @@ paths:
               examples:
                 Host Management Error:
                   value:
+                    code: ERROR_HOST_NOT_FOUND
+                    detail: Host not found
+                    host_reference: Additional error context.
+                    status: 404
+                    title: Host Management Error
+                    type: host-not-found
+                Host Management Error (2):
+                  value:
                     code: ERROR_PARENT_DOMAIN_NOT_FOUND
                     detail: Parent domain not found for host 'Additional error context.'
                     hostname: Additional error context.
@@ -48369,6 +48479,14 @@ paths:
               examples:
                 Host Management Error:
                   value:
+                    code: ERROR_HOST_NOT_FOUND
+                    detail: Host not found
+                    host_reference: Additional error context.
+                    status: 404
+                    title: Host Management Error
+                    type: host-not-found
+                Host Management Error (2):
+                  value:
                     code: ERROR_PARENT_DOMAIN_NOT_FOUND
                     detail: Parent domain not found for host 'Additional error context.'
                     hostname: Additional error context.
@@ -48454,6 +48572,14 @@ paths:
             application/problem+json:
               examples:
                 Host Management Error:
+                  value:
+                    code: ERROR_HOST_NOT_FOUND
+                    detail: Host not found
+                    host_reference: Additional error context.
+                    status: 404
+                    title: Host Management Error
+                    type: host-not-found
+                Host Management Error (2):
                   value:
                     code: ERROR_PARENT_DOMAIN_NOT_FOUND
                     detail: Parent domain not found for host 'Additional error context.'
@@ -52084,6 +52210,22 @@ paths:
                     type: organization-hierarchy-too-deep
                 Organization Management Error:
                   value:
+                    code: ERROR_INDEPENDENT_BILLING_NOT_ALLOWED
+                    detail: Independent billing mode is only allowed for sub-organizations
+                      of a billing organization.
+                    status: 422
+                    title: Organization Management Error
+                    type: independent-billing-not-allowed
+                Organization Management Error (2):
+                  value:
+                    code: ERROR_INDEPENDENT_BILLING_NOT_APPROVED
+                    detail: The parent organization is not approved to create sub-organizations
+                      with independent billing.
+                    status: 422
+                    title: Organization Management Error
+                    type: independent-billing-not-approved
+                Organization Management Error (3):
+                  value:
                     code: ERROR_INDEPENDENT_BILLING_PLAN_NOT_INHERITABLE
                     detail: The parent organization's plan cannot be inherited by
                       the sub-organization.
@@ -52670,6 +52812,22 @@ paths:
             application/problem+json:
               examples:
                 Waitlist Error:
+                  value:
+                    code: ERROR_WAITLIST_ALREADY_APPLIED
+                    detail: You have already applied for ai_concierge
+                    product: ai_concierge
+                    status: 409
+                    title: Waitlist Error
+                    type: waitlist-already-applied
+                Waitlist Error (2):
+                  value:
+                    code: ERROR_WAITLIST_ALREADY_GRANTED
+                    detail: You have already been granted ai_concierge
+                    product: ai_concierge
+                    status: 409
+                    title: Waitlist Error
+                    type: waitlist-already-granted
+                Waitlist Error (3):
                   value:
                     code: ERROR_WAITLIST_ENTRY_REJECTED
                     detail: Your application for ai_concierge was rejected
@@ -53731,6 +53889,14 @@ paths:
             application/problem+json:
               examples:
                 Ownership Transfer Error:
+                  value:
+                    code: ERROR_OWNERSHIP_TRANSFER_NOT_ELIGIBLE
+                    detail: The new owner must be a user of this organization
+                    reason: target_not_member
+                    status: 409
+                    title: Ownership Transfer Error
+                    type: ownership-transfer-not-eligible
+                Ownership Transfer Error (2):
                   value:
                     code: ERROR_OWNERSHIP_TRANSFER_CONFLICT
                     detail: The organization's owner or the new owner's role changed
@@ -55600,6 +55766,20 @@ paths:
               examples:
                 User Management Error:
                   value:
+                    code: ERROR_USER_CANNOT_DELETE_SELF
+                    detail: Additional error context.
+                    status: 403
+                    title: User Management Error
+                    type: user-cannot-delete-self
+                User Management Error (2):
+                  value:
+                    code: ERROR_CANNOT_DELETE_OWNER
+                    detail: Additional error context.
+                    status: 403
+                    title: User Management Error
+                    type: cannot-delete-owner
+                User Management Error (3):
+                  value:
                     code: ERROR_ONLY_OWNER_CAN_MANAGE_ADMIN_ROLE
                     detail: Additional error context.
                     status: 403
@@ -55731,6 +55911,14 @@ paths:
             application/problem+json:
               examples:
                 User Management Error:
+                  value:
+                    code: ERROR_USER_EXISTS
+                    detail: User with username or email already exists
+                    status: 409
+                    title: User Management Error
+                    type: user-already-present
+                    user: jane@example.com
+                User Management Error (2):
                   value:
                     code: ERROR_USER_IDENTITY_MANAGED_BY_SSO
                     detail: These fields come from the user's organization's identity
