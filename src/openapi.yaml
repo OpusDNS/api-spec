@@ -8853,6 +8853,37 @@ components:
             description: HTTP status returned by the underlying API
             title: Httpstatus
           operationId:
+            const: update_credential_settings_v1_connect_registrars__registrar_credential_id__patch
+          status:
+            const: ok
+          truncated:
+            default: false
+            description: True when the gateway capped an oversized payload
+            title: Truncated
+            type: boolean
+        required:
+        - status
+        - operationId
+        title: update_credential_settings_v1_connect_registrars__registrar_credential_id__patch
+        type: object
+      - properties:
+          data:
+            anyOf:
+            - $ref: '#/components/schemas/RegistrarCredential'
+            - type: string
+          headers:
+            additionalProperties:
+              type: string
+            description: Selected response headers
+            title: Headers
+            type: object
+          httpStatus:
+            anyOf:
+            - type: integer
+            - type: 'null'
+            description: HTTP status returned by the underlying API
+            title: Httpstatus
+          operationId:
             const: update_credential_v1_connect_registrars__registrar_credential_id__put
           status:
             const: ok
@@ -27823,6 +27854,12 @@ components:
           title: Registrar Credential Id
           type: string
           x-typeid-prefix: registrar_credential
+        transfer_on_renewal:
+          default: false
+          description: Whether renewing a domain of this account transfers it into
+            OpusDNS, where OpusDNS offers that
+          title: Transfer On Renewal
+          type: boolean
         updated_on:
           description: When the account last changed
           format: date-time
@@ -27836,6 +27873,18 @@ components:
       - created_on
       - updated_on
       title: RegistrarCredential
+      type: object
+    RegistrarCredentialSettingsUpdate:
+      additionalProperties: false
+      properties:
+        transfer_on_renewal:
+          description: Whether renewing a domain of this account transfers it into
+            OpusDNS, where OpusDNS offers that
+          title: Transfer On Renewal
+          type: boolean
+      required:
+      - transfer_on_renewal
+      title: RegistrarCredentialSettingsUpdate
       type: object
     RegistrarDomain:
       properties:
@@ -32572,7 +32621,7 @@ info:
     \n\n"
   summary: OpusDNS - your gateway to a seamless domain management experience.
   title: OpusDNS API
-  version: 2026-12-18-102728
+  version: 2026-12-18-110312
   x-logo:
     altText: OpusDNS API Reference
     url: https://d24lr4zqs1tgqh.cloudfront.net/c9505a20-5ae1-406c-b060-d392569caebf.jpg
@@ -35348,6 +35397,77 @@ paths:
       x-required-permissions:
       - ai_concierge:manage
       - registrar_credentials:read
+    patch:
+      description: Changes the account's settings; its login details stay as they
+        are.
+      operationId: update_credential_settings_v1_connect_registrars__registrar_credential_id__patch
+      parameters:
+      - description: ID of the connected registrar account
+        in: path
+        name: registrar_credential_id
+        required: true
+        schema:
+          examples:
+          - registrar_credential_01h45ytscbebyvny4gc8cr8ma2
+          format: typeid
+          pattern: ^registrar_credential_[0-7][0-9a-hjkmnpq-tv-z]{25}$
+          title: Registrar Credential Id
+          type: string
+          x-typeid-prefix: registrar_credential
+      - $ref: '#/components/parameters/DatetimeFormatHeader'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegistrarCredentialSettingsUpdate'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RegistrarCredential'
+          description: The updated account
+        '403':
+          content:
+            application/problem+json:
+              example:
+                code: ERROR_PERMISSION_DENIED
+                detail: Insufficient permissions to perform this action
+                status: 403
+                title: Permission Denied
+                type: permission-denied
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Forbidden
+        '404':
+          content:
+            application/problem+json:
+              example:
+                code: ERROR_CREDENTIAL_NOT_FOUND
+                detail: Credential not found
+                registrar_credential_id: registrar_credential_01h45ytscbebyvny4gc8cr8ma2
+                status: 404
+                title: Registrar Credential Error
+                type: registrar-credential-not-found
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Not Found
+        '422':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+          description: Validation Error
+      security:
+      - OAuth2PasswordBearer: []
+      - APIKeyHeader: []
+      summary: Update account settings
+      tags:
+      - connect
+      x-required-permissions:
+      - ai_concierge:manage
+      - registrar_credentials:manage
     put:
       description: Replaces all login details and starts a sync. Send every field
         again. The name and the registrar can't change; a different `registrar` is

@@ -471,6 +471,7 @@ import type {
   RegistrantChangePolicyBase,
   RegistrarContact,
   RegistrarCredential,
+  RegistrarCredentialSettingsUpdate,
   RegistrarDomain,
   RegistrarError,
   RegistrarNameserver,
@@ -6797,6 +6798,7 @@ export const KEY_REGISTRAR_CREDENTIAL_NAME = 'name' satisfies keyof RegistrarCre
 export const KEY_REGISTRAR_CREDENTIAL_ORGANIZATION_ID = 'organization_id' satisfies keyof RegistrarCredential;
 export const KEY_REGISTRAR_CREDENTIAL_REGISTRAR = 'registrar' satisfies keyof RegistrarCredential;
 export const KEY_REGISTRAR_CREDENTIAL_REGISTRAR_CREDENTIAL_ID = 'registrar_credential_id' satisfies keyof RegistrarCredential;
+export const KEY_REGISTRAR_CREDENTIAL_TRANSFER_ON_RENEWAL = 'transfer_on_renewal' satisfies keyof RegistrarCredential;
 export const KEY_REGISTRAR_CREDENTIAL_UPDATED_ON = 'updated_on' satisfies keyof RegistrarCredential;
 
 export const KEYS_REGISTRAR_CREDENTIAL = [
@@ -6805,8 +6807,15 @@ export const KEYS_REGISTRAR_CREDENTIAL = [
   KEY_REGISTRAR_CREDENTIAL_ORGANIZATION_ID,
   KEY_REGISTRAR_CREDENTIAL_REGISTRAR,
   KEY_REGISTRAR_CREDENTIAL_REGISTRAR_CREDENTIAL_ID,
+  KEY_REGISTRAR_CREDENTIAL_TRANSFER_ON_RENEWAL,
   KEY_REGISTRAR_CREDENTIAL_UPDATED_ON,
 ] as const satisfies (keyof RegistrarCredential)[];
+
+export const KEY_REGISTRAR_CREDENTIAL_SETTINGS_UPDATE_TRANSFER_ON_RENEWAL = 'transfer_on_renewal' satisfies keyof RegistrarCredentialSettingsUpdate;
+
+export const KEYS_REGISTRAR_CREDENTIAL_SETTINGS_UPDATE = [
+  KEY_REGISTRAR_CREDENTIAL_SETTINGS_UPDATE_TRANSFER_ON_RENEWAL,
+] as const satisfies (keyof RegistrarCredentialSettingsUpdate)[];
 
 export const KEY_REGISTRAR_DOMAIN_CONTACTS = 'contacts' satisfies keyof RegistrarDomain;
 export const KEY_REGISTRAR_DOMAIN_CONTACTS_DEDUP = 'contacts_dedup' satisfies keyof RegistrarDomain;

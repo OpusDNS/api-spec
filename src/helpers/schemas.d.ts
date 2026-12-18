@@ -655,6 +655,7 @@ export type RegistrantChangeType = components['schemas']['RegistrantChangeType']
 export type Registrar = components['schemas']['Registrar'];
 export type RegistrarContact = components['schemas']['RegistrarContact'];
 export type RegistrarCredential = components['schemas']['RegistrarCredential'];
+export type RegistrarCredentialSettingsUpdate = components['schemas']['RegistrarCredentialSettingsUpdate'];
 export type RegistrarDomain = components['schemas']['RegistrarDomain'];
 export type RegistrarError = components['schemas']['RegistrarError'];
 export type RegistrarNameserver = components['schemas']['RegistrarNameserver'];

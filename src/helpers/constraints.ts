@@ -221,6 +221,7 @@ import type {
   RegistrantChangeDetails,
   RegistrantChangeField,
   RegistrantChangePolicyBase,
+  RegistrarCredential,
   RegistrarDomain,
   RegistrarNameserver,
   RegistrarRRSet,
@@ -1860,6 +1861,10 @@ export const REGISTRANT_CHANGE_POLICY_BASE_CONSTRAINTS = {
   confirmation_window: { pattern: /^\-?P?(\d+Y)?(\d+M)?(\d+D)?T?(\d+H)?(\d+M)?(\d+S)?$/ },
   transfer_lock_after_change: { pattern: /^\-?P?(\d+Y)?(\d+M)?(\d+D)?T?(\d+H)?(\d+M)?(\d+S)?$/ },
 } as const satisfies { readonly [K in keyof RegistrantChangePolicyBase]?: FieldConstraints };
+
+export const REGISTRAR_CREDENTIAL_DEFAULTS = {
+  transfer_on_renewal: false,
+} satisfies Partial<RegistrarCredential>;
 
 export const REGISTRAR_DOMAIN_DEFAULTS = {
   contacts: {},

@@ -57,6 +57,7 @@ import type {
   PreviewMailReq,
   PublicAuthRequestForm,
   PublicRoleAssignmentRequest,
+  RegistrarCredentialSettingsUpdate,
   SetRenewalModeReq,
   SignupCreate,
   TagCreate,
@@ -230,6 +231,13 @@ export type GET_ConnectRegistrarsByRegistrarCredentialId_Request = {
   parameters: paths['/v1/connect/registrars/{registrar_credential_id}']['get']['parameters'];
 };
 export type GET_ConnectRegistrarsByRegistrarCredentialId_Request_Path = NonNullable<GET_ConnectRegistrarsByRegistrarCredentialId_Request['parameters']['path']>;
+
+export type PATCH_ConnectRegistrarsByRegistrarCredentialId_Request = {
+  parameters: paths['/v1/connect/registrars/{registrar_credential_id}']['patch']['parameters'];
+  requestBody: RegistrarCredentialSettingsUpdate;
+};
+export type PATCH_ConnectRegistrarsByRegistrarCredentialId_Request_Path = NonNullable<PATCH_ConnectRegistrarsByRegistrarCredentialId_Request['parameters']['path']>;
+export type PATCH_ConnectRegistrarsByRegistrarCredentialId_Request_Body = PATCH_ConnectRegistrarsByRegistrarCredentialId_Request['requestBody'];
 
 export type PUT_ConnectRegistrarsByRegistrarCredentialId_Request = {
   parameters: paths['/v1/connect/registrars/{registrar_credential_id}']['put']['parameters'];

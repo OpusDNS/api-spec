@@ -399,7 +399,11 @@ export interface paths {
         delete: operations["delete_credential_v1_connect_registrars__registrar_credential_id__delete"];
         options?: never;
         head?: never;
-        patch?: never;
+        /**
+         * Update account settings
+         * @description Changes the account's settings; its login details stay as they are.
+         */
+        patch: operations["update_credential_settings_v1_connect_registrars__registrar_credential_id__patch"];
         trace?: never;
     };
     "/v1/connect/registrars/{registrar_credential_id}/sync": {
@@ -10393,6 +10397,30 @@ export interface components {
             httpStatus?: number | null;
             /** @constant */
             operationId: "update_attribute_set_v1_contacts_attribute_sets__contact_attribute_set_id__patch";
+            /** @constant */
+            status: "ok";
+            /**
+             * Truncated
+             * @description True when the gateway capped an oversized payload
+             * @default false
+             */
+            truncated: boolean;
+        } | {
+            data?: components["schemas"]["RegistrarCredential"] | string;
+            /**
+             * Headers
+             * @description Selected response headers
+             */
+            headers?: {
+                [key: string]: string;
+            };
+            /**
+             * Httpstatus
+             * @description HTTP status returned by the underlying API
+             */
+            httpStatus?: number | null;
+            /** @constant */
+            operationId: "update_credential_settings_v1_connect_registrars__registrar_credential_id__patch";
             /** @constant */
             status: "ok";
             /**
@@ -22214,11 +22242,25 @@ export interface components {
              */
             registrar_credential_id: TypeId<"registrar_credential">;
             /**
+             * Transfer On Renewal
+             * @description Whether renewing a domain of this account transfers it into OpusDNS, where OpusDNS offers that
+             * @default false
+             */
+            transfer_on_renewal: boolean;
+            /**
              * Updated On
              * Format: date-time
              * @description When the account last changed
              */
             updated_on: Date;
+        };
+        /** RegistrarCredentialSettingsUpdate */
+        RegistrarCredentialSettingsUpdate: {
+            /**
+             * Transfer On Renewal
+             * @description Whether renewing a domain of this account transfers it into OpusDNS, where OpusDNS offers that
+             */
+            transfer_on_renewal: boolean;
         };
         /** RegistrarDomain */
         RegistrarDomain: {
@@ -27791,6 +27833,86 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "ERROR_PERMISSION_DENIED",
+                     *       "detail": "Insufficient permissions to perform this action",
+                     *       "status": 403,
+                     *       "title": "Permission Denied",
+                     *       "type": "permission-denied"
+                     *     }
+                     */
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "ERROR_CREDENTIAL_NOT_FOUND",
+                     *       "detail": "Credential not found",
+                     *       "registrar_credential_id": "registrar_credential_01h45ytscbebyvny4gc8cr8ma2",
+                     *       "status": 404,
+                     *       "title": "Registrar Credential Error",
+                     *       "type": "registrar-credential-not-found"
+                     *     }
+                     */
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_credential_settings_v1_connect_registrars__registrar_credential_id__patch: {
+        parameters: {
+            query?: never;
+            header?: {
+                /**
+                 * @deprecated
+                 * @description Deprecated: has no effect and will be removed from this specification on 2026-11-12; the API keeps ignoring it if sent. Response datetimes are always normalized to UTC and serialized as RFC 3339 with a `Z` suffix.
+                 * @example rfc3339
+                 */
+                "X-Datetime-Format"?: components["parameters"]["DatetimeFormatHeader"];
+            };
+            path: {
+                /** @description ID of the connected registrar account */
+                registrar_credential_id: TypeId<"registrar_credential">;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RegistrarCredentialSettingsUpdate"];
+            };
+        };
+        responses: {
+            /** @description The updated account */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RegistrarCredential"];
+                };
             };
             /** @description Forbidden */
             403: {
