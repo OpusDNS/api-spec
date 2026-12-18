@@ -4,6 +4,13 @@ Track notable updates to the OpusDNS API and developer documentation here.
 
 ## 2026
 
+### 18 December 2026
+
+- Onboarded **[`.web`](/tld-knowledge-base/gtlds/web)** (VeriSign, Inc.).
+  Published its TLD Knowledge Base page. The Sunrise phase runs until 11 January
+  2027, the limited registration phase from 12 January to 5 April 2027, and
+  general availability begins on 6 April 2027.
+
 ### 15 December 2026
 
 - Changed the **`202` of
