@@ -22,7 +22,7 @@
 | Renewal Period | 1–5 years |
 | Transfer Renewal Period | 1 year |
 | Deletion Policy | Immediate |
-| Auto-Renew Enabled | ❌ No |
+| Auto-Renew Enabled | ✅ Yes |
 | Auto-Renewal Before Expiry | On expiration |
 | Sync After Operations | registration, transfer |
 
