@@ -27182,6 +27182,7 @@ components:
       - whitelabel-client-provisioning
       - whitelabel-login-domain-forbidden
       - whitelabel-onboarding-transient
+      - zone-of-other-organization
       - zone-stats-invalid-window
       - zone-stats-not-available
       - zone-stats-query-rejected
@@ -32621,7 +32622,7 @@ info:
     \n\n"
   summary: OpusDNS - your gateway to a seamless domain management experience.
   title: OpusDNS API
-  version: 2026-12-18-123201
+  version: 2026-12-18-152357
   x-logo:
     altText: OpusDNS API Reference
     url: https://d24lr4zqs1tgqh.cloudfront.net/c9505a20-5ae1-406c-b060-d392569caebf.jpg
