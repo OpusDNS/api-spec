@@ -22244,7 +22244,6 @@ export interface components {
             /**
              * Transfer On Renewal
              * @description Whether renewing a domain of this account transfers it into OpusDNS, where OpusDNS offers that
-             * @default false
              */
             transfer_on_renewal: boolean;
             /**
