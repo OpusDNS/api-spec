@@ -189,7 +189,7 @@ A `.dk` transfer is **immediate**. The registry settles it on receipt rather tha
 
 - The transfer request carries **no period** and the domain is **not renewed** by the transfer. The expiry date is unchanged.
 - The auth code is **time limited** and can only be issued by the registrar currently sponsoring the domain.
-- The registrant contact is **cloned by the registry** as part of the transfer, so the domain ends up with a new registrant handle.
+- The transfer request carries **no contacts**, and a contact supplied in any role is refused with `422`. The **holder does not change**: the registry copies the current registrant to a new handle, which is imported as a contact in your organization. To move the domain to another holder, submit a [registrant change](#registrant-change) after the transfer.
 - A domain carrying the registry's VID service cannot be transferred to registrar management at all.
 
 For a Danish registrant, and for a flagged foreign registrant, the data and ID control has to be complete **before** the transfer settles.
