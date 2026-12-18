@@ -10,6 +10,11 @@ Track notable updates to the OpusDNS API and developer documentation here.
   Published its TLD Knowledge Base page. The Sunrise phase runs until 11 January
   2027, the limited registration phase from 12 January to 5 April 2027, and
   general availability begins on 6 April 2027.
+- Added a **cancellation fee for `.lu` transfers**. A transfer to OpusDNS that
+  is canceled, rejected or expires is charged this fee as a separate
+  transaction with the `product_type` `cancel_fee`, and the amount reserved for
+  the transfer is released in full. A completed transfer does not incur it. See
+  the [`.lu` TLD Knowledge Base](/tld-knowledge-base/cctlds/lu) page.
 
 ### 15 December 2026
 
