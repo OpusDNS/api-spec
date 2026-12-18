@@ -17131,7 +17131,7 @@ components:
           title: Name Unicode
           type: string
         nameservers:
-          description: The nameservers of the domain
+          description: The nameservers of the domain in the order they were set.
           items:
             $ref: '#/components/schemas/Nameserver'
           title: Nameservers
@@ -21251,6 +21251,14 @@ components:
           description: Hostname of the host object
           title: Hostname
           type: string
+        position:
+          anyOf:
+          - maximum: 255.0
+            minimum: 0.0
+            type: integer
+          - type: 'null'
+          description: The place of this nameserver in the order the customer set.
+          title: Position
         registry_account_id:
           anyOf:
           - examples:
@@ -32564,7 +32572,7 @@ info:
     \n\n"
   summary: OpusDNS - your gateway to a seamless domain management experience.
   title: OpusDNS API
-  version: 2026-12-18-021809
+  version: 2026-12-18-102728
   x-logo:
     altText: OpusDNS API Reference
     url: https://d24lr4zqs1tgqh.cloudfront.net/c9505a20-5ae1-406c-b060-d392569caebf.jpg

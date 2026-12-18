@@ -4838,6 +4838,7 @@ export const KEY_HOST_SCHEMA_CREATED_ON = 'created_on' satisfies keyof HostSchem
 export const KEY_HOST_SCHEMA_DOMAIN_ID = 'domain_id' satisfies keyof HostSchema;
 export const KEY_HOST_SCHEMA_HOST_ID = 'host_id' satisfies keyof HostSchema;
 export const KEY_HOST_SCHEMA_HOSTNAME = 'hostname' satisfies keyof HostSchema;
+export const KEY_HOST_SCHEMA_POSITION = 'position' satisfies keyof HostSchema;
 export const KEY_HOST_SCHEMA_REGISTRY_ACCOUNT_ID = 'registry_account_id' satisfies keyof HostSchema;
 export const KEY_HOST_SCHEMA_STATUS = 'status' satisfies keyof HostSchema;
 export const KEY_HOST_SCHEMA_UPDATED_ON = 'updated_on' satisfies keyof HostSchema;
@@ -4847,6 +4848,7 @@ export const KEYS_HOST_SCHEMA = [
   KEY_HOST_SCHEMA_DOMAIN_ID,
   KEY_HOST_SCHEMA_HOST_ID,
   KEY_HOST_SCHEMA_HOSTNAME,
+  KEY_HOST_SCHEMA_POSITION,
   KEY_HOST_SCHEMA_REGISTRY_ACCOUNT_ID,
   KEY_HOST_SCHEMA_STATUS,
   KEY_HOST_SCHEMA_UPDATED_ON,

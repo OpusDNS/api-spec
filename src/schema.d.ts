@@ -15894,7 +15894,7 @@ export interface components {
             readonly name_unicode: string;
             /**
              * Nameservers
-             * @description The nameservers of the domain
+             * @description The nameservers of the domain in the order they were set.
              */
             nameservers?: components["schemas"]["Nameserver"][];
             /**
@@ -18355,6 +18355,11 @@ export interface components {
              * @description Hostname of the host object
              */
             hostname: string;
+            /**
+             * Position
+             * @description The place of this nameserver in the order the customer set.
+             */
+            position?: number | null;
             /**
              * Registry Account Id
              * @description The registry account that the host object belongs to

@@ -1444,6 +1444,10 @@ export const HOST_CREATE_CONSTRAINTS = {
   ip_addresses: { minItems: 1 },
 } as const satisfies { readonly [K in keyof HostCreate]?: FieldConstraints };
 
+export const HOST_SCHEMA_CONSTRAINTS = {
+  position: { minimum: 0, maximum: 255 },
+} as const satisfies { readonly [K in keyof HostSchema]?: FieldConstraints };
+
 export const HOST_SCHEMA_DEFAULTS = {
   status: "inactive",
 } satisfies Partial<HostSchema>;
