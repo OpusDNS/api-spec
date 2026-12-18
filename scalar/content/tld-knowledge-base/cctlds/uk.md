@@ -21,7 +21,7 @@
 | Registration Period | 1–10 years |
 | Renewal Period | 1–10 years |
 | Transfer Renewal Period | 1 year |
-| Deletion Policy | Immediate, At expiration |
+| Deletion Policy | At expiration |
 | Auto-Renew Enabled | ❌ No |
 | Auto-Renewal Before Expiry | On expiration |
 | Sync After Operations | registration, renewal |
