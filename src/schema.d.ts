@@ -28963,7 +28963,8 @@ export interface operations {
     get_contact_v1_contacts__contact_id__get: {
         parameters: {
             query?: {
-                include?: "tags"[] | null;
+                /** @description Include additional data in the response. Can be specified multiple times. */
+                include?: components["schemas"]["ContactIncludeField"][] | null;
             };
             header?: {
                 /**
