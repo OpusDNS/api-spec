@@ -551,7 +551,7 @@ export interface paths {
         /**
          * Email Verify Contact
          * @deprecated
-         * @description Serves the link in the verification mail; not meant for integrations.
+         * @description Serves the link of verification mails sent before they linked to the confirmation page directly; not meant for integrations.
          */
         get: operations["email_verify_contact_v1_contacts_verify_get"];
         put?: never;

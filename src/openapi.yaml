@@ -32677,7 +32677,7 @@ info:
     \n\n"
   summary: OpusDNS - your gateway to a seamless domain management experience.
   title: OpusDNS API
-  version: 2026-12-21-105200
+  version: 2026-12-21-130229
   x-logo:
     altText: OpusDNS API Reference
     url: https://d24lr4zqs1tgqh.cloudfront.net/c9505a20-5ae1-406c-b060-d392569caebf.jpg
@@ -36723,7 +36723,8 @@ paths:
   /v1/contacts/verify:
     get:
       deprecated: true
-      description: Serves the link in the verification mail; not meant for integrations.
+      description: Serves the link of verification mails sent before they linked to
+        the confirmation page directly; not meant for integrations.
       operationId: email_verify_contact_v1_contacts_verify_get
       parameters:
       - in: query
