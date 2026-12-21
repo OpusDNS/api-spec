@@ -21,11 +21,11 @@ Sandbox goes a week earlier, so you can check your integration there before prod
 | `POST /v1/contacts/{contact_id}/verification?type=api` and [`PUT /v1/contacts/{contact_id}/verification`](/api-reference#tag/contact/PUT/v1/contacts/{contact_id}/verification) | Let an organization with delegated contact verification confirm an email address with a token. | [`POST /v1/contacts/{contact_id}/verifications/attest`](/api-reference#tag/contact/POST/v1/contacts/{contact_id}/verifications/attest) with the `EMAIL` claim, the method `REACHABILITY` and the proof `EMAIL_VER_TRANSACTION_LOG`. |
 | [`DELETE /v1/contacts/{contact_id}/verification`](/api-reference#tag/contact/DELETE/v1/contacts/{contact_id}/verification) | Canceled the verification. | Nothing: a case ends with its domain, when the domain is deleted or transferred away. |
 | `GET` and `PUT /v1/contacts/verification` | Served the confirmation page behind the link in the mail. | Nothing: these were never meant for integrations. Registrants keep using the link in the mail. |
+| `GET /v1/contacts/verify` | Was the link in confirmation mails sent until 21 December 2026, and forwarded to the confirmation page. | Nothing: it was never meant for integrations. Mails now link to the confirmation page directly. |
 
 ## What stays
 
 - [`GET /v1/contacts/{contact_id}/verifications`](/api-reference#tag/contact/GET/v1/contacts/{contact_id}/verifications) and [`POST /v1/contacts/{contact_id}/verifications/attest`](/api-reference#tag/contact/POST/v1/contacts/{contact_id}/verifications/attest), with their plural `verifications`, are unchanged.
-- `GET /v1/contacts/verify` stays for now: it is the link in the confirmation mail, not a route for integrations.
 
 ## Moving over
 

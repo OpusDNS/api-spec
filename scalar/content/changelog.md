@@ -4,6 +4,15 @@ Track notable updates to the OpusDNS API and developer documentation here.
 
 ## 2026
 
+### 21 December 2026
+
+- Changed **the link in the confirmation mail**.
+  It now opens the confirmation page directly instead of passing through `GET /v1/contacts/verify`.
+  Links in mails sent before keep working until they expire, 15 days after their mail.
+- Deprecated **`GET /v1/contacts/verify`**, to be removed with the per-contact verification routes: from sandbox on 5 January 2027 and from production on 12 January 2027.
+  It only served the link in the confirmation mail and was never meant for integrations.
+  See [Contact verification routes going away](/news/contact-verification-routes).
+
 ### 18 December 2026
 
 - Onboarded **[`.web`](/tld-knowledge-base/gtlds/web)** (VeriSign, Inc.).
@@ -297,7 +306,7 @@ Track notable updates to the OpusDNS API and developer documentation here.
   - Starting a verification yourself has no replacement: an ICANN case mails the registrant when it opens. To mail again, use [`POST /v1/domains/{domain_reference}/verifications/{verification_id}/resend`](/api-reference#tag/domain/POST/v1/domains/{domain_reference}/verifications/{verification_id}/resend).
   - An organization with delegated contact verification confirms an email address by attesting the `EMAIL` claim with `REACHABILITY` and `EMAIL_VER_TRANSACTION_LOG`, instead of `type=api` and the `PUT` with its token.
   - There is nothing to cancel: an ICANN case ends with its domain.
-  `GET /v1/contacts/verify` stays: it is the link in the confirmation mail. It is marked deprecated in the API reference only to keep integrations off it.
+  `GET /v1/contacts/verify`, the link in confirmation mails sent until 21 December 2026, is removed on the same dates.
   See [Contact verification routes going away](/news/contact-verification-routes).
 
 - Changed **the link in the confirmation mail**.
