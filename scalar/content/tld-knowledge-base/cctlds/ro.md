@@ -31,9 +31,9 @@
 | Period | Duration |
 | --- | --- |
 | Add Grace Period | 0 days |
-| Standard Grace Period | 0 days |
-| Redemption Period | 30 days |
-| Pending Restore | 7 days |
+| Standard Grace Period | 89 days |
+| Redemption Period | 1 day |
+| Pending Restore | 0 days |
 | Pending Delete | 0 days |
 
 ## Launch Phases & Availability

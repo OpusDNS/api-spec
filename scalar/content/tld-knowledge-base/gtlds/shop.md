@@ -90,7 +90,6 @@
 
 | Property | Value |
 | --- | --- |
-| WHOIS Server | `whois.nic.shop` |
 | RDAP Server | [rdap.gmoregistry.net/rdap](https://rdap.gmoregistry.net/rdap/) |
 
 ## Dispute Resolution
