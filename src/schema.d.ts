@@ -3880,6 +3880,8 @@ export interface components {
              * @description When the case was opened
              */
             opened_on: Date;
+            /** @description How the registry case gets resolved: ATTEST the claims, the registrant verifies on the REGISTRY_PAGE at verification_url, the registry contacts the registrant directly (REGISTRY_DIRECT), a REGISTRANT_CHANGE with correct data, or the registrant's data goes to our support (CONTACT_SUPPORT); null for ICANN cases */
+            resolution: components["schemas"]["DomainVerificationResolution"] | null;
             /** @description Who asks for the verification: ICANN or the registry */
             source: components["schemas"]["DomainVerificationKind"];
             /** @description The status of the case */
@@ -12038,6 +12040,8 @@ export interface components {
              * @description How many reminders the registrant got about this case
              */
             reminders_sent: number;
+            /** @description How the registry case gets resolved: ATTEST the claims, the registrant verifies on the REGISTRY_PAGE at verification_url, the registry contacts the registrant directly (REGISTRY_DIRECT), a REGISTRANT_CHANGE with correct data, or the registrant's data goes to our support (CONTACT_SUPPORT); null for ICANN cases */
+            resolution: components["schemas"]["DomainVerificationResolution"] | null;
             /** @description Who asks for the verification: ICANN or the registry */
             source: components["schemas"]["DomainVerificationKind"];
             /** @description The status of the case */
@@ -17241,6 +17245,12 @@ export interface components {
          * @enum {string}
          */
         DomainVerificationKind: "ICANN" | "REGISTRY";
+        /**
+         * DomainVerificationResolution
+         * @description How a registry case gets resolved, which decides what the registrant or reseller has to do.
+         * @enum {string}
+         */
+        DomainVerificationResolution: "ATTEST" | "REGISTRY_PAGE" | "REGISTRY_DIRECT" | "REGISTRANT_CHANGE" | "CONTACT_SUPPORT";
         /** DomainVerificationResponse */
         DomainVerificationResponse: {
             /**
@@ -17283,6 +17293,8 @@ export interface components {
              * @description How many reminders the registrant got about this case
              */
             reminders_sent: number;
+            /** @description How the registry case gets resolved: ATTEST the claims, the registrant verifies on the REGISTRY_PAGE at verification_url, the registry contacts the registrant directly (REGISTRY_DIRECT), a REGISTRANT_CHANGE with correct data, or the registrant's data goes to our support (CONTACT_SUPPORT); null for ICANN cases */
+            resolution: components["schemas"]["DomainVerificationResolution"] | null;
             /** @description Who asks for the verification: ICANN or the registry */
             source: components["schemas"]["DomainVerificationKind"];
             /** @description The status of the case */

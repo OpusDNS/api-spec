@@ -69,6 +69,7 @@ import type {
   DomainStatus,
   DomainVerificationCloseReason,
   DomainVerificationKind,
+  DomainVerificationResolution,
   DomainVerificationStatus,
   DomainVerificationTrigger,
   EmailForwardLogSortField,
@@ -1467,6 +1468,22 @@ export const DOMAIN_VERIFICATION_KIND_VALUES = [
   'ICANN',
   'REGISTRY',
 ] as const satisfies ReadonlyArray<DomainVerificationKind>;
+
+export const DOMAIN_VERIFICATION_RESOLUTION = {
+  ATTEST: "ATTEST",
+  REGISTRY_PAGE: "REGISTRY_PAGE",
+  REGISTRY_DIRECT: "REGISTRY_DIRECT",
+  REGISTRANT_CHANGE: "REGISTRANT_CHANGE",
+  CONTACT_SUPPORT: "CONTACT_SUPPORT",
+} as const satisfies Record<string, DomainVerificationResolution>;
+
+export const DOMAIN_VERIFICATION_RESOLUTION_VALUES = [
+  'ATTEST',
+  'REGISTRY_PAGE',
+  'REGISTRY_DIRECT',
+  'REGISTRANT_CHANGE',
+  'CONTACT_SUPPORT',
+] as const satisfies ReadonlyArray<DomainVerificationResolution>;
 
 export const DOMAIN_VERIFICATION_STATUS = {
   OPEN: "OPEN",

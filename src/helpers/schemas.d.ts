@@ -349,6 +349,7 @@ export type DomainValidationIssue = components['schemas']['DomainValidationIssue
 export type DomainVerificationCloseReason = components['schemas']['DomainVerificationCloseReason'];
 export type DomainVerificationDetails = components['schemas']['DomainVerificationDetails'];
 export type DomainVerificationKind = components['schemas']['DomainVerificationKind'];
+export type DomainVerificationResolution = components['schemas']['DomainVerificationResolution'];
 export type DomainVerification = components['schemas']['DomainVerificationResponse'];
 export type DomainVerificationStatus = components['schemas']['DomainVerificationStatus'];
 export type DomainVerificationTrigger = components['schemas']['DomainVerificationTrigger'];

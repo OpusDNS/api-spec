@@ -585,6 +585,7 @@ export const KEY_ACTIVE_DOMAIN_VERIFICATION_CLAIMS = 'claims' satisfies keyof Ac
 export const KEY_ACTIVE_DOMAIN_VERIFICATION_CONTACT_ID = 'contact_id' satisfies keyof ActiveDomainVerification;
 export const KEY_ACTIVE_DOMAIN_VERIFICATION_DEADLINES = 'deadlines' satisfies keyof ActiveDomainVerification;
 export const KEY_ACTIVE_DOMAIN_VERIFICATION_OPENED_ON = 'opened_on' satisfies keyof ActiveDomainVerification;
+export const KEY_ACTIVE_DOMAIN_VERIFICATION_RESOLUTION = 'resolution' satisfies keyof ActiveDomainVerification;
 export const KEY_ACTIVE_DOMAIN_VERIFICATION_SOURCE = 'source' satisfies keyof ActiveDomainVerification;
 export const KEY_ACTIVE_DOMAIN_VERIFICATION_STATUS = 'status' satisfies keyof ActiveDomainVerification;
 export const KEY_ACTIVE_DOMAIN_VERIFICATION_TRIGGER = 'trigger' satisfies keyof ActiveDomainVerification;
@@ -596,6 +597,7 @@ export const KEYS_ACTIVE_DOMAIN_VERIFICATION = [
   KEY_ACTIVE_DOMAIN_VERIFICATION_CONTACT_ID,
   KEY_ACTIVE_DOMAIN_VERIFICATION_DEADLINES,
   KEY_ACTIVE_DOMAIN_VERIFICATION_OPENED_ON,
+  KEY_ACTIVE_DOMAIN_VERIFICATION_RESOLUTION,
   KEY_ACTIVE_DOMAIN_VERIFICATION_SOURCE,
   KEY_ACTIVE_DOMAIN_VERIFICATION_STATUS,
   KEY_ACTIVE_DOMAIN_VERIFICATION_TRIGGER,
@@ -1611,6 +1613,7 @@ export const KEY_CONTACT_VERIFICATION_CASE_DOMAIN_NAME = 'domain_name' satisfies
 export const KEY_CONTACT_VERIFICATION_CASE_LAST_REMINDER_SENT_ON = 'last_reminder_sent_on' satisfies keyof ContactVerificationCase;
 export const KEY_CONTACT_VERIFICATION_CASE_OPENED_ON = 'opened_on' satisfies keyof ContactVerificationCase;
 export const KEY_CONTACT_VERIFICATION_CASE_REMINDERS_SENT = 'reminders_sent' satisfies keyof ContactVerificationCase;
+export const KEY_CONTACT_VERIFICATION_CASE_RESOLUTION = 'resolution' satisfies keyof ContactVerificationCase;
 export const KEY_CONTACT_VERIFICATION_CASE_SOURCE = 'source' satisfies keyof ContactVerificationCase;
 export const KEY_CONTACT_VERIFICATION_CASE_STATUS = 'status' satisfies keyof ContactVerificationCase;
 export const KEY_CONTACT_VERIFICATION_CASE_TRIGGER = 'trigger' satisfies keyof ContactVerificationCase;
@@ -1628,6 +1631,7 @@ export const KEYS_CONTACT_VERIFICATION_CASE = [
   KEY_CONTACT_VERIFICATION_CASE_LAST_REMINDER_SENT_ON,
   KEY_CONTACT_VERIFICATION_CASE_OPENED_ON,
   KEY_CONTACT_VERIFICATION_CASE_REMINDERS_SENT,
+  KEY_CONTACT_VERIFICATION_CASE_RESOLUTION,
   KEY_CONTACT_VERIFICATION_CASE_SOURCE,
   KEY_CONTACT_VERIFICATION_CASE_STATUS,
   KEY_CONTACT_VERIFICATION_CASE_TRIGGER,
@@ -4239,6 +4243,7 @@ export const KEY_DOMAIN_VERIFICATION_DEADLINES = 'deadlines' satisfies keyof Dom
 export const KEY_DOMAIN_VERIFICATION_LAST_REMINDER_SENT_ON = 'last_reminder_sent_on' satisfies keyof DomainVerification;
 export const KEY_DOMAIN_VERIFICATION_OPENED_ON = 'opened_on' satisfies keyof DomainVerification;
 export const KEY_DOMAIN_VERIFICATION_REMINDERS_SENT = 'reminders_sent' satisfies keyof DomainVerification;
+export const KEY_DOMAIN_VERIFICATION_RESOLUTION = 'resolution' satisfies keyof DomainVerification;
 export const KEY_DOMAIN_VERIFICATION_SOURCE = 'source' satisfies keyof DomainVerification;
 export const KEY_DOMAIN_VERIFICATION_STATUS = 'status' satisfies keyof DomainVerification;
 export const KEY_DOMAIN_VERIFICATION_TRIGGER = 'trigger' satisfies keyof DomainVerification;
@@ -4254,6 +4259,7 @@ export const KEYS_DOMAIN_VERIFICATION = [
   KEY_DOMAIN_VERIFICATION_LAST_REMINDER_SENT_ON,
   KEY_DOMAIN_VERIFICATION_OPENED_ON,
   KEY_DOMAIN_VERIFICATION_REMINDERS_SENT,
+  KEY_DOMAIN_VERIFICATION_RESOLUTION,
   KEY_DOMAIN_VERIFICATION_SOURCE,
   KEY_DOMAIN_VERIFICATION_STATUS,
   KEY_DOMAIN_VERIFICATION_TRIGGER,

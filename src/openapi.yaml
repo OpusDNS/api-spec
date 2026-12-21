@@ -50,6 +50,15 @@ components:
           format: date-time
           title: Opened On
           type: string
+        resolution:
+          anyOf:
+          - $ref: '#/components/schemas/DomainVerificationResolution'
+          - type: 'null'
+          description: 'How the registry case gets resolved: ATTEST the claims, the
+            registrant verifies on the REGISTRY_PAGE at verification_url, the registry
+            contacts the registrant directly (REGISTRY_DIRECT), a REGISTRANT_CHANGE
+            with correct data, or the registrant''s data goes to our support (CONTACT_SUPPORT);
+            null for ICANN cases'
         source:
           $ref: '#/components/schemas/DomainVerificationKind'
           description: 'Who asks for the verification: ICANN or the registry'
@@ -85,6 +94,7 @@ components:
       - contact_id
       - opened_on
       - verification_url
+      - resolution
       title: ActiveDomainVerificationResponse
       type: object
     AggregationResult:
@@ -11070,6 +11080,15 @@ components:
           description: How many reminders the registrant got about this case
           title: Reminders Sent
           type: integer
+        resolution:
+          anyOf:
+          - $ref: '#/components/schemas/DomainVerificationResolution'
+          - type: 'null'
+          description: 'How the registry case gets resolved: ATTEST the claims, the
+            registrant verifies on the REGISTRY_PAGE at verification_url, the registry
+            contacts the registrant directly (REGISTRY_DIRECT), a REGISTRANT_CHANGE
+            with correct data, or the registrant''s data goes to our support (CONTACT_SUPPORT);
+            null for ICANN cases'
         source:
           $ref: '#/components/schemas/DomainVerificationKind'
           description: 'Who asks for the verification: ICANN or the registry'
@@ -11105,6 +11124,7 @@ components:
       - contact_id
       - opened_on
       - verification_url
+      - resolution
       - closed_on
       - close_reason
       - reminders_sent
@@ -19104,6 +19124,17 @@ components:
       - REGISTRY
       title: DomainVerificationKind
       type: string
+    DomainVerificationResolution:
+      description: How a registry case gets resolved, which decides what the registrant
+        or reseller has to do.
+      enum:
+      - ATTEST
+      - REGISTRY_PAGE
+      - REGISTRY_DIRECT
+      - REGISTRANT_CHANGE
+      - CONTACT_SUPPORT
+      title: DomainVerificationResolution
+      type: string
     DomainVerificationResponse:
       properties:
         claims:
@@ -19155,6 +19186,15 @@ components:
           description: How many reminders the registrant got about this case
           title: Reminders Sent
           type: integer
+        resolution:
+          anyOf:
+          - $ref: '#/components/schemas/DomainVerificationResolution'
+          - type: 'null'
+          description: 'How the registry case gets resolved: ATTEST the claims, the
+            registrant verifies on the REGISTRY_PAGE at verification_url, the registry
+            contacts the registrant directly (REGISTRY_DIRECT), a REGISTRANT_CHANGE
+            with correct data, or the registrant''s data goes to our support (CONTACT_SUPPORT);
+            null for ICANN cases'
         source:
           $ref: '#/components/schemas/DomainVerificationKind'
           description: 'Who asks for the verification: ICANN or the registry'
@@ -19190,6 +19230,7 @@ components:
       - contact_id
       - opened_on
       - verification_url
+      - resolution
       - closed_on
       - close_reason
       - reminders_sent
@@ -32623,7 +32664,7 @@ info:
     \n\n"
   summary: OpusDNS - your gateway to a seamless domain management experience.
   title: OpusDNS API
-  version: 2026-12-18-181551
+  version: 2026-12-21-091536
   x-logo:
     altText: OpusDNS API Reference
     url: https://d24lr4zqs1tgqh.cloudfront.net/c9505a20-5ae1-406c-b060-d392569caebf.jpg
