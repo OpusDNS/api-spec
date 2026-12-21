@@ -732,10 +732,10 @@ export type POST_DomainsTldSpecificCzByDomainReferenceAuthCodeRequest_Request = 
 };
 export type POST_DomainsTldSpecificCzByDomainReferenceAuthCodeRequest_Request_Path = NonNullable<POST_DomainsTldSpecificCzByDomainReferenceAuthCodeRequest_Request['parameters']['path']>;
 
-export type POST_DomainsTldSpecificDeByDomainReferenceAuthinfo2_Request = {
-  parameters: paths['/v1/domains/tld-specific/de/{domain_reference}/authinfo2']['post']['parameters'];
+export type POST_DomainsTldSpecificDeByDomainNameAuthinfo2_Request = {
+  parameters: paths['/v1/domains/tld-specific/de/{domain_name}/authinfo2']['post']['parameters'];
 };
-export type POST_DomainsTldSpecificDeByDomainReferenceAuthinfo2_Request_Path = NonNullable<POST_DomainsTldSpecificDeByDomainReferenceAuthinfo2_Request['parameters']['path']>;
+export type POST_DomainsTldSpecificDeByDomainNameAuthinfo2_Request_Path = NonNullable<POST_DomainsTldSpecificDeByDomainNameAuthinfo2_Request['parameters']['path']>;
 
 export type POST_DomainsTldSpecificDeByDomainReferenceTransit_Request = {
   parameters: paths['/v1/domains/tld-specific/de/{domain_reference}/transit']['post']['parameters'];

@@ -2006,7 +2006,7 @@ components:
             description: HTTP status returned by the underlying API
             title: Httpstatus
           operationId:
-            const: create_authinfo2_v1_domains_tld_specific_de__domain_reference__authinfo2_post
+            const: create_authinfo2_v1_domains_tld_specific_de__domain_name__authinfo2_post
           status:
             const: ok
           truncated:
@@ -2017,7 +2017,7 @@ components:
         required:
         - status
         - operationId
-        title: create_authinfo2_v1_domains_tld_specific_de__domain_reference__authinfo2_post
+        title: create_authinfo2_v1_domains_tld_specific_de__domain_name__authinfo2_post
         type: object
       - properties:
           data:
@@ -20493,6 +20493,7 @@ components:
       - ERROR_DNS_ZONE
       - ERROR_DOMAIN
       - ERROR_DOMAIN_ATTRIBUTE_NOT_FOUND
+      - ERROR_DOMAIN_AUTHINFO2_NOT_APPLICABLE
       - ERROR_DOMAIN_AUTH_CODE_NOT_SUPPORTED
       - ERROR_DOMAIN_CLEANUP_NOT_ALLOWED
       - ERROR_DOMAIN_CONTACT_NOT_FOUND
@@ -26750,6 +26751,7 @@ components:
       - domain-attribute-not-found
       - domain-auth-code-not-supported
       - domain-auth-code-unavailable
+      - domain-auth-info2-not-applicable
       - domain-cleanup-not-allowed
       - domain-connected-release-refused
       - domain-contact-not-found
@@ -32675,7 +32677,7 @@ info:
     \n\n"
   summary: OpusDNS - your gateway to a seamless domain management experience.
   title: OpusDNS API
-  version: 2026-12-21-100828
+  version: 2026-12-21-105200
   x-logo:
     altText: OpusDNS API Reference
     url: https://d24lr4zqs1tgqh.cloudfront.net/c9505a20-5ae1-406c-b060-d392569caebf.jpg
@@ -44791,23 +44793,21 @@ paths:
       - domain_tld_specific
       x-required-permissions:
       - domains:manage
-  /v1/domains/tld-specific/de/{domain_reference}/authinfo2:
+  /v1/domains/tld-specific/de/{domain_name}/authinfo2:
     post:
-      operationId: create_authinfo2_v1_domains_tld_specific_de__domain_reference__authinfo2_post
+      description: DENIC generates a transfer code (AuthInfo2) and sends it by letter
+        to the domain holder. The holder passes it on so the domain can be transferred
+        in with `POST /v1/domains/transfer`. Use it when the current provider does
+        not issue an auth code. The code is valid for 30 days, and a domain holds
+        at most one.
+      operationId: create_authinfo2_v1_domains_tld_specific_de__domain_name__authinfo2_post
       parameters:
       - in: path
-        name: domain_reference
+        name: domain_name
         required: true
         schema:
-          anyOf:
-          - examples:
-            - domain_01h45ytscbebyvny4gc8cr8ma2
-            format: typeid
-            pattern: ^domain_[0-7][0-9a-hjkmnpq-tv-z]{25}$
-            type: string
-            x-typeid-prefix: domain
-          - type: string
-          title: Domain Reference
+          title: Domain Name
+          type: string
       - $ref: '#/components/parameters/DatetimeFormatHeader'
       responses:
         '200':
@@ -44816,19 +44816,43 @@ paths:
               schema:
                 $ref: '#/components/schemas/DomainAuthinfo2Response'
           description: Successful Response
-        '404':
+        '400':
+          content:
+            application/problem+json:
+              examples:
+                Domain Management Error:
+                  value:
+                    code: ERROR_DOMAIN
+                    detail: Domain is not in a valid format
+                    domain_name: Additional error context.
+                    status: 400
+                    title: Domain Management Error
+                    type: domain-invalid
+                Domain Management Error (2):
+                  value:
+                    code: ERROR_TLD_NOT_AVAILABLE
+                    detail: This TLD is not available
+                    status: 400
+                    title: Domain Management Error
+                    tld: Additional error context.
+                    type: domain-tld-not-available
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Bad Request
+        '409':
           content:
             application/problem+json:
               example:
-                code: ERROR_DOMAIN_NOT_FOUND
-                detail: Domain not found
+                code: ERROR_DOMAIN_AUTHINFO2_NOT_APPLICABLE
+                detail: Domain is already managed by OpusDNS; AuthInfo2 is only for
+                  domains held at another provider
                 domain_name: Additional error context.
-                status: 404
-                title: Domain Management Error
-                type: domain-not-found
+                status: 409
+                title: AuthInfo2 Not Applicable
+                type: domain-auth-info2-not-applicable
               schema:
                 $ref: '#/components/schemas/Problem'
-          description: Not Found
+          description: Conflict
         '422':
           content:
             application/problem+json:
@@ -44838,7 +44862,7 @@ paths:
       security:
       - OAuth2PasswordBearer: []
       - APIKeyHeader: []
-      summary: Create an AuthInfo2 for a DENIC domain
+      summary: Request an AuthInfo2 for a .de domain held at another provider
       tags:
       - domain
       - domain_tld_specific
