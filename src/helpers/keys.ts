@@ -2340,6 +2340,7 @@ export const KEYS_DNS_ZONE_CREATE_WORKER_RESULT = [
 ] as const satisfies (keyof DnsZoneCreateWorkerResult)[];
 
 export const KEY_DNS_ZONE_DTO_CREATED_ON = 'created_on' satisfies keyof DnsZoneDTO;
+export const KEY_DNS_ZONE_DTO_DNS_ZONE_ID = 'dns_zone_id' satisfies keyof DnsZoneDTO;
 export const KEY_DNS_ZONE_DTO_DNSSEC_STATUS = 'dnssec_status' satisfies keyof DnsZoneDTO;
 export const KEY_DNS_ZONE_DTO_NAME = 'name' satisfies keyof DnsZoneDTO;
 export const KEY_DNS_ZONE_DTO_RRSETS = 'rrsets' satisfies keyof DnsZoneDTO;
@@ -2348,6 +2349,7 @@ export const KEY_DNS_ZONE_DTO_VANITY_NAMESERVER_SET_ID = 'vanity_nameserver_set_
 
 export const KEYS_DNS_ZONE_DTO = [
   KEY_DNS_ZONE_DTO_CREATED_ON,
+  KEY_DNS_ZONE_DTO_DNS_ZONE_ID,
   KEY_DNS_ZONE_DTO_DNSSEC_STATUS,
   KEY_DNS_ZONE_DTO_NAME,
   KEY_DNS_ZONE_DTO_RRSETS,

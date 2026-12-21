@@ -13146,6 +13146,17 @@ components:
           - type: 'null'
           description: Zone creation timestamp
           title: Created On
+        dns_zone_id:
+          anyOf:
+          - examples:
+            - zone_01h45ytscbebyvny4gc8cr8ma2
+            format: typeid
+            pattern: ^zone_[0-7][0-9a-hjkmnpq-tv-z]{25}$
+            type: string
+            x-typeid-prefix: zone
+          - type: 'null'
+          description: The zone's identifier
+          title: Dns Zone Id
         dnssec_status:
           $ref: '#/components/schemas/DnssecStatus'
           default: disabled
@@ -32664,7 +32675,7 @@ info:
     \n\n"
   summary: OpusDNS - your gateway to a seamless domain management experience.
   title: OpusDNS API
-  version: 2026-12-21-093841
+  version: 2026-12-21-100828
   x-logo:
     altText: OpusDNS API Reference
     url: https://d24lr4zqs1tgqh.cloudfront.net/c9505a20-5ae1-406c-b060-d392569caebf.jpg

@@ -13310,6 +13310,11 @@ export interface components {
              */
             created_on?: Date | null;
             /**
+             * Dns Zone Id
+             * @description The zone's identifier
+             */
+            dns_zone_id?: TypeId<"zone"> | null;
+            /**
              * @description DNSSEC status
              * @default disabled
              */
