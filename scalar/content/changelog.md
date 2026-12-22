@@ -4,6 +4,23 @@ Track notable updates to the OpusDNS API and developer documentation here.
 
 ## 2026
 
+### 22 December 2026
+
+- Added the **change of registrant endpoint**.
+  [`POST /v1/domains/{domain_reference}/registrant-change`](/api-reference#tag/domain/POST/v1/domains/{domain_reference}/registrant-change)
+  moves a domain to a new registrant with one request for every TLD, and
+  returns a registrant change whose `status` says whether the change is done or
+  waits for a confirmation. The policy of each TLD is in
+  `contacts.registrant_change_policy` of
+  [`GET /v1/tlds/{tld}`](/api-reference#tag/tld/GET/v1/tlds/{tld}). Changes of
+  registrant on `.be`, `.lu`, `.lt`, `.no`, `.ro` and `.ee` are made through
+  this endpoint only. See [Change the registrant](/products/domains/registrant-change).
+- Added the batch command **`domain_registrant_change_bulk`**, which changes
+  the registrant of up to 1000 domains in one batch.
+- Added a **cancellation fee for `.lu` registrant changes**. A change that is
+  withdrawn, rejected or expires is charged this fee as a separate transaction
+  with the `product_type` `cancel_fee`. A completed change does not incur it.
+
 ### 21 December 2026
 
 - Changed **the link in the confirmation mail**.

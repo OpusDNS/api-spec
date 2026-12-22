@@ -301,6 +301,13 @@
                     "filepath": "content/domains/manage-domain.md",
                     "showInSidebar": true
                   },
+                  "/registrant-change": {
+                    "type": "page",
+                    "title": "Change the registrant",
+                    "icon": "phosphor/regular/user-switch",
+                    "filepath": "content/domains/registrant-change.md",
+                    "showInSidebar": true
+                  },
                   "/external-registrar": {
                     "type": "page",
                     "title": "Domains at another registrar",
