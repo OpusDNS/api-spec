@@ -151,6 +151,7 @@ and no notice from OpusDNS. The TLDs below have their own procedure.
 | `.no` | `pending_confirmation` | The new registrant signs the applicant declaration | 30 days | Trade | Yes |
 | `.ro` | `completed` | The current registrant provides an authorization key before the request | None | Trade | Yes |
 | `.ee` | `pending_registry` | The current registrant confirms by email | 2 days | None | No |
+| `.fi` | `completed` or `pending_registry` | The current registrant forwards a code, and you confirm with it, when the new registrant is another holder | 7 days | None | No |
 | `.dk` | `completed` or `pending_registry` | The new registrant completes the registry's identity check, when it is still owed | 31 days | None | No |
 | `.co.za`, `.net.za`, `.org.za`, `.web.za` | `pending_registry` | No one; the registry applies the change after about 5 days | 7 days | None | No |
 
