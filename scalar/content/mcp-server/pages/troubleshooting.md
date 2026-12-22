@@ -31,7 +31,7 @@ not requested. Sign out and back in.
 Your client tried to register itself. OpusDNS closed Dynamic Client Registration.
 Update the client, because recent versions of the [supported
 clients](/mcp-server/connect/oauth#4-identify-the-client) sign in without it. Any
-other client needs a client ID from OpusDNS support.
+other client, Cursor included, cannot connect at the moment.
 
 ### `invalid_client`, or an error page instead of the sign-in page
 
