@@ -94,6 +94,53 @@ A technical contact is optional, and a domain takes one at most. It must have an
 
 A domain has between 2 and 10 name servers. A registration or a domain update that would leave it with fewer or more is refused with `422`. A transfer that sends no name servers keeps the current ones.
 
+## Auth codes
+
+A registration generates an auth code unless the request sets an `auth_code`. Request a new one with [`POST /v1/domains/{domain_reference}/auth-code`](/api-reference#tag/domain/POST/v1/domains/{domain_reference}/auth-code), or set your own with `auth_code` on [`PATCH /v1/domains/{domain_reference}`](/api-reference#tag/domain/PATCH/v1/domains/{domain_reference}).
+
+- A code has 8 to 64 characters, with at least one lowercase letter, one uppercase letter, one digit and one special character. The characters `?`, `&`, `<` and `>` are not accepted.
+- A code is valid for **30 days**, until the time in `auth_code_expires_on`, and for one transfer.
+
 ## Transfers
 
-A transfer request takes no registrant, and one that is supplied is refused with `422`. The domain keeps its current holder, who is added to your organization as a contact. To move the domain to another holder, change the registrant after the transfer.
+A `.fi` transfer is **immediate**. [`POST /v1/domains/transfer`](/api-reference#tag/domain/POST/v1/domains/transfer) completes it, with no pending phase and nothing for either registrar to approve or reject.
+
+- An `auth_code` is required. A wrong one is refused with `403` and the code `ERROR_DOMAIN_TRANSFER_INVALID_AUTH_CODE`, and the transfer can be requested again with the correct one.
+- The **holder does not change**. A `contacts.registrant` in the request is refused with `422`. The domain carries a copy of its current registrant, imported as a contact in your organization.
+- The transfer adds **no period**, and the expiry date does not change.
+- A transfer that sends no name servers keeps the current ones.
+- The domain has no auth code after the transfer. Request one when it is needed.
+
+## Changing the registrant
+
+Change the registrant with [`POST /v1/domains/{domain_reference}/registrant-change`](/api-reference#tag/domain/POST/v1/domains/{domain_reference}/registrant-change). A domain update that changes it is refused with `409`. Send the new registrant with its attributes, as described under Contact Attributes:
+
+```json
+{
+  "registrant": {
+    "contact_id": "contact_01h45ytscbebyvny4gc8cr8ma2",
+    "attributes": {
+      "TRAFICOM_REGISTER_NUMBER": "1234567-1"
+    }
+  }
+}
+```
+
+What happens next depends on whether the new contact is the same holder, which means the same register number or personal identity code and the same contact type:
+
+| New registrant | Status after the request | Next step |
+| --- | --- | --- |
+| Same holder | `completed`, or `not_material` when the name, organization and email are unchanged | None |
+| Another holder | `pending_registry` | The current registrant receives a code by email. Send it as `auth_code` in the `fields` of [`POST /v1/domains/{domain_reference}/registrant-change/confirm`](/api-reference#tag/domain/POST/v1/domains/{domain_reference}/registrant-change/confirm) within 7 days |
+
+- A wrong code is refused with `422` and the code `ERROR_DOMAIN_REGISTRANT_CHANGE_AUTH_CODE`. The change stays pending, and the confirmation can be repeated.
+- The registrant is changed alone. A request that also changes the technical contact is refused with `422`.
+- The change is free of charge, and the expiry date does not change.
+
+## Deletion and restore
+
+A deleted domain can be restored with [`POST /v1/domains/{domain_reference}/restore`](/api-reference#tag/domain/POST/v1/domains/{domain_reference}/restore) for **30 days**. The restore includes a renewal of 1 year.
+
+## Domain statuses
+
+`.fi` has no client-managed statuses. A domain update that sets one is refused with `422`, and this includes the transfer lock.

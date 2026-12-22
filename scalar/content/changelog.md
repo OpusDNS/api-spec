@@ -9,6 +9,8 @@ Track notable updates to the OpusDNS API and developer documentation here.
 - Onboarded **[`.fi`](/tld-knowledge-base/cctlds/fi)** (Traficom).
   Published its TLD Knowledge Base page. The registrant takes additional contact
   attributes, and the page lists which ones to send for each kind of registrant.
+  Registrants are changed through the
+  [change of registrant endpoint](/products/domains/registrant-change#cctlds) only.
 - Added the **change of registrant endpoint**.
   [`POST /v1/domains/{domain_reference}/registrant-change`](/api-reference#tag/domain/POST/v1/domains/{domain_reference}/registrant-change)
   moves a domain to a new registrant with one request for every TLD, and
