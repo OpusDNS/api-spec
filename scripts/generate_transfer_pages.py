@@ -26,6 +26,7 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import textwrap
 from collections import Counter, defaultdict
 from dataclasses import dataclass, replace
 from pathlib import Path
@@ -446,30 +447,19 @@ def pattern_intro(key: object, pattern: Pattern, count: int, lock: bool) -> str:
     return " ".join(sentences)
 
 
-# Whether a transfer needs an approval, where the key alone doesn't say it.
-APPROVALS = {
-    "push": "No, your current registrar pushes the domain to OpusDNS's tag",
-    LV_KEY: "No, but your current registrar can deny it",
-    IT_KEY: "No, but your current registrar can deny it on a notice from the authorities",
-    AFNIC_KEY: "No, but an objection of your current registrar extends the waiting period to 22 days",
-}
-
-
-def pattern_summary(key: object, lock: bool) -> tuple[str, str]:
-    """What the customer or the holder does before the transfer, and whether it needs an approval."""
+def pattern_summary(key: object, lock: bool) -> tuple[str, str, str]:
+    """Whether a transfer needs an unlock, an auth code and an approval. The asterisk is
+    for a registrar that no approval is asked of, but that can still affect the transfer."""
     code, approval, _ = ("none", None, lock) if key == "push" else key
-    before = ["Unlock the domain"] if lock else []
-    if code == "registrar":
-        before.append("get the auth code")
-    elif code == "holder":
-        before.append("have the holder get the auth code from the registry")
-    return sentence_case(and_join(before or ["nothing"])), APPROVALS.get(key) or {
-        None: "No",
-        "registrar": "Yes, by your current registrar",
-        "vote": "Yes, by the holder or your current registrar",
-        "holder": "Yes, by the holder",
-        "admin": "Yes, by the admin contact",
-    }[approval]
+    return ("Yes" if lock else "No",
+            {"registrar": "Yes", "holder": "Yes, sent to the holder", "none": "No"}[code],
+            r"No\*" if key == "push" or key in TIMED else {
+                None: "No",
+                "registrar": "Current registrar",
+                "vote": "Holder or current registrar",
+                "holder": "Holder",
+                "admin": "Admin contact",
+            }[approval])
 
 
 def waiting_period(tlds: list[str], tld_types: dict[str, str]) -> str:
@@ -478,7 +468,7 @@ def waiting_period(tlds: list[str], tld_types: dict[str, str]) -> str:
     if len(found) > 1 or None in found:
         raise SystemExit(f"the Knowledge Base pages of {tlds} name no common transfer duration: {sorted(map(str, found))}")
     duration = found.pop()
-    return "None" if duration == "At once" else f"Up to {duration}"
+    return "Immediate" if duration == "At once" else duration
 
 
 def steps_per_tld(facts: dict[str, RegistrySide], tld_types: dict[str, str]) -> list[str]:
@@ -490,11 +480,16 @@ def steps_per_tld(facts: dict[str, RegistrySide], tld_types: dict[str, str]) -> 
             lines = [f"Most TLDs ({len(tlds)}), such as {named}, use the [standard transfer]({path}): you unlock the domain and "
                      "get the auth code, and your current registrar can approve or deny the transfer."]
         else:
-            table.append(f"| [{', '.join(f'.{t}' for t in tlds)}]({path}) | "
+            # Markdown sets no column width: line breaks keep the TLDs' column narrow.
+            named = "<br>".join(textwrap.wrap(", ".join(f".{t}" for t in tlds), 19, break_on_hyphens=False))
+            table.append(f"| [{named}]({path}) | "
                          + " | ".join((*pattern_summary(side.key, side.lock), waiting_period(tlds, tld_types))) + " |")
     if table:
-        lines += ["", "These TLDs differ:", "", "| TLDs | Before the transfer | Approval required | Waiting period |",
-                  "| --- | --- | --- | --- |", *table, "", "Where an approval is required, the transfer fails without it."]
+        lines += ["", "These TLDs differ:", "", "| TLDs | Unlock needed | Auth code | Approval required | Waiting period |",
+                  "| --- | --- | --- | --- | --- |", *table, "",
+                  r"\* Your current registrar can still affect the transfer. See the TLD's page for details.", "",
+                  "Where an approval is required, the transfer fails without it. An approval can also complete a transfer "
+                  "before the waiting period ends."]
     return lines
 
 

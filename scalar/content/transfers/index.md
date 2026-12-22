@@ -29,21 +29,23 @@ Most TLDs (486), such as [.com](/tld-knowledge-base/gtlds/com), [.net](/tld-know
 
 These TLDs differ:
 
-| TLDs | Before the transfer | Approval required | Waiting period |
-| --- | --- | --- | --- |
-| [.at, .ch, .cz, .de, .dk, .eu, .li, .lt, .nl, .no, .nu, .pt, .se, .si](/transfers/patterns/auth-code) | Get the auth code | No | None |
-| [.fr, .pm, .re, .tf, .wf, .yt](/transfers/patterns/unlock-auth-code-waiting-period) | Unlock the domain and get the auth code | No, but an objection of your current registrar extends the waiting period to 22 days | Up to 8 days |
-| [.ca, .gg, .je, .sk](/transfers/patterns/unlock-auth-code) | Unlock the domain and get the auth code | No | None |
-| [.co.za, .net.za, .org.za, .web.za](/transfers/patterns/no-auth-code-approval) | Nothing | Yes, by the holder or your current registrar | Up to 5 days |
-| [.gr, .ro](/transfers/patterns/holder-auth-code) | Have the holder get the auth code from the registry | No | None |
-| [.be](/transfers/patterns/unlock-holder-auth-code) | Unlock the domain and have the holder get the auth code from the registry | No | None |
-| [.it](/transfers/patterns/auth-code-waiting-period) | Get the auth code | No, but your current registrar can deny it on a notice from the authorities | Up to 1 day |
-| [.lu](/transfers/patterns/no-auth-code-admin-approval) | Nothing | Yes, by the admin contact | Up to 12 days |
-| [.lv](/transfers/patterns/auth-code-approval) | Get the auth code | No, but your current registrar can deny it | Up to 5 days |
-| [.pl](/transfers/patterns/auth-code-holder-approval) | Get the auth code | Yes, by the holder | Up to 5 days |
-| [.uk](/transfers/patterns/push) | Unlock the domain | No, your current registrar pushes the domain to OpusDNS's tag | None |
+| TLDs | Unlock needed | Auth code | Approval required | Waiting period |
+| --- | --- | --- | --- | --- |
+| [.at, .ch, .cz, .de,<br>.dk, .eu, .li, .lt,<br>.nl, .no, .nu, .pt,<br>.se, .si](/transfers/patterns/auth-code) | No | Yes | No | Immediate |
+| [.fr, .pm, .re, .tf,<br>.wf, .yt](/transfers/patterns/unlock-auth-code-waiting-period) | Yes | Yes | No\* | 8 days |
+| [.ca, .gg, .je, .sk](/transfers/patterns/unlock-auth-code) | Yes | Yes | No | Immediate |
+| [.co.za, .net.za,<br>.org.za, .web.za](/transfers/patterns/no-auth-code-approval) | No | No | Holder or current registrar | 5 days |
+| [.gr, .ro](/transfers/patterns/holder-auth-code) | No | Yes, sent to the holder | No | Immediate |
+| [.be](/transfers/patterns/unlock-holder-auth-code) | Yes | Yes, sent to the holder | No | Immediate |
+| [.it](/transfers/patterns/auth-code-waiting-period) | No | Yes | No\* | 1 day |
+| [.lu](/transfers/patterns/no-auth-code-admin-approval) | No | No | Admin contact | 12 days |
+| [.lv](/transfers/patterns/auth-code-approval) | No | Yes | No\* | 5 days |
+| [.pl](/transfers/patterns/auth-code-holder-approval) | No | Yes | Holder | 5 days |
+| [.uk](/transfers/patterns/push) | Yes | No | No\* | Immediate |
 
-Where an approval is required, the transfer fails without it.
+\* Your current registrar can still affect the transfer. See the TLD's page for details.
+
+Where an approval is required, the transfer fails without it. An approval can also complete a transfer before the waiting period ends.
 
 ## With a connected account
 

@@ -611,11 +611,11 @@ def test_a_tld_without_transfers_says_so_in_plain_words(reason, count, expected)
 @pytest.mark.parametrize(
     "key, lock, duration, cells",
     [
-        (("registrar", None, True), True, "At once", "Unlock the domain and get the auth code | No | None"),
-        (("holder", None, True), True, "At once", "Unlock the domain and have the holder get the auth code from the registry | No | None"),
-        (gen.LV_KEY, False, "5 days", "Get the auth code | No, but your current registrar can deny it | Up to 5 days"),
-        (("none", "admin", False), False, "12 days", "Nothing | Yes, by the admin contact | Up to 12 days"),
-        ("push", True, "At once", "Unlock the domain | No, your current registrar pushes the domain to OpusDNS's tag | None"),
+        (("registrar", None, True), True, "At once", "Yes | Yes | No | Immediate"),
+        (("holder", None, True), True, "At once", "Yes | Yes, sent to the holder | No | Immediate"),
+        (gen.LV_KEY, False, "5 days", r"No | Yes | No\* | 5 days"),
+        (("none", "admin", False), False, "12 days", "No | No | Admin contact | 12 days"),
+        ("push", True, "At once", r"Yes | No | No\* | Immediate"),
     ],
 )
 def test_the_overview_sums_up_the_steps_of_a_differing_tld(knowledge_base, key, lock, duration, cells):
