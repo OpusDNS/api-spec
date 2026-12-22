@@ -130,7 +130,7 @@ Send them when these values are not correct for the registrant:
 | Attribute | Type | Required | Value |
 | --- | --- | --- | --- |
 | `TRAFICOM_REGISTER_NUMBER` | String | Organizations | Finnish organization: the business ID, in the form `NNNNNNN-N` and with a correct check digit<br>Other organization: its register number, in any format |
-| `TRAFICOM_PERSONAL_IDENTITY_CODE` | String | Finnish individuals | The Finnish personal identity code, in the form `DDMMYY-NNNC` and with a correct check character |
+| `TRAFICOM_PERSONAL_IDENTITY_CODE` | String | Finnish individuals | The Finnish personal identity code, such as `010190-900P`, with a correct check character<br>The character after the date depends on the century of birth: `-` or `U` to `Y` for 1900 to 1999, `A` to `F` from 2000 |
 | `TRAFICOM_BIRTH_DATE` | Date | Individuals who are not Finnish | The date of birth, such as `1985-04-12` |
 | `TRAFICOM_CONTACT_TYPE` | Enum | ➖ Optional | `private_individual`, `company`, `association`, `foundation`, `political_party`, `municipality`, `state` or `public_law_entity` |
 | `TRAFICOM_IS_FINNISH` | Boolean | ➖ Optional | `"true"` or `"false"`, sent as a string |
