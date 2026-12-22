@@ -259,11 +259,16 @@ The registry notifies the registrant and applies the change after about 5 days.
 The change becomes `completed` or `failed` when the registry reports the
 outcome.
 
-### TLDs that are not available
+### TLDs changed manually
 
-The request answers `422` with the code
-`ERROR_DOMAIN_REGISTRANT_CHANGE_NOT_SUPPORTED` for `.pt` and for domains that
-OpusDNS manages manually at the registry.
+For `.pt`, and for domains that OpusDNS manages manually at the registry, the
+OpusDNS support team carries out the change with the registry.
+
+- The request answers `pending_manual`. There is no deadline.
+- The change can be withdrawn until the support team starts it. From then on it
+  is `executing`, and a withdrawal answers `409`.
+- The change ends as `completed`, or as `failed` or `rejected` with the reason
+  in `failure_reason`.
 
 ## Fees
 
@@ -348,7 +353,7 @@ See [Jobs](/products/jobs) for how batches are submitted and followed.
 | `409` | `ERROR_DOMAIN_REGISTRANT_CHANGE_STATE` | The domain or the change is not in a state that allows the request, for example when the contact already is the registrant. |
 | `409` | `ERROR_DOMAIN_REGISTRANT_CHANGE_NOT_INITIATED` | `.lt`: the current registrant has not started the change in the registry portal. |
 | `409` | `ERROR_DOMAIN_UPDATE_PENDING` | An earlier update of the domain is still pending at the registry. |
-| `422` | `ERROR_DOMAIN_REGISTRANT_CHANGE_NOT_SUPPORTED` | The TLD is not available through the endpoint. |
+| `422` | `ERROR_DOMAIN_REGISTRANT_CHANGE_NOT_SUPPORTED` | The registrant of this TLD cannot be changed this way. Also answered by `PATCH /v1/domains/{domain_reference}` on TLDs whose registrant changes through this endpoint only. |
 | `422` | `ERROR_DOMAIN_REGISTRANT_CHANGE_FIELD_INVALID` | A value in `fields` is missing, not declared by the policy, or not allowed. `field` names it. |
 | `422` | `ERROR_DOMAIN_REGISTRANT_CHANGE_AUTH_CODE` | `.be`, `.ro`: the code or key is wrong, expired or already used. |
 | `422` | `ERROR_DOMAIN_REGISTRANT_CHANGE_DETAILS_MISMATCH` | `.lt`: the new registrant does not match the entry in the registry portal. |
