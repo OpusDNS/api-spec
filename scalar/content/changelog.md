@@ -24,6 +24,9 @@ Track notable updates to the OpusDNS API and developer documentation here.
 - Added a **cancellation fee for `.lu` registrant changes**. A change that is
   withdrawn, rejected or expires is charged this fee as a separate transaction
   with the `product_type` `cancel_fee`. A completed change does not incur it.
+- Changed the **[Transfers](/transfers/overview#steps-per-tld)** pages to be
+  listed by TLD. The overview shows the TLDs whose steps differ from a standard
+  transfer in one table, and each page is named after its TLDs.
 
 ### 21 December 2026
 

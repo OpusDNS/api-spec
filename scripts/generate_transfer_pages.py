@@ -27,7 +27,7 @@ import argparse
 import json
 import re
 from collections import Counter, defaultdict
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from xml.sax.saxutils import escape
 
@@ -119,13 +119,9 @@ ICANN_TEXT = "\n".join([
 
 CCTLD_TEXT = "\n".join([
     "ccTLD registries aren't bound by ICANN's Transfer Policy. Each sets its own rules, so the steps "
-    "often differ from the ones above. For example:",
+    "often differ from the ones above: see [Steps per TLD](#steps-per-tld).",
     "",
-    "- At `.de` and `.ch`, there is no transfer lock to remove.",
-    "- `.de` and `.se` complete a transfer at once, without an approval.",
-    "- At `.lu`, the domain's admin contact approves the transfer through a link the registry emails.",
     "- At `.se` and `.nu`, the registry generates each auth code when your current registrar requests one.",
-    "- At `.be`, `.gr` and `.ro`, only the domain's holder (its registrant) gets the auth code, from the registry.",
     "- Until 11 May 2027, a `.uk` domain is pushed to the new registrar's tag instead of being requested.",
     "",
     "The [TLD Knowledge Base](/tld-knowledge-base) describes each TLD's rules, and each registrar's "
@@ -251,7 +247,7 @@ NOTES = {
 @dataclass(frozen=True)
 class Pattern:
     slug: str
-    title: str
+    title: str  # in the TLD Knowledge Base, where it sums up the steps. The Transfers pages name the TLDs instead
     note: str = ""  # said after the intro the key gives
 
 
@@ -330,8 +326,8 @@ UPCOMING = {
                    "See [Nominet's FAQ](https://registrars.nominet.uk/registry/dot-uk/faq/)."),
 }
 
-# Named first where a page names a few gTLDs as examples.
-EXAMPLE_TLDS = ("com", "net", "org")
+# Named first where a page names a few TLDs as examples.
+EXAMPLE_TLDS = ("com", "net", "org", "de", "nl", "eu")
 
 
 def pattern_key(row: dict) -> object:
@@ -408,13 +404,21 @@ def registry_facts(data: dict) -> dict[str, RegistrySide]:
     return facts
 
 
+def tlds_title(key: object, tlds: list[str]) -> str:
+    if key == GTLD_KEY:
+        return "Standard transfer"
+    if len(tlds) <= 4:
+        return and_join([f".{t}" for t in tlds])
+    return f"{', '.join(example_tlds(tlds))} and {len(tlds) - 3} more"
+
+
 def ordered_patterns(facts: dict[str, RegistrySide]) -> list[tuple[Pattern, list[str]]]:
-    """The patterns the export uses, the most common first, each with its TLDs."""
+    """The patterns the export uses, the most common first, each titled by its TLDs and with them."""
     tlds: dict[object, list[str]] = defaultdict(list)
     for tld in sorted(facts):
         if facts[tld].key is not None:
             tlds[facts[tld].key].append(tld)
-    return [(PATTERNS[key], found) for key, found in by_size(tlds)]
+    return [(replace(PATTERNS[key], title=tlds_title(key, found)), found) for key, found in by_size(tlds)]
 
 
 def pattern_intro(key: object, pattern: Pattern, count: int, lock: bool) -> str:
@@ -440,6 +444,42 @@ def pattern_intro(key: object, pattern: Pattern, count: int, lock: bool) -> str:
     if pattern.note:
         sentences.append(pattern.note)
     return " ".join(sentences)
+
+
+def pattern_summary(key: object, lock: bool) -> tuple[str, str]:
+    """What the customer or the holder does before the transfer, and how it completes."""
+    if key == "push":
+        code, completes = "none", "Your current registrar pushes the domain to OpusDNS's tag"
+    else:
+        code, approval, _ = key
+        completes = f"Your current registrar approves it, or after {TIMED[key].wait}" if key in TIMED else {
+            None: "Without an approval",
+            "registrar": "Your current registrar approves it",
+            "vote": "The holder or your current registrar approves it",
+            "holder": "The holder approves it by email",
+            "admin": "The admin contact approves it by email",
+        }[approval]
+    before = ["Unlock the domain"] if lock else []
+    if code == "registrar":
+        before.append("get the auth code")
+    elif code == "holder":
+        before.append("have the holder get the auth code from the registry")
+    return sentence_case(and_join(before or ["nothing"])), completes
+
+
+def steps_per_tld(facts: dict[str, RegistrySide], tld_types: dict[str, str]) -> list[str]:
+    lines, table = [], []
+    for pattern, tlds in ordered_patterns(facts):
+        side, path = facts[tlds[0]], f"{PATTERN_ROUTE}/{pattern.slug}"
+        if side.key == GTLD_KEY:
+            named = examples(tlds, lambda t: kb_link(t, tld_types))
+            lines = [f"Most TLDs ({len(tlds)}), such as {named}, use the [standard transfer]({path}): you unlock the domain and "
+                     "get the auth code, and your current registrar approves the transfer."]
+        else:
+            table.append(f"| [{', '.join(f'.{t}' for t in tlds)}]({path}) | " + " | ".join(pattern_summary(side.key, side.lock)) + " |")
+    if table:
+        lines += ["", "These TLDs differ:", "", "| TLDs | Before the transfer | How it completes |", "| --- | --- | --- |", *table]
+    return lines
 
 
 def pattern_steps(key: object, lock: bool, gtld: bool, cctld: bool = True) -> list[str]:
@@ -483,10 +523,13 @@ def and_join(items: list[str]) -> str:
     return items[0] if len(items) == 1 else ", ".join(items[:-1]) + " and " + items[-1]
 
 
-def examples(tlds: list[str], link, count: int = 3) -> str:
+def example_tlds(tlds: list[str], link=".{}".format, count: int = 3) -> list[str]:
     known = [t for t in EXAMPLE_TLDS if t in tlds]
-    picked = (known + [t for t in sorted(tlds) if t not in known])[:count]
-    return and_join([link(t) for t in picked])
+    return [link(t) for t in (known + [t for t in sorted(tlds) if t not in known])[:count]]
+
+
+def examples(tlds: list[str], link) -> str:
+    return and_join(example_tlds(tlds, link))
 
 
 def registrar_order(key: str) -> str:
@@ -695,6 +738,9 @@ def render_registrar(key: str, rows: list[dict], tld_types: dict[str, str]) -> s
     def tlds_of(tlds: list[str]) -> str:
         return ", ".join(map(link, tlds))
 
+    def pattern_link(key: object, tlds: list[str]) -> str:
+        return f"[{', '.join(f'.{t}' for t in tlds)}]({PATTERN_ROUTE}/{PATTERNS[key].slug})"
+
     flows = {row["tld"]: flow_of(row, reg, tld_types) for row in rows}
     for flow in flows.values():
         for step in flow.steps:
@@ -720,15 +766,15 @@ def render_registrar(key: str, rows: list[dict], tld_types: dict[str, str]) -> s
     listed = set(with_steps) - first_row
     table, differing, missed = [], defaultdict(list), []
     for key, tlds in rows_of:
-        pattern, row_cells = PATTERNS[key], most_common(cells[t] for t in tlds)
+        row_cells = most_common(cells[t] for t in tlds)
         # A TLD that differs is listed only under the table, so a search finds one row for it.
         usual = [t for t in tlds if cells[t] == row_cells]
-        shown = tlds_of(usual)
+        shown = pattern_link(key, usual)
         if first_row and usual[0] in first_row:
-            shown = f"Every other TLD, such as {examples(usual, link)}"
+            shown = f"[Every other TLD]({PATTERN_ROUTE}/{PATTERNS[key].slug}), such as {examples(usual, link)}"
             # A search for their last part would find another row: a sentence after the tables names them.
             missed = [t for t in usual if "." in t and t.rsplit(".", 1)[1] in listed]
-        table.append(f"| [{pattern.title}]({PATTERN_ROUTE}/{pattern.slug}) | {shown} | " + " | ".join(row_cells) + " |")
+        table.append(f"| {shown} | " + " | ".join(row_cells) + " |")
         for tld in tlds:
             if cells[tld] != row_cells:
                 differing[(key, cells[tld])].append(tld)
@@ -758,21 +804,21 @@ def render_registrar(key: str, rows: list[dict], tld_types: dict[str, str]) -> s
         f"you connect the account with `registrar` set to `{reg.api_value}`, using "
         "[`POST /v1/connect/registrars`](/api-reference#tag/connect/POST/v1/connect/registrars).",
         "",
-        "## By transfer pattern",
+        "## Steps per TLD",
         "",
         "This page covers every TLD with a page in the [TLD Knowledge Base](/tld-knowledge-base). Search this page for "
         "the ending of your domain, such as `.co.uk`. If it isn't listed, search for its last part, such as `.uk`. If "
         "neither is listed, it is in the first row.",
         "",
-        "| Transfer pattern | TLDs | " + " | ".join(label for label, _ in MATRIX_COLUMNS) + " |",
-        "| --- | --- | " + " | ".join(":---:" for _ in MATRIX_COLUMNS) + " |",
+        "| TLDs | " + " | ".join(label for label, _ in MATRIX_COLUMNS) + " |",
+        "| --- | " + " | ".join(":---:" for _ in MATRIX_COLUMNS) + " |",
         *table,
     ]
     if differing:
-        lines += ["", "These TLDs differ from their pattern's row:", "",
-                  "| Transfer pattern | TLDs | " + " | ".join(label for label, _ in MATRIX_COLUMNS) + " |",
-                  "| --- | --- | " + " | ".join(":---:" for _ in MATRIX_COLUMNS) + " |",
-                  *(f"| [{PATTERNS[key].title}]({PATTERN_ROUTE}/{PATTERNS[key].slug}) | {tlds_of(tlds)} | " + " | ".join(found) + " |"
+        lines += ["", "At these TLDs, some steps differ:", "",
+                  "| TLDs | " + " | ".join(label for label, _ in MATRIX_COLUMNS) + " |",
+                  "| --- | " + " | ".join(":---:" for _ in MATRIX_COLUMNS) + " |",
+                  *(f"| {pattern_link(key, tlds)} | " + " | ".join(found) + " |"
                     for (key, found), tlds in by_size(differing))]
     if missed:
         lines += ["", f"The first row also covers {and_join([link(t) for t in missed])}."]
@@ -781,7 +827,7 @@ def render_registrar(key: str, rows: list[dict], tld_types: dict[str, str]) -> s
         if not reason:
             raise SystemExit(f"{detail!r}: a flow without steps needs a short reason in SENTENCES")
         lines += ["", no_transfer_line(reason, tlds_of(tlds), len(tlds))
-                  + f" See [Transfer to OpusDNS]({OVERVIEW_ROUTE}#{anchor('Transfer patterns')}) for what to do instead."]
+                  + f" See [Transfer to OpusDNS]({OVERVIEW_ROUTE}#{anchor('Steps per TLD')}) for what to do instead."]
     # What explains a column follows the table in the columns' order.
     said: dict[str, list[str]] = defaultdict(list)
     for label, cell, note in sorted(explained):
@@ -898,7 +944,7 @@ def render_pattern(pattern: Pattern, tlds: list[str], data: dict, facts: dict[st
     named = [f"{len(gtlds)} gTLDs, such as {examples(gtlds, link)}" if len(gtlds) > 20 else ", ".join(map(link, gtlds))] if gtlds else []
     if cctlds:
         named.append(("these ccTLDs: " if gtlds else "") + ", ".join(map(link, cctlds)))
-    lines = [f"# {pattern.title}", "", pattern_intro(key, pattern, len(tlds), lock)]
+    lines = [f"# {pattern.title if key == GTLD_KEY else f'Transfer {pattern.title} to OpusDNS'}", "", pattern_intro(key, pattern, len(tlds), lock)]
     for tld in (t for t in tlds if t in UPCOMING):
         lines += ["", *callout("info", f"{link(tld)}: {UPCOMING[tld][1]}")]
     _, alt = pattern_swimlane(pattern, key, lock, gtld)
@@ -1006,11 +1052,9 @@ def render_overview(data: dict, facts: dict[str, RegistrySide]) -> str:
         "",
         link_tlds(CCTLD_TEXT, tld_types),
         "",
-        "## Transfer patterns",
+        "## Steps per TLD",
         "",
-        "TLDs with the same steps share a transfer pattern:",
-        "",
-        *[f"- [{pattern.title}]({PATTERN_ROUTE}/{pattern.slug}): {len(tlds)} TLD{'' if len(tlds) == 1 else 's'}" for pattern, tlds in ordered_patterns(facts)],
+        *steps_per_tld(facts, tld_types),
         *(["", " ".join([no_transfer_line("no transfers", ", ".join(kb_link(t, tld_types) for t in without), len(without)),
                           f"To transfer such a domain to OpusDNS, contact [OpusDNS support]({SUPPORT_URL})."])] if without else []),
         "",
@@ -1059,7 +1103,7 @@ def update_config(config_path: Path, keys: list[str], patterns: list[Pattern]) -
         "icon": TAB["icon"],
         "children": {
             "/overview": nav_page("Transfer to OpusDNS", "content/transfers/index.md", icon=TAB["icon"]),
-            PATTERN_ROUTE.removeprefix(ROUTE): {"type": "group", "title": "Transfer patterns", "children": by_pattern},
+            PATTERN_ROUTE.removeprefix(ROUTE): {"type": "group", "title": "Steps per TLD", "children": by_pattern},
             REGISTRAR_ROUTE.removeprefix(ROUTE): {
                 "type": "group",
                 "title": "Registrars",

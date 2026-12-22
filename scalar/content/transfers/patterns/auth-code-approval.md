@@ -1,4 +1,4 @@
-# Auth code and approval
+# Transfer .lv to OpusDNS
 
 You get the auth code from your current registrar. Your current registrar can approve or deny the transfer. Without an answer, the registry completes it after five days. There is no transfer lock to remove.
 

@@ -1,4 +1,4 @@
-# Auth code and the holder's approval
+# Transfer .pl to OpusDNS
 
 You get the auth code from your current registrar. The domain's holder approves the transfer by email. There is no transfer lock to remove.
 

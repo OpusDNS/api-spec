@@ -16,33 +16,32 @@ For gTLDs such as [.com](/tld-knowledge-base/gtlds/com), ICANN's [Transfer Polic
 
 ## ccTLDs
 
-ccTLD registries aren't bound by ICANN's Transfer Policy. Each sets its own rules, so the steps often differ from the ones above. For example:
+ccTLD registries aren't bound by ICANN's Transfer Policy. Each sets its own rules, so the steps often differ from the ones above: see [Steps per TLD](#steps-per-tld).
 
-- At [.de](/tld-knowledge-base/cctlds/de) and [.ch](/tld-knowledge-base/cctlds/ch), there is no transfer lock to remove.
-- [.de](/tld-knowledge-base/cctlds/de) and [.se](/tld-knowledge-base/cctlds/se) complete a transfer at once, without an approval.
-- At [.lu](/tld-knowledge-base/cctlds/lu), the domain's admin contact approves the transfer through a link the registry emails.
 - At [.se](/tld-knowledge-base/cctlds/se) and [.nu](/tld-knowledge-base/cctlds/nu), the registry generates each auth code when your current registrar requests one.
-- At [.be](/tld-knowledge-base/cctlds/be), [.gr](/tld-knowledge-base/cctlds/gr) and [.ro](/tld-knowledge-base/cctlds/ro), only the domain's holder (its registrant) gets the auth code, from the registry.
 - Until 11 May 2027, a [.uk](/tld-knowledge-base/cctlds/uk) domain is pushed to the new registrar's tag instead of being requested.
 
 The [TLD Knowledge Base](/tld-knowledge-base) describes each TLD's rules, and each registrar's page lists the TLDs whose steps differ.
 
-## Transfer patterns
+## Steps per TLD
 
-TLDs with the same steps share a transfer pattern:
+Most TLDs (486), such as [.com](/tld-knowledge-base/gtlds/com), [.net](/tld-knowledge-base/gtlds/net) and [.org](/tld-knowledge-base/gtlds/org), use the [standard transfer](/transfers/patterns/unlock-auth-code-approval): you unlock the domain and get the auth code, and your current registrar approves the transfer.
 
-- [Unlock, auth code and approval](/transfers/patterns/unlock-auth-code-approval): 486 TLDs
-- [Auth code only](/transfers/patterns/auth-code): 14 TLDs
-- [Unlock, auth code and a waiting period](/transfers/patterns/unlock-auth-code-waiting-period): 6 TLDs
-- [Unlock and auth code](/transfers/patterns/unlock-auth-code): 4 TLDs
-- [No auth code, with approval](/transfers/patterns/no-auth-code-approval): 4 TLDs
-- [Auth code sent to the holder](/transfers/patterns/holder-auth-code): 2 TLDs
-- [Unlock and auth code sent to the holder](/transfers/patterns/unlock-holder-auth-code): 1 TLD
-- [Auth code and a waiting period](/transfers/patterns/auth-code-waiting-period): 1 TLD
-- [No auth code, the admin contact approves](/transfers/patterns/no-auth-code-admin-approval): 1 TLD
-- [Auth code and approval](/transfers/patterns/auth-code-approval): 1 TLD
-- [Auth code and the holder's approval](/transfers/patterns/auth-code-holder-approval): 1 TLD
-- [Push to a tag](/transfers/patterns/push): 1 TLD
+These TLDs differ:
+
+| TLDs | Before the transfer | How it completes |
+| --- | --- | --- |
+| [.at, .ch, .cz, .de, .dk, .eu, .li, .lt, .nl, .no, .nu, .pt, .se, .si](/transfers/patterns/auth-code) | Get the auth code | Without an approval |
+| [.fr, .pm, .re, .tf, .wf, .yt](/transfers/patterns/unlock-auth-code-waiting-period) | Unlock the domain and get the auth code | Your current registrar approves it, or after eight days |
+| [.ca, .gg, .je, .sk](/transfers/patterns/unlock-auth-code) | Unlock the domain and get the auth code | Without an approval |
+| [.co.za, .net.za, .org.za, .web.za](/transfers/patterns/no-auth-code-approval) | Nothing | The holder or your current registrar approves it |
+| [.gr, .ro](/transfers/patterns/holder-auth-code) | Have the holder get the auth code from the registry | Without an approval |
+| [.be](/transfers/patterns/unlock-holder-auth-code) | Unlock the domain and have the holder get the auth code from the registry | Without an approval |
+| [.it](/transfers/patterns/auth-code-waiting-period) | Get the auth code | Your current registrar approves it, or after one day |
+| [.lu](/transfers/patterns/no-auth-code-admin-approval) | Nothing | The admin contact approves it by email |
+| [.lv](/transfers/patterns/auth-code-approval) | Get the auth code | Your current registrar approves it, or after five days |
+| [.pl](/transfers/patterns/auth-code-holder-approval) | Get the auth code | The holder approves it by email |
+| [.uk](/transfers/patterns/push) | Unlock the domain | Your current registrar pushes the domain to OpusDNS's tag |
 
 ## With a connected account
 

@@ -39,7 +39,7 @@ curl "$OPUSDNS_API_BASE/v1/domains/tld-specific/eu/example.eu/auth_code/request"
 A `.eu` transfer needs the auth code and no approval. With a valid code, neither
 the current registrar nor EURid can stop it
 ([EURid](https://help.eurid.eu/hc/en-gb/articles/25997185437597-Who-handles-the-transfer-of-a-domain-name)).
-See [Auth code only](/transfers/patterns/auth-code).
+See [the steps of a `.eu` transfer](/transfers/patterns/auth-code).
 
 ## Related API Reference
 

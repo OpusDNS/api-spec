@@ -1,4 +1,4 @@
-# Unlock and auth code sent to the holder
+# Transfer .be to OpusDNS
 
 The registry gives the auth code only to the domain's holder. The transfer needs no approval.
 
