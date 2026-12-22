@@ -13987,7 +13987,6 @@ components:
       - music_registrant_attestation
       - nic_it_compliance_confirmation
       - travel_industry_acknowledgement
-      - verification_required
       - de_general_request_contact
       - de_abuse_contact
       - nor_id_applicant_version
@@ -14395,24 +14394,24 @@ components:
             \ `true`. `.dk` registration and registrant change.\n- `de_general_request_contact`,\
             \ `de_abuse_contact`: id of a contact whose `.de` attribute set has `DE_CONTACT_TYPE`\
             \ =\n  `REQUEST`. `.de` only.\n\nBoolean keys also accept `1` and `yes`.\n\
-            \nWritten by the platform and rejected if supplied: `verification_required`,\
-            \ `promotion`, `promotion_eligibility`,\n`nor_id_declaration`, `nor_id_declaration_token`,\
-            \ `punktum_dk_tracking_no`, `domain_contact_attributes`,\n`registry_reseller_id`.\
-            \ They are never returned under `attributes`; contact attributes surface\
-            \ on the matching\n`contacts` entry instead.\n\nDerived from the signed\
-            \ `.no` applicant declaration and ignored if supplied on create: `nor_id_applicant_version`,\n\
-            `nor_id_applicant_accept_name`, `nor_id_applicant_accept_date`.\n\nOn\
-            \ update, every registry stores the supplied attributes, and the update\
-            \ is not sent to the registry unless they\nstore; a registry that rejects\
-            \ the change stores nothing. An empty value removes the stored attribute,\
-            \ except for\n`auto_renew_period`, whose only accepted values are `monthly`\
-            \ and `yearly`. `.dk` also reads\n`punktum_dk_terms_acceptance` to confirm\
-            \ a registrant change. An update cannot change what the registrant accepted\
-            \ at\nregistration, so these are rejected on update: `music_registrant_attestation`,\
-            \ `nic_it_compliance_confirmation`,\n`travel_industry_acknowledgement`\
-            \ and the three `nor_id_applicant_*` keys. `punktum_dk_terms_acceptance`\
-            \ and\n`internet_ee_registrant_agreement` stay settable for a registrant\
-            \ change but cannot be removed with an empty value.\n"
+            \nWritten by the platform and rejected if supplied: `promotion`, `promotion_eligibility`,\
+            \ `nor_id_declaration`,\n`nor_id_declaration_token`, `punktum_dk_tracking_no`,\
+            \ `domain_contact_attributes`, `registry_reseller_id`. They are never\
+            \ returned under `attributes`; contact attributes surface on the matching\n\
+            `contacts` entry instead.\n\nDerived from the signed `.no` applicant declaration\
+            \ and ignored if supplied on create: `nor_id_applicant_version`,\n`nor_id_applicant_accept_name`,\
+            \ `nor_id_applicant_accept_date`.\n\nOn update, every registry stores\
+            \ the supplied attributes, and the update is not sent to the registry\
+            \ unless they\nstore; a registry that rejects the change stores nothing.\
+            \ An empty value removes the stored attribute, except for\n`auto_renew_period`,\
+            \ whose only accepted values are `monthly` and `yearly`. `.dk` also reads\n\
+            `punktum_dk_terms_acceptance` to confirm a registrant change. An update\
+            \ cannot change what the registrant accepted at\nregistration, so these\
+            \ are rejected on update: `music_registrant_attestation`, `nic_it_compliance_confirmation`,\n\
+            `travel_industry_acknowledgement` and the three `nor_id_applicant_*` keys.\
+            \ `punktum_dk_terms_acceptance` and\n`internet_ee_registrant_agreement`\
+            \ stay settable for a registrant change but cannot be removed with an\
+            \ empty value.\n"
           examples:
           - auto_renew_period: monthly
           title: Attributes
@@ -14544,24 +14543,24 @@ components:
             \ `true`. `.dk` registration and registrant change.\n- `de_general_request_contact`,\
             \ `de_abuse_contact`: id of a contact whose `.de` attribute set has `DE_CONTACT_TYPE`\
             \ =\n  `REQUEST`. `.de` only.\n\nBoolean keys also accept `1` and `yes`.\n\
-            \nWritten by the platform and rejected if supplied: `verification_required`,\
-            \ `promotion`, `promotion_eligibility`,\n`nor_id_declaration`, `nor_id_declaration_token`,\
-            \ `punktum_dk_tracking_no`, `domain_contact_attributes`,\n`registry_reseller_id`.\
-            \ They are never returned under `attributes`; contact attributes surface\
-            \ on the matching\n`contacts` entry instead.\n\nDerived from the signed\
-            \ `.no` applicant declaration and ignored if supplied on create: `nor_id_applicant_version`,\n\
-            `nor_id_applicant_accept_name`, `nor_id_applicant_accept_date`.\n\nOn\
-            \ update, every registry stores the supplied attributes, and the update\
-            \ is not sent to the registry unless they\nstore; a registry that rejects\
-            \ the change stores nothing. An empty value removes the stored attribute,\
-            \ except for\n`auto_renew_period`, whose only accepted values are `monthly`\
-            \ and `yearly`. `.dk` also reads\n`punktum_dk_terms_acceptance` to confirm\
-            \ a registrant change. An update cannot change what the registrant accepted\
-            \ at\nregistration, so these are rejected on update: `music_registrant_attestation`,\
-            \ `nic_it_compliance_confirmation`,\n`travel_industry_acknowledgement`\
-            \ and the three `nor_id_applicant_*` keys. `punktum_dk_terms_acceptance`\
-            \ and\n`internet_ee_registrant_agreement` stay settable for a registrant\
-            \ change but cannot be removed with an empty value.\n"
+            \nWritten by the platform and rejected if supplied: `promotion`, `promotion_eligibility`,\
+            \ `nor_id_declaration`,\n`nor_id_declaration_token`, `punktum_dk_tracking_no`,\
+            \ `domain_contact_attributes`, `registry_reseller_id`. They are never\
+            \ returned under `attributes`; contact attributes surface on the matching\n\
+            `contacts` entry instead.\n\nDerived from the signed `.no` applicant declaration\
+            \ and ignored if supplied on create: `nor_id_applicant_version`,\n`nor_id_applicant_accept_name`,\
+            \ `nor_id_applicant_accept_date`.\n\nOn update, every registry stores\
+            \ the supplied attributes, and the update is not sent to the registry\
+            \ unless they\nstore; a registry that rejects the change stores nothing.\
+            \ An empty value removes the stored attribute, except for\n`auto_renew_period`,\
+            \ whose only accepted values are `monthly` and `yearly`. `.dk` also reads\n\
+            `punktum_dk_terms_acceptance` to confirm a registrant change. An update\
+            \ cannot change what the registrant accepted at\nregistration, so these\
+            \ are rejected on update: `music_registrant_attestation`, `nic_it_compliance_confirmation`,\n\
+            `travel_industry_acknowledgement` and the three `nor_id_applicant_*` keys.\
+            \ `punktum_dk_terms_acceptance` and\n`internet_ee_registrant_agreement`\
+            \ stay settable for a registrant change but cannot be removed with an\
+            \ empty value.\n"
           title: Attributes
         auth_code:
           anyOf:
@@ -14672,24 +14671,24 @@ components:
             \ `true`. `.dk` registration and registrant change.\n- `de_general_request_contact`,\
             \ `de_abuse_contact`: id of a contact whose `.de` attribute set has `DE_CONTACT_TYPE`\
             \ =\n  `REQUEST`. `.de` only.\n\nBoolean keys also accept `1` and `yes`.\n\
-            \nWritten by the platform and rejected if supplied: `verification_required`,\
-            \ `promotion`, `promotion_eligibility`,\n`nor_id_declaration`, `nor_id_declaration_token`,\
-            \ `punktum_dk_tracking_no`, `domain_contact_attributes`,\n`registry_reseller_id`.\
-            \ They are never returned under `attributes`; contact attributes surface\
-            \ on the matching\n`contacts` entry instead.\n\nDerived from the signed\
-            \ `.no` applicant declaration and ignored if supplied on create: `nor_id_applicant_version`,\n\
-            `nor_id_applicant_accept_name`, `nor_id_applicant_accept_date`.\n\nOn\
-            \ update, every registry stores the supplied attributes, and the update\
-            \ is not sent to the registry unless they\nstore; a registry that rejects\
-            \ the change stores nothing. An empty value removes the stored attribute,\
-            \ except for\n`auto_renew_period`, whose only accepted values are `monthly`\
-            \ and `yearly`. `.dk` also reads\n`punktum_dk_terms_acceptance` to confirm\
-            \ a registrant change. An update cannot change what the registrant accepted\
-            \ at\nregistration, so these are rejected on update: `music_registrant_attestation`,\
-            \ `nic_it_compliance_confirmation`,\n`travel_industry_acknowledgement`\
-            \ and the three `nor_id_applicant_*` keys. `punktum_dk_terms_acceptance`\
-            \ and\n`internet_ee_registrant_agreement` stay settable for a registrant\
-            \ change but cannot be removed with an empty value.\n"
+            \nWritten by the platform and rejected if supplied: `promotion`, `promotion_eligibility`,\
+            \ `nor_id_declaration`,\n`nor_id_declaration_token`, `punktum_dk_tracking_no`,\
+            \ `domain_contact_attributes`, `registry_reseller_id`. They are never\
+            \ returned under `attributes`; contact attributes surface on the matching\n\
+            `contacts` entry instead.\n\nDerived from the signed `.no` applicant declaration\
+            \ and ignored if supplied on create: `nor_id_applicant_version`,\n`nor_id_applicant_accept_name`,\
+            \ `nor_id_applicant_accept_date`.\n\nOn update, every registry stores\
+            \ the supplied attributes, and the update is not sent to the registry\
+            \ unless they\nstore; a registry that rejects the change stores nothing.\
+            \ An empty value removes the stored attribute, except for\n`auto_renew_period`,\
+            \ whose only accepted values are `monthly` and `yearly`. `.dk` also reads\n\
+            `punktum_dk_terms_acceptance` to confirm a registrant change. An update\
+            \ cannot change what the registrant accepted at\nregistration, so these\
+            \ are rejected on update: `music_registrant_attestation`, `nic_it_compliance_confirmation`,\n\
+            `travel_industry_acknowledgement` and the three `nor_id_applicant_*` keys.\
+            \ `punktum_dk_terms_acceptance` and\n`internet_ee_registrant_agreement`\
+            \ stay settable for a registrant change but cannot be removed with an\
+            \ empty value.\n"
           title: Attributes
         auth_code:
           anyOf:
@@ -14793,24 +14792,24 @@ components:
             \ `true`. `.dk` registration and registrant change.\n- `de_general_request_contact`,\
             \ `de_abuse_contact`: id of a contact whose `.de` attribute set has `DE_CONTACT_TYPE`\
             \ =\n  `REQUEST`. `.de` only.\n\nBoolean keys also accept `1` and `yes`.\n\
-            \nWritten by the platform and rejected if supplied: `verification_required`,\
-            \ `promotion`, `promotion_eligibility`,\n`nor_id_declaration`, `nor_id_declaration_token`,\
-            \ `punktum_dk_tracking_no`, `domain_contact_attributes`,\n`registry_reseller_id`.\
-            \ They are never returned under `attributes`; contact attributes surface\
-            \ on the matching\n`contacts` entry instead.\n\nDerived from the signed\
-            \ `.no` applicant declaration and ignored if supplied on create: `nor_id_applicant_version`,\n\
-            `nor_id_applicant_accept_name`, `nor_id_applicant_accept_date`.\n\nOn\
-            \ update, every registry stores the supplied attributes, and the update\
-            \ is not sent to the registry unless they\nstore; a registry that rejects\
-            \ the change stores nothing. An empty value removes the stored attribute,\
-            \ except for\n`auto_renew_period`, whose only accepted values are `monthly`\
-            \ and `yearly`. `.dk` also reads\n`punktum_dk_terms_acceptance` to confirm\
-            \ a registrant change. An update cannot change what the registrant accepted\
-            \ at\nregistration, so these are rejected on update: `music_registrant_attestation`,\
-            \ `nic_it_compliance_confirmation`,\n`travel_industry_acknowledgement`\
-            \ and the three `nor_id_applicant_*` keys. `punktum_dk_terms_acceptance`\
-            \ and\n`internet_ee_registrant_agreement` stay settable for a registrant\
-            \ change but cannot be removed with an empty value.\n"
+            \nWritten by the platform and rejected if supplied: `promotion`, `promotion_eligibility`,\
+            \ `nor_id_declaration`,\n`nor_id_declaration_token`, `punktum_dk_tracking_no`,\
+            \ `domain_contact_attributes`, `registry_reseller_id`. They are never\
+            \ returned under `attributes`; contact attributes surface on the matching\n\
+            `contacts` entry instead.\n\nDerived from the signed `.no` applicant declaration\
+            \ and ignored if supplied on create: `nor_id_applicant_version`,\n`nor_id_applicant_accept_name`,\
+            \ `nor_id_applicant_accept_date`.\n\nOn update, every registry stores\
+            \ the supplied attributes, and the update is not sent to the registry\
+            \ unless they\nstore; a registry that rejects the change stores nothing.\
+            \ An empty value removes the stored attribute, except for\n`auto_renew_period`,\
+            \ whose only accepted values are `monthly` and `yearly`. `.dk` also reads\n\
+            `punktum_dk_terms_acceptance` to confirm a registrant change. An update\
+            \ cannot change what the registrant accepted at\nregistration, so these\
+            \ are rejected on update: `music_registrant_attestation`, `nic_it_compliance_confirmation`,\n\
+            `travel_industry_acknowledgement` and the three `nor_id_applicant_*` keys.\
+            \ `punktum_dk_terms_acceptance` and\n`internet_ee_registrant_agreement`\
+            \ stay settable for a registrant change but cannot be removed with an\
+            \ empty value.\n"
           examples:
           - auto_renew_period: monthly
           title: Attributes
@@ -18026,24 +18025,24 @@ components:
             \ `true`. `.dk` registration and registrant change.\n- `de_general_request_contact`,\
             \ `de_abuse_contact`: id of a contact whose `.de` attribute set has `DE_CONTACT_TYPE`\
             \ =\n  `REQUEST`. `.de` only.\n\nBoolean keys also accept `1` and `yes`.\n\
-            \nWritten by the platform and rejected if supplied: `verification_required`,\
-            \ `promotion`, `promotion_eligibility`,\n`nor_id_declaration`, `nor_id_declaration_token`,\
-            \ `punktum_dk_tracking_no`, `domain_contact_attributes`,\n`registry_reseller_id`.\
-            \ They are never returned under `attributes`; contact attributes surface\
-            \ on the matching\n`contacts` entry instead.\n\nDerived from the signed\
-            \ `.no` applicant declaration and ignored if supplied on create: `nor_id_applicant_version`,\n\
-            `nor_id_applicant_accept_name`, `nor_id_applicant_accept_date`.\n\nOn\
-            \ update, every registry stores the supplied attributes, and the update\
-            \ is not sent to the registry unless they\nstore; a registry that rejects\
-            \ the change stores nothing. An empty value removes the stored attribute,\
-            \ except for\n`auto_renew_period`, whose only accepted values are `monthly`\
-            \ and `yearly`. `.dk` also reads\n`punktum_dk_terms_acceptance` to confirm\
-            \ a registrant change. An update cannot change what the registrant accepted\
-            \ at\nregistration, so these are rejected on update: `music_registrant_attestation`,\
-            \ `nic_it_compliance_confirmation`,\n`travel_industry_acknowledgement`\
-            \ and the three `nor_id_applicant_*` keys. `punktum_dk_terms_acceptance`\
-            \ and\n`internet_ee_registrant_agreement` stay settable for a registrant\
-            \ change but cannot be removed with an empty value.\n"
+            \nWritten by the platform and rejected if supplied: `promotion`, `promotion_eligibility`,\
+            \ `nor_id_declaration`,\n`nor_id_declaration_token`, `punktum_dk_tracking_no`,\
+            \ `domain_contact_attributes`, `registry_reseller_id`. They are never\
+            \ returned under `attributes`; contact attributes surface on the matching\n\
+            `contacts` entry instead.\n\nDerived from the signed `.no` applicant declaration\
+            \ and ignored if supplied on create: `nor_id_applicant_version`,\n`nor_id_applicant_accept_name`,\
+            \ `nor_id_applicant_accept_date`.\n\nOn update, every registry stores\
+            \ the supplied attributes, and the update is not sent to the registry\
+            \ unless they\nstore; a registry that rejects the change stores nothing.\
+            \ An empty value removes the stored attribute, except for\n`auto_renew_period`,\
+            \ whose only accepted values are `monthly` and `yearly`. `.dk` also reads\n\
+            `punktum_dk_terms_acceptance` to confirm a registrant change. An update\
+            \ cannot change what the registrant accepted at\nregistration, so these\
+            \ are rejected on update: `music_registrant_attestation`, `nic_it_compliance_confirmation`,\n\
+            `travel_industry_acknowledgement` and the three `nor_id_applicant_*` keys.\
+            \ `punktum_dk_terms_acceptance` and\n`internet_ee_registrant_agreement`\
+            \ stay settable for a registrant change but cannot be removed with an\
+            \ empty value.\n"
           title: Attributes
         auth_code:
           anyOf:
@@ -18157,24 +18156,24 @@ components:
             \ `true`. `.dk` registration and registrant change.\n- `de_general_request_contact`,\
             \ `de_abuse_contact`: id of a contact whose `.de` attribute set has `DE_CONTACT_TYPE`\
             \ =\n  `REQUEST`. `.de` only.\n\nBoolean keys also accept `1` and `yes`.\n\
-            \nWritten by the platform and rejected if supplied: `verification_required`,\
-            \ `promotion`, `promotion_eligibility`,\n`nor_id_declaration`, `nor_id_declaration_token`,\
-            \ `punktum_dk_tracking_no`, `domain_contact_attributes`,\n`registry_reseller_id`.\
-            \ They are never returned under `attributes`; contact attributes surface\
-            \ on the matching\n`contacts` entry instead.\n\nDerived from the signed\
-            \ `.no` applicant declaration and ignored if supplied on create: `nor_id_applicant_version`,\n\
-            `nor_id_applicant_accept_name`, `nor_id_applicant_accept_date`.\n\nOn\
-            \ update, every registry stores the supplied attributes, and the update\
-            \ is not sent to the registry unless they\nstore; a registry that rejects\
-            \ the change stores nothing. An empty value removes the stored attribute,\
-            \ except for\n`auto_renew_period`, whose only accepted values are `monthly`\
-            \ and `yearly`. `.dk` also reads\n`punktum_dk_terms_acceptance` to confirm\
-            \ a registrant change. An update cannot change what the registrant accepted\
-            \ at\nregistration, so these are rejected on update: `music_registrant_attestation`,\
-            \ `nic_it_compliance_confirmation`,\n`travel_industry_acknowledgement`\
-            \ and the three `nor_id_applicant_*` keys. `punktum_dk_terms_acceptance`\
-            \ and\n`internet_ee_registrant_agreement` stay settable for a registrant\
-            \ change but cannot be removed with an empty value.\n"
+            \nWritten by the platform and rejected if supplied: `promotion`, `promotion_eligibility`,\
+            \ `nor_id_declaration`,\n`nor_id_declaration_token`, `punktum_dk_tracking_no`,\
+            \ `domain_contact_attributes`, `registry_reseller_id`. They are never\
+            \ returned under `attributes`; contact attributes surface on the matching\n\
+            `contacts` entry instead.\n\nDerived from the signed `.no` applicant declaration\
+            \ and ignored if supplied on create: `nor_id_applicant_version`,\n`nor_id_applicant_accept_name`,\
+            \ `nor_id_applicant_accept_date`.\n\nOn update, every registry stores\
+            \ the supplied attributes, and the update is not sent to the registry\
+            \ unless they\nstore; a registry that rejects the change stores nothing.\
+            \ An empty value removes the stored attribute, except for\n`auto_renew_period`,\
+            \ whose only accepted values are `monthly` and `yearly`. `.dk` also reads\n\
+            `punktum_dk_terms_acceptance` to confirm a registrant change. An update\
+            \ cannot change what the registrant accepted at\nregistration, so these\
+            \ are rejected on update: `music_registrant_attestation`, `nic_it_compliance_confirmation`,\n\
+            `travel_industry_acknowledgement` and the three `nor_id_applicant_*` keys.\
+            \ `punktum_dk_terms_acceptance` and\n`internet_ee_registrant_agreement`\
+            \ stay settable for a registrant change but cannot be removed with an\
+            \ empty value.\n"
           title: Attributes
         contacts:
           $ref: '#/components/schemas/DomainContactHandles'
@@ -18272,24 +18271,24 @@ components:
             \ `true`. `.dk` registration and registrant change.\n- `de_general_request_contact`,\
             \ `de_abuse_contact`: id of a contact whose `.de` attribute set has `DE_CONTACT_TYPE`\
             \ =\n  `REQUEST`. `.de` only.\n\nBoolean keys also accept `1` and `yes`.\n\
-            \nWritten by the platform and rejected if supplied: `verification_required`,\
-            \ `promotion`, `promotion_eligibility`,\n`nor_id_declaration`, `nor_id_declaration_token`,\
-            \ `punktum_dk_tracking_no`, `domain_contact_attributes`,\n`registry_reseller_id`.\
-            \ They are never returned under `attributes`; contact attributes surface\
-            \ on the matching\n`contacts` entry instead.\n\nDerived from the signed\
-            \ `.no` applicant declaration and ignored if supplied on create: `nor_id_applicant_version`,\n\
-            `nor_id_applicant_accept_name`, `nor_id_applicant_accept_date`.\n\nOn\
-            \ update, every registry stores the supplied attributes, and the update\
-            \ is not sent to the registry unless they\nstore; a registry that rejects\
-            \ the change stores nothing. An empty value removes the stored attribute,\
-            \ except for\n`auto_renew_period`, whose only accepted values are `monthly`\
-            \ and `yearly`. `.dk` also reads\n`punktum_dk_terms_acceptance` to confirm\
-            \ a registrant change. An update cannot change what the registrant accepted\
-            \ at\nregistration, so these are rejected on update: `music_registrant_attestation`,\
-            \ `nic_it_compliance_confirmation`,\n`travel_industry_acknowledgement`\
-            \ and the three `nor_id_applicant_*` keys. `punktum_dk_terms_acceptance`\
-            \ and\n`internet_ee_registrant_agreement` stay settable for a registrant\
-            \ change but cannot be removed with an empty value.\n"
+            \nWritten by the platform and rejected if supplied: `promotion`, `promotion_eligibility`,\
+            \ `nor_id_declaration`,\n`nor_id_declaration_token`, `punktum_dk_tracking_no`,\
+            \ `domain_contact_attributes`, `registry_reseller_id`. They are never\
+            \ returned under `attributes`; contact attributes surface on the matching\n\
+            `contacts` entry instead.\n\nDerived from the signed `.no` applicant declaration\
+            \ and ignored if supplied on create: `nor_id_applicant_version`,\n`nor_id_applicant_accept_name`,\
+            \ `nor_id_applicant_accept_date`.\n\nOn update, every registry stores\
+            \ the supplied attributes, and the update is not sent to the registry\
+            \ unless they\nstore; a registry that rejects the change stores nothing.\
+            \ An empty value removes the stored attribute, except for\n`auto_renew_period`,\
+            \ whose only accepted values are `monthly` and `yearly`. `.dk` also reads\n\
+            `punktum_dk_terms_acceptance` to confirm a registrant change. An update\
+            \ cannot change what the registrant accepted at\nregistration, so these\
+            \ are rejected on update: `music_registrant_attestation`, `nic_it_compliance_confirmation`,\n\
+            `travel_industry_acknowledgement` and the three `nor_id_applicant_*` keys.\
+            \ `punktum_dk_terms_acceptance` and\n`internet_ee_registrant_agreement`\
+            \ stay settable for a registrant change but cannot be removed with an\
+            \ empty value.\n"
           examples:
           - auto_renew_period: monthly
           title: Attributes
@@ -18392,24 +18391,24 @@ components:
             \ `true`. `.dk` registration and registrant change.\n- `de_general_request_contact`,\
             \ `de_abuse_contact`: id of a contact whose `.de` attribute set has `DE_CONTACT_TYPE`\
             \ =\n  `REQUEST`. `.de` only.\n\nBoolean keys also accept `1` and `yes`.\n\
-            \nWritten by the platform and rejected if supplied: `verification_required`,\
-            \ `promotion`, `promotion_eligibility`,\n`nor_id_declaration`, `nor_id_declaration_token`,\
-            \ `punktum_dk_tracking_no`, `domain_contact_attributes`,\n`registry_reseller_id`.\
-            \ They are never returned under `attributes`; contact attributes surface\
-            \ on the matching\n`contacts` entry instead.\n\nDerived from the signed\
-            \ `.no` applicant declaration and ignored if supplied on create: `nor_id_applicant_version`,\n\
-            `nor_id_applicant_accept_name`, `nor_id_applicant_accept_date`.\n\nOn\
-            \ update, every registry stores the supplied attributes, and the update\
-            \ is not sent to the registry unless they\nstore; a registry that rejects\
-            \ the change stores nothing. An empty value removes the stored attribute,\
-            \ except for\n`auto_renew_period`, whose only accepted values are `monthly`\
-            \ and `yearly`. `.dk` also reads\n`punktum_dk_terms_acceptance` to confirm\
-            \ a registrant change. An update cannot change what the registrant accepted\
-            \ at\nregistration, so these are rejected on update: `music_registrant_attestation`,\
-            \ `nic_it_compliance_confirmation`,\n`travel_industry_acknowledgement`\
-            \ and the three `nor_id_applicant_*` keys. `punktum_dk_terms_acceptance`\
-            \ and\n`internet_ee_registrant_agreement` stay settable for a registrant\
-            \ change but cannot be removed with an empty value.\n"
+            \nWritten by the platform and rejected if supplied: `promotion`, `promotion_eligibility`,\
+            \ `nor_id_declaration`,\n`nor_id_declaration_token`, `punktum_dk_tracking_no`,\
+            \ `domain_contact_attributes`, `registry_reseller_id`. They are never\
+            \ returned under `attributes`; contact attributes surface on the matching\n\
+            `contacts` entry instead.\n\nDerived from the signed `.no` applicant declaration\
+            \ and ignored if supplied on create: `nor_id_applicant_version`,\n`nor_id_applicant_accept_name`,\
+            \ `nor_id_applicant_accept_date`.\n\nOn update, every registry stores\
+            \ the supplied attributes, and the update is not sent to the registry\
+            \ unless they\nstore; a registry that rejects the change stores nothing.\
+            \ An empty value removes the stored attribute, except for\n`auto_renew_period`,\
+            \ whose only accepted values are `monthly` and `yearly`. `.dk` also reads\n\
+            `punktum_dk_terms_acceptance` to confirm a registrant change. An update\
+            \ cannot change what the registrant accepted at\nregistration, so these\
+            \ are rejected on update: `music_registrant_attestation`, `nic_it_compliance_confirmation`,\n\
+            `travel_industry_acknowledgement` and the three `nor_id_applicant_*` keys.\
+            \ `punktum_dk_terms_acceptance` and\n`internet_ee_registrant_agreement`\
+            \ stay settable for a registrant change but cannot be removed with an\
+            \ empty value.\n"
           examples:
           - auto_renew_period: monthly
           title: Attributes
@@ -18557,24 +18556,24 @@ components:
             \ `true`. `.dk` registration and registrant change.\n- `de_general_request_contact`,\
             \ `de_abuse_contact`: id of a contact whose `.de` attribute set has `DE_CONTACT_TYPE`\
             \ =\n  `REQUEST`. `.de` only.\n\nBoolean keys also accept `1` and `yes`.\n\
-            \nWritten by the platform and rejected if supplied: `verification_required`,\
-            \ `promotion`, `promotion_eligibility`,\n`nor_id_declaration`, `nor_id_declaration_token`,\
-            \ `punktum_dk_tracking_no`, `domain_contact_attributes`,\n`registry_reseller_id`.\
-            \ They are never returned under `attributes`; contact attributes surface\
-            \ on the matching\n`contacts` entry instead.\n\nDerived from the signed\
-            \ `.no` applicant declaration and ignored if supplied on create: `nor_id_applicant_version`,\n\
-            `nor_id_applicant_accept_name`, `nor_id_applicant_accept_date`.\n\nOn\
-            \ update, every registry stores the supplied attributes, and the update\
-            \ is not sent to the registry unless they\nstore; a registry that rejects\
-            \ the change stores nothing. An empty value removes the stored attribute,\
-            \ except for\n`auto_renew_period`, whose only accepted values are `monthly`\
-            \ and `yearly`. `.dk` also reads\n`punktum_dk_terms_acceptance` to confirm\
-            \ a registrant change. An update cannot change what the registrant accepted\
-            \ at\nregistration, so these are rejected on update: `music_registrant_attestation`,\
-            \ `nic_it_compliance_confirmation`,\n`travel_industry_acknowledgement`\
-            \ and the three `nor_id_applicant_*` keys. `punktum_dk_terms_acceptance`\
-            \ and\n`internet_ee_registrant_agreement` stay settable for a registrant\
-            \ change but cannot be removed with an empty value.\n"
+            \nWritten by the platform and rejected if supplied: `promotion`, `promotion_eligibility`,\
+            \ `nor_id_declaration`,\n`nor_id_declaration_token`, `punktum_dk_tracking_no`,\
+            \ `domain_contact_attributes`, `registry_reseller_id`. They are never\
+            \ returned under `attributes`; contact attributes surface on the matching\n\
+            `contacts` entry instead.\n\nDerived from the signed `.no` applicant declaration\
+            \ and ignored if supplied on create: `nor_id_applicant_version`,\n`nor_id_applicant_accept_name`,\
+            \ `nor_id_applicant_accept_date`.\n\nOn update, every registry stores\
+            \ the supplied attributes, and the update is not sent to the registry\
+            \ unless they\nstore; a registry that rejects the change stores nothing.\
+            \ An empty value removes the stored attribute, except for\n`auto_renew_period`,\
+            \ whose only accepted values are `monthly` and `yearly`. `.dk` also reads\n\
+            `punktum_dk_terms_acceptance` to confirm a registrant change. An update\
+            \ cannot change what the registrant accepted at\nregistration, so these\
+            \ are rejected on update: `music_registrant_attestation`, `nic_it_compliance_confirmation`,\n\
+            `travel_industry_acknowledgement` and the three `nor_id_applicant_*` keys.\
+            \ `punktum_dk_terms_acceptance` and\n`internet_ee_registrant_agreement`\
+            \ stay settable for a registrant change but cannot be removed with an\
+            \ empty value.\n"
           examples:
           - auto_renew_period: monthly
           title: Attributes
@@ -18687,24 +18686,24 @@ components:
             \ `true`. `.dk` registration and registrant change.\n- `de_general_request_contact`,\
             \ `de_abuse_contact`: id of a contact whose `.de` attribute set has `DE_CONTACT_TYPE`\
             \ =\n  `REQUEST`. `.de` only.\n\nBoolean keys also accept `1` and `yes`.\n\
-            \nWritten by the platform and rejected if supplied: `verification_required`,\
-            \ `promotion`, `promotion_eligibility`,\n`nor_id_declaration`, `nor_id_declaration_token`,\
-            \ `punktum_dk_tracking_no`, `domain_contact_attributes`,\n`registry_reseller_id`.\
-            \ They are never returned under `attributes`; contact attributes surface\
-            \ on the matching\n`contacts` entry instead.\n\nDerived from the signed\
-            \ `.no` applicant declaration and ignored if supplied on create: `nor_id_applicant_version`,\n\
-            `nor_id_applicant_accept_name`, `nor_id_applicant_accept_date`.\n\nOn\
-            \ update, every registry stores the supplied attributes, and the update\
-            \ is not sent to the registry unless they\nstore; a registry that rejects\
-            \ the change stores nothing. An empty value removes the stored attribute,\
-            \ except for\n`auto_renew_period`, whose only accepted values are `monthly`\
-            \ and `yearly`. `.dk` also reads\n`punktum_dk_terms_acceptance` to confirm\
-            \ a registrant change. An update cannot change what the registrant accepted\
-            \ at\nregistration, so these are rejected on update: `music_registrant_attestation`,\
-            \ `nic_it_compliance_confirmation`,\n`travel_industry_acknowledgement`\
-            \ and the three `nor_id_applicant_*` keys. `punktum_dk_terms_acceptance`\
-            \ and\n`internet_ee_registrant_agreement` stay settable for a registrant\
-            \ change but cannot be removed with an empty value.\n"
+            \nWritten by the platform and rejected if supplied: `promotion`, `promotion_eligibility`,\
+            \ `nor_id_declaration`,\n`nor_id_declaration_token`, `punktum_dk_tracking_no`,\
+            \ `domain_contact_attributes`, `registry_reseller_id`. They are never\
+            \ returned under `attributes`; contact attributes surface on the matching\n\
+            `contacts` entry instead.\n\nDerived from the signed `.no` applicant declaration\
+            \ and ignored if supplied on create: `nor_id_applicant_version`,\n`nor_id_applicant_accept_name`,\
+            \ `nor_id_applicant_accept_date`.\n\nOn update, every registry stores\
+            \ the supplied attributes, and the update is not sent to the registry\
+            \ unless they\nstore; a registry that rejects the change stores nothing.\
+            \ An empty value removes the stored attribute, except for\n`auto_renew_period`,\
+            \ whose only accepted values are `monthly` and `yearly`. `.dk` also reads\n\
+            `punktum_dk_terms_acceptance` to confirm a registrant change. An update\
+            \ cannot change what the registrant accepted at\nregistration, so these\
+            \ are rejected on update: `music_registrant_attestation`, `nic_it_compliance_confirmation`,\n\
+            `travel_industry_acknowledgement` and the three `nor_id_applicant_*` keys.\
+            \ `punktum_dk_terms_acceptance` and\n`internet_ee_registrant_agreement`\
+            \ stay settable for a registrant change but cannot be removed with an\
+            \ empty value.\n"
           title: Attributes
         auth_code:
           anyOf:
@@ -18813,24 +18812,24 @@ components:
             \ `true`. `.dk` registration and registrant change.\n- `de_general_request_contact`,\
             \ `de_abuse_contact`: id of a contact whose `.de` attribute set has `DE_CONTACT_TYPE`\
             \ =\n  `REQUEST`. `.de` only.\n\nBoolean keys also accept `1` and `yes`.\n\
-            \nWritten by the platform and rejected if supplied: `verification_required`,\
-            \ `promotion`, `promotion_eligibility`,\n`nor_id_declaration`, `nor_id_declaration_token`,\
-            \ `punktum_dk_tracking_no`, `domain_contact_attributes`,\n`registry_reseller_id`.\
-            \ They are never returned under `attributes`; contact attributes surface\
-            \ on the matching\n`contacts` entry instead.\n\nDerived from the signed\
-            \ `.no` applicant declaration and ignored if supplied on create: `nor_id_applicant_version`,\n\
-            `nor_id_applicant_accept_name`, `nor_id_applicant_accept_date`.\n\nOn\
-            \ update, every registry stores the supplied attributes, and the update\
-            \ is not sent to the registry unless they\nstore; a registry that rejects\
-            \ the change stores nothing. An empty value removes the stored attribute,\
-            \ except for\n`auto_renew_period`, whose only accepted values are `monthly`\
-            \ and `yearly`. `.dk` also reads\n`punktum_dk_terms_acceptance` to confirm\
-            \ a registrant change. An update cannot change what the registrant accepted\
-            \ at\nregistration, so these are rejected on update: `music_registrant_attestation`,\
-            \ `nic_it_compliance_confirmation`,\n`travel_industry_acknowledgement`\
-            \ and the three `nor_id_applicant_*` keys. `punktum_dk_terms_acceptance`\
-            \ and\n`internet_ee_registrant_agreement` stay settable for a registrant\
-            \ change but cannot be removed with an empty value.\n"
+            \nWritten by the platform and rejected if supplied: `promotion`, `promotion_eligibility`,\
+            \ `nor_id_declaration`,\n`nor_id_declaration_token`, `punktum_dk_tracking_no`,\
+            \ `domain_contact_attributes`, `registry_reseller_id`. They are never\
+            \ returned under `attributes`; contact attributes surface on the matching\n\
+            `contacts` entry instead.\n\nDerived from the signed `.no` applicant declaration\
+            \ and ignored if supplied on create: `nor_id_applicant_version`,\n`nor_id_applicant_accept_name`,\
+            \ `nor_id_applicant_accept_date`.\n\nOn update, every registry stores\
+            \ the supplied attributes, and the update is not sent to the registry\
+            \ unless they\nstore; a registry that rejects the change stores nothing.\
+            \ An empty value removes the stored attribute, except for\n`auto_renew_period`,\
+            \ whose only accepted values are `monthly` and `yearly`. `.dk` also reads\n\
+            `punktum_dk_terms_acceptance` to confirm a registrant change. An update\
+            \ cannot change what the registrant accepted at\nregistration, so these\
+            \ are rejected on update: `music_registrant_attestation`, `nic_it_compliance_confirmation`,\n\
+            `travel_industry_acknowledgement` and the three `nor_id_applicant_*` keys.\
+            \ `punktum_dk_terms_acceptance` and\n`internet_ee_registrant_agreement`\
+            \ stay settable for a registrant change but cannot be removed with an\
+            \ empty value.\n"
           title: Attributes
         contacts:
           anyOf:
@@ -18927,24 +18926,24 @@ components:
             \ `true`. `.dk` registration and registrant change.\n- `de_general_request_contact`,\
             \ `de_abuse_contact`: id of a contact whose `.de` attribute set has `DE_CONTACT_TYPE`\
             \ =\n  `REQUEST`. `.de` only.\n\nBoolean keys also accept `1` and `yes`.\n\
-            \nWritten by the platform and rejected if supplied: `verification_required`,\
-            \ `promotion`, `promotion_eligibility`,\n`nor_id_declaration`, `nor_id_declaration_token`,\
-            \ `punktum_dk_tracking_no`, `domain_contact_attributes`,\n`registry_reseller_id`.\
-            \ They are never returned under `attributes`; contact attributes surface\
-            \ on the matching\n`contacts` entry instead.\n\nDerived from the signed\
-            \ `.no` applicant declaration and ignored if supplied on create: `nor_id_applicant_version`,\n\
-            `nor_id_applicant_accept_name`, `nor_id_applicant_accept_date`.\n\nOn\
-            \ update, every registry stores the supplied attributes, and the update\
-            \ is not sent to the registry unless they\nstore; a registry that rejects\
-            \ the change stores nothing. An empty value removes the stored attribute,\
-            \ except for\n`auto_renew_period`, whose only accepted values are `monthly`\
-            \ and `yearly`. `.dk` also reads\n`punktum_dk_terms_acceptance` to confirm\
-            \ a registrant change. An update cannot change what the registrant accepted\
-            \ at\nregistration, so these are rejected on update: `music_registrant_attestation`,\
-            \ `nic_it_compliance_confirmation`,\n`travel_industry_acknowledgement`\
-            \ and the three `nor_id_applicant_*` keys. `punktum_dk_terms_acceptance`\
-            \ and\n`internet_ee_registrant_agreement` stay settable for a registrant\
-            \ change but cannot be removed with an empty value.\n"
+            \nWritten by the platform and rejected if supplied: `promotion`, `promotion_eligibility`,\
+            \ `nor_id_declaration`,\n`nor_id_declaration_token`, `punktum_dk_tracking_no`,\
+            \ `domain_contact_attributes`, `registry_reseller_id`. They are never\
+            \ returned under `attributes`; contact attributes surface on the matching\n\
+            `contacts` entry instead.\n\nDerived from the signed `.no` applicant declaration\
+            \ and ignored if supplied on create: `nor_id_applicant_version`,\n`nor_id_applicant_accept_name`,\
+            \ `nor_id_applicant_accept_date`.\n\nOn update, every registry stores\
+            \ the supplied attributes, and the update is not sent to the registry\
+            \ unless they\nstore; a registry that rejects the change stores nothing.\
+            \ An empty value removes the stored attribute, except for\n`auto_renew_period`,\
+            \ whose only accepted values are `monthly` and `yearly`. `.dk` also reads\n\
+            `punktum_dk_terms_acceptance` to confirm a registrant change. An update\
+            \ cannot change what the registrant accepted at\nregistration, so these\
+            \ are rejected on update: `music_registrant_attestation`, `nic_it_compliance_confirmation`,\n\
+            `travel_industry_acknowledgement` and the three `nor_id_applicant_*` keys.\
+            \ `punktum_dk_terms_acceptance` and\n`internet_ee_registrant_agreement`\
+            \ stay settable for a registrant change but cannot be removed with an\
+            \ empty value.\n"
           examples:
           - auto_renew_period: monthly
           title: Attributes
@@ -32677,7 +32676,7 @@ info:
     \n\n"
   summary: OpusDNS - your gateway to a seamless domain management experience.
   title: OpusDNS API
-  version: 2026-12-21-130229
+  version: 2026-12-22-093038
   x-logo:
     altText: OpusDNS API Reference
     url: https://d24lr4zqs1tgqh.cloudfront.net/c9505a20-5ae1-406c-b060-d392569caebf.jpg
