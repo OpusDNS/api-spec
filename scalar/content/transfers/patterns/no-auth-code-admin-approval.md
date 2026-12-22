@@ -1,4 +1,4 @@
-# No auth code, the admin contact approves
+# Transfer .lu to OpusDNS
 
 This TLD needs no auth code. The domain's admin contact approves the transfer by email, not the holder. There is no transfer lock to remove.
 

@@ -1,4 +1,4 @@
-# Unlock and auth code
+# Transfer .ca, .gg, .je and .sk to OpusDNS
 
 You get the auth code from your current registrar. The transfer needs no approval.
 

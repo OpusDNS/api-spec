@@ -1,4 +1,4 @@
-# No auth code, with approval
+# Transfer .co.za, .net.za, .org.za and .web.za to OpusDNS
 
 These TLDs need no auth code. The registry asks the domain's holder and your current registrar to approve the transfer. There is no transfer lock to remove.
 

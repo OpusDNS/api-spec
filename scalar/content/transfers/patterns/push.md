@@ -1,4 +1,4 @@
-# Push to a tag
+# Transfer .uk to OpusDNS
 
 Your current registrar pushes the domain to OpusDNS's registrar tag. There is no auth code and no approval. Remove the transfer lock at your current registrar first.
 
