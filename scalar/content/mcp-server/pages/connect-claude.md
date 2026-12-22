@@ -100,37 +100,10 @@ administrator may need to allow custom connectors for the organization first.
 
 ## Clients that only speak stdio
 
-Older clients cannot open a remote HTTP connection themselves and need a local
-bridge.
-
-<scalar-callout type="warning">
-The bridge cannot sign in on its own: it tries to register itself, and
-<a href="/mcp-server/connect/oauth#4-identify-the-client">OpusDNS no longer accepts
-that</a>. It needs a client ID from OpusDNS support.
-</scalar-callout>
-
-```json
-{
-  "mcpServers": {
-    "opusdns": {
-      "command": "npx",
-      "args": ["-y", "mcp-remote", "https://api.opusdns.com/mcp"]
-    }
-  }
-}
-```
-
-For Claude desktop that file is `claude_desktop_config.json`, under
-`~/Library/Application Support/Claude/` on macOS and `%APPDATA%\Claude\` on
-Windows. The bridge runs the OAuth flow on first use and caches the tokens on
-disk; delete its cache directory to force a fresh sign-in.
-
-<scalar-callout type="warning">
-<code>mcp-remote</code> is a third-party npm package, not maintained or
-supported by OpusDNS. Prefer a client with native remote HTTP support. If you use
-the bridge, you are running third-party code that holds your OpusDNS access
-token on disk.
-</scalar-callout>
+These clients cannot connect at the moment. They need a local bridge such as
+`mcp-remote`, and the bridge has to register itself, which
+[OpusDNS does not accept](/mcp-server/connect/oauth#4-identify-the-client). Use a
+client that opens the remote connection itself.
 
 ## Next
 

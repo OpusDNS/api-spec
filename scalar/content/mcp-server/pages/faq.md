@@ -11,13 +11,12 @@ API keys are for direct HTTP calls. See
 
 **Which clients work?**
 Claude Code, Claude desktop and web, VS Code, ChatGPT, Codex, opencode, Zed and
-Goose sign in without any setup on our side. Any other client that speaks remote
-Streamable HTTP, Cursor and your own included, needs a client ID from OpusDNS
-support first; see
+Goose. Any other client, Cursor and your own included, cannot sign in at the
+moment; see
 [Identify the client](/mcp-server/connect/oauth#4-identify-the-client). ChatGPT
-is one more exception worth knowing before you start: full MCP support, writes
-included, is limited to ChatGPT Business and Enterprise/Edu workspaces on the
-web. See
+has a limit worth knowing before you start: full MCP support, writes included,
+is available only to ChatGPT Business and Enterprise/Edu workspaces on the web.
+See
 [Cursor, VS Code, and ChatGPT](/mcp-server/connect/editors).
 
 **Is there a sandbox?**

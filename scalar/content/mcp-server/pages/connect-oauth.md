@@ -65,11 +65,10 @@ browser.
 
 ### 4. Identify the client
 
-The identity provider knows a client in one of two ways.
-
-**A Client ID Metadata Document (CIMD).** The `client_id` is an `https` URL, and
-the identity provider reads the client's name and redirect URIs from the document
-behind it. Nothing has to be registered. OpusDNS accepts these documents from:
+The identity provider knows a client by its **Client ID Metadata Document
+(CIMD)**. The `client_id` is an `https` URL, and the identity provider reads the
+client's name and redirect URIs from the document behind it. Nothing has to be
+registered. OpusDNS accepts these documents from:
 
 | Client | Host of the `client_id` |
 | --- | --- |
@@ -80,9 +79,8 @@ behind it. Nothing has to be registered. OpusDNS accepts these documents from:
 | Zed | `zed.dev` |
 | Goose | `goose-docs.ai` |
 
-**A client ID issued by OpusDNS.** Every other client needs one, your own
-included. Ask OpusDNS support for it and send the client's name and its redirect
-URIs.
+Every other client, Cursor and your own included, cannot sign in at the moment.
+OpusDNS adds a vendor once it publishes such a document.
 
 <scalar-callout type="warning">
 Dynamic Client Registration is closed. The identity provider's metadata still
