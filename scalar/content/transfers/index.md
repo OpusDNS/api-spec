@@ -25,23 +25,25 @@ The [TLD Knowledge Base](/tld-knowledge-base) describes each TLD's rules, and ea
 
 ## Steps per TLD
 
-Most TLDs (486), such as [.com](/tld-knowledge-base/gtlds/com), [.net](/tld-knowledge-base/gtlds/net) and [.org](/tld-knowledge-base/gtlds/org), use the [standard transfer](/transfers/patterns/unlock-auth-code-approval): you unlock the domain and get the auth code, and your current registrar approves the transfer.
+Most TLDs (486), such as [.com](/tld-knowledge-base/gtlds/com), [.net](/tld-knowledge-base/gtlds/net) and [.org](/tld-knowledge-base/gtlds/org), use the [standard transfer](/transfers/patterns/unlock-auth-code-approval): you unlock the domain and get the auth code, and your current registrar can approve or deny the transfer.
 
 These TLDs differ:
 
-| TLDs | Before the transfer | How it completes |
-| --- | --- | --- |
-| [.at, .ch, .cz, .de, .dk, .eu, .li, .lt, .nl, .no, .nu, .pt, .se, .si](/transfers/patterns/auth-code) | Get the auth code | Without an approval |
-| [.fr, .pm, .re, .tf, .wf, .yt](/transfers/patterns/unlock-auth-code-waiting-period) | Unlock the domain and get the auth code | Your current registrar approves it, or after eight days |
-| [.ca, .gg, .je, .sk](/transfers/patterns/unlock-auth-code) | Unlock the domain and get the auth code | Without an approval |
-| [.co.za, .net.za, .org.za, .web.za](/transfers/patterns/no-auth-code-approval) | Nothing | The holder or your current registrar approves it |
-| [.gr, .ro](/transfers/patterns/holder-auth-code) | Have the holder get the auth code from the registry | Without an approval |
-| [.be](/transfers/patterns/unlock-holder-auth-code) | Unlock the domain and have the holder get the auth code from the registry | Without an approval |
-| [.it](/transfers/patterns/auth-code-waiting-period) | Get the auth code | Your current registrar approves it, or after one day |
-| [.lu](/transfers/patterns/no-auth-code-admin-approval) | Nothing | The admin contact approves it by email |
-| [.lv](/transfers/patterns/auth-code-approval) | Get the auth code | Your current registrar approves it, or after five days |
-| [.pl](/transfers/patterns/auth-code-holder-approval) | Get the auth code | The holder approves it by email |
-| [.uk](/transfers/patterns/push) | Unlock the domain | Your current registrar pushes the domain to OpusDNS's tag |
+| TLDs | Before the transfer | Approval required | Waiting period |
+| --- | --- | --- | --- |
+| [.at, .ch, .cz, .de, .dk, .eu, .li, .lt, .nl, .no, .nu, .pt, .se, .si](/transfers/patterns/auth-code) | Get the auth code | No | None |
+| [.fr, .pm, .re, .tf, .wf, .yt](/transfers/patterns/unlock-auth-code-waiting-period) | Unlock the domain and get the auth code | No, but an objection of your current registrar extends the waiting period to 22 days | Up to 8 days |
+| [.ca, .gg, .je, .sk](/transfers/patterns/unlock-auth-code) | Unlock the domain and get the auth code | No | None |
+| [.co.za, .net.za, .org.za, .web.za](/transfers/patterns/no-auth-code-approval) | Nothing | Yes, by the holder or your current registrar | Up to 5 days |
+| [.gr, .ro](/transfers/patterns/holder-auth-code) | Have the holder get the auth code from the registry | No | None |
+| [.be](/transfers/patterns/unlock-holder-auth-code) | Unlock the domain and have the holder get the auth code from the registry | No | None |
+| [.it](/transfers/patterns/auth-code-waiting-period) | Get the auth code | No, but your current registrar can deny it on a notice from the authorities | Up to 1 day |
+| [.lu](/transfers/patterns/no-auth-code-admin-approval) | Nothing | Yes, by the admin contact | Up to 12 days |
+| [.lv](/transfers/patterns/auth-code-approval) | Get the auth code | No, but your current registrar can deny it | Up to 5 days |
+| [.pl](/transfers/patterns/auth-code-holder-approval) | Get the auth code | Yes, by the holder | Up to 5 days |
+| [.uk](/transfers/patterns/push) | Unlock the domain | No, your current registrar pushes the domain to OpusDNS's tag | None |
+
+Where an approval is required, the transfer fails without it.
 
 ## With a connected account
 

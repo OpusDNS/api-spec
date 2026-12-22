@@ -446,25 +446,39 @@ def pattern_intro(key: object, pattern: Pattern, count: int, lock: bool) -> str:
     return " ".join(sentences)
 
 
+# Whether a transfer needs an approval, where the key alone doesn't say it.
+APPROVALS = {
+    "push": "No, your current registrar pushes the domain to OpusDNS's tag",
+    LV_KEY: "No, but your current registrar can deny it",
+    IT_KEY: "No, but your current registrar can deny it on a notice from the authorities",
+    AFNIC_KEY: "No, but an objection of your current registrar extends the waiting period to 22 days",
+}
+
+
 def pattern_summary(key: object, lock: bool) -> tuple[str, str]:
-    """What the customer or the holder does before the transfer, and how it completes."""
-    if key == "push":
-        code, completes = "none", "Your current registrar pushes the domain to OpusDNS's tag"
-    else:
-        code, approval, _ = key
-        completes = f"Your current registrar approves it, or after {TIMED[key].wait}" if key in TIMED else {
-            None: "Without an approval",
-            "registrar": "Your current registrar approves it",
-            "vote": "The holder or your current registrar approves it",
-            "holder": "The holder approves it by email",
-            "admin": "The admin contact approves it by email",
-        }[approval]
+    """What the customer or the holder does before the transfer, and whether it needs an approval."""
+    code, approval, _ = ("none", None, lock) if key == "push" else key
     before = ["Unlock the domain"] if lock else []
     if code == "registrar":
         before.append("get the auth code")
     elif code == "holder":
         before.append("have the holder get the auth code from the registry")
-    return sentence_case(and_join(before or ["nothing"])), completes
+    return sentence_case(and_join(before or ["nothing"])), APPROVALS.get(key) or {
+        None: "No",
+        "registrar": "Yes, by your current registrar",
+        "vote": "Yes, by the holder or your current registrar",
+        "holder": "Yes, by the holder",
+        "admin": "Yes, by the admin contact",
+    }[approval]
+
+
+def waiting_period(tlds: list[str], tld_types: dict[str, str]) -> str:
+    """The transfer duration on the TLDs' Knowledge Base pages, which the TLD specs generate."""
+    found = {kb_property(tld, tld_types, "Transfer Duration") for tld in tlds}
+    if len(found) > 1 or None in found:
+        raise SystemExit(f"the Knowledge Base pages of {tlds} name no common transfer duration: {sorted(map(str, found))}")
+    duration = found.pop()
+    return "None" if duration == "At once" else f"Up to {duration}"
 
 
 def steps_per_tld(facts: dict[str, RegistrySide], tld_types: dict[str, str]) -> list[str]:
@@ -474,11 +488,13 @@ def steps_per_tld(facts: dict[str, RegistrySide], tld_types: dict[str, str]) -> 
         if side.key == GTLD_KEY:
             named = examples(tlds, lambda t: kb_link(t, tld_types))
             lines = [f"Most TLDs ({len(tlds)}), such as {named}, use the [standard transfer]({path}): you unlock the domain and "
-                     "get the auth code, and your current registrar approves the transfer."]
+                     "get the auth code, and your current registrar can approve or deny the transfer."]
         else:
-            table.append(f"| [{', '.join(f'.{t}' for t in tlds)}]({path}) | " + " | ".join(pattern_summary(side.key, side.lock)) + " |")
+            table.append(f"| [{', '.join(f'.{t}' for t in tlds)}]({path}) | "
+                         + " | ".join((*pattern_summary(side.key, side.lock), waiting_period(tlds, tld_types))) + " |")
     if table:
-        lines += ["", "These TLDs differ:", "", "| TLDs | Before the transfer | How it completes |", "| --- | --- | --- |", *table]
+        lines += ["", "These TLDs differ:", "", "| TLDs | Before the transfer | Approval required | Waiting period |",
+                  "| --- | --- | --- | --- |", *table, "", "Where an approval is required, the transfer fails without it."]
     return lines
 
 
@@ -539,6 +555,15 @@ def registrar_order(key: str) -> str:
 def kb_path(tld: str, tld_types: dict[str, str]) -> str | None:
     folder = "cctlds" if tld_types.get(tld) == "ccTLD" else "gtlds"
     return f"/tld-knowledge-base/{folder}/{tld}" if (KNOWLEDGE_BASE / folder / f"{tld}.md").exists() else None
+
+
+def kb_property(tld: str, tld_types: dict[str, str], name: str) -> str | None:
+    path = kb_path(tld, tld_types)
+    if path is None:
+        return None
+    page = (KNOWLEDGE_BASE / f"{path.removeprefix('/tld-knowledge-base/')}.md").read_text(encoding="utf-8")
+    found = re.search(rf"(?m)^\| {re.escape(name)} \| (.+?) \|$", page)
+    return found[1] if found else None
 
 
 def registry_of(tld: str, tld_types: dict[str, str]) -> tuple[str, str | None] | None:

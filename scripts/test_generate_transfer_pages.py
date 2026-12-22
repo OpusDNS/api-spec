@@ -609,18 +609,28 @@ def test_a_tld_without_transfers_says_so_in_plain_words(reason, count, expected)
 
 
 @pytest.mark.parametrize(
-    "key, lock, before, completes",
+    "key, lock, duration, cells",
     [
-        (("registrar", None, True), True, "Unlock the domain and get the auth code", "Without an approval"),
-        (("holder", None, True), True, "Unlock the domain and have the holder get the auth code from the registry", "Without an approval"),
-        (gen.LV_KEY, False, "Get the auth code", "Your current registrar approves it, or after five days"),
-        (("none", "admin", False), False, "Nothing", "The admin contact approves it by email"),
-        ("push", True, "Unlock the domain", "Your current registrar pushes the domain to OpusDNS's tag"),
+        (("registrar", None, True), True, "At once", "Unlock the domain and get the auth code | No | None"),
+        (("holder", None, True), True, "At once", "Unlock the domain and have the holder get the auth code from the registry | No | None"),
+        (gen.LV_KEY, False, "5 days", "Get the auth code | No, but your current registrar can deny it | Up to 5 days"),
+        (("none", "admin", False), False, "12 days", "Nothing | Yes, by the admin contact | Up to 12 days"),
+        ("push", True, "At once", "Unlock the domain | No, your current registrar pushes the domain to OpusDNS's tag | None"),
     ],
 )
-def test_the_overview_sums_up_the_steps_of_a_differing_tld(key, lock, before, completes):
+def test_the_overview_sums_up_the_steps_of_a_differing_tld(knowledge_base, key, lock, duration, cells):
+    (knowledge_base / "cctlds").mkdir()
+    (knowledge_base / "cctlds" / "xx.md").write_text(f"| Transfer Duration | {duration} |\n", encoding="utf-8")
     facts = {"com": gen.RegistrySide(gen.GTLD_KEY, True), "xx": gen.RegistrySide(key, lock)}
-    assert gen.steps_per_tld(facts, TYPES)[-1] == f"| [.xx](/transfers/patterns/{gen.PATTERNS[key].slug}) | {before} | {completes} |"
+    assert f"| [.xx](/transfers/patterns/{gen.PATTERNS[key].slug}) | {cells} |" in gen.steps_per_tld(facts, TYPES)
+
+
+def test_the_tlds_of_a_row_must_share_their_waiting_period(knowledge_base):
+    (knowledge_base / "cctlds").mkdir()
+    for tld, duration in (("xx", "5 days"), ("se", "At once")):
+        (knowledge_base / "cctlds" / f"{tld}.md").write_text(f"| Transfer Duration | {duration} |\n", encoding="utf-8")
+    with pytest.raises(SystemExit, match="no common transfer duration"):
+        gen.waiting_period(["se", "xx"], TYPES)
 
 
 def test_a_page_is_titled_by_its_tlds():
