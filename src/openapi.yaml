@@ -1756,6 +1756,36 @@ components:
             description: HTTP status returned by the underlying API
             title: Httpstatus
           operationId:
+            const: cancel_registrant_change_v1_domains__domain_reference__registrant_change_delete
+          status:
+            const: ok
+          truncated:
+            default: false
+            description: True when the gateway capped an oversized payload
+            title: Truncated
+            type: boolean
+        required:
+        - status
+        - operationId
+        title: cancel_registrant_change_v1_domains__domain_reference__registrant_change_delete
+        type: object
+      - properties:
+          data:
+            anyOf:
+            - type: string
+          headers:
+            additionalProperties:
+              type: string
+            description: Selected response headers
+            title: Headers
+            type: object
+          httpStatus:
+            anyOf:
+            - type: integer
+            - type: 'null'
+            description: HTTP status returned by the underlying API
+            title: Httpstatus
+          operationId:
             const: cancel_sync_v1_connect_registrars__registrar_credential_id__sync_delete
           status:
             const: ok
@@ -1925,6 +1955,37 @@ components:
         - status
         - operationId
         title: confirm_norid_declaration_by_token_v1_domains_tld_specific_no_applicant_declaration_put
+        type: object
+      - properties:
+          data:
+            anyOf:
+            - $ref: '#/components/schemas/DomainRegistrantChangeResponse'
+            - type: string
+          headers:
+            additionalProperties:
+              type: string
+            description: Selected response headers
+            title: Headers
+            type: object
+          httpStatus:
+            anyOf:
+            - type: integer
+            - type: 'null'
+            description: HTTP status returned by the underlying API
+            title: Httpstatus
+          operationId:
+            const: confirm_registrant_change_v1_domains__domain_reference__registrant_change_confirm_post
+          status:
+            const: ok
+          truncated:
+            default: false
+            description: True when the gateway capped an oversized payload
+            title: Truncated
+            type: boolean
+        required:
+        - status
+        - operationId
+        title: confirm_registrant_change_v1_domains__domain_reference__registrant_change_confirm_post
         type: object
       - properties:
           data:
@@ -2607,6 +2668,37 @@ components:
         - status
         - operationId
         title: create_organization_v1_organizations_post
+        type: object
+      - properties:
+          data:
+            anyOf:
+            - $ref: '#/components/schemas/DomainRegistrantChangeResponse'
+            - type: string
+          headers:
+            additionalProperties:
+              type: string
+            description: Selected response headers
+            title: Headers
+            type: object
+          httpStatus:
+            anyOf:
+            - type: integer
+            - type: 'null'
+            description: HTTP status returned by the underlying API
+            title: Httpstatus
+          operationId:
+            const: create_registrant_change_v1_domains__domain_reference__registrant_change_post
+          status:
+            const: ok
+          truncated:
+            default: false
+            description: True when the gateway capped an oversized payload
+            title: Truncated
+            type: boolean
+        required:
+        - status
+        - operationId
+        title: create_registrant_change_v1_domains__domain_reference__registrant_change_post
         type: object
       - properties:
           data:
@@ -5206,6 +5298,37 @@ components:
       - properties:
           data:
             anyOf:
+            - $ref: '#/components/schemas/DomainRegistrantChangeResponse'
+            - type: string
+          headers:
+            additionalProperties:
+              type: string
+            description: Selected response headers
+            title: Headers
+            type: object
+          httpStatus:
+            anyOf:
+            - type: integer
+            - type: 'null'
+            description: HTTP status returned by the underlying API
+            title: Httpstatus
+          operationId:
+            const: get_registrant_change_v1_domains__domain_reference__registrant_change_get
+          status:
+            const: ok
+          truncated:
+            default: false
+            description: True when the gateway capped an oversized payload
+            title: Truncated
+            type: boolean
+        required:
+        - status
+        - operationId
+        title: get_registrant_change_v1_domains__domain_reference__registrant_change_get
+        type: object
+      - properties:
+          data:
+            anyOf:
             - $ref: '#/components/schemas/PublicReportRes'
             - type: string
           headers:
@@ -6833,6 +6956,37 @@ components:
         - status
         - operationId
         title: list_receipts_v1_organizations__organization_id__billing_receipts_get
+        type: object
+      - properties:
+          data:
+            anyOf:
+            - $ref: '#/components/schemas/Pagination_DomainRegistrantChangeResponse_'
+            - type: string
+          headers:
+            additionalProperties:
+              type: string
+            description: Selected response headers
+            title: Headers
+            type: object
+          httpStatus:
+            anyOf:
+            - type: integer
+            - type: 'null'
+            description: HTTP status returned by the underlying API
+            title: Httpstatus
+          operationId:
+            const: list_registrant_changes_v1_domains__domain_reference__registrant_changes_get
+          status:
+            const: ok
+          truncated:
+            default: false
+            description: True when the gateway capped an oversized payload
+            title: Truncated
+            type: boolean
+        required:
+        - status
+        - operationId
+        title: list_registrant_changes_v1_domains__domain_reference__registrant_changes_get
         type: object
       - properties:
           data:
@@ -16810,6 +16964,218 @@ components:
       - payload
       title: DomainRecommendationsContextCreate
       type: object
+    DomainRegistrantChangeBulkCommand:
+      properties:
+        command:
+          const: domain_registrant_change_bulk
+          default: domain_registrant_change_bulk
+          title: Command
+          type: string
+        idempotency_key:
+          anyOf:
+          - type: string
+          - type: 'null'
+          description: Idempotency key for this bulk command
+          title: Idempotency Key
+        payload:
+          $ref: '#/components/schemas/DomainRegistrantChangeBulkPayload'
+          description: Bulk registrant change payload
+        version:
+          default: v1
+          description: Command version
+          title: Version
+          type: string
+      required:
+      - payload
+      title: DomainRegistrantChangeBulkCommand
+      type: object
+    DomainRegistrantChangeBulkInstance:
+      properties:
+        attributes:
+          anyOf:
+          - additionalProperties:
+              type: string
+            propertyNames:
+              $ref: '#/components/schemas/DomainAttributeKey'
+            type: object
+          - type: 'null'
+          description: Override attributes for this domain
+          title: Attributes
+        contacts:
+          anyOf:
+          - $ref: '#/components/schemas/DomainContactHandles'
+          - $ref: '#/components/schemas/ContactIdList'
+          - type: 'null'
+          description: Override contacts for this domain
+          title: Contacts
+        domain_id:
+          anyOf:
+          - examples:
+            - domain_01h45ytscbebyvny4gc8cr8ma2
+            format: typeid
+            pattern: ^domain_[0-7][0-9a-hjkmnpq-tv-z]{25}$
+            type: string
+            x-typeid-prefix: domain
+          - type: 'null'
+          description: The ID of the domain whose registrant changes
+          title: Domain Id
+        name:
+          anyOf:
+          - type: string
+          - type: 'null'
+          description: The name of the domain whose registrant changes
+          title: Name
+        registrant:
+          anyOf:
+          - $ref: '#/components/schemas/ContactHandle'
+          - examples:
+            - contact_01h45ytscbebyvny4gc8cr8ma2
+            format: typeid
+            pattern: ^contact_[0-7][0-9a-hjkmnpq-tv-z]{25}$
+            type: string
+            x-typeid-prefix: contact
+          - type: 'null'
+          description: Override the new registrant for this domain
+          title: Registrant
+        transfer_lock_opt_out:
+          anyOf:
+          - type: boolean
+          - type: 'null'
+          description: Override the transfer lock opt-out for this domain
+          title: Transfer Lock Opt Out
+      title: DomainRegistrantChangeBulkInstance
+      type: object
+    DomainRegistrantChangeBulkPayload:
+      properties:
+        instances:
+          description: List of domains whose registrant changes (1-1000)
+          items:
+            $ref: '#/components/schemas/DomainRegistrantChangeBulkInstance'
+          maxItems: 1000
+          minItems: 1
+          title: Instances
+          type: array
+        template:
+          $ref: '#/components/schemas/DomainRegistrantChangeBulkTemplate'
+          description: Shared settings for all registrant changes
+      required:
+      - template
+      - instances
+      title: DomainRegistrantChangeBulkPayload
+      type: object
+    DomainRegistrantChangeBulkTemplate:
+      properties:
+        attributes:
+          anyOf:
+          - additionalProperties:
+              type: string
+            propertyNames:
+              $ref: '#/components/schemas/DomainAttributeKey'
+            type: object
+          - type: 'null'
+          description: TLD-specific attributes the registry requires for the registrant
+            change
+          title: Attributes
+        contacts:
+          anyOf:
+          - $ref: '#/components/schemas/DomainContactHandles'
+          - $ref: '#/components/schemas/ContactIdList'
+          - type: 'null'
+          description: Other contact changes the registry requires together with the
+            registrant change
+          title: Contacts
+        registrant:
+          anyOf:
+          - $ref: '#/components/schemas/ContactHandle'
+          - examples:
+            - contact_01h45ytscbebyvny4gc8cr8ma2
+            format: typeid
+            pattern: ^contact_[0-7][0-9a-hjkmnpq-tv-z]{25}$
+            type: string
+            x-typeid-prefix: contact
+          - type: 'null'
+          description: The contact that becomes the registrant of every domain, with
+            the attributes the registry requires for it when given as a handle. Required
+            here unless every instance sets its own
+          title: Registrant
+        transfer_lock_opt_out:
+          default: false
+          description: Opt out of the transfer lock applied after the registrant change
+          title: Transfer Lock Opt Out
+          type: boolean
+      title: DomainRegistrantChangeBulkTemplate
+      type: object
+    DomainRegistrantChangeConfirmation:
+      properties:
+        fields:
+          additionalProperties:
+            maxLength: 255
+            type: string
+          description: The values the `confirmation_fields` of the TLD declare, such
+            as the auth code the registry sent to the current registrant; passed to
+            the registry and never stored
+          propertyNames:
+            $ref: '#/components/schemas/RegistrantChangeFieldKey'
+          title: Fields
+          type: object
+      required:
+      - fields
+      title: DomainRegistrantChangeConfirmation
+      type: object
+    DomainRegistrantChangeRequest:
+      properties:
+        attributes:
+          anyOf:
+          - additionalProperties:
+              type: string
+            propertyNames:
+              $ref: '#/components/schemas/DomainAttributeKey'
+            type: object
+          - type: 'null'
+          description: TLD-specific attributes the registry requires for the registrant
+            change
+          title: Attributes
+        contacts:
+          anyOf:
+          - $ref: '#/components/schemas/DomainContactHandles'
+          - $ref: '#/components/schemas/ContactIdList'
+          - type: 'null'
+          description: Other contact changes the registry requires together with the
+            registrant change
+          title: Contacts
+        fields:
+          anyOf:
+          - additionalProperties:
+              maxLength: 255
+              type: string
+            propertyNames:
+              $ref: '#/components/schemas/RegistrantChangeFieldKey'
+            type: object
+          - type: 'null'
+          description: The values the `request_fields` of the TLD declare, passed
+            to the registry and never stored
+          title: Fields
+        registrant:
+          anyOf:
+          - $ref: '#/components/schemas/ContactHandle'
+          - examples:
+            - contact_01h45ytscbebyvny4gc8cr8ma2
+            format: typeid
+            pattern: ^contact_[0-7][0-9a-hjkmnpq-tv-z]{25}$
+            type: string
+            x-typeid-prefix: contact
+          description: The contact that becomes the registrant of the domain, with
+            the attributes the registry requires for it when given as a handle
+          title: Registrant
+        transfer_lock_opt_out:
+          default: false
+          description: Opt out of the transfer lock applied after the registrant change
+          title: Transfer Lock Opt Out
+          type: boolean
+      required:
+      - registrant
+      title: DomainRegistrantChangeRequest
+      type: object
     DomainRegistrantChangeResponse:
       properties:
         confirmation_deadline:
@@ -22031,6 +22397,7 @@ components:
                 domain_forward_disable_bulk: '#/components/schemas/DomainForwardDisableBulkCommand'
                 domain_forward_enable_bulk: '#/components/schemas/DomainForwardEnableBulkCommand'
                 domain_forward_update_bulk: '#/components/schemas/DomainForwardUpdateBulkCommand'
+                domain_registrant_change_bulk: '#/components/schemas/DomainRegistrantChangeBulkCommand'
                 domain_transfer: '#/components/schemas/DomainTransferCommand'
                 domain_transfer_bulk: '#/components/schemas/DomainTransferBulkCommand'
                 domain_update: '#/components/schemas/DomainUpdateCommand'
@@ -22054,6 +22421,7 @@ components:
             - $ref: '#/components/schemas/DomainCreateBulkCommand'
             - $ref: '#/components/schemas/DomainTransferBulkCommand'
             - $ref: '#/components/schemas/DomainUpdateBulkCommand'
+            - $ref: '#/components/schemas/DomainRegistrantChangeBulkCommand'
             - $ref: '#/components/schemas/DnsZoneCreateBulkCommand'
             - $ref: '#/components/schemas/DnsZoneUpdateBulkCommand'
             - $ref: '#/components/schemas/DnsZonePatchRrsetsBulkCommand'
@@ -25320,6 +25688,20 @@ components:
       - results
       - pagination
       title: Pagination[DomainForward]
+      type: object
+    Pagination_DomainRegistrantChangeResponse_:
+      properties:
+        pagination:
+          $ref: '#/components/schemas/PaginationMetadata'
+        results:
+          items:
+            $ref: '#/components/schemas/DomainRegistrantChangeResponse'
+          title: Results
+          type: array
+      required:
+      - results
+      - pagination
+      title: Pagination[DomainRegistrantChangeResponse]
       type: object
     Pagination_DomainResponse_:
       properties:
@@ -32682,7 +33064,7 @@ info:
     \n\n"
   summary: OpusDNS - your gateway to a seamless domain management experience.
   title: OpusDNS API
-  version: 2026-12-22-135652
+  version: 2026-12-22-145423
   x-logo:
     altText: OpusDNS API Reference
     url: https://d24lr4zqs1tgqh.cloudfront.net/c9505a20-5ae1-406c-b060-d392569caebf.jpg
@@ -46711,6 +47093,465 @@ paths:
       - domain
       x-required-permissions:
       - domains:manage
+  /v1/domains/{domain_reference}/registrant-change:
+    delete:
+      operationId: cancel_registrant_change_v1_domains__domain_reference__registrant_change_delete
+      parameters:
+      - in: path
+        name: domain_reference
+        required: true
+        schema:
+          anyOf:
+          - examples:
+            - domain_01h45ytscbebyvny4gc8cr8ma2
+            format: typeid
+            pattern: ^domain_[0-7][0-9a-hjkmnpq-tv-z]{25}$
+            type: string
+            x-typeid-prefix: domain
+          - type: string
+          title: Domain Reference
+      - $ref: '#/components/parameters/DatetimeFormatHeader'
+      responses:
+        '204':
+          description: Successful Response
+        '404':
+          content:
+            application/problem+json:
+              examples:
+                Domain Management Error:
+                  value:
+                    code: ERROR_DOMAIN_REGISTRANT_CHANGE_UNAVAILABLE
+                    detail: Registrant change is not available
+                    domain_name: Additional error context.
+                    status: 404
+                    title: Domain Management Error
+                    type: domain-registrant-change-unavailable
+                Domain Management Error (2):
+                  value:
+                    code: ERROR_DOMAIN_NOT_FOUND
+                    detail: Domain not found
+                    domain_name: Additional error context.
+                    status: 404
+                    title: Domain Management Error
+                    type: domain-not-found
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Not Found
+        '409':
+          content:
+            application/problem+json:
+              example:
+                code: ERROR_DOMAIN_REGISTRANT_CHANGE_STATE
+                detail: The registrant change is not in a valid state
+                domain_name: Additional error context.
+                status: 409
+                title: Domain Management Error
+                type: domain-registrant-change-state
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Conflict
+        '422':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+          description: Validation Error
+      security:
+      - OAuth2PasswordBearer: []
+      - APIKeyHeader: []
+      summary: Cancel the change of registrant waiting for confirmation
+      tags:
+      - domain
+      x-required-permissions:
+      - domains:manage
+    get:
+      operationId: get_registrant_change_v1_domains__domain_reference__registrant_change_get
+      parameters:
+      - in: path
+        name: domain_reference
+        required: true
+        schema:
+          anyOf:
+          - examples:
+            - domain_01h45ytscbebyvny4gc8cr8ma2
+            format: typeid
+            pattern: ^domain_[0-7][0-9a-hjkmnpq-tv-z]{25}$
+            type: string
+            x-typeid-prefix: domain
+          - type: string
+          title: Domain Reference
+      - $ref: '#/components/parameters/DatetimeFormatHeader'
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DomainRegistrantChangeResponse'
+          description: Successful Response
+        '404':
+          content:
+            application/problem+json:
+              examples:
+                Domain Management Error:
+                  value:
+                    code: ERROR_DOMAIN_REGISTRANT_CHANGE_UNAVAILABLE
+                    detail: Registrant change is not available
+                    domain_name: Additional error context.
+                    status: 404
+                    title: Domain Management Error
+                    type: domain-registrant-change-unavailable
+                Domain Management Error (2):
+                  value:
+                    code: ERROR_DOMAIN_NOT_FOUND
+                    detail: Domain not found
+                    domain_name: Additional error context.
+                    status: 404
+                    title: Domain Management Error
+                    type: domain-not-found
+                Domain Management Error (3):
+                  value:
+                    code: ERROR_DOMAIN_REGISTRANT_CHANGE_NOT_FOUND
+                    detail: The domain has no registrant change
+                    domain_name: Additional error context.
+                    status: 404
+                    title: Domain Management Error
+                    type: domain-registrant-change-not-found
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Not Found
+        '422':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+          description: Validation Error
+      security:
+      - OAuth2PasswordBearer: []
+      - APIKeyHeader: []
+      summary: Retrieve the latest change of registrant
+      tags:
+      - domain
+      x-required-permissions:
+      - domains:manage
+    post:
+      operationId: create_registrant_change_v1_domains__domain_reference__registrant_change_post
+      parameters:
+      - in: path
+        name: domain_reference
+        required: true
+        schema:
+          anyOf:
+          - examples:
+            - domain_01h45ytscbebyvny4gc8cr8ma2
+            format: typeid
+            pattern: ^domain_[0-7][0-9a-hjkmnpq-tv-z]{25}$
+            type: string
+            x-typeid-prefix: domain
+          - type: string
+          title: Domain Reference
+      - $ref: '#/components/parameters/DatetimeFormatHeader'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DomainRegistrantChangeRequest'
+        required: true
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DomainRegistrantChangeResponse'
+          description: Successful Response
+        '404':
+          content:
+            application/problem+json:
+              examples:
+                Domain Management Error:
+                  value:
+                    code: ERROR_DOMAIN_REGISTRANT_CHANGE_UNAVAILABLE
+                    detail: Registrant change is not available
+                    domain_name: Additional error context.
+                    status: 404
+                    title: Domain Management Error
+                    type: domain-registrant-change-unavailable
+                Domain Management Error (2):
+                  value:
+                    code: ERROR_DOMAIN_NOT_FOUND
+                    detail: Domain not found
+                    domain_name: Additional error context.
+                    status: 404
+                    title: Domain Management Error
+                    type: domain-not-found
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Not Found
+        '409':
+          content:
+            application/problem+json:
+              examples:
+                Domain Management Error:
+                  value:
+                    code: ERROR_DOMAIN_REGISTRANT_CHANGE_PENDING
+                    detail: A registrant change is already pending for this domain
+                    domain_name: example.com
+                    registrant_change_id: registrant_change_01h45ytscbebyvny4gc8cr8ma2
+                    status: 409
+                    title: Domain Management Error
+                    type: domain-registrant-change-pending
+                Domain Management Error (2):
+                  value:
+                    code: ERROR_DOMAIN_REGISTRANT_CHANGE_STATE
+                    detail: The registrant change is not in a valid state
+                    domain_name: Additional error context.
+                    status: 409
+                    title: Domain Management Error
+                    type: domain-registrant-change-state
+                Domain Management Error (3):
+                  value:
+                    code: ERROR_DOMAIN_REGISTRANT_CHANGE_NOT_INITIATED
+                    detail: The current registrant has not started this change at
+                      the registry, or it has expired
+                    domain_name: Additional error context.
+                    status: 409
+                    title: Domain Management Error
+                    type: domain-registrant-change-not-initiated
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Conflict
+        '422':
+          content:
+            application/problem+json:
+              examples:
+                Domain Management Error:
+                  value:
+                    code: ERROR_DOMAIN_REGISTRANT_CHANGE_NOT_SUPPORTED
+                    detail: Registrant change is not supported for .com domains
+                    domain_name: example.com
+                    status: 422
+                    title: Domain Management Error
+                    tld: com
+                    type: domain-registrant-change-not-supported
+                Domain Management Error (2):
+                  value:
+                    code: ERROR_DOMAIN_REGISTRANT_CHANGE_DETAILS_MISMATCH
+                    detail: The email of the new registrant does not match the one
+                      the current registrant gave the registry when starting the change
+                    domain_name: example.lt
+                    field: email
+                    status: 422
+                    title: Domain Management Error
+                    type: domain-registrant-change-details-mismatch
+                Domain Management Error (3):
+                  value:
+                    code: ERROR_DOMAIN_REGISTRANT_CHANGE_FIELD_INVALID
+                    detail: fields.auth_code is required for .be registrant changes
+                    domain_name: example.be
+                    field: auth_code
+                    pointer: fields.auth_code
+                    status: 422
+                    title: Domain Management Error
+                    type: domain-registrant-change-field
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Unprocessable Content
+      security:
+      - OAuth2PasswordBearer: []
+      - APIKeyHeader: []
+      summary: Request a change of registrant
+      tags:
+      - domain
+      x-required-permissions:
+      - domains:manage
+  /v1/domains/{domain_reference}/registrant-change/confirm:
+    post:
+      operationId: confirm_registrant_change_v1_domains__domain_reference__registrant_change_confirm_post
+      parameters:
+      - in: path
+        name: domain_reference
+        required: true
+        schema:
+          anyOf:
+          - examples:
+            - domain_01h45ytscbebyvny4gc8cr8ma2
+            format: typeid
+            pattern: ^domain_[0-7][0-9a-hjkmnpq-tv-z]{25}$
+            type: string
+            x-typeid-prefix: domain
+          - type: string
+          title: Domain Reference
+      - $ref: '#/components/parameters/DatetimeFormatHeader'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DomainRegistrantChangeConfirmation'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DomainRegistrantChangeResponse'
+          description: Successful Response
+        '404':
+          content:
+            application/problem+json:
+              examples:
+                Domain Management Error:
+                  value:
+                    code: ERROR_DOMAIN_REGISTRANT_CHANGE_UNAVAILABLE
+                    detail: Registrant change is not available
+                    domain_name: Additional error context.
+                    status: 404
+                    title: Domain Management Error
+                    type: domain-registrant-change-unavailable
+                Domain Management Error (2):
+                  value:
+                    code: ERROR_DOMAIN_NOT_FOUND
+                    detail: Domain not found
+                    domain_name: Additional error context.
+                    status: 404
+                    title: Domain Management Error
+                    type: domain-not-found
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Not Found
+        '409':
+          content:
+            application/problem+json:
+              example:
+                code: ERROR_DOMAIN_REGISTRANT_CHANGE_STATE
+                detail: The registrant change is not in a valid state
+                domain_name: Additional error context.
+                status: 409
+                title: Domain Management Error
+                type: domain-registrant-change-state
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Conflict
+        '422':
+          content:
+            application/problem+json:
+              examples:
+                Domain Management Error:
+                  value:
+                    code: ERROR_DOMAIN_REGISTRANT_CHANGE_AUTH_CODE
+                    detail: The auth code is invalid or has expired
+                    domain_name: Additional error context.
+                    status: 422
+                    title: Domain Management Error
+                    type: domain-registrant-change-auth-code
+                Domain Management Error (2):
+                  value:
+                    code: ERROR_DOMAIN_REGISTRANT_CHANGE_FIELD_INVALID
+                    detail: fields.auth_code is required for .be registrant changes
+                    domain_name: example.be
+                    field: auth_code
+                    pointer: fields.auth_code
+                    status: 422
+                    title: Domain Management Error
+                    type: domain-registrant-change-field
+                Domain Management Error (3):
+                  value:
+                    code: ERROR_DOMAIN_REGISTRANT_CHANGE_NOT_SUPPORTED
+                    detail: Registrant change is not supported for .com domains
+                    domain_name: example.com
+                    status: 422
+                    title: Domain Management Error
+                    tld: com
+                    type: domain-registrant-change-not-supported
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Unprocessable Content
+      security:
+      - OAuth2PasswordBearer: []
+      - APIKeyHeader: []
+      summary: Confirm a change of registrant with the confirmation fields of the
+        TLD
+      tags:
+      - domain
+      x-required-permissions:
+      - domains:manage
+  /v1/domains/{domain_reference}/registrant-changes:
+    get:
+      operationId: list_registrant_changes_v1_domains__domain_reference__registrant_changes_get
+      parameters:
+      - in: path
+        name: domain_reference
+        required: true
+        schema:
+          anyOf:
+          - examples:
+            - domain_01h45ytscbebyvny4gc8cr8ma2
+            format: typeid
+            pattern: ^domain_[0-7][0-9a-hjkmnpq-tv-z]{25}$
+            type: string
+            x-typeid-prefix: domain
+          - type: string
+          title: Domain Reference
+      - in: query
+        name: page
+        required: false
+        schema:
+          default: 1
+          minimum: 1
+          title: Page
+          type: integer
+      - in: query
+        name: page_size
+        required: false
+        schema:
+          default: 10
+          maximum: 1000
+          minimum: 1
+          title: Page Size
+          type: integer
+      - $ref: '#/components/parameters/DatetimeFormatHeader'
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Pagination_DomainRegistrantChangeResponse_'
+          description: Successful Response
+        '404':
+          content:
+            application/problem+json:
+              examples:
+                Domain Management Error:
+                  value:
+                    code: ERROR_DOMAIN_REGISTRANT_CHANGE_UNAVAILABLE
+                    detail: Registrant change is not available
+                    domain_name: Additional error context.
+                    status: 404
+                    title: Domain Management Error
+                    type: domain-registrant-change-unavailable
+                Domain Management Error (2):
+                  value:
+                    code: ERROR_DOMAIN_NOT_FOUND
+                    detail: Domain not found
+                    domain_name: Additional error context.
+                    status: 404
+                    title: Domain Management Error
+                    type: domain-not-found
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Not Found
+        '422':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+          description: Validation Error
+      security:
+      - OAuth2PasswordBearer: []
+      - APIKeyHeader: []
+      summary: List the changes of registrant
+      tags:
+      - domain
+      x-required-permissions:
+      - domains:manage
   /v1/domains/{domain_reference}/renew:
     post:
       description: Renews a domain for the given `period`, counted from `current_expiry_date`.
@@ -49842,6 +50683,9 @@ paths:
         domain_forward_update_bulk:
           always:
           - domain_forwards:manage
+        domain_registrant_change_bulk:
+          always:
+          - domains:manage
         domain_transfer:
           always:
           - domains:manage

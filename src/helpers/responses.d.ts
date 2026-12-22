@@ -37,6 +37,7 @@ import type {
   DomainForwardSet,
   DomainForwardStatistics,
   DomainForwardZone,
+  DomainRegistrantChange,
   DomainRenew,
   DomainRestore,
   DomainSearch,
@@ -88,6 +89,7 @@ import type {
   Pagination_Domain,
   Pagination_DomainForward,
   Pagination_DomainForwardZone,
+  Pagination_DomainRegistrantChange,
   Pagination_DomainVerification,
   Pagination_EmailForward,
   Pagination_EmailForwardZone,
@@ -219,6 +221,12 @@ export type DELETE_DomainsByDomainReferenceDnssec_Response = DELETE_DomainsByDom
 
 export type DELETE_DomainsByDomainReferenceDnssec_Response_404 = Problem;
 export type DELETE_DomainsByDomainReferenceDnssec_Response_422 = HTTPValidationError;
+
+export type DELETE_DomainsByDomainReferenceRegistrantChange_Response = DELETE_DomainsByDomainReferenceRegistrantChange_Response_404 | DELETE_DomainsByDomainReferenceRegistrantChange_Response_409 | DELETE_DomainsByDomainReferenceRegistrantChange_Response_422;
+
+export type DELETE_DomainsByDomainReferenceRegistrantChange_Response_404 = Problem;
+export type DELETE_DomainsByDomainReferenceRegistrantChange_Response_409 = Problem;
+export type DELETE_DomainsByDomainReferenceRegistrantChange_Response_422 = HTTPValidationError;
 
 export type DELETE_DomainsByDomainReferenceTransfer_Response = DELETE_DomainsByDomainReferenceTransfer_Response_404 | DELETE_DomainsByDomainReferenceTransfer_Response_409 | DELETE_DomainsByDomainReferenceTransfer_Response_422;
 
@@ -688,6 +696,18 @@ export type GET_DomainsByDomainReferenceDnssec_Response = GET_DomainsByDomainRef
 export type GET_DomainsByDomainReferenceDnssec_Response_200 = DomainDnssecData[];
 export type GET_DomainsByDomainReferenceDnssec_Response_404 = Problem;
 export type GET_DomainsByDomainReferenceDnssec_Response_422 = HTTPValidationError;
+
+export type GET_DomainsByDomainReferenceRegistrantChange_Response = GET_DomainsByDomainReferenceRegistrantChange_Response_200 | GET_DomainsByDomainReferenceRegistrantChange_Response_404 | GET_DomainsByDomainReferenceRegistrantChange_Response_422;
+
+export type GET_DomainsByDomainReferenceRegistrantChange_Response_200 = DomainRegistrantChange;
+export type GET_DomainsByDomainReferenceRegistrantChange_Response_404 = Problem;
+export type GET_DomainsByDomainReferenceRegistrantChange_Response_422 = HTTPValidationError;
+
+export type GET_DomainsByDomainReferenceRegistrantChanges_Response = GET_DomainsByDomainReferenceRegistrantChanges_Response_200 | GET_DomainsByDomainReferenceRegistrantChanges_Response_404 | GET_DomainsByDomainReferenceRegistrantChanges_Response_422;
+
+export type GET_DomainsByDomainReferenceRegistrantChanges_Response_200 = Pagination_DomainRegistrantChange;
+export type GET_DomainsByDomainReferenceRegistrantChanges_Response_404 = Problem;
+export type GET_DomainsByDomainReferenceRegistrantChanges_Response_422 = HTTPValidationError;
 
 export type GET_DomainsByDomainReferenceVerifications_Response = GET_DomainsByDomainReferenceVerifications_Response_200 | GET_DomainsByDomainReferenceVerifications_Response_404 | GET_DomainsByDomainReferenceVerifications_Response_422;
 
@@ -1446,6 +1466,20 @@ export type POST_DomainsByDomainReferenceDnssecEnable_Response_202 = DomainDnsse
 export type POST_DomainsByDomainReferenceDnssecEnable_Response_404 = Problem;
 export type POST_DomainsByDomainReferenceDnssecEnable_Response_409 = Problem;
 export type POST_DomainsByDomainReferenceDnssecEnable_Response_422 = Problem;
+
+export type POST_DomainsByDomainReferenceRegistrantChange_Response = POST_DomainsByDomainReferenceRegistrantChange_Response_201 | POST_DomainsByDomainReferenceRegistrantChange_Response_404 | POST_DomainsByDomainReferenceRegistrantChange_Response_409 | POST_DomainsByDomainReferenceRegistrantChange_Response_422;
+
+export type POST_DomainsByDomainReferenceRegistrantChange_Response_201 = DomainRegistrantChange;
+export type POST_DomainsByDomainReferenceRegistrantChange_Response_404 = Problem;
+export type POST_DomainsByDomainReferenceRegistrantChange_Response_409 = Problem;
+export type POST_DomainsByDomainReferenceRegistrantChange_Response_422 = Problem;
+
+export type POST_DomainsByDomainReferenceRegistrantChangeConfirm_Response = POST_DomainsByDomainReferenceRegistrantChangeConfirm_Response_200 | POST_DomainsByDomainReferenceRegistrantChangeConfirm_Response_404 | POST_DomainsByDomainReferenceRegistrantChangeConfirm_Response_409 | POST_DomainsByDomainReferenceRegistrantChangeConfirm_Response_422;
+
+export type POST_DomainsByDomainReferenceRegistrantChangeConfirm_Response_200 = DomainRegistrantChange;
+export type POST_DomainsByDomainReferenceRegistrantChangeConfirm_Response_404 = Problem;
+export type POST_DomainsByDomainReferenceRegistrantChangeConfirm_Response_409 = Problem;
+export type POST_DomainsByDomainReferenceRegistrantChangeConfirm_Response_422 = Problem;
 
 export type POST_DomainsByDomainReferenceRenew_Response = POST_DomainsByDomainReferenceRenew_Response_200 | POST_DomainsByDomainReferenceRenew_Response_202 | POST_DomainsByDomainReferenceRenew_Response_409 | POST_DomainsByDomainReferenceRenew_Response_422 | POST_DomainsByDomainReferenceRenew_Response_503;
 

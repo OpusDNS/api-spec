@@ -227,6 +227,12 @@ import type {
   DomainPreRegistrationRegistrationUpdate,
   DomainRecommendationsContext,
   DomainRecommendationsContextCreate,
+  DomainRegistrantChangeBulkCommand,
+  DomainRegistrantChangeBulkInstance,
+  DomainRegistrantChangeBulkPayload,
+  DomainRegistrantChangeBulkTemplate,
+  DomainRegistrantChangeConfirmation,
+  DomainRegistrantChangeRequest,
   DomainRegistrantChange,
   DomainRegistrarCredential,
   DomainRenewRequest,
@@ -3562,6 +3568,74 @@ export const KEYS_DOMAIN_RECOMMENDATIONS_CONTEXT_CREATE = [
   KEY_DOMAIN_RECOMMENDATIONS_CONTEXT_CREATE_KIND,
   KEY_DOMAIN_RECOMMENDATIONS_CONTEXT_CREATE_PAYLOAD,
 ] as const satisfies (keyof DomainRecommendationsContextCreate)[];
+
+export const KEY_DOMAIN_REGISTRANT_CHANGE_BULK_COMMAND_COMMAND = 'command' satisfies keyof DomainRegistrantChangeBulkCommand;
+export const KEY_DOMAIN_REGISTRANT_CHANGE_BULK_COMMAND_IDEMPOTENCY_KEY = 'idempotency_key' satisfies keyof DomainRegistrantChangeBulkCommand;
+export const KEY_DOMAIN_REGISTRANT_CHANGE_BULK_COMMAND_PAYLOAD = 'payload' satisfies keyof DomainRegistrantChangeBulkCommand;
+export const KEY_DOMAIN_REGISTRANT_CHANGE_BULK_COMMAND_VERSION = 'version' satisfies keyof DomainRegistrantChangeBulkCommand;
+
+export const KEYS_DOMAIN_REGISTRANT_CHANGE_BULK_COMMAND = [
+  KEY_DOMAIN_REGISTRANT_CHANGE_BULK_COMMAND_COMMAND,
+  KEY_DOMAIN_REGISTRANT_CHANGE_BULK_COMMAND_IDEMPOTENCY_KEY,
+  KEY_DOMAIN_REGISTRANT_CHANGE_BULK_COMMAND_PAYLOAD,
+  KEY_DOMAIN_REGISTRANT_CHANGE_BULK_COMMAND_VERSION,
+] as const satisfies (keyof DomainRegistrantChangeBulkCommand)[];
+
+export const KEY_DOMAIN_REGISTRANT_CHANGE_BULK_INSTANCE_ATTRIBUTES = 'attributes' satisfies keyof DomainRegistrantChangeBulkInstance;
+export const KEY_DOMAIN_REGISTRANT_CHANGE_BULK_INSTANCE_CONTACTS = 'contacts' satisfies keyof DomainRegistrantChangeBulkInstance;
+export const KEY_DOMAIN_REGISTRANT_CHANGE_BULK_INSTANCE_DOMAIN_ID = 'domain_id' satisfies keyof DomainRegistrantChangeBulkInstance;
+export const KEY_DOMAIN_REGISTRANT_CHANGE_BULK_INSTANCE_NAME = 'name' satisfies keyof DomainRegistrantChangeBulkInstance;
+export const KEY_DOMAIN_REGISTRANT_CHANGE_BULK_INSTANCE_REGISTRANT = 'registrant' satisfies keyof DomainRegistrantChangeBulkInstance;
+export const KEY_DOMAIN_REGISTRANT_CHANGE_BULK_INSTANCE_TRANSFER_LOCK_OPT_OUT = 'transfer_lock_opt_out' satisfies keyof DomainRegistrantChangeBulkInstance;
+
+export const KEYS_DOMAIN_REGISTRANT_CHANGE_BULK_INSTANCE = [
+  KEY_DOMAIN_REGISTRANT_CHANGE_BULK_INSTANCE_ATTRIBUTES,
+  KEY_DOMAIN_REGISTRANT_CHANGE_BULK_INSTANCE_CONTACTS,
+  KEY_DOMAIN_REGISTRANT_CHANGE_BULK_INSTANCE_DOMAIN_ID,
+  KEY_DOMAIN_REGISTRANT_CHANGE_BULK_INSTANCE_NAME,
+  KEY_DOMAIN_REGISTRANT_CHANGE_BULK_INSTANCE_REGISTRANT,
+  KEY_DOMAIN_REGISTRANT_CHANGE_BULK_INSTANCE_TRANSFER_LOCK_OPT_OUT,
+] as const satisfies (keyof DomainRegistrantChangeBulkInstance)[];
+
+export const KEY_DOMAIN_REGISTRANT_CHANGE_BULK_PAYLOAD_INSTANCES = 'instances' satisfies keyof DomainRegistrantChangeBulkPayload;
+export const KEY_DOMAIN_REGISTRANT_CHANGE_BULK_PAYLOAD_TEMPLATE = 'template' satisfies keyof DomainRegistrantChangeBulkPayload;
+
+export const KEYS_DOMAIN_REGISTRANT_CHANGE_BULK_PAYLOAD = [
+  KEY_DOMAIN_REGISTRANT_CHANGE_BULK_PAYLOAD_INSTANCES,
+  KEY_DOMAIN_REGISTRANT_CHANGE_BULK_PAYLOAD_TEMPLATE,
+] as const satisfies (keyof DomainRegistrantChangeBulkPayload)[];
+
+export const KEY_DOMAIN_REGISTRANT_CHANGE_BULK_TEMPLATE_ATTRIBUTES = 'attributes' satisfies keyof DomainRegistrantChangeBulkTemplate;
+export const KEY_DOMAIN_REGISTRANT_CHANGE_BULK_TEMPLATE_CONTACTS = 'contacts' satisfies keyof DomainRegistrantChangeBulkTemplate;
+export const KEY_DOMAIN_REGISTRANT_CHANGE_BULK_TEMPLATE_REGISTRANT = 'registrant' satisfies keyof DomainRegistrantChangeBulkTemplate;
+export const KEY_DOMAIN_REGISTRANT_CHANGE_BULK_TEMPLATE_TRANSFER_LOCK_OPT_OUT = 'transfer_lock_opt_out' satisfies keyof DomainRegistrantChangeBulkTemplate;
+
+export const KEYS_DOMAIN_REGISTRANT_CHANGE_BULK_TEMPLATE = [
+  KEY_DOMAIN_REGISTRANT_CHANGE_BULK_TEMPLATE_ATTRIBUTES,
+  KEY_DOMAIN_REGISTRANT_CHANGE_BULK_TEMPLATE_CONTACTS,
+  KEY_DOMAIN_REGISTRANT_CHANGE_BULK_TEMPLATE_REGISTRANT,
+  KEY_DOMAIN_REGISTRANT_CHANGE_BULK_TEMPLATE_TRANSFER_LOCK_OPT_OUT,
+] as const satisfies (keyof DomainRegistrantChangeBulkTemplate)[];
+
+export const KEY_DOMAIN_REGISTRANT_CHANGE_CONFIRMATION_FIELDS = 'fields' satisfies keyof DomainRegistrantChangeConfirmation;
+
+export const KEYS_DOMAIN_REGISTRANT_CHANGE_CONFIRMATION = [
+  KEY_DOMAIN_REGISTRANT_CHANGE_CONFIRMATION_FIELDS,
+] as const satisfies (keyof DomainRegistrantChangeConfirmation)[];
+
+export const KEY_DOMAIN_REGISTRANT_CHANGE_REQUEST_ATTRIBUTES = 'attributes' satisfies keyof DomainRegistrantChangeRequest;
+export const KEY_DOMAIN_REGISTRANT_CHANGE_REQUEST_CONTACTS = 'contacts' satisfies keyof DomainRegistrantChangeRequest;
+export const KEY_DOMAIN_REGISTRANT_CHANGE_REQUEST_FIELDS = 'fields' satisfies keyof DomainRegistrantChangeRequest;
+export const KEY_DOMAIN_REGISTRANT_CHANGE_REQUEST_REGISTRANT = 'registrant' satisfies keyof DomainRegistrantChangeRequest;
+export const KEY_DOMAIN_REGISTRANT_CHANGE_REQUEST_TRANSFER_LOCK_OPT_OUT = 'transfer_lock_opt_out' satisfies keyof DomainRegistrantChangeRequest;
+
+export const KEYS_DOMAIN_REGISTRANT_CHANGE_REQUEST = [
+  KEY_DOMAIN_REGISTRANT_CHANGE_REQUEST_ATTRIBUTES,
+  KEY_DOMAIN_REGISTRANT_CHANGE_REQUEST_CONTACTS,
+  KEY_DOMAIN_REGISTRANT_CHANGE_REQUEST_FIELDS,
+  KEY_DOMAIN_REGISTRANT_CHANGE_REQUEST_REGISTRANT,
+  KEY_DOMAIN_REGISTRANT_CHANGE_REQUEST_TRANSFER_LOCK_OPT_OUT,
+] as const satisfies (keyof DomainRegistrantChangeRequest)[];
 
 export const KEY_DOMAIN_REGISTRANT_CHANGE_CONFIRMATION_DEADLINE = 'confirmation_deadline' satisfies keyof DomainRegistrantChange;
 export const KEY_DOMAIN_REGISTRANT_CHANGE_CONFIRMATION_METHOD = 'confirmation_method' satisfies keyof DomainRegistrantChange;
