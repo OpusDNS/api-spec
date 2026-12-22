@@ -20669,6 +20669,7 @@ components:
       - ERROR_NORID_DECLARATION_NAME_MISMATCH
       - ERROR_NORID_DECLARATION_NOT_FOUND
       - ERROR_NORID_DECLARATION_STATE
+      - ERROR_NOTIFICATION_DISPATCHER_UNAVAILABLE
       - ERROR_NOT_A_SUB_ORGANIZATION
       - ERROR_NOT_FOUND
       - ERROR_OBJECT_LOG
@@ -20749,6 +20750,8 @@ components:
       - ERROR_PRE_REGISTRATIONS_FEATURE_DISABLED
       - ERROR_PROCESSING_CREDENTIALS
       - ERROR_PRODUCT_NOT_FOUND
+      - ERROR_PUSH_SUBSCRIPTION_IMPERSONATED
+      - ERROR_PUSH_SUBSCRIPTION_INVALID
       - ERROR_QUOTES_DISABLED
       - ERROR_QUOTES_UNAVAILABLE
       - ERROR_QUOTE_ACCEPTANCE_FAILED
@@ -26952,6 +26955,7 @@ components:
       - nor-id-declaration-not-found
       - nor-id-declaration-state
       - not-a-sub-organization
+      - notification-dispatcher-unavailable
       - object-custom-field-prune
       - object-log-query-rejected
       - object-log-unavailable
@@ -27038,6 +27042,8 @@ components:
       - proxy-communication
       - proxy-failure
       - proxy-request
+      - push-subscription-impersonated
+      - push-subscription-invalid
       - quote
       - quote-acceptance-failed
       - quote-already-accepted
@@ -32676,7 +32682,7 @@ info:
     \n\n"
   summary: OpusDNS - your gateway to a seamless domain management experience.
   title: OpusDNS API
-  version: 2026-12-22-093038
+  version: 2026-12-22-135652
   x-logo:
     altText: OpusDNS API Reference
     url: https://d24lr4zqs1tgqh.cloudfront.net/c9505a20-5ae1-406c-b060-d392569caebf.jpg
