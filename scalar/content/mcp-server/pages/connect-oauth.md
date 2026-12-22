@@ -63,18 +63,32 @@ Supported grants include authorization code with PKCE (`S256`), refresh token,
 and device code. The device-code grant is the one to use for an agent with no
 browser.
 
-### 4. Register
+### 4. Identify the client
 
-Dynamic Client Registration is enabled, so a client can register itself:
+The identity provider knows a client in one of two ways.
 
-```bash
-curl -X POST \
-  https://auth.opusdns.com/realms/production/clients-registrations/openid-connect \
-  --header 'Content-Type: application/json' \
-  --data '{"client_name":"my-agent","redirect_uris":["http://127.0.0.1:8976/callback"]}'
-```
+**A Client ID Metadata Document (CIMD).** The `client_id` is an `https` URL, and
+the identity provider reads the client's name and redirect URIs from the document
+behind it. Nothing has to be registered. OpusDNS accepts these documents from:
 
-There is no client to request from OpusDNS and no ticket to file.
+| Client | Host of the `client_id` |
+| --- | --- |
+| Claude Code, Claude desktop and web | `claude.ai` |
+| ChatGPT, Codex 0.148.0 or later | `chatgpt.com` |
+| VS Code and GitHub Copilot in it | `vscode.dev`, `insiders.vscode.dev` |
+| opencode 2.2 or later | `opencode.ai` |
+| Zed | `zed.dev` |
+| Goose | `goose-docs.ai` |
+
+**A client ID issued by OpusDNS.** Every other client needs one, your own
+included. Ask OpusDNS support for it and send the client's name and its redirect
+URIs.
+
+<scalar-callout type="warning">
+Dynamic Client Registration is closed. The identity provider's metadata still
+lists a <code>registration_endpoint</code>, but it answers every request with
+<code>403</code>.
+</scalar-callout>
 
 ### 5. Authorize, exchange, call
 
@@ -104,29 +118,23 @@ to do.
 ### Why `openid` is not advertised
 
 `openid` is the OpenID Connect authentication marker, not a resource scope, and
-the identity provider's client-registration policy rejects it during Dynamic
-Client Registration because it is not a registerable client scope.
+the identity provider does not have it as a scope that a client can be granted.
 
 So: keep sending `openid` on the authorization request, where it is handled
-specially. Just do not build your registration scope set by copying
-`scopes_supported` and expecting `openid` to be in it.
+specially. Just do not expect to find it in `scopes_supported`.
 
 ### Why offline access is advertised
 
 RFC 9728 says a resource server SHOULD NOT advertise the `offline_access` scope.
 This one does, on purpose.
 
-Clients commonly build their Dynamic Client Registration scope set from
-`scopes_supported`, and the identity provider grants a registered client only the
-scopes it registered with. The client then appends `offline_access` at the
-authorization step, because the *authorization server* advertises it. If the
-resource metadata omitted it, the authorization request would ask for a scope the
-client was never granted, and the provider would answer `invalid_scope`.
-Advertising it reconciles the two scope sets so refresh tokens work.
+Clients commonly take the scopes they ask for from `scopes_supported`. Without
+`offline_access` in that list, such a client gets no refresh token, and you would
+have to sign in again whenever the access token expires.
 
 <scalar-callout type="info">
 If you are writing your own client: treat <code>scopes_supported</code> here as
-the set to register with, not as an RFC-pure list of resource scopes.
+the set to request, not as an RFC-pure list of resource scopes.
 </scalar-callout>
 
 ## What the server checks
