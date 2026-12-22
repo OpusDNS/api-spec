@@ -19,6 +19,12 @@ Track notable updates to the OpusDNS API and developer documentation here.
   Published its TLD Knowledge Base page. The Sunrise phase runs until 11 January
   2027, the limited registration phase from 12 January to 5 April 2027, and
   general availability begins on 6 April 2027.
+- Changed **[`.dk`](/tld-knowledge-base/cctlds/dk#transfers) transfers to take
+  no contacts**. A registrant is no longer required on
+  [`POST /v1/domains/transfer`](/api-reference#tag/domain/POST/v1/domains/transfer),
+  and a contact supplied in any role is refused with `422`. The domain keeps its
+  current holder. Previously, a transfer sent with a registrant was accepted but
+  never completed.
 
 ### 15 December 2026
 
