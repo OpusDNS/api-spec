@@ -33066,7 +33066,7 @@ info:
     \n\n"
   summary: OpusDNS - your gateway to a seamless domain management experience.
   title: OpusDNS API
-  version: 2026-12-22-171242
+  version: 2026-12-22-174756
   x-logo:
     altText: OpusDNS API Reference
     url: https://d24lr4zqs1tgqh.cloudfront.net/c9505a20-5ae1-406c-b060-d392569caebf.jpg
@@ -38993,6 +38993,42 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
           description: Bad Request
+        '403':
+          content:
+            application/problem+json:
+              examples:
+                DNS Error:
+                  value:
+                    code: ERROR_ZONE_PARENT_NOT_OWNED
+                    detail: 'Cannot create www.example.com.: its parent zone example.com.
+                      belongs to another organization'
+                    status: 403
+                    title: DNS Error
+                    type: dns-zone-parent-not-owned
+                    zone_name: www.example.com.
+                Permission Denied:
+                  value:
+                    code: ERROR_PERMISSION_DENIED
+                    detail: Insufficient permissions to perform this action
+                    status: 403
+                    title: Permission Denied
+                    type: permission-denied
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Forbidden
+        '409':
+          content:
+            application/problem+json:
+              example:
+                code: ERROR_ZONE_ALREADY_EXISTS
+                detail: Zone already exists
+                status: 409
+                title: DNS Error
+                type: dns-zone-already-exists
+                zone_name: example.com.
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Conflict
         '422':
           content:
             application/problem+json:
@@ -39041,6 +39077,19 @@ paths:
               schema:
                 $ref: '#/components/schemas/HTTPValidationError'
           description: Invalid request parameters
+        '502':
+          content:
+            application/problem+json:
+              example:
+                code: ERROR_DNS_PROVIDER_CONNECTION
+                detail: DNS provider connection error
+                status: 502
+                title: DNS Error
+                type: dns-provider-connection
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: The DNS backend failed or did not answer in time. The change
+            may still have been applied.
       security:
       - OAuth2PasswordBearer: []
       - APIKeyHeader: []
@@ -40065,6 +40114,19 @@ paths:
               schema:
                 $ref: '#/components/schemas/HTTPValidationError'
           description: Validation Error
+        '502':
+          content:
+            application/problem+json:
+              example:
+                code: ERROR_DNS_PROVIDER_CONNECTION
+                detail: DNS provider connection error
+                status: 502
+                title: DNS Error
+                type: dns-provider-connection
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: The DNS backend failed or did not answer in time. The change
+            may still have been applied.
       security:
       - OAuth2PasswordBearer: []
       - APIKeyHeader: []
@@ -40197,6 +40259,19 @@ paths:
               schema:
                 $ref: '#/components/schemas/HTTPValidationError'
           description: Validation Error
+        '502':
+          content:
+            application/problem+json:
+              example:
+                code: ERROR_DNS_PROVIDER_CONNECTION
+                detail: DNS provider connection error
+                status: 502
+                title: DNS Error
+                type: dns-provider-connection
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: The DNS backend failed or did not answer in time. The change
+            may still have been applied.
       security:
       - OAuth2PasswordBearer: []
       - APIKeyHeader: []
@@ -40373,6 +40448,19 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
           description: Unprocessable Content
+        '502':
+          content:
+            application/problem+json:
+              example:
+                code: ERROR_DNS_PROVIDER_CONNECTION
+                detail: DNS provider connection error
+                status: 502
+                title: DNS Error
+                type: dns-provider-connection
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: The DNS backend failed or did not answer in time. The change
+            may still have been applied.
       security:
       - OAuth2PasswordBearer: []
       - APIKeyHeader: []
@@ -40656,6 +40744,19 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
           description: Too Many Requests
+        '502':
+          content:
+            application/problem+json:
+              example:
+                code: ERROR_DNS_PROVIDER_CONNECTION
+                detail: DNS provider connection error
+                status: 502
+                title: DNS Error
+                type: dns-provider-connection
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: The DNS backend failed or did not answer in time. The change
+            may still have been applied.
       security:
       - OAuth2PasswordBearer: []
       - APIKeyHeader: []
@@ -40856,6 +40957,19 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
           description: Too Many Requests
+        '502':
+          content:
+            application/problem+json:
+              example:
+                code: ERROR_DNS_PROVIDER_CONNECTION
+                detail: DNS provider connection error
+                status: 502
+                title: DNS Error
+                type: dns-provider-connection
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: The DNS backend failed or did not answer in time. The change
+            may still have been applied.
       security:
       - OAuth2PasswordBearer: []
       - APIKeyHeader: []
@@ -41043,6 +41157,19 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
           description: Too Many Requests
+        '502':
+          content:
+            application/problem+json:
+              example:
+                code: ERROR_DNS_PROVIDER_CONNECTION
+                detail: DNS provider connection error
+                status: 502
+                title: DNS Error
+                type: dns-provider-connection
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: The DNS backend failed or did not answer in time. The change
+            may still have been applied.
       security:
       - OAuth2PasswordBearer: []
       - APIKeyHeader: []
@@ -41565,6 +41692,19 @@ paths:
               schema:
                 $ref: '#/components/schemas/HTTPValidationError'
           description: Validation Error
+        '502':
+          content:
+            application/problem+json:
+              example:
+                code: ERROR_DNS_PROVIDER_CONNECTION
+                detail: DNS provider connection error
+                status: 502
+                title: DNS Error
+                type: dns-provider-connection
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: The DNS backend failed or did not answer in time. The change
+            may still have been applied.
       security:
       - OAuth2PasswordBearer: []
       - APIKeyHeader: []

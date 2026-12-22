@@ -30812,6 +30812,34 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "ERROR_ZONE_ALREADY_EXISTS",
+                     *       "detail": "Zone already exists",
+                     *       "status": 409,
+                     *       "title": "DNS Error",
+                     *       "type": "dns-zone-already-exists",
+                     *       "zone_name": "example.com."
+                     *     }
+                     */
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
             /** @description Invalid request parameters */
             422: {
                 headers: {
@@ -30819,6 +30847,24 @@ export interface operations {
                 };
                 content: {
                     "application/problem+json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description The DNS backend failed or did not answer in time. The change may still have been applied. */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "ERROR_DNS_PROVIDER_CONNECTION",
+                     *       "detail": "DNS provider connection error",
+                     *       "status": 502,
+                     *       "title": "DNS Error",
+                     *       "type": "dns-provider-connection"
+                     *     }
+                     */
+                    "application/problem+json": components["schemas"]["Problem"];
                 };
             };
         };
@@ -31650,6 +31696,24 @@ export interface operations {
                     "application/problem+json": components["schemas"]["HTTPValidationError"];
                 };
             };
+            /** @description The DNS backend failed or did not answer in time. The change may still have been applied. */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "ERROR_DNS_PROVIDER_CONNECTION",
+                     *       "detail": "DNS provider connection error",
+                     *       "status": 502,
+                     *       "title": "DNS Error",
+                     *       "type": "dns-provider-connection"
+                     *     }
+                     */
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
         };
     };
     disable_dnssec_v1_dns__zone_name__dnssec_disable_post: {
@@ -31705,6 +31769,24 @@ export interface operations {
                 };
                 content: {
                     "application/problem+json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description The DNS backend failed or did not answer in time. The change may still have been applied. */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "ERROR_DNS_PROVIDER_CONNECTION",
+                     *       "detail": "DNS provider connection error",
+                     *       "status": 502,
+                     *       "title": "DNS Error",
+                     *       "type": "dns-provider-connection"
+                     *     }
+                     */
+                    "application/problem+json": components["schemas"]["Problem"];
                 };
             };
         };
@@ -31788,6 +31870,24 @@ export interface operations {
                      *       "title": "DNSSEC Digest Policy Error",
                      *       "tld": "it",
                      *       "type": "domain-dnssec-digest-policy"
+                     *     }
+                     */
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The DNS backend failed or did not answer in time. The change may still have been applied. */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "ERROR_DNS_PROVIDER_CONNECTION",
+                     *       "detail": "DNS provider connection error",
+                     *       "status": 502,
+                     *       "title": "DNS Error",
+                     *       "type": "dns-provider-connection"
                      *     }
                      */
                     "application/problem+json": components["schemas"]["Problem"];
@@ -32051,6 +32151,24 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
+            /** @description The DNS backend failed or did not answer in time. The change may still have been applied. */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "ERROR_DNS_PROVIDER_CONNECTION",
+                     *       "detail": "DNS provider connection error",
+                     *       "status": 502,
+                     *       "title": "DNS Error",
+                     *       "type": "dns-provider-connection"
+                     *     }
+                     */
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
         };
     };
     update_zone_rrsets_v1_dns__zone_name__rrsets_put: {
@@ -32182,6 +32300,24 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
+            /** @description The DNS backend failed or did not answer in time. The change may still have been applied. */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "ERROR_DNS_PROVIDER_CONNECTION",
+                     *       "detail": "DNS provider connection error",
+                     *       "status": 502,
+                     *       "title": "DNS Error",
+                     *       "type": "dns-provider-connection"
+                     *     }
+                     */
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
         };
     };
     patch_zone_rrsets_v1_dns__zone_name__rrsets_patch: {
@@ -32289,6 +32425,24 @@ export interface operations {
                      *       "title": "DNS Zone Busy",
                      *       "type": "dns-zone-write-busy",
                      *       "zone_name": "example.com."
+                     *     }
+                     */
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The DNS backend failed or did not answer in time. The change may still have been applied. */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "ERROR_DNS_PROVIDER_CONNECTION",
+                     *       "detail": "DNS provider connection error",
+                     *       "status": 502,
+                     *       "title": "DNS Error",
+                     *       "type": "dns-provider-connection"
                      *     }
                      */
                     "application/problem+json": components["schemas"]["Problem"];
@@ -32647,6 +32801,24 @@ export interface operations {
                 };
                 content: {
                     "application/problem+json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description The DNS backend failed or did not answer in time. The change may still have been applied. */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "ERROR_DNS_PROVIDER_CONNECTION",
+                     *       "detail": "DNS provider connection error",
+                     *       "status": 502,
+                     *       "title": "DNS Error",
+                     *       "type": "dns-provider-connection"
+                     *     }
+                     */
+                    "application/problem+json": components["schemas"]["Problem"];
                 };
             };
         };
