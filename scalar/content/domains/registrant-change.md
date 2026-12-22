@@ -275,6 +275,9 @@ full.
 On `.lu`, a change that is withdrawn, rejected or expires is also charged a
 cancellation fee, as a separate transaction with the `product_type`
 `cancel_fee` and the action `trade`. A completed change does not incur it.
+The fee that applies to your organization is returned by
+[`GET /v1/organizations/{organization_id}/pricing/product-type/{product_type}`](/api-reference#tag/organization/GET/v1/organizations/{organization_id}/pricing/product-type/{product_type})
+with the product type `cancel_fee`.
 
 ## Withdraw a pending change
 
