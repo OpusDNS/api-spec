@@ -92,4 +92,8 @@ A technical contact is optional, and a domain takes one at most. It must have an
 
 ## Name servers
 
-A domain takes no name servers, or between 2 and 10. A request with a single name server is refused with `422`.
+A domain has between 2 and 10 name servers. A registration or a domain update that would leave it with fewer or more is refused with `422`. A transfer that sends no name servers keeps the current ones.
+
+## Transfers
+
+A transfer request takes no registrant, and one that is supplied is refused with `422`. The domain keeps its current holder, who is added to your organization as a contact. To move the domain to another holder, change the registrant after the transfer.
