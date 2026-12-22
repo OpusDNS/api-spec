@@ -15,6 +15,10 @@ Track notable updates to the OpusDNS API and developer documentation here.
   [`GET /v1/tlds/{tld}`](/api-reference#tag/tld/GET/v1/tlds/{tld}). Changes of
   registrant on `.be`, `.lu`, `.lt`, `.no`, `.ro` and `.ee` are made through
   this endpoint only. See [Change the registrant](/products/domains/registrant-change).
+- Added **registrant changes for `.pt`**, and for domains that OpusDNS manages
+  manually at the registry. The request answers `pending_manual`, and the
+  OpusDNS support team carries out the change with the registry. See
+  [TLDs changed manually](/products/domains/registrant-change#tlds-changed-manually).
 - Added the batch command **`domain_registrant_change_bulk`**, which changes
   the registrant of up to 1000 domains in one batch.
 - Added a **cancellation fee for `.lu` registrant changes**. A change that is
