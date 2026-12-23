@@ -1,25 +1,21 @@
 # Transfer a connected domain to OpusDNS
 
-If your organization holds a domain through a
-[connected registrar account](/products/connected-registrars/connect), OpusDNS
-prepares the domain at that registrar itself when the transfer runs. At most
-registrars it also gets the auth code there, so you can leave `auth_code` out
-of the transfer request. Where it can't, send the code yourself:
-[Transfers](/transfers/overview#your-registrar) lists where that is.
+You can transfer a domain to OpusDNS from a
+[connected account](/products/connected-registrars/connect). OpusDNS removes the
+transfer lock and gets the auth code at your current registrar, so you usually
+don't need to send `auth_code`.
+
+Some registrars and TLDs need a step from you.
+[Transfers](/transfers/overview#your-registrar) lists them.
 
 ## When this applies
 
-OpusDNS prepares the domain at the connected registrar when:
+The domain must be in **exactly one** of your connected accounts, and it must not
+have a transfer to OpusDNS under way or done.
 
-- your organization holds the domain through **exactly one** connected account,
-  and
-- OpusDNS isn't the domain's registrar yet: no transfer of it to OpusDNS is
-  under way or done.
-
-Otherwise the request is an ordinary [transfer](/products/domains/transfer). At
-a TLD that needs an auth code, OpusDNS refuses it without one, with
-`422 ERROR_POLICY_VALIDATION`. If the domain shows up in two connected accounts,
-send the auth code yourself.
+Otherwise the request is an ordinary [transfer](/products/domains/transfer). If
+the TLD needs an auth code, you have to send it. Without it, OpusDNS returns
+`422 ERROR_POLICY_VALIDATION`.
 
 ## Start the transfer
 
@@ -43,87 +39,92 @@ curl "$OPUSDNS_API_BASE/v1/domains/transfer" \
   }'
 ```
 
-Contacts, period, nameservers and monitoring work as described in
-[Transfer a domain](/products/domains/transfer).
+[Transfer a domain](/products/domains/transfer) explains the contacts, period,
+nameservers and monitoring.
 
-## What OpusDNS does at the connected registrar
+## What OpusDNS does at your current registrar
 
 ![Swimlane in three lanes: your current registrar, the registry and OpusDNS. You send the transfer request. OpusDNS then checks the statuses, removes the transfer lock and gets the auth code at your current registrar, requests the transfer at the registry and approves it at your current registrar. The registry transfers the domain, and it is in your OpusDNS account. Where OpusDNS can't take a step at your registrar, you take it there yourself.](/images/connected-domain-transfer.svg)
 
-The swimlane shows a gTLD transfer, such as a [.com](/tld-knowledge-base/gtlds/com) transfer.
-Which steps apply depends on the TLD and your registrar:
-[Transfers](/transfers/overview#your-registrar) lists them for every registrar and TLD.
+The picture shows a gTLD transfer, such as [.com](/tld-knowledge-base/gtlds/com).
+Other TLDs can have different steps.
 
-Once the request has passed every check and the price is reserved, and before
-the transfer goes to the registry, OpusDNS:
+OpusDNS first checks your request and reserves the price. It then prepares the
+domain at your current registrar:
 
-1. **Reads the domain at the connected registrar.** If the registrar reports
+1. **Check the domain.** The transfer stops if the domain has the status
    `serverTransferProhibited`, `redemptionPeriod`, `pendingDelete`,
-   `pendingRestore` or `pendingTransfer`, the transfer stops with
-   `409 ERROR_DOMAIN_TRANSFER_NOT_ALLOWED`, and `prohibiting_statuses` lists
-   them. Nothing has changed at the registrar at that point.
-2. **Removes the transfer lock, where it sees one.** If the registrar refuses,
-   or OpusDNS can't change the lock there, the transfer stops with
-   `409 ERROR_DOMAIN_TRANSFER_NOT_ALLOWED`, and `reason` says so. If OpusDNS
-   doesn't read the lock at the registrar, it changes nothing. In both cases,
-   remove the lock at the registrar yourself, because a registry refuses to
-   transfer a locked domain.
-3. **Gets the auth code, where the TLD needs one.** If you send `auth_code`,
-   OpusDNS uses yours and doesn't get one. Where the page for your registrar
-   under [Transfers](/transfers/overview#your-registrar) shows that OpusDNS
-   doesn't get the code, send it yourself. Otherwise the transfer stops with
-   `409 ERROR_DOMAIN_TRANSFER_NOT_ALLOWED`.
+   `pendingRestore` or `pendingTransfer`. Nothing has changed at the registrar
+   at that point.
+2. **Remove the transfer lock.** The transfer stops if the registrar refuses or
+   OpusDNS can't change the lock there. At some registrars, OpusDNS can't see the
+   lock and leaves it as it is. In both cases, remove the lock at the registrar
+   yourself. A registry refuses to transfer a locked domain.
+3. **Get the auth code.** OpusDNS skips this step if you sent `auth_code` or the
+   TLD doesn't need one. The transfer stops if OpusDNS can't get the code. Send it
+   yourself in that case.
 
-Once the registry has transferred the domain, OpusDNS completes the transfer in
-your account, sets the transfer lock where the TLD has one, and stops syncing the
-domain from the connected registrar.
+If the transfer stops at one of these steps, OpusDNS usually returns
+`409 ERROR_DOMAIN_TRANSFER_NOT_ALLOWED`. See
+[When your current registrar refuses](#when-your-current-registrar-refuses).
 
-If the transfer request fails, and OpusDNS knows that the registry holds no
-transfer of the domain, it sets the transfer lock it removed again. A transfer that is
-rejected or cancelled later leaves the lock off: set it again at the registrar.
+Next, OpusDNS requests the transfer at the registry. Once the registry has
+transferred the domain, OpusDNS sets the transfer lock if the TLD has one. It also
+stops syncing the domain from the connected account.
+
+### If the transfer fails
+
+If the transfer request fails, OpusDNS sets the transfer lock it removed again. It
+leaves the lock off if the registry may still have a transfer of the domain.
+
+If the transfer is rejected or cancelled later, the lock also stays off. Set it
+again at your current registrar.
 
 ## What depends on the registrar and the TLD
 
-| Step | Depends on |
-| --- | --- |
-| Remove the lock | The TLD: not every registry has a transfer lock. The registrar: OpusDNS removes only a lock it reads there. |
-| Get the auth code | The TLD: some need none, such as [.lu](/tld-knowledge-base/cctlds/lu). At some, the registry generates it, or sends it only to the domain's holder. The registrar: whether OpusDNS can read the code there, or the registrar emails it to the holder. |
-| Approve the transfer | The TLD: some complete a transfer without approval. The registrar: whether it can approve through OpusDNS. |
-| Push the domain ([.uk](/tld-knowledge-base/cctlds/uk)) | The TLD: [.uk](/tld-knowledge-base/cctlds/uk) transfers by push instead of request and approval. The registrar: whether it can push through OpusDNS. |
+| Step | TLD | Registrar |
+| --- | --- | --- |
+| Remove the lock | Some TLDs have no transfer lock. | OpusDNS only removes a lock it can see. |
+| Get the auth code | Some TLDs need no auth code, such as [.lu](/tld-knowledge-base/cctlds/lu). At others, the registry generates it or sends it only to the domain's holder. | At some registrars, OpusDNS can't get the code. Some only email it to the holder. |
+| Approve the transfer | Some TLDs need no approval. | Some registrars can't approve through OpusDNS. |
+| Push the domain | Only [.uk](/tld-knowledge-base/cctlds/uk) uses a push. | Some registrars can't push through OpusDNS. |
 
 ### Approval
 
-Where the TLD lets your current registrar approve a transfer, OpusDNS asks the
-connected registrar to approve it once the transfer is requested. At gTLDs, the
-transfer then doesn't wait for the five days to pass. If that registrar can't approve it
-through OpusDNS, the transfer completes as any other: see the
-[transfer timeline](/products/domains/transfer#transfer-timeline).
+If the TLD lets your current registrar approve a transfer, OpusDNS approves it
+there when it can. A gTLD transfer then doesn't have to wait five days. Without
+this approval, the usual
+[transfer timeline](/products/domains/transfer#transfer-timeline) applies.
 
 At [.co.za](/tld-knowledge-base/cctlds/co.za), [.net.za](/tld-knowledge-base/cctlds/net.za),
 [.org.za](/tld-knowledge-base/cctlds/org.za) and [.web.za](/tld-knowledge-base/cctlds/web.za), the
-registry also emails the domain's holder. If the holder approves, the transfer
-completes at once. If only the registrar approves, it completes after five
-days. Without an approval, the registry rejects it after five days.
+registry also emails the domain's holder. The result depends on who approves:
+
+| Approval | Result |
+| --- | --- |
+| The holder approves | The transfer completes at once. |
+| Only the registrar approves | The transfer completes after five days. |
+| Nobody approves | The registry rejects the transfer after five days. |
 
 ### .uk domains
 
-A [.uk](/tld-knowledge-base/cctlds/uk) transfer needs no auth code. OpusDNS records the transfer and asks the
-connected registrar to push the domain to OpusDNS's Nominet tag, `OPUSDNS`. If
-that registrar can't push it through OpusDNS, push it to `OPUSDNS` there
-yourself. See [.uk operations](/products/tld-operations/uk).
+A [.uk](/tld-knowledge-base/cctlds/uk) transfer needs no auth code. OpusDNS asks your current
+registrar to push the domain to OpusDNS's Nominet tag, `OPUSDNS`. If OpusDNS can't
+do that at your registrar, push the domain there yourself. See
+[.uk operations](/products/tld-operations/uk).
 
-From 11 May 2027, Nominet replaces the push with an auth code. A [.uk](/tld-knowledge-base/cctlds/uk)
-transfer then needs an unlocked domain and the auth code, and completes at once. See
+From 11 May 2027, Nominet replaces the push with an auth code. The domain must then
+be unlocked, and the transfer completes at once. See
 [Nominet's FAQ](https://registrars.nominet.uk/registry/dot-uk/faq/).
 
-## When the connected registrar refuses
+## When your current registrar refuses
 
 | Response | Meaning | What to do |
 | --- | --- | --- |
 | `409 ERROR_DOMAIN_TRANSFER_NOT_ALLOWED` with `prohibiting_statuses` | A status prevents the transfer. | Resolve it at the registrar, then try again. |
-| `409 ERROR_DOMAIN_TRANSFER_NOT_ALLOWED` with `registrar` | The registrar refused to report the domain, remove the lock or hand out the auth code. `reason` says which, `registrar` names the registrar. | Resolve it at the registrar. If it refused to hand out the auth code, send `auth_code` yourself. |
-| `409 ERROR_REGISTRAR_BLOCKED` | A setting on the domain at the registrar refuses the change. `blocker` names it, for example `whois_privacy`. | Change the setting at the registrar (for `whois_privacy`, turn WHOIS privacy off), then try again. |
-| `422 ERROR_REGISTRAR_CREDENTIAL_REJECTED` | The registrar rejected the connected account's login details or refused access, for example because OpusDNS's IP address isn't allowed. | [Update the login details](/api-reference#tag/connect/PUT/v1/connect/registrars/{registrar_credential_id}), then try again. |
+| `409 ERROR_DOMAIN_TRANSFER_NOT_ALLOWED` with `registrar` | The registrar refused one of the steps. `reason` tells you which one. | Resolve it at the registrar. If the auth code is missing, send `auth_code` yourself. |
+| `409 ERROR_REGISTRAR_BLOCKED` | A setting at the registrar prevents the change. `blocker` names it, for example `whois_privacy`. | Change the setting at the registrar, then try again. For `whois_privacy`, turn off WHOIS privacy. |
+| `422 ERROR_REGISTRAR_CREDENTIAL_REJECTED` | The registrar rejected the login details or refused access, for example because OpusDNS's IP address isn't allowed. | [Update the login details](/api-reference#tag/connect/PUT/v1/connect/registrars/{registrar_credential_id}) or allow access at the registrar, then try again. |
 | `503 ERROR_DOMAIN_REGISTRAR_UNAVAILABLE` | The registrar couldn't be reached. | Try again after the time in `Retry-After`. |
 
 ## Related API Reference
