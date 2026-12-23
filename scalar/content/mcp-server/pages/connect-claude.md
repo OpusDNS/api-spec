@@ -8,9 +8,9 @@ Everything you need for either client:
 - **Authentication** — OAuth 2.1 in the browser. No API key, no token to paste.
 
 <scalar-callout type="info">
-You do not create a credential for the MCP server. The client registers itself
-with the OpusDNS identity provider automatically and then opens a browser for
-you to sign in. The API keys described in
+You do not create a credential for the MCP server. The client identifies itself
+to the OpusDNS identity provider automatically and then opens a browser for you
+to sign in. The API keys described in
 <a href="/introduction/authentication">Authentication</a> are for direct API
 calls and are <strong>not</strong> accepted by the MCP endpoint.
 </scalar-callout>
@@ -100,31 +100,10 @@ administrator may need to allow custom connectors for the organization first.
 
 ## Clients that only speak stdio
 
-Older clients cannot open a remote HTTP connection themselves and need a local
-bridge:
-
-```json
-{
-  "mcpServers": {
-    "opusdns": {
-      "command": "npx",
-      "args": ["-y", "mcp-remote", "https://api.opusdns.com/mcp"]
-    }
-  }
-}
-```
-
-For Claude desktop that file is `claude_desktop_config.json`, under
-`~/Library/Application Support/Claude/` on macOS and `%APPDATA%\Claude\` on
-Windows. The bridge runs the OAuth flow on first use and caches the tokens on
-disk; delete its cache directory to force a fresh sign-in.
-
-<scalar-callout type="warning">
-<code>mcp-remote</code> is a third-party npm package, not maintained or
-supported by OpusDNS. Prefer a client with native remote HTTP support. If you use
-the bridge, you are running third-party code that holds your OpusDNS access
-token on disk.
-</scalar-callout>
+These clients cannot connect at the moment. They need a local bridge such as
+`mcp-remote`, and the bridge has to register itself, which
+[OpusDNS does not accept](/mcp-server/connect/oauth#4-identify-the-client). Use a
+client that opens the remote connection itself.
 
 ## Next
 

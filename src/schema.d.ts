@@ -347,7 +347,7 @@ export interface paths {
          * Stream domain availability results
          * @description Stream domain availability results using Server-Sent Events (SSE) until the `done` event is received.
          *
-         *     With `marketplaces` (e.g. `["fruits"]`, or `["all"]`), for organizations billed in EUR, a taken domain that can be bought on one of them is reported as `market_available` with `marketplace: {"name": ...}` (best-effort); taken domains may then arrive slightly later. For other organizations `marketplaces` is ignored and taken domains are reported as `unavailable`.
+         *     With `marketplaces` (e.g. `["fruits"]`, or `["all"]`), a taken domain that can be bought on one of them is reported as `market_available` with `marketplace: {"name": ...}` (best-effort); taken domains may then arrive slightly later.
          */
         post: operations["stream_availability_post_v1_availability_stream_post"];
         delete?: never;
@@ -399,7 +399,11 @@ export interface paths {
         delete: operations["delete_credential_v1_connect_registrars__registrar_credential_id__delete"];
         options?: never;
         head?: never;
-        patch?: never;
+        /**
+         * Update account settings
+         * @description Changes the account's settings; its login details stay as they are.
+         */
+        patch: operations["update_credential_settings_v1_connect_registrars__registrar_credential_id__patch"];
         trace?: never;
     };
     "/v1/connect/registrars/{registrar_credential_id}/sync": {
@@ -547,7 +551,7 @@ export interface paths {
         /**
          * Email Verify Contact
          * @deprecated
-         * @description Serves the link in the verification mail; not meant for integrations.
+         * @description Serves the link of verification mails sent before they linked to the confirmation page directly; not meant for integrations.
          */
         get: operations["email_verify_contact_v1_contacts_verify_get"];
         put?: never;
@@ -1343,7 +1347,7 @@ export interface paths {
          *     well, with `limit` capping them separately from the suggestions; the organization's TLD restriction
          *     and `premium` do not apply to them. `meta.total` counts all items in `results`, both entries of a
          *     domain included. Marketplace domains are best-effort and left out when the marketplace does not
-         *     answer in time. They are only added for organizations billed in EUR; for others `marketplaces` is ignored.
+         *     answer in time.
          */
         get: operations["suggest_v1_domain_search_suggest_get"];
         put?: never;
@@ -1373,6 +1377,7 @@ export interface paths {
          *
          *     - **Premium domains** - when the registry classifies the domain as premium, an `expected_price` must be supplied to confirm the non-standard price returned by the availability check. See the [Premium domains](/products/domains/premium) guide for background on how premium domains are priced and registered.
          *     - **Trademark claims (TMCH)** - when the TLD is in its claims phase and the domain matches a trademark in the Trademark Clearinghouse, a `claims_notice_acceptance_hash` must be supplied to acknowledge the corresponding claims notice. See the [Trademarked domains](/products/domains/trademarked-domains) guide for the full workflow.
+         *     - **DNS zone** - with `create_zone` set to `true` the caller needs `dns:manage` as well as `domains:manage`. Without it the request is refused with 403 and nothing is registered.
          */
         post: operations["create_domain_v1_domains_post"];
         delete?: never;
@@ -1557,7 +1562,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/domains/tld-specific/de/{domain_reference}/authinfo2": {
+    "/v1/domains/tld-specific/de/{domain_name}/authinfo2": {
         parameters: {
             query?: never;
             header?: never;
@@ -1566,8 +1571,11 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Create an AuthInfo2 for a DENIC domain */
-        post: operations["create_authinfo2_v1_domains_tld_specific_de__domain_reference__authinfo2_post"];
+        /**
+         * Request an AuthInfo2 for a .de domain held at another provider
+         * @description DENIC generates a transfer code (AuthInfo2) and sends it by letter to the domain holder. The holder passes it on so the domain can be transferred in with `POST /v1/domains/transfer`. Use it when the current provider does not issue an auth code. The code is valid for 30 days, and a domain holds at most one.
+         */
+        post: operations["create_authinfo2_v1_domains_tld_specific_de__domain_name__authinfo2_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1788,7 +1796,9 @@ export interface paths {
          * Transfer a domain
          * @description Start the transfer process for a domain <br>
          *     The domain will be in state `pending_transfer` until the transfer is completed.
-         *     This process can take up to 5 days, until the transfer is approved
+         *     This process can take up to 5 days, until the transfer is approved <br>
+         *     With `create_zone` set to `true` the caller needs `dns:manage` as well as `domains:manage`.
+         *     Without it the request is refused with 403 and no transfer is started.
          */
         post: operations["transfer_domain_v1_domains_transfer_post"];
         delete?: never;
@@ -1828,11 +1838,14 @@ export interface paths {
          *     ignored, leaving the lock unchanged. Use `status_changes` to release a lock before a
          *     transfer out, for example
          *     `{"status_changes": {"remove": ["clientTransferProhibited"]}}`. <br>
+         *     A domain that has been deleted and not yet purged is refused with 409 until it is restored. <br>
          *     A `read_only` domain held at another registrar is refused with 403. Otherwise only its transfer
-         *     lock or its nameservers can be changed, one of the two per request; any other
-         *     field, glue records (`ip_addresses`), or both in one request are refused with 422 before anything is
-         *     sent to that registrar. If the registrar has not finished
-         *     the change when it answers, the response is 202 and the outcome is reported as a domain event.
+         *     lock, its nameservers or, where OpusDNS keeps its contacts, its admin, tech or billing contact can be
+         *     changed, one of the three per request. `contacts` is the domain's complete set, and a role can only be
+         *     re-pointed to a contact synced from the same registrar account. Any other field, glue records
+         *     (`ip_addresses`), a registrant change, a removed role, or two of the three in one request are refused with
+         *     422 before anything is sent to that registrar. If the registrar has not finished
+         *     the change when it answers, the response is 202 with no body and a `Location` to follow.
          */
         patch: operations["update_domain_v1_domains__domain_reference__patch"];
         trace?: never;
@@ -1913,6 +1926,59 @@ export interface paths {
         put?: never;
         /** Enable DNSSEC for domains using our nameservers */
         post: operations["enable_and_publish_dnssec_records_v1_domains__domain_reference__dnssec_enable_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/domains/{domain_reference}/registrant-change": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Retrieve the latest change of registrant */
+        get: operations["get_registrant_change_v1_domains__domain_reference__registrant_change_get"];
+        put?: never;
+        /** Request a change of registrant */
+        post: operations["create_registrant_change_v1_domains__domain_reference__registrant_change_post"];
+        /** Cancel the change of registrant waiting for confirmation */
+        delete: operations["cancel_registrant_change_v1_domains__domain_reference__registrant_change_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/domains/{domain_reference}/registrant-change/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Confirm a change of registrant with the confirmation fields of the TLD */
+        post: operations["confirm_registrant_change_v1_domains__domain_reference__registrant_change_confirm_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/domains/{domain_reference}/registrant-changes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List the changes of registrant */
+        get: operations["list_registrant_changes_v1_domains__domain_reference__registrant_changes_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -2361,7 +2427,10 @@ export interface paths {
         /** List batches for organization */
         get: operations["list_batches_v1_jobs_get"];
         put?: never;
-        /** Create a batch of commands for async execution */
+        /**
+         * Create a batch of commands for async execution
+         * @description A batch needs the permissions of its commands; `x-required-permissions-by-command` lists them per command. A domain create or transfer with `create_zone`, and a domain forward create with `auto_create_zone`, needs `dns:manage` as well. In `domain_create_bulk` and `domain_transfer_bulk` an instance's `create_zone` replaces the template's. When a permission is missing, the whole batch is refused, and the error names each missing permission and the commands that need it.
+         */
         post: operations["create_batch_v1_jobs_post"];
         delete?: never;
         options?: never;
@@ -2474,11 +2543,11 @@ export interface paths {
          *
          *     Repeating a request with the same `idempotency_key` and body returns the original order with 200. The same key with a different body is refused with 409.
          *
-         *     Only organizations billed in EUR can order from a marketplace; others are refused with 403 `ERROR_ORDER_CURRENCY_NOT_SUPPORTED`.
-         *
          *     A marketplace order's price is reserved on the organization's account before the order is created; billing's refusal (403 insufficient funds, 429 daily create limit) creates no order. A pre-registration reserves nothing when created: its funds are held shortly before its launch phase opens.
          *
          *     An order holds one marketplace item, or up to 100 pre-registrations, each domain once. Every item is checked as if ordered alone: the order holds those that pass and lists the others in `refused`, with the error each gets alone. When none passes, a one-item request gets its item's error, a longer one 422 `ERROR_ORDER_ITEMS_REFUSED` with the same `refused` list. Key on `code`: request validation errors are 422 too.
+         *
+         *     A pre-registration with `registration.create_zone` set to `true` needs `dns:manage` as well as `domains:manage`. Without it the whole request is refused with 403 and no order is created.
          */
         post: operations["create_order_v1_orders_post"];
         delete?: never;
@@ -2574,6 +2643,8 @@ export interface paths {
          * @description Changes a `domain_pre_registration` item while it is `requested` (including `needs_action`): another launch `phase`, fields of its `registration`, the SMD file (`signed_mark`, `null` removes it) or the `expected_price`. Fields left out keep their value. Inside `registration`, as on `PATCH /v1/domains/{domain_reference}`, a field left out or `null` keeps its value and a field sent replaces that field as a whole (every role of `contacts`, every name server; `[]` removes the name servers). The changed item is checked again as on creation, with the same errors, and gets a new `needs_action` and `hold_on`; a refused change leaves the item as it was. The item keeps the price it locked; another `phase` or `registration.period`, or an `expected_price`, is priced again, and a different price is refused with 409 `ERROR_ORDER_PRICE_CHANGED` carrying the new one, to confirm with `expected_price`.
          *
          *     Other item types and items past `requested` cannot be changed (409 `ERROR_ORDER_ITEM_NOT_EDITABLE`). 409 `ERROR_ORDER_ITEM_BUSY` means the item is being processed at that moment: retry after `Retry-After`.
+         *
+         *     Setting `registration.create_zone` to `true` needs `dns:manage` as well as `domains:manage`. Without it the change is refused with 403 and the item stays as it was.
          */
         patch: operations["update_order_item_v1_orders__order_id__items__item_id__patch"];
         trace?: never;
@@ -3667,12 +3738,18 @@ export interface paths {
         /** Get the organization's whitelabel branding config */
         get: operations["get_whitelabel_branding_v1_whitelabel_branding_get"];
         put?: never;
-        /** Buy the organization's whitelabel branding (base or plus tier) */
+        /**
+         * Buy the organization's whitelabel branding (base or plus tier)
+         * @description Needs `dns:manage` as well as `whitelabel_branding:manage`: onboarding creates the customer's zone when `create_zone` asks for it.
+         */
         post: operations["create_whitelabel_branding_v1_whitelabel_branding_post"];
         delete?: never;
         options?: never;
         head?: never;
-        /** Change the organization's whitelabel branding config (relabel / enable / renewal mode) */
+        /**
+         * Change the organization's whitelabel branding config (relabel / enable / renewal mode)
+         * @description Needs `dns:manage` as well as `whitelabel_branding:manage`, whatever the change: a new label or `enabled` re-runs onboarding, which creates the customer's zone when the config's `create_zone` asks for it.
+         */
         patch: operations["patch_whitelabel_branding_v1_whitelabel_branding_patch"];
         trace?: never;
     };
@@ -3773,7 +3850,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Re-run onboarding for the organization's whitelabel branding config */
+        /**
+         * Re-run onboarding for the organization's whitelabel branding config
+         * @description Needs `dns:manage` as well as `whitelabel_branding:manage`: onboarding creates the customer's zone when the config's `create_zone` asks for it, also when the request does not send it.
+         */
         post: operations["recheck_whitelabel_branding_v1_whitelabel_branding_recheck_post"];
         delete?: never;
         options?: never;
@@ -3790,7 +3870,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Restore a terminated whitelabel (re-enable and reprovision from the preserved state) */
+        /**
+         * Restore a terminated whitelabel (re-enable and reprovision from the preserved state)
+         * @description Needs `dns:manage` as well as `whitelabel_branding:manage`: the restore re-runs onboarding, which creates the customer's zone when the config's `create_zone` asks for it.
+         */
         post: operations["restore_whitelabel_branding_v1_whitelabel_branding_restore_post"];
         delete?: never;
         options?: never;
@@ -3807,7 +3890,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Upgrade the whitelabel to the plus tier (served on the customer's own domain) */
+        /**
+         * Upgrade the whitelabel to the plus tier (served on the customer's own domain)
+         * @description Needs `dns:manage` as well as `whitelabel_branding:manage`: onboarding creates the customer's zone when `create_zone` asks for it.
+         */
         post: operations["upgrade_whitelabel_to_plus_v1_whitelabel_branding_tier_post"];
         delete?: never;
         options?: never;
@@ -3850,6 +3936,8 @@ export interface components {
              * @description When the case was opened
              */
             opened_on: Date;
+            /** @description How the registry case gets resolved: ATTEST the claims, the registrant verifies on the REGISTRY_PAGE at verification_url, the registry contacts the registrant directly (REGISTRY_DIRECT), a REGISTRANT_CHANGE with correct data, or the registrant's data goes to our support (CONTACT_SUPPORT); null for ICANN cases */
+            resolution: components["schemas"]["DomainVerificationResolution"] | null;
             /** @description Who asks for the verification: ICANN or the registry */
             source: components["schemas"]["DomainVerificationKind"];
             /** @description The status of the case */
@@ -4401,7 +4489,7 @@ export interface components {
          * BillingTransactionProductType
          * @enum {string}
          */
-        BillingTransactionProductType: "domain" | "zones" | "email_forward" | "domain_forward" | "account_wallet" | "vanity_nameserver" | "whitelabel_branding" | "whitelabel_branding_plus" | "ras_domain_lifecycle" | "ams_domain_lifecycle" | "ams_maintenance_fee" | "de_authinfo2" | "marketplace_domain_purchase";
+        BillingTransactionProductType: "domain" | "zones" | "email_forward" | "domain_forward" | "account_wallet" | "vanity_nameserver" | "whitelabel_branding" | "whitelabel_branding_plus" | "ras_domain_lifecycle" | "ams_domain_lifecycle" | "ams_maintenance_fee" | "de_authinfo2" | "cancel_fee" | "marketplace_domain_purchase";
         /** BillingTransactionResponse */
         BillingTransactionResponse: {
             /** @description The action performed in the transaction */
@@ -4938,6 +5026,30 @@ export interface components {
              */
             httpStatus?: number | null;
             /** @constant */
+            operationId: "cancel_registrant_change_v1_domains__domain_reference__registrant_change_delete";
+            /** @constant */
+            status: "ok";
+            /**
+             * Truncated
+             * @description True when the gateway capped an oversized payload
+             * @default false
+             */
+            truncated: boolean;
+        } | {
+            data?: string;
+            /**
+             * Headers
+             * @description Selected response headers
+             */
+            headers?: {
+                [key: string]: string;
+            };
+            /**
+             * Httpstatus
+             * @description HTTP status returned by the underlying API
+             */
+            httpStatus?: number | null;
+            /** @constant */
             operationId: "cancel_sync_v1_connect_registrars__registrar_credential_id__sync_delete";
             /** @constant */
             status: "ok";
@@ -5068,6 +5180,30 @@ export interface components {
              */
             truncated: boolean;
         } | {
+            data?: components["schemas"]["DomainRegistrantChangeResponse"] | string;
+            /**
+             * Headers
+             * @description Selected response headers
+             */
+            headers?: {
+                [key: string]: string;
+            };
+            /**
+             * Httpstatus
+             * @description HTTP status returned by the underlying API
+             */
+            httpStatus?: number | null;
+            /** @constant */
+            operationId: "confirm_registrant_change_v1_domains__domain_reference__registrant_change_confirm_post";
+            /** @constant */
+            status: "ok";
+            /**
+             * Truncated
+             * @description True when the gateway capped an oversized payload
+             * @default false
+             */
+            truncated: boolean;
+        } | {
             data?: components["schemas"]["ContactAttributeLinkResponse"] | string;
             /**
              * Headers
@@ -5130,7 +5266,7 @@ export interface components {
              */
             httpStatus?: number | null;
             /** @constant */
-            operationId: "create_authinfo2_v1_domains_tld_specific_de__domain_reference__authinfo2_post";
+            operationId: "create_authinfo2_v1_domains_tld_specific_de__domain_name__authinfo2_post";
             /** @constant */
             status: "ok";
             /**
@@ -5563,6 +5699,30 @@ export interface components {
             httpStatus?: number | null;
             /** @constant */
             operationId: "create_organization_v1_organizations_post";
+            /** @constant */
+            status: "ok";
+            /**
+             * Truncated
+             * @description True when the gateway capped an oversized payload
+             * @default false
+             */
+            truncated: boolean;
+        } | {
+            data?: components["schemas"]["DomainRegistrantChangeResponse"] | string;
+            /**
+             * Headers
+             * @description Selected response headers
+             */
+            headers?: {
+                [key: string]: string;
+            };
+            /**
+             * Httpstatus
+             * @description HTTP status returned by the underlying API
+             */
+            httpStatus?: number | null;
+            /** @constant */
+            operationId: "create_registrant_change_v1_domains__domain_reference__registrant_change_post";
             /** @constant */
             status: "ok";
             /**
@@ -7564,6 +7724,30 @@ export interface components {
              */
             truncated: boolean;
         } | {
+            data?: components["schemas"]["DomainRegistrantChangeResponse"] | string;
+            /**
+             * Headers
+             * @description Selected response headers
+             */
+            headers?: {
+                [key: string]: string;
+            };
+            /**
+             * Httpstatus
+             * @description HTTP status returned by the underlying API
+             */
+            httpStatus?: number | null;
+            /** @constant */
+            operationId: "get_registrant_change_v1_domains__domain_reference__registrant_change_get";
+            /** @constant */
+            status: "ok";
+            /**
+             * Truncated
+             * @description True when the gateway capped an oversized payload
+             * @default false
+             */
+            truncated: boolean;
+        } | {
             data?: components["schemas"]["PublicReportRes"] | string;
             /**
              * Headers
@@ -8807,6 +8991,30 @@ export interface components {
             httpStatus?: number | null;
             /** @constant */
             operationId: "list_receipts_v1_organizations__organization_id__billing_receipts_get";
+            /** @constant */
+            status: "ok";
+            /**
+             * Truncated
+             * @description True when the gateway capped an oversized payload
+             * @default false
+             */
+            truncated: boolean;
+        } | {
+            data?: components["schemas"]["Pagination_DomainRegistrantChangeResponse_"] | string;
+            /**
+             * Headers
+             * @description Selected response headers
+             */
+            headers?: {
+                [key: string]: string;
+            };
+            /**
+             * Httpstatus
+             * @description HTTP status returned by the underlying API
+             */
+            httpStatus?: number | null;
+            /** @constant */
+            operationId: "list_registrant_changes_v1_domains__domain_reference__registrant_changes_get";
             /** @constant */
             status: "ok";
             /**
@@ -10390,6 +10598,30 @@ export interface components {
              */
             httpStatus?: number | null;
             /** @constant */
+            operationId: "update_credential_settings_v1_connect_registrars__registrar_credential_id__patch";
+            /** @constant */
+            status: "ok";
+            /**
+             * Truncated
+             * @description True when the gateway capped an oversized payload
+             * @default false
+             */
+            truncated: boolean;
+        } | {
+            data?: components["schemas"]["RegistrarCredential"] | string;
+            /**
+             * Headers
+             * @description Selected response headers
+             */
+            headers?: {
+                [key: string]: string;
+            };
+            /**
+             * Httpstatus
+             * @description HTTP status returned by the underlying API
+             */
+            httpStatus?: number | null;
+            /** @constant */
             operationId: "update_credential_v1_connect_registrars__registrar_credential_id__put";
             /** @constant */
             status: "ok";
@@ -10472,7 +10704,7 @@ export interface components {
              */
             truncated: boolean;
         } | {
-            data?: components["schemas"]["DomainResponse"] | components["schemas"]["DomainUpdatePendingResponse"] | string;
+            data?: components["schemas"]["DomainResponse"] | string;
             /**
              * Headers
              * @description Selected response headers
@@ -11146,6 +11378,37 @@ export interface components {
          * @enum {string}
          */
         ConnectedAccountType: "default" | "ams" | "ras";
+        /** ContactAddressScoring */
+        ContactAddressScoring: {
+            /** @description What the score suggests doing with the address. VERIFIED means the contact's address claim is verified, whatever the score. */
+            advice?: components["schemas"]["ContactAddressScoringAdvice"] | null;
+            /**
+             * Completed At
+             * @description When the address was last scored
+             */
+            completed_at?: Date | null;
+            /** @description How far reference data confirms the address; not a probability */
+            score?: components["schemas"]["ContactAddressScoringScore"] | null;
+            /** @description The state of the scoring of the contact's address */
+            status: components["schemas"]["ContactAddressScoringStatus"];
+        };
+        /**
+         * ContactAddressScoringAdvice
+         * @enum {string}
+         */
+        ContactAddressScoringAdvice: "OK" | "INCONCLUSIVE" | "REVIEW" | "VERIFIED";
+        /**
+         * ContactAddressScoringScore
+         * @description The first digit is 1 for a contradiction with reference data and 2 for none; the second is the deepest part of
+         *     the address that was confirmed: area (1), locality (2), street (3) or premise (4).
+         * @enum {string}
+         */
+        ContactAddressScoringScore: "AE00" | "ERROR" | "AC11" | "AC12" | "AC13" | "AC14" | "AC21" | "AC22" | "AC23" | "AC24";
+        /**
+         * ContactAddressScoringStatus
+         * @enum {string}
+         */
+        ContactAddressScoringStatus: "DISABLED" | "UNSCORED" | "PENDING" | "PROCESSING" | "COMPLETED" | "FAILED";
         /** ContactAttestReq */
         ContactAttestReq: {
             /** Attestations */
@@ -11702,9 +11965,11 @@ export interface components {
          * ContactIncludeField
          * @enum {string}
          */
-        ContactIncludeField: "tags";
+        ContactIncludeField: "tags" | "address-scoring";
         /** ContactResponse */
         ContactResponse: {
+            /** @description How the contact's address scores against reference data. Only included when ?include=address-scoring is specified, and null for a contact that has not been submitted for verification. */
+            address_scoring?: components["schemas"]["ContactAddressScoring"] | null;
             /**
              * Attribute Sets
              * @description Linked attribute sets for this contact
@@ -11951,6 +12216,8 @@ export interface components {
              * @description How many reminders the registrant got about this case
              */
             reminders_sent: number;
+            /** @description How the registry case gets resolved: ATTEST the claims, the registrant verifies on the REGISTRY_PAGE at verification_url, the registry contacts the registrant directly (REGISTRY_DIRECT), a REGISTRANT_CHANGE with correct data, or the registrant's data goes to our support (CONTACT_SUPPORT); null for ICANN cases */
+            resolution: components["schemas"]["DomainVerificationResolution"] | null;
             /** @description Who asks for the verification: ICANN or the registry */
             source: components["schemas"]["DomainVerificationKind"];
             /** @description The status of the case */
@@ -12637,10 +12904,18 @@ export interface components {
              */
             name: string;
             /**
+             * Own Organization
+             * @description Whether the role's holders reach the organization itself; false: only its sub-organizations
+             * @default true
+             */
+            own_organization: boolean;
+            /**
              * Permissions
              * @description Permissions the role grants, as `resource:scope` (e.g. `domains:read`). The escalation-bearing admin/owner permissions cannot be granted.
              */
             permissions: components["schemas"]["PublicPermission"][];
+            /** @description Which direct sub-organizations the role's holders reach; omitted: all of them */
+            sub_organizations?: components["schemas"]["SubOrganizationAccess"] | null;
         };
         CustomRoleLabel: string;
         /**
@@ -12660,10 +12935,17 @@ export interface components {
              */
             name?: string | null;
             /**
+             * Own Organization
+             * @description Whether the role's holders reach the organization itself; omitted: unchanged
+             */
+            own_organization?: boolean | null;
+            /**
              * Permissions
              * @description Full replacement set of `resource:scope` permissions the role grants.
              */
             permissions?: components["schemas"]["PublicPermission"][] | null;
+            /** @description Which direct sub-organizations the role's holders reach; omitted: unchanged */
+            sub_organizations?: components["schemas"]["SubOrganizationAccess"] | null;
         };
         /**
          * DeletePolicyType
@@ -13204,6 +13486,11 @@ export interface components {
              */
             created_on?: Date | null;
             /**
+             * Dns Zone Id
+             * @description The zone's identifier
+             */
+            dns_zone_id?: TypeId<"zone"> | null;
+            /**
              * @description DNSSEC status
              * @default disabled
              */
@@ -13518,8 +13805,11 @@ export interface components {
         };
         /** DnsZoneRrsetsCreate */
         DnsZoneRrsetsCreate: {
-            /** Rrsets */
-            rrsets?: components["schemas"]["DnsRrsetCreate"][];
+            /**
+             * Rrsets
+             * @description The complete set of user RRsets the zone should hold. Every RRset not listed is deleted, except the system-managed apex NS and every SOA, DNSKEY and DS, which must not be included (refused with 409). An empty list deletes all user RRsets. Removing or changing a protected RRset or record (email forwarding, domain forwarding, whitelabel) is refused with 409. To change single RRsets, use PATCH.
+             */
+            rrsets: components["schemas"]["DnsRrsetCreate"][];
         };
         /** DnsZoneRrsetsPatchOps */
         DnsZoneRrsetsPatchOps: {
@@ -13713,7 +14003,7 @@ export interface components {
          * DomainAttributeKey
          * @enum {string}
          */
-        DomainAttributeKey: "auto_renew_period" | "music_registrant_attestation" | "nic_it_compliance_confirmation" | "travel_industry_acknowledgement" | "verification_required" | "de_general_request_contact" | "de_abuse_contact" | "nor_id_applicant_version" | "nor_id_applicant_accept_name" | "nor_id_applicant_accept_date" | "nor_id_declaration" | "nor_id_declaration_token" | "punktum_dk_terms_acceptance" | "punktum_dk_tracking_no" | "internet_ee_registrant_agreement" | "promotion" | "promotion_eligibility" | "domain_contact_attributes" | "registry_reseller_id";
+        DomainAttributeKey: "auto_renew_period" | "music_registrant_attestation" | "nic_it_compliance_confirmation" | "travel_industry_acknowledgement" | "de_general_request_contact" | "de_abuse_contact" | "nor_id_applicant_version" | "nor_id_applicant_accept_name" | "nor_id_applicant_accept_date" | "nor_id_declaration" | "nor_id_declaration_token" | "punktum_dk_terms_acceptance" | "punktum_dk_tracking_no" | "internet_ee_registrant_agreement" | "promotion" | "promotion_eligibility" | "domain_contact_attributes" | "registry_reseller_id";
         /** DomainAuthCodeResponse */
         DomainAuthCodeResponse: {
             /**
@@ -13979,9 +14269,8 @@ export interface components {
              *
              *     Boolean keys also accept `1` and `yes`.
              *
-             *     Written by the platform and rejected if supplied: `verification_required`, `promotion`, `promotion_eligibility`,
-             *     `nor_id_declaration`, `nor_id_declaration_token`, `punktum_dk_tracking_no`, `domain_contact_attributes`,
-             *     `registry_reseller_id`. They are never returned under `attributes`; contact attributes surface on the matching
+             *     Written by the platform and rejected if supplied: `promotion`, `promotion_eligibility`, `nor_id_declaration`,
+             *     `nor_id_declaration_token`, `punktum_dk_tracking_no`, `domain_contact_attributes`, `registry_reseller_id`. They are never returned under `attributes`; contact attributes surface on the matching
              *     `contacts` entry instead.
              *
              *     Derived from the signed `.no` applicant declaration and ignored if supplied on create: `nor_id_applicant_version`,
@@ -14018,7 +14307,7 @@ export interface components {
             contacts: components["schemas"]["DomainContactHandles"] | components["schemas"]["ContactIdList"];
             /**
              * Create Zone
-             * @description Create a zone for the domain on OpusDNS nameserver infrastructure
+             * @description Create a zone for the domain on OpusDNS nameserver infrastructure. `true` needs `dns:manage`.
              * @default false
              */
             create_zone: boolean;
@@ -14096,9 +14385,8 @@ export interface components {
              *
              *     Boolean keys also accept `1` and `yes`.
              *
-             *     Written by the platform and rejected if supplied: `verification_required`, `promotion`, `promotion_eligibility`,
-             *     `nor_id_declaration`, `nor_id_declaration_token`, `punktum_dk_tracking_no`, `domain_contact_attributes`,
-             *     `registry_reseller_id`. They are never returned under `attributes`; contact attributes surface on the matching
+             *     Written by the platform and rejected if supplied: `promotion`, `promotion_eligibility`, `nor_id_declaration`,
+             *     `nor_id_declaration_token`, `punktum_dk_tracking_no`, `domain_contact_attributes`, `registry_reseller_id`. They are never returned under `attributes`; contact attributes surface on the matching
              *     `contacts` entry instead.
              *
              *     Derived from the signed `.no` applicant declaration and ignored if supplied on create: `nor_id_applicant_version`,
@@ -14184,9 +14472,8 @@ export interface components {
              *
              *     Boolean keys also accept `1` and `yes`.
              *
-             *     Written by the platform and rejected if supplied: `verification_required`, `promotion`, `promotion_eligibility`,
-             *     `nor_id_declaration`, `nor_id_declaration_token`, `punktum_dk_tracking_no`, `domain_contact_attributes`,
-             *     `registry_reseller_id`. They are never returned under `attributes`; contact attributes surface on the matching
+             *     Written by the platform and rejected if supplied: `promotion`, `promotion_eligibility`, `nor_id_declaration`,
+             *     `nor_id_declaration_token`, `punktum_dk_tracking_no`, `domain_contact_attributes`, `registry_reseller_id`. They are never returned under `attributes`; contact attributes surface on the matching
              *     `contacts` entry instead.
              *
              *     Derived from the signed `.no` applicant declaration and ignored if supplied on create: `nor_id_applicant_version`,
@@ -14276,9 +14563,8 @@ export interface components {
              *
              *     Boolean keys also accept `1` and `yes`.
              *
-             *     Written by the platform and rejected if supplied: `verification_required`, `promotion`, `promotion_eligibility`,
-             *     `nor_id_declaration`, `nor_id_declaration_token`, `punktum_dk_tracking_no`, `domain_contact_attributes`,
-             *     `registry_reseller_id`. They are never returned under `attributes`; contact attributes surface on the matching
+             *     Written by the platform and rejected if supplied: `promotion`, `promotion_eligibility`, `nor_id_declaration`,
+             *     `nor_id_declaration_token`, `punktum_dk_tracking_no`, `domain_contact_attributes`, `registry_reseller_id`. They are never returned under `attributes`; contact attributes surface on the matching
              *     `contacts` entry instead.
              *
              *     Derived from the signed `.no` applicant declaration and ignored if supplied on create: `nor_id_applicant_version`,
@@ -14315,7 +14601,7 @@ export interface components {
             contacts: components["schemas"]["DomainContactHandles"] | components["schemas"]["ContactIdList"];
             /**
              * Create Zone
-             * @description Create a zone for the domain on OpusDNS nameserver infrastructure
+             * @description Create a zone for the domain on OpusDNS nameserver infrastructure. `true` needs `dns:manage`.
              * @default false
              */
             create_zone: boolean;
@@ -15230,8 +15516,8 @@ export interface components {
          * DomainModificationDetails
          * @description The outcome of one part of an update that completed after the request was answered with 202.
          *
-         *     One event per part, each carrying the request id the 202 returned, so an update made of several
-         *     parts reports each one without the shape changing.
+         *     One event per part, each carrying the id of the job that followed the update as `request_id`, so an
+         *     update made of several parts reports each one without the shape changing.
          */
         DomainModificationDetails: {
             /**
@@ -15455,7 +15741,7 @@ export interface components {
             contacts?: components["schemas"]["DomainContactHandles"] | components["schemas"]["ContactIdList"];
             /**
              * Create Zone
-             * @description Create a zone for the domain on OpusDNS nameserver infrastructure
+             * @description Create a zone for the domain on OpusDNS nameserver infrastructure. `true` needs `dns:manage`.
              * @default false
              */
             create_zone: boolean;
@@ -15490,7 +15776,7 @@ export interface components {
             contacts?: components["schemas"]["DomainContactHandles"] | components["schemas"]["ContactIdList"] | null;
             /**
              * Create Zone
-             * @description Create a zone for the domain on OpusDNS nameserver infrastructure
+             * @description Create a zone for the domain on OpusDNS nameserver infrastructure. `true` needs `dns:manage`.
              */
             create_zone?: boolean | null;
             /**
@@ -15550,6 +15836,141 @@ export interface components {
              */
             kind: "domain_recommendations";
             payload: components["schemas"]["ContextPayload_DomainSearchSuggestionWithPrice_"];
+        };
+        /** DomainRegistrantChangeBulkCommand */
+        DomainRegistrantChangeBulkCommand: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            command: "domain_registrant_change_bulk";
+            /**
+             * Idempotency Key
+             * @description Idempotency key for this bulk command
+             */
+            idempotency_key?: string | null;
+            /** @description Bulk registrant change payload */
+            payload: components["schemas"]["DomainRegistrantChangeBulkPayload"];
+            /**
+             * Version
+             * @description Command version
+             * @default v1
+             */
+            version: string;
+        };
+        /** DomainRegistrantChangeBulkInstance */
+        DomainRegistrantChangeBulkInstance: {
+            /**
+             * Attributes
+             * @description Override attributes for this domain
+             */
+            attributes?: {
+                [key: string]: string;
+            } | null;
+            /**
+             * Contacts
+             * @description Override contacts for this domain
+             */
+            contacts?: components["schemas"]["DomainContactHandles"] | components["schemas"]["ContactIdList"] | null;
+            /**
+             * Domain Id
+             * @description The ID of the domain whose registrant changes
+             */
+            domain_id?: TypeId<"domain"> | null;
+            /**
+             * Name
+             * @description The name of the domain whose registrant changes
+             */
+            name?: string | null;
+            /**
+             * Registrant
+             * @description Override the new registrant for this domain
+             */
+            registrant?: components["schemas"]["ContactHandle"] | TypeId<"contact"> | null;
+            /**
+             * Transfer Lock Opt Out
+             * @description Override the transfer lock opt-out for this domain
+             */
+            transfer_lock_opt_out?: boolean | null;
+        };
+        /** DomainRegistrantChangeBulkPayload */
+        DomainRegistrantChangeBulkPayload: {
+            /**
+             * Instances
+             * @description List of domains whose registrant changes (1-1000)
+             */
+            instances: components["schemas"]["DomainRegistrantChangeBulkInstance"][];
+            /** @description Shared settings for all registrant changes */
+            template: components["schemas"]["DomainRegistrantChangeBulkTemplate"];
+        };
+        /** DomainRegistrantChangeBulkTemplate */
+        DomainRegistrantChangeBulkTemplate: {
+            /**
+             * Attributes
+             * @description TLD-specific attributes the registry requires for the registrant change
+             */
+            attributes?: {
+                [key: string]: string;
+            } | null;
+            /**
+             * Contacts
+             * @description Other contact changes the registry requires together with the registrant change
+             */
+            contacts?: components["schemas"]["DomainContactHandles"] | components["schemas"]["ContactIdList"] | null;
+            /**
+             * Registrant
+             * @description The contact that becomes the registrant of every domain, with the attributes the registry requires for it when given as a handle. Required here unless every instance sets its own
+             */
+            registrant?: components["schemas"]["ContactHandle"] | TypeId<"contact"> | null;
+            /**
+             * Transfer Lock Opt Out
+             * @description Opt out of the transfer lock applied after the registrant change
+             * @default false
+             */
+            transfer_lock_opt_out: boolean;
+        };
+        /** DomainRegistrantChangeConfirmation */
+        DomainRegistrantChangeConfirmation: {
+            /**
+             * Fields
+             * @description The values the `confirmation_fields` of the TLD declare, such as the auth code the registry sent to the current registrant; passed to the registry and never stored
+             */
+            fields: {
+                [key: string]: string;
+            };
+        };
+        /** DomainRegistrantChangeRequest */
+        DomainRegistrantChangeRequest: {
+            /**
+             * Attributes
+             * @description TLD-specific attributes the registry requires for the registrant change
+             */
+            attributes?: {
+                [key: string]: string;
+            } | null;
+            /**
+             * Contacts
+             * @description Other contact changes the registry requires together with the registrant change
+             */
+            contacts?: components["schemas"]["DomainContactHandles"] | components["schemas"]["ContactIdList"] | null;
+            /**
+             * Fields
+             * @description The values the `request_fields` of the TLD declare, passed to the registry and never stored
+             */
+            fields?: {
+                [key: string]: string;
+            } | null;
+            /**
+             * Registrant
+             * @description The contact that becomes the registrant of the domain, with the attributes the registry requires for it when given as a handle
+             */
+            registrant: components["schemas"]["ContactHandle"] | TypeId<"contact">;
+            /**
+             * Transfer Lock Opt Out
+             * @description Opt out of the transfer lock applied after the registrant change
+             * @default false
+             */
+            transfer_lock_opt_out: boolean;
         };
         /** DomainRegistrantChangeResponse */
         DomainRegistrantChangeResponse: {
@@ -15817,7 +16238,7 @@ export interface components {
             readonly name_unicode: string;
             /**
              * Nameservers
-             * @description The nameservers of the domain
+             * @description The nameservers of the domain in the order they were set.
              */
             nameservers?: components["schemas"]["Nameserver"][];
             /**
@@ -16334,9 +16755,8 @@ export interface components {
              *
              *     Boolean keys also accept `1` and `yes`.
              *
-             *     Written by the platform and rejected if supplied: `verification_required`, `promotion`, `promotion_eligibility`,
-             *     `nor_id_declaration`, `nor_id_declaration_token`, `punktum_dk_tracking_no`, `domain_contact_attributes`,
-             *     `registry_reseller_id`. They are never returned under `attributes`; contact attributes surface on the matching
+             *     Written by the platform and rejected if supplied: `promotion`, `promotion_eligibility`, `nor_id_declaration`,
+             *     `nor_id_declaration_token`, `punktum_dk_tracking_no`, `domain_contact_attributes`, `registry_reseller_id`. They are never returned under `attributes`; contact attributes surface on the matching
              *     `contacts` entry instead.
              *
              *     Derived from the signed `.no` applicant declaration and ignored if supplied on create: `nor_id_applicant_version`,
@@ -16422,9 +16842,8 @@ export interface components {
              *
              *     Boolean keys also accept `1` and `yes`.
              *
-             *     Written by the platform and rejected if supplied: `verification_required`, `promotion`, `promotion_eligibility`,
-             *     `nor_id_declaration`, `nor_id_declaration_token`, `punktum_dk_tracking_no`, `domain_contact_attributes`,
-             *     `registry_reseller_id`. They are never returned under `attributes`; contact attributes surface on the matching
+             *     Written by the platform and rejected if supplied: `promotion`, `promotion_eligibility`, `nor_id_declaration`,
+             *     `nor_id_declaration_token`, `punktum_dk_tracking_no`, `domain_contact_attributes`, `registry_reseller_id`. They are never returned under `attributes`; contact attributes surface on the matching
              *     `contacts` entry instead.
              *
              *     Derived from the signed `.no` applicant declaration and ignored if supplied on create: `nor_id_applicant_version`,
@@ -16510,9 +16929,8 @@ export interface components {
              *
              *     Boolean keys also accept `1` and `yes`.
              *
-             *     Written by the platform and rejected if supplied: `verification_required`, `promotion`, `promotion_eligibility`,
-             *     `nor_id_declaration`, `nor_id_declaration_token`, `punktum_dk_tracking_no`, `domain_contact_attributes`,
-             *     `registry_reseller_id`. They are never returned under `attributes`; contact attributes surface on the matching
+             *     Written by the platform and rejected if supplied: `promotion`, `promotion_eligibility`, `nor_id_declaration`,
+             *     `nor_id_declaration_token`, `punktum_dk_tracking_no`, `domain_contact_attributes`, `registry_reseller_id`. They are never returned under `attributes`; contact attributes surface on the matching
              *     `contacts` entry instead.
              *
              *     Derived from the signed `.no` applicant declaration and ignored if supplied on create: `nor_id_applicant_version`,
@@ -16544,7 +16962,7 @@ export interface components {
             contacts?: components["schemas"]["DomainContactHandles"] | components["schemas"]["ContactIdList"];
             /**
              * Create Zone
-             * @description Create a zone for the domain on OpusDNS nameserver infrastructure
+             * @description Create a zone for the domain on OpusDNS nameserver infrastructure. `true` needs `dns:manage`.
              * @default false
              */
             create_zone: boolean;
@@ -16599,9 +17017,8 @@ export interface components {
              *
              *     Boolean keys also accept `1` and `yes`.
              *
-             *     Written by the platform and rejected if supplied: `verification_required`, `promotion`, `promotion_eligibility`,
-             *     `nor_id_declaration`, `nor_id_declaration_token`, `punktum_dk_tracking_no`, `domain_contact_attributes`,
-             *     `registry_reseller_id`. They are never returned under `attributes`; contact attributes surface on the matching
+             *     Written by the platform and rejected if supplied: `promotion`, `promotion_eligibility`, `nor_id_declaration`,
+             *     `nor_id_declaration_token`, `punktum_dk_tracking_no`, `domain_contact_attributes`, `registry_reseller_id`. They are never returned under `attributes`; contact attributes surface on the matching
              *     `contacts` entry instead.
              *
              *     Derived from the signed `.no` applicant declaration and ignored if supplied on create: `nor_id_applicant_version`,
@@ -16633,7 +17050,7 @@ export interface components {
             contacts?: components["schemas"]["DomainContactHandles"] | components["schemas"]["ContactIdList"];
             /**
              * Create Zone
-             * @description Create a zone for the domain on OpusDNS nameserver infrastructure
+             * @description Create a zone for the domain on OpusDNS nameserver infrastructure. `true` needs `dns:manage`.
              * @default false
              */
             create_zone: boolean;
@@ -16720,9 +17137,8 @@ export interface components {
              *
              *     Boolean keys also accept `1` and `yes`.
              *
-             *     Written by the platform and rejected if supplied: `verification_required`, `promotion`, `promotion_eligibility`,
-             *     `nor_id_declaration`, `nor_id_declaration_token`, `punktum_dk_tracking_no`, `domain_contact_attributes`,
-             *     `registry_reseller_id`. They are never returned under `attributes`; contact attributes surface on the matching
+             *     Written by the platform and rejected if supplied: `promotion`, `promotion_eligibility`, `nor_id_declaration`,
+             *     `nor_id_declaration_token`, `punktum_dk_tracking_no`, `domain_contact_attributes`, `registry_reseller_id`. They are never returned under `attributes`; contact attributes surface on the matching
              *     `contacts` entry instead.
              *
              *     Derived from the signed `.no` applicant declaration and ignored if supplied on create: `nor_id_applicant_version`,
@@ -16823,9 +17239,8 @@ export interface components {
              *
              *     Boolean keys also accept `1` and `yes`.
              *
-             *     Written by the platform and rejected if supplied: `verification_required`, `promotion`, `promotion_eligibility`,
-             *     `nor_id_declaration`, `nor_id_declaration_token`, `punktum_dk_tracking_no`, `domain_contact_attributes`,
-             *     `registry_reseller_id`. They are never returned under `attributes`; contact attributes surface on the matching
+             *     Written by the platform and rejected if supplied: `promotion`, `promotion_eligibility`, `nor_id_declaration`,
+             *     `nor_id_declaration_token`, `punktum_dk_tracking_no`, `domain_contact_attributes`, `registry_reseller_id`. They are never returned under `attributes`; contact attributes surface on the matching
              *     `contacts` entry instead.
              *
              *     Derived from the signed `.no` applicant declaration and ignored if supplied on create: `nor_id_applicant_version`,
@@ -16911,9 +17326,8 @@ export interface components {
              *
              *     Boolean keys also accept `1` and `yes`.
              *
-             *     Written by the platform and rejected if supplied: `verification_required`, `promotion`, `promotion_eligibility`,
-             *     `nor_id_declaration`, `nor_id_declaration_token`, `punktum_dk_tracking_no`, `domain_contact_attributes`,
-             *     `registry_reseller_id`. They are never returned under `attributes`; contact attributes surface on the matching
+             *     Written by the platform and rejected if supplied: `promotion`, `promotion_eligibility`, `nor_id_declaration`,
+             *     `nor_id_declaration_token`, `punktum_dk_tracking_no`, `domain_contact_attributes`, `registry_reseller_id`. They are never returned under `attributes`; contact attributes surface on the matching
              *     `contacts` entry instead.
              *
              *     Derived from the signed `.no` applicant declaration and ignored if supplied on create: `nor_id_applicant_version`,
@@ -16995,9 +17409,8 @@ export interface components {
              *
              *     Boolean keys also accept `1` and `yes`.
              *
-             *     Written by the platform and rejected if supplied: `verification_required`, `promotion`, `promotion_eligibility`,
-             *     `nor_id_declaration`, `nor_id_declaration_token`, `punktum_dk_tracking_no`, `domain_contact_attributes`,
-             *     `registry_reseller_id`. They are never returned under `attributes`; contact attributes surface on the matching
+             *     Written by the platform and rejected if supplied: `promotion`, `promotion_eligibility`, `nor_id_declaration`,
+             *     `nor_id_declaration_token`, `punktum_dk_tracking_no`, `domain_contact_attributes`, `registry_reseller_id`. They are never returned under `attributes`; contact attributes surface on the matching
              *     `contacts` entry instead.
              *
              *     Derived from the signed `.no` applicant declaration and ignored if supplied on create: `nor_id_applicant_version`,
@@ -17054,26 +17467,6 @@ export interface components {
              * @description The new statuses of the domain
              */
             statuses?: components["schemas"]["DomainClientStatus"][] | null;
-        };
-        /** DomainUpdatePendingResponse */
-        DomainUpdatePendingResponse: {
-            /**
-             * Name
-             * @description The domain name the update was requested for
-             */
-            name: string;
-            /**
-             * Request Id
-             * @description Identifier of this update, carried by its outcome events
-             */
-            request_id: string;
-            /**
-             * Status
-             * @description The registrar holding the domain has taken the update and is still completing it. The outcome is reported as domain events carrying `request_id`.
-             * @default update_pending
-             * @constant
-             */
-            status: "update_pending";
         };
         /** DomainUpdateWorkerPayload */
         DomainUpdateWorkerPayload: {
@@ -17156,6 +17549,12 @@ export interface components {
          * @enum {string}
          */
         DomainVerificationKind: "ICANN" | "REGISTRY";
+        /**
+         * DomainVerificationResolution
+         * @description How a registry case gets resolved, which decides what the registrant or reseller has to do.
+         * @enum {string}
+         */
+        DomainVerificationResolution: "ATTEST" | "REGISTRY_PAGE" | "REGISTRY_DIRECT" | "REGISTRANT_CHANGE" | "CONTACT_SUPPORT";
         /** DomainVerificationResponse */
         DomainVerificationResponse: {
             /**
@@ -17198,6 +17597,8 @@ export interface components {
              * @description How many reminders the registrant got about this case
              */
             reminders_sent: number;
+            /** @description How the registry case gets resolved: ATTEST the claims, the registrant verifies on the REGISTRY_PAGE at verification_url, the registry contacts the registrant directly (REGISTRY_DIRECT), a REGISTRANT_CHANGE with correct data, or the registrant's data goes to our support (CONTACT_SUPPORT); null for ICANN cases */
+            resolution: components["schemas"]["DomainVerificationResolution"] | null;
             /** @description Who asks for the verification: ICANN or the registry */
             source: components["schemas"]["DomainVerificationKind"];
             /** @description The status of the case */
@@ -18044,7 +18445,7 @@ export interface components {
          * @description Machine-readable error codes sent as `code` on a problem response.
          * @enum {string}
          */
-        ErrorCode: "ERROR_ACCOUNT_NOT_FOUND" | "ERROR_ACCOUNT_NOT_IMPORT_TARGET" | "ERROR_AI_CONCIERGE" | "ERROR_AI_CONCIERGE_TOKEN_EXPIRES_SOON" | "ERROR_API_KEY_SUSPENSION_DISABLED" | "ERROR_AUTHENTICATION" | "ERROR_AUTHENTICATION_CONTEXT" | "ERROR_AUTH_CODE" | "ERROR_AUTO_TOPUP_ALREADY_EXISTS" | "ERROR_AUTO_TOPUP_NOT_FOUND" | "ERROR_AUTO_TOPUP_VALIDATION" | "ERROR_AVAILABILITY" | "ERROR_AVAILABILITY_PROVIDER" | "ERROR_BATCH" | "ERROR_BATCH_EMPTY" | "ERROR_BATCH_JOB_CREATION_FAILED" | "ERROR_BATCH_NOT_FOUND" | "ERROR_BATCH_STATUS_FETCH_FAILED" | "ERROR_BILLING" | "ERROR_BILLING_CURRENCY_REQUIRED" | "ERROR_BILLING_CUSTOMER_NOT_FOUND" | "ERROR_BILLING_DAILY_LIMIT_REACHED" | "ERROR_BILLING_FIXED_PRICE_REFUSED" | "ERROR_BILLING_INSUFFICIENT_FUNDS" | "ERROR_BILLING_PREMIUM_CURRENCY_UNRESOLVED" | "ERROR_BILLING_PREMIUM_PRICING_UNAVAILABLE" | "ERROR_BILLING_TRANSACTION_NOT_FOUND" | "ERROR_BILLING_UNAVAILABLE" | "ERROR_BILLING_UNKNOWN_TLD" | "ERROR_BUILT_IN_ROLE_IMMUTABLE" | "ERROR_CANNOT_DEACTIVATE_OWNER" | "ERROR_CANNOT_DELETE_OWNER" | "ERROR_CANNOT_MODIFY_OWNER_ROLE" | "ERROR_CLAIMS_NOTICE_HASH_MISMATCH" | "ERROR_CLAIMS_NOTICE_NOT_FOUND" | "ERROR_CLAIMS_SERVICE_ERROR" | "ERROR_CONFIRMATION_EXPIRED" | "ERROR_CONTACT" | "ERROR_CONTACT_ATTRIBUTE_LINK_ALREADY_EXISTS" | "ERROR_CONTACT_ATTRIBUTE_NOT_ALLOWED" | "ERROR_CONTACT_ATTRIBUTE_SET_INVALID_KEYS" | "ERROR_CONTACT_ATTRIBUTE_SET_IN_USE" | "ERROR_CONTACT_ATTRIBUTE_SET_LABEL_ALREADY_EXISTS" | "ERROR_CONTACT_ATTRIBUTE_SET_NOT_FOUND" | "ERROR_CONTACT_CLONE_SAME_ORGANIZATION" | "ERROR_CONTACT_CREATE" | "ERROR_CONTACT_DOMAIN_NOT_MOVED" | "ERROR_CONTACT_INCOMPLETE" | "ERROR_CONTACT_IN_USE" | "ERROR_CONTACT_NOT_FOUND" | "ERROR_CONTACT_NOT_REFERENCED_BY_DOMAIN" | "ERROR_CONTACT_OWNER_MISMATCH" | "ERROR_CONTACT_USED_BY_OTHER_ORGANIZATIONS" | "ERROR_CONTACT_VERIFICATION_ATTESTATION_VALIDATION" | "ERROR_CONTACT_VERIFICATION_INVALID_TYPE" | "ERROR_CONTACT_VERIFICATION_MISSING_PERMISSIONS" | "ERROR_CONTACT_VERIFICATION_NOT_FOUND" | "ERROR_CONTACT_VERIFICATION_TOKEN_CANCELED" | "ERROR_CONTACT_VERIFICATION_TOKEN_EXPIRED" | "ERROR_CONTACT_VERIFICATION_TOKEN_INVALID" | "ERROR_CONTACT_VERIFICATION_UPSTREAM_ERROR" | "ERROR_CONTACT_VERIFICATION_UPSTREAM_NOT_FOUND" | "ERROR_CONTACT_VERIFICATION_VALIDATION" | "ERROR_CONTACT_VERIFIED" | "ERROR_CREDENTIALS_UNPROCESSABLE" | "ERROR_CREDENTIAL_ACCESS" | "ERROR_CREDENTIAL_ACCOUNT_ALREADY_CONNECTED" | "ERROR_CREDENTIAL_ALREADY_EXISTS" | "ERROR_CREDENTIAL_AUTH" | "ERROR_CREDENTIAL_NOT_FOUND" | "ERROR_CREDENTIAL_PARSE" | "ERROR_CREDENTIAL_REGISTRAR_MISMATCH" | "ERROR_CREDENTIAL_SYNC" | "ERROR_CURRENCY_MISMATCH" | "ERROR_CUSTOM_FIELDS_UNAVAILABLE" | "ERROR_CUSTOM_FIELD_CONFIG_INVALID" | "ERROR_CUSTOM_FIELD_INHERITED" | "ERROR_CUSTOM_FIELD_KEY_ALREADY_EXISTS" | "ERROR_CUSTOM_FIELD_KEY_AMBIGUOUS" | "ERROR_CUSTOM_FIELD_NAMED_TWICE" | "ERROR_CUSTOM_FIELD_NOT_FILTERABLE" | "ERROR_CUSTOM_FIELD_NOT_FOUND" | "ERROR_CUSTOM_FIELD_OBJECT_NOT_FOUND" | "ERROR_CUSTOM_FIELD_PRUNE_FAILED" | "ERROR_CUSTOM_FIELD_REQUIRED" | "ERROR_CUSTOM_FIELD_REQUIRED_MISSING" | "ERROR_CUSTOM_FIELD_STORED_CONFIG_INVALID" | "ERROR_CUSTOM_FIELD_UNKNOWN" | "ERROR_CUSTOM_FIELD_VALUE_INVALID" | "ERROR_DATABASE_CONSISTENCY" | "ERROR_DNS" | "ERROR_DNS_PROVIDER_CONNECTION" | "ERROR_DNS_RECORD" | "ERROR_DNS_RECORD_INVALID" | "ERROR_DNS_RECORD_NOT_FOUND" | "ERROR_DNS_RECORD_PROTECTED" | "ERROR_DNS_RRSET_NOT_FOUND" | "ERROR_DNS_RRSET_PROTECTED" | "ERROR_DNS_RRSET_RDATA_MISMATCH" | "ERROR_DNS_ZONE" | "ERROR_DOMAIN" | "ERROR_DOMAIN_ATTRIBUTE_NOT_FOUND" | "ERROR_DOMAIN_AUTH_CODE_NOT_SUPPORTED" | "ERROR_DOMAIN_CLEANUP_NOT_ALLOWED" | "ERROR_DOMAIN_CONTACT_NOT_FOUND" | "ERROR_DOMAIN_CONTACT_ROLE_NOT_SUPPORTED" | "ERROR_DOMAIN_CREATE" | "ERROR_DOMAIN_CREATE_HOLD_PRICE_CHANGED" | "ERROR_DOMAIN_CREATE_HOLD_UNUSABLE" | "ERROR_DOMAIN_DELETE" | "ERROR_DOMAIN_DELETE_PROHIBITED" | "ERROR_DOMAIN_DELETE_RECOVERY_NOT_SUPPORTED" | "ERROR_DOMAIN_DISPUTE_LOCK" | "ERROR_DOMAIN_DNSSEC_CONFIGURATION" | "ERROR_DOMAIN_DNSSEC_DIGEST_POLICY" | "ERROR_DOMAIN_DNSSEC_ENABLE_SUPERSEDED" | "ERROR_DOMAIN_DNSSEC_NOT_SUPPORTED" | "ERROR_DOMAIN_DNSSEC_ZONE_RECORDS_UNAVAILABLE" | "ERROR_DOMAIN_EMPTY" | "ERROR_DOMAIN_EXISTS" | "ERROR_DOMAIN_FORWARD" | "ERROR_DOMAIN_FORWARD_ALREADY_EXISTS" | "ERROR_DOMAIN_FORWARD_CNAME_CONFLICT" | "ERROR_DOMAIN_FORWARD_DATABASE" | "ERROR_DOMAIN_FORWARD_DUPLICATE_REDIRECT" | "ERROR_DOMAIN_FORWARD_INVALID_HOSTNAME" | "ERROR_DOMAIN_FORWARD_NOT_EXISTS" | "ERROR_DOMAIN_FORWARD_OWNER_CONFLICT" | "ERROR_DOMAIN_FORWARD_PARKING_LINKED" | "ERROR_DOMAIN_FORWARD_REDIRECT_PROTECTED" | "ERROR_DOMAIN_FORWARD_STATISTICS_INVALID_QUERY" | "ERROR_DOMAIN_FORWARD_STATISTICS_NOT_AVAILABLE" | "ERROR_DOMAIN_FORWARD_STATISTICS_QUERY" | "ERROR_DOMAIN_FORWARD_STATISTICS_UNAVAILABLE" | "ERROR_DOMAIN_FORWARD_ZONE_OWNERSHIP_CONFLICT" | "ERROR_DOMAIN_IMPORT" | "ERROR_DOMAIN_INITIAL_SYNC" | "ERROR_DOMAIN_INITIAL_SYNC_NOT_RUN" | "ERROR_DOMAIN_INPUT_TOO_LONG" | "ERROR_DOMAIN_LAUNCH_PHASE_NOT_OPEN" | "ERROR_DOMAIN_MODIFICATION_SUPERSEDED_BY_TRANSFER" | "ERROR_DOMAIN_NAME_INVALID" | "ERROR_DOMAIN_NOT_DELETED_AT_REGISTRY" | "ERROR_DOMAIN_NOT_FOUND" | "ERROR_DOMAIN_NOT_MANAGED_BY_REGISTRAR" | "ERROR_DOMAIN_NOT_REGISTRABLE" | "ERROR_DOMAIN_NOT_UNIQUE" | "ERROR_DOMAIN_OWNER_MISMATCH" | "ERROR_DOMAIN_READ_ONLY" | "ERROR_DOMAIN_REGISTRANT_CHANGE_AUTH_CODE" | "ERROR_DOMAIN_REGISTRANT_CHANGE_DETAILS_MISMATCH" | "ERROR_DOMAIN_REGISTRANT_CHANGE_ENDPOINT_REQUIRED" | "ERROR_DOMAIN_REGISTRANT_CHANGE_EXPIRED" | "ERROR_DOMAIN_REGISTRANT_CHANGE_FIELD_INVALID" | "ERROR_DOMAIN_REGISTRANT_CHANGE_NOT_FOUND" | "ERROR_DOMAIN_REGISTRANT_CHANGE_NOT_INITIATED" | "ERROR_DOMAIN_REGISTRANT_CHANGE_NOT_SUPPORTED" | "ERROR_DOMAIN_REGISTRANT_CHANGE_PENDING" | "ERROR_DOMAIN_REGISTRANT_CHANGE_REJECTED" | "ERROR_DOMAIN_REGISTRANT_CHANGE_STATE" | "ERROR_DOMAIN_REGISTRANT_CHANGE_UNAVAILABLE" | "ERROR_DOMAIN_REGISTRAR_UNAVAILABLE" | "ERROR_DOMAIN_REGISTRAR_UPDATE_FAILED" | "ERROR_DOMAIN_REGISTRATION_PENDING" | "ERROR_DOMAIN_REGISTRY_ACCOUNT_MISMATCH" | "ERROR_DOMAIN_RENEWAL_NOT_ALLOWED" | "ERROR_DOMAIN_RENEWAL_PRICE_UNAVAILABLE" | "ERROR_DOMAIN_RESTORE_NOT_ALLOWED" | "ERROR_DOMAIN_SEARCH" | "ERROR_DOMAIN_SEARCH_NOT_FOUND" | "ERROR_DOMAIN_SEARCH_PROVIDER" | "ERROR_DOMAIN_STATISTICS_INVALID_QUERY" | "ERROR_DOMAIN_SUBSCRIPTION_PENDING" | "ERROR_DOMAIN_SYNC_NOT_ALLOWED" | "ERROR_DOMAIN_SYNC_RATE_LIMITED" | "ERROR_DOMAIN_TRANSFER" | "ERROR_DOMAIN_TRANSFER_ALREADY_OWNED" | "ERROR_DOMAIN_TRANSFER_AUTHINFO_MALFORMED" | "ERROR_DOMAIN_TRANSFER_CANCELLATION_NOT_ALLOWED" | "ERROR_DOMAIN_TRANSFER_CONTACT_INVALID" | "ERROR_DOMAIN_TRANSFER_INTERNAL_NOT_SUPPORTED" | "ERROR_DOMAIN_TRANSFER_INVALID_AUTH_CODE" | "ERROR_DOMAIN_TRANSFER_LOCK_ACTIVE" | "ERROR_DOMAIN_TRANSFER_NOT_ALLOWED" | "ERROR_DOMAIN_TRANSFER_NOT_SUPPORTED" | "ERROR_DOMAIN_TRANSFER_ON_RENEW_PENDING" | "ERROR_DOMAIN_UPDATE" | "ERROR_DOMAIN_UPDATE_NOT_ALLOWED" | "ERROR_DOMAIN_UPDATE_NOT_SUPPORTED_BY_REGISTRAR" | "ERROR_DOMAIN_UPDATE_PENDING" | "ERROR_DOMAIN_VERIFICATION" | "ERROR_DOMAIN_VERIFICATION_BUSY" | "ERROR_DOMAIN_VERIFICATION_CONFLICTING" | "ERROR_DOMAIN_VERIFICATION_DUPLICATE_BLOCK" | "ERROR_DOMAIN_VERIFICATION_DUPLICATE_CLAIM" | "ERROR_DOMAIN_VERIFICATION_INCONSISTENT_METHOD_PROOF" | "ERROR_DOMAIN_VERIFICATION_INVALID_COMBINATION" | "ERROR_DOMAIN_VERIFICATION_INVALID_REQUEST" | "ERROR_DOMAIN_VERIFICATION_MISSING_REFERENCE" | "ERROR_DOMAIN_VERIFICATION_NOT_FOUND" | "ERROR_DOMAIN_VERIFICATION_NOT_RESENDABLE" | "ERROR_DOMAIN_VERIFICATION_REGISTRY_REJECTED" | "ERROR_DOMAIN_VERIFICATION_RESEND_TOO_SOON" | "ERROR_DOMAIN_VERIFICATION_TOO_MANY_BLOCKS" | "ERROR_DOMAIN_VERIFICATION_TRANSITION_NOT_ALLOWED" | "ERROR_DOMAIN_VERIFICATION_UNPARSEABLE_BLOCKS" | "ERROR_DOMAIN_WORKFLOW_IN_PROGRESS" | "ERROR_DUPLICATE_API_KEY_NAME" | "ERROR_DUPLICATE_ROLE_NAME" | "ERROR_EMAIL_FORWARD" | "ERROR_EMAIL_FORWARD_ALIASES_NOT_FOUND" | "ERROR_EMAIL_FORWARD_ALIAS_ALREADY_EXISTS" | "ERROR_EMAIL_FORWARD_ALIAS_NOT_FOUND" | "ERROR_EMAIL_FORWARD_ALREADY_EXISTS" | "ERROR_EMAIL_FORWARD_CAPACITY" | "ERROR_EMAIL_FORWARD_CONFIGURATION" | "ERROR_EMAIL_FORWARD_DOMAIN_ALREADY_ENABLED" | "ERROR_EMAIL_FORWARD_DOMAIN_NOT_FOUND" | "ERROR_EMAIL_FORWARD_LIMIT_EXCEEDED" | "ERROR_EMAIL_FORWARD_LOG" | "ERROR_EMAIL_FORWARD_NOT_FOUND" | "ERROR_EMAIL_FORWARD_VALIDATION" | "ERROR_EMAIL_FORWARD_ZONE_OWNERSHIP_CONFLICT" | "ERROR_EMAIL_VERIFICATION_ALREADY_EXISTS" | "ERROR_EMAIL_VERIFICATION_NOT_FOUND" | "ERROR_EVENT" | "ERROR_EVENT_NOT_FOUND" | "ERROR_EXTERNAL_SERVICE_FAILED" | "ERROR_HOST" | "ERROR_HOST_ALREADY_EXISTS" | "ERROR_HOST_IN_USE" | "ERROR_HOST_MISSING_REGISTRY_ACCOUNT" | "ERROR_HOST_NOT_FOUND" | "ERROR_HOST_OBJECTS_NOT_SUPPORTED" | "ERROR_HOST_VERIFIED" | "ERROR_ILLEGAL_OBJECT_TYPE_FOR_TAG" | "ERROR_INDEPENDENT_BILLING_ATTRIBUTES_INVALID" | "ERROR_INDEPENDENT_BILLING_CONTACT_NOT_FOUND" | "ERROR_INDEPENDENT_BILLING_NOT_ALLOWED" | "ERROR_INDEPENDENT_BILLING_NOT_APPROVED" | "ERROR_INDEPENDENT_BILLING_PLAN_NOT_INHERITABLE" | "ERROR_INTERNAL" | "ERROR_INVALID_AMOUNT" | "ERROR_INVALID_API_KEY" | "ERROR_INVALID_CREDENTIALS" | "ERROR_INVALID_ORGANIZATION_CONTEXT" | "ERROR_INVALID_ORGANIZATION_CREDENTIALS" | "ERROR_INVALID_TOKEN" | "ERROR_INVALID_USER_CREDENTIALS" | "ERROR_INVALID_VERIFICATION_TOKEN" | "ERROR_IP_NOT_ALLOWED" | "ERROR_JOB_NOT_FOUND" | "ERROR_JOB_SERVICE_UNAVAILABLE" | "ERROR_JOB_STATUS_CONFLICT" | "ERROR_LOGIN_DOMAIN_FORBIDDEN" | "ERROR_NORID_DECLARATION_EXPIRED" | "ERROR_NORID_DECLARATION_NAME_MISMATCH" | "ERROR_NORID_DECLARATION_NOT_FOUND" | "ERROR_NORID_DECLARATION_STATE" | "ERROR_NOT_FOUND" | "ERROR_OBJECT_LOG" | "ERROR_OBJECT_LOG_QUERY" | "ERROR_OBJECT_NOT_FOUND" | "ERROR_ONLY_OWNER_CAN_MANAGE_ADMIN_ROLE" | "ERROR_ORDERS_FEATURE_DISABLED" | "ERROR_ORDER_CONFIRMATIONS_REQUIRED" | "ERROR_ORDER_CURRENCY_NOT_SUPPORTED" | "ERROR_ORDER_DELIVERY_NOT_AVAILABLE" | "ERROR_ORDER_DELIVERY_UNREADABLE" | "ERROR_ORDER_IDEMPOTENCY_KEY_REUSED" | "ERROR_ORDER_ITEMS_REFUSED" | "ERROR_ORDER_ITEM_BUSY" | "ERROR_ORDER_ITEM_NOT_DELIVERABLE" | "ERROR_ORDER_ITEM_NOT_EDITABLE" | "ERROR_ORDER_ITEM_NOT_FOUND" | "ERROR_ORDER_ITEM_UNAVAILABLE" | "ERROR_ORDER_MATCHING_DOMAIN_TOO_NEW" | "ERROR_ORDER_NOT_CANCELABLE" | "ERROR_ORDER_NOT_FOUND" | "ERROR_ORDER_NOT_RECHECKABLE" | "ERROR_ORDER_OPEN_LIMIT_REACHED" | "ERROR_ORDER_PHASE_NOT_OFFERED" | "ERROR_ORDER_PHASE_NOT_ORDERABLE_YET" | "ERROR_ORDER_PHASE_TOO_LATE" | "ERROR_ORDER_PREMIUM_PERIOD_NOT_SUPPORTED" | "ERROR_ORDER_PREMIUM_PRICE_REQUIRED" | "ERROR_ORDER_PRICE_CHANGED" | "ERROR_ORDER_PRICE_UNAVAILABLE" | "ERROR_ORDER_SERVICE_UNAVAILABLE" | "ERROR_ORDER_SUBJECT_IN_PROGRESS" | "ERROR_ORDER_TLD_NOT_AVAILABLE" | "ERROR_ORDER_TOO_MANY_CONTACTS" | "ERROR_ORDER_UNREADABLE" | "ERROR_ORGANIZATION" | "ERROR_ORGANIZATION_ATTRIBUTE_VALUE_INVALID" | "ERROR_ORGANIZATION_CONTEXT_REQUIRED" | "ERROR_ORGANIZATION_CREDENTIAL_CONFLICT" | "ERROR_ORGANIZATION_CREDENTIAL_NOT_FOUND" | "ERROR_ORGANIZATION_CREDENTIAL_NOT_SUSPENDED" | "ERROR_ORGANIZATION_CREDENTIAL_REVOKED" | "ERROR_ORGANIZATION_CREDENTIAL_SUSPENDED" | "ERROR_ORGANIZATION_CREDENTIAL_SUSPENSION_NOT_ALLOWED" | "ERROR_ORGANIZATION_CREDENTIAL_SUSPENSION_TEXT_INVALID" | "ERROR_ORGANIZATION_NOT_ACTIVE" | "ERROR_ORGANIZATION_NOT_EMPTY" | "ERROR_ORGANIZATION_NOT_FOUND" | "ERROR_ORGANIZATION_NOT_INDEPENDENT" | "ERROR_ORGANIZATION_NOT_SUSPENDED" | "ERROR_ORGANIZATION_SUSPENDED" | "ERROR_ORGANIZATION_SUSPEND_ROOT" | "ERROR_ORGANIZATION_SUSPENSION_DISABLED" | "ERROR_ORGANIZATION_TOO_OLD_TO_SUSPEND" | "ERROR_ORGANIZATION_UPDATE_PROHIBITED" | "ERROR_ORG_CHILD_RELATIONSHIPS" | "ERROR_OWNERSHIP_TRANSFER" | "ERROR_OWNERSHIP_TRANSFER_CONFLICT" | "ERROR_OWNERSHIP_TRANSFER_NOT_ELIGIBLE" | "ERROR_PARENT_DOMAIN_NOT_FOUND" | "ERROR_PARENT_ORG_NOT_FOUND" | "ERROR_PARKING_AGREEMENT_NOT_ACCEPTED" | "ERROR_PARKING_ALREADY_EXISTS" | "ERROR_PARKING_NOT_FOUND" | "ERROR_PARKING_PROVIDER" | "ERROR_PARKING_TLD_NOT_AVAILABLE" | "ERROR_PARKING_UPDATE_FAILED" | "ERROR_PARKING_VALIDATION" | "ERROR_PASSWORD_POLICY" | "ERROR_PAYMENT_METHOD_NOT_FOUND" | "ERROR_PAYMENT_METHOD_OWNERSHIP" | "ERROR_PREMIUM_PERIOD_NOT_SUPPORTED" | "ERROR_PREMIUM_PRICE_MISMATCH" | "ERROR_PREMIUM_PRICE_NOT_APPLICABLE" | "ERROR_PREMIUM_PRICE_REQUIRED" | "ERROR_PREMIUM_PRICING_DATA_INCOMPLETE" | "ERROR_PREMIUM_QUOTE_CURRENCY_UNSUPPORTED" | "ERROR_PRE_REGISTRATIONS_FEATURE_DISABLED" | "ERROR_PROCESSING_CREDENTIALS" | "ERROR_PRODUCT_NOT_FOUND" | "ERROR_QUOTES_DISABLED" | "ERROR_QUOTES_UNAVAILABLE" | "ERROR_QUOTE_ACCEPTANCE_FAILED" | "ERROR_QUOTE_ALREADY_ACCEPTED" | "ERROR_QUOTE_DECLINED" | "ERROR_QUOTE_EXPIRED" | "ERROR_QUOTE_IMPERSONATION_NOT_ALLOWED" | "ERROR_QUOTE_NOT_FOUND" | "ERROR_QUOTE_PDF_UNAVAILABLE" | "ERROR_QUOTE_PRICING_MODE_CONFIRMATION_REQUIRED" | "ERROR_QUOTE_PROVISIONING_FAILED" | "ERROR_QUOTE_RATE_LIMITED" | "ERROR_QUOTE_REVISION_MISMATCH" | "ERROR_QUOTE_SALES_CONTACT_REQUIRED" | "ERROR_REGISTRAR_BLOCKED" | "ERROR_REGISTRAR_CREDENTIAL_REJECTED" | "ERROR_REGISTRAR_NOT_ENABLED" | "ERROR_REGISTRAR_NOT_SUPPORTED_IN_ENVIRONMENT" | "ERROR_REGISTRAR_REQUEST" | "ERROR_REGISTRAR_SPECS_UNAVAILABLE" | "ERROR_REGISTRY_AUTHORIZATION" | "ERROR_REGISTRY_DISPUTE" | "ERROR_REGISTRY_HANDLE_NOT_FOUND" | "ERROR_REGISTRY_NAMESERVER_CHECK" | "ERROR_REGISTRY_POLICY" | "ERROR_REGISTRY_PROXY" | "ERROR_REGISTRY_RATE_LIMITED" | "ERROR_REGISTRY_REJECTED" | "ERROR_REGISTRY_REQUEST" | "ERROR_REGISTRY_TEMPORARY" | "ERROR_REQUEST_HISTORY" | "ERROR_RETRIEVING_EVENT_RELATED_INFO" | "ERROR_ROLE" | "ERROR_ROLE_CAPABILITY_NOT_ALLOWED" | "ERROR_ROLE_GRANT_NOT_ALLOWED" | "ERROR_ROLE_IN_USE" | "ERROR_ROLE_NOT_FOUND" | "ERROR_ROOT_ORGANIZATION_REQUIRED" | "ERROR_RRSET" | "ERROR_SIGNUP_NOT_ALLOWED" | "ERROR_SSO" | "ERROR_SSO_BAD_GATEWAY" | "ERROR_SSO_CLIENT_SECRET_REQUIRED" | "ERROR_SSO_DISABLED" | "ERROR_SSO_DOMAIN_BLOCKED" | "ERROR_SSO_DOMAIN_CHANGED" | "ERROR_SSO_DOMAIN_CHECK_TRANSIENT" | "ERROR_SSO_DOMAIN_CLAIMED" | "ERROR_SSO_DOMAIN_EXISTS" | "ERROR_SSO_DOMAIN_INVALID" | "ERROR_SSO_DOMAIN_NOT_FOUND" | "ERROR_SSO_DOMAIN_OVERLAP" | "ERROR_SSO_DOMAIN_OWNERSHIP_UNCONFIRMED" | "ERROR_SSO_DOMAIN_REVOKED" | "ERROR_SSO_EMAIL_DOMAIN_ENFORCED" | "ERROR_SSO_ENFORCEMENT_ACTIVE" | "ERROR_SSO_ENFORCEMENT_NOT_ALLOWED" | "ERROR_SSO_FALLBACK_ACCOUNT_NOT_ELIGIBLE" | "ERROR_SSO_FALLBACK_ACCOUNT_NOT_FOUND" | "ERROR_SSO_FALLBACK_ACCOUNT_OTP_REQUIRED" | "ERROR_SSO_FALLBACK_ACCOUNT_PROTECTED" | "ERROR_SSO_FETCH_FAILED" | "ERROR_SSO_FETCH_TRANSIENT" | "ERROR_SSO_FIELD_REQUIRED" | "ERROR_SSO_IDENTITY_PROVIDER_CONFLICT" | "ERROR_SSO_IDENTITY_PROVIDER_INVALID" | "ERROR_SSO_IDENTITY_PROVIDER_NOT_CONNECTED" | "ERROR_SSO_IDENTITY_PROVIDER_NOT_FOUND" | "ERROR_SSO_IDENTITY_PROVIDER_NOT_ROUTED" | "ERROR_SSO_ISSUER_NOT_ALLOWED" | "ERROR_SSO_KEYCLOAK" | "ERROR_SSO_KEYCLOAK_TRANSIENT" | "ERROR_SSO_LIMIT_REACHED" | "ERROR_SSO_LOGIN_FORBIDDEN" | "ERROR_SSO_LOGIN_REQUIRED" | "ERROR_SSO_LOGIN_UNAVAILABLE" | "ERROR_SSO_METADATA_INVALID" | "ERROR_SSO_ORGANIZATION_NOT_ELIGIBLE" | "ERROR_SSO_ORGANIZATION_NOT_LINKED" | "ERROR_SSO_RATE_LIMITED" | "ERROR_SSO_REQUEST_INVALID" | "ERROR_SSO_ROLE_MAPPING_CONFLICT" | "ERROR_SSO_ROLE_MAPPING_INVALID" | "ERROR_SSO_ROLE_MAPPING_NOT_FOUND" | "ERROR_SSO_SCIM_DISABLED" | "ERROR_SSO_SCIM_GROUP_CONFLICT" | "ERROR_SSO_SCIM_GROUP_NOT_FOUND" | "ERROR_SSO_SCIM_IDENTITY_PROVIDER_NOT_ACTIVE" | "ERROR_SSO_SCIM_INVALID_VALUE" | "ERROR_SSO_SCIM_ORGANIZATION_SUSPENDED" | "ERROR_SSO_SCIM_OWNER_PROTECTED" | "ERROR_SSO_SCIM_TOKEN_NOT_FOUND" | "ERROR_SSO_SCIM_UNAUTHORIZED" | "ERROR_SSO_SCIM_USER_CONFLICT" | "ERROR_SSO_SCIM_USER_NOT_FOUND" | "ERROR_SSO_SERVICE_UNAVAILABLE" | "ERROR_SSO_SIGNING_CERTIFICATES_ADDED" | "ERROR_SSO_TIMEOUT" | "ERROR_SSO_URL_NOT_ALLOWED" | "ERROR_STAFF_ACCESS_DISABLED" | "ERROR_STAFF_KEYS_UNAVAILABLE" | "ERROR_STAFF_ROLE_REQUIRED" | "ERROR_SUBSCRIBABLE_NOT_ELIGIBLE" | "ERROR_SUBSCRIPTION" | "ERROR_SUBSCRIPTION_ALREADY_EXISTS" | "ERROR_SUBSCRIPTION_ILLEGAL_STATE" | "ERROR_SUBSCRIPTION_NOT_FOUND" | "ERROR_SUBSCRIPTION_ORGANIZATION_MISMATCH" | "ERROR_SUPPORT_TICKET_ALREADY_SENT" | "ERROR_SUPPORT_TICKET_NOT_A_DRAFT" | "ERROR_SUPPORT_TICKET_REJECTED" | "ERROR_SUPPORT_TICKET_SEND_FAILED" | "ERROR_SUPPORT_TICKET_SEND_UNCERTAIN" | "ERROR_SUPPORT_TICKET_SUPERSEDED" | "ERROR_SUPPORT_TICKET_UNAVAILABLE" | "ERROR_TAG_LABEL_ALREADY_EXISTS" | "ERROR_TAG_NOT_FOUND" | "ERROR_TAG_UNLINK_FAILED" | "ERROR_TLD_IDN_NOT_SUPPORTED" | "ERROR_TLD_NOT_AVAILABLE" | "ERROR_TRANSACTION_FAILED" | "ERROR_UNHANDLED_BILLING_MODE" | "ERROR_USER" | "ERROR_USER_CANNOT_DELETE_SELF" | "ERROR_USER_DEACTIVATED" | "ERROR_USER_EXISTS" | "ERROR_USER_IDENTITY_MANAGED_BY_SSO" | "ERROR_USER_INACTIVE" | "ERROR_USER_NOT_FOUND" | "ERROR_USER_NO_SIGN_IN_ACCOUNT" | "ERROR_USER_ROLE_MANAGED_BY_SSO" | "ERROR_USER_SIGN_IN_CHANGE_FORBIDDEN" | "ERROR_USER_TWO_FACTOR_ACTOR_REQUIRED" | "ERROR_USER_TWO_FACTOR_MANAGED_BY_IDENTITY_PROVIDER" | "ERROR_VANITY_NS_FEATURE_DISABLED" | "ERROR_VANITY_NS_OWNER_REPAIR_UNAVAILABLE" | "ERROR_VANITY_NS_SET_DELETE_BLOCKED" | "ERROR_VANITY_NS_SET_INVALID_STATE" | "ERROR_VANITY_NS_SET_NOT_ACTIVATED" | "ERROR_VANITY_NS_SET_NOT_BRANDABLE" | "ERROR_VANITY_NS_SET_NOT_FOUND" | "ERROR_VANITY_NS_SET_NOT_RESTORABLE" | "ERROR_VANITY_NS_SET_SUSPENDED" | "ERROR_VANITY_NS_SET_VALIDATION_FAILED" | "ERROR_VERIFICATION_CHALLENGE_EXPIRED" | "ERROR_VERIFICATION_CHALLENGE_NOT_FOUND" | "ERROR_WAITLIST" | "ERROR_WAITLIST_ALREADY_APPLIED" | "ERROR_WAITLIST_ALREADY_GRANTED" | "ERROR_WAITLIST_APPLICANT_GONE" | "ERROR_WAITLIST_ENTRY_NOT_FOUND" | "ERROR_WAITLIST_ENTRY_REJECTED" | "ERROR_WAITLIST_NOT_INVITED" | "ERROR_WAITLIST_PRODUCT_OPEN" | "ERROR_WHITELABEL_BRANDING" | "ERROR_WHITELABEL_BRANDING_ALREADY_EXISTS" | "ERROR_WHITELABEL_BRANDING_ALREADY_ON_PLUS_TIER" | "ERROR_WHITELABEL_BRANDING_ALREADY_PROVISIONED" | "ERROR_WHITELABEL_BRANDING_ASSET_TOO_LARGE" | "ERROR_WHITELABEL_BRANDING_BASE_TIER_UNAVAILABLE" | "ERROR_WHITELABEL_BRANDING_DISABLED" | "ERROR_WHITELABEL_BRANDING_FEATURE_DISABLED" | "ERROR_WHITELABEL_BRANDING_HOSTNAME_KIND_MISMATCH" | "ERROR_WHITELABEL_BRANDING_HOSTNAME_TAKEN" | "ERROR_WHITELABEL_BRANDING_INVALID_HOSTNAME" | "ERROR_WHITELABEL_BRANDING_LABEL_TAKEN" | "ERROR_WHITELABEL_BRANDING_NOT_FOUND" | "ERROR_WHITELABEL_BRANDING_NOT_RESTORABLE" | "ERROR_WHITELABEL_BRANDING_RECHECK_NOT_SUPPORTED" | "ERROR_WHITELABEL_BRANDING_REJECTED" | "ERROR_WHITELABEL_BRANDING_UNAVAILABLE" | "ERROR_WHITELABEL_CLIENT_PROVISIONING" | "ERROR_WHITELABEL_ONBOARDING_TRANSIENT" | "ERROR_ZONE_ALREADY_EXISTS" | "ERROR_ZONE_NOT_FOUND" | "ERROR_ZONE_OWNER_MISMATCH" | "ERROR_ZONE_STATISTICS_NOT_AVAILABLE" | "ERROR_ZONE_STATISTICS_QUERY" | "ERROR_ZONE_STATISTICS_UNAVAILABLE" | "ERROR_ZONE_STATISTICS_WINDOW" | "ERROR_ZONE_VALIDATION_FAILED" | "ERROR_ZONE_WORKFLOW_IN_PROGRESS" | "ERROR_ZONE_WRITE_BUSY";
+        ErrorCode: "ERROR_ACCOUNT_NOT_FOUND" | "ERROR_ACCOUNT_NOT_IMPORT_TARGET" | "ERROR_AI_CONCIERGE" | "ERROR_AI_CONCIERGE_TOKEN_EXPIRES_SOON" | "ERROR_API_KEY_SUSPENSION_DISABLED" | "ERROR_AUTHENTICATION" | "ERROR_AUTHENTICATION_CONTEXT" | "ERROR_AUTH_CODE" | "ERROR_AUTO_TOPUP_ALREADY_EXISTS" | "ERROR_AUTO_TOPUP_NOT_FOUND" | "ERROR_AUTO_TOPUP_VALIDATION" | "ERROR_AVAILABILITY" | "ERROR_AVAILABILITY_PROVIDER" | "ERROR_BATCH" | "ERROR_BATCH_EMPTY" | "ERROR_BATCH_JOB_CREATION_FAILED" | "ERROR_BATCH_NOT_FOUND" | "ERROR_BATCH_STATUS_FETCH_FAILED" | "ERROR_BILLING" | "ERROR_BILLING_CURRENCY_REQUIRED" | "ERROR_BILLING_CUSTOMER_NOT_FOUND" | "ERROR_BILLING_DAILY_LIMIT_REACHED" | "ERROR_BILLING_FIXED_PRICE_REFUSED" | "ERROR_BILLING_INSUFFICIENT_FUNDS" | "ERROR_BILLING_PREMIUM_CURRENCY_UNRESOLVED" | "ERROR_BILLING_PREMIUM_PRICING_UNAVAILABLE" | "ERROR_BILLING_TRANSACTION_NOT_FOUND" | "ERROR_BILLING_UNAVAILABLE" | "ERROR_BILLING_UNKNOWN_TLD" | "ERROR_BUILT_IN_ROLE_IMMUTABLE" | "ERROR_CANNOT_DEACTIVATE_OWNER" | "ERROR_CANNOT_DELETE_OWNER" | "ERROR_CANNOT_MODIFY_OWNER_ROLE" | "ERROR_CLAIMS_NOTICE_HASH_MISMATCH" | "ERROR_CLAIMS_NOTICE_NOT_FOUND" | "ERROR_CLAIMS_SERVICE_ERROR" | "ERROR_CONFIRMATION_EXPIRED" | "ERROR_CONTACT" | "ERROR_CONTACT_ATTRIBUTE_LINK_ALREADY_EXISTS" | "ERROR_CONTACT_ATTRIBUTE_NOT_ALLOWED" | "ERROR_CONTACT_ATTRIBUTE_SET_INVALID_KEYS" | "ERROR_CONTACT_ATTRIBUTE_SET_IN_USE" | "ERROR_CONTACT_ATTRIBUTE_SET_LABEL_ALREADY_EXISTS" | "ERROR_CONTACT_ATTRIBUTE_SET_NOT_FOUND" | "ERROR_CONTACT_CLONE_SAME_ORGANIZATION" | "ERROR_CONTACT_CREATE" | "ERROR_CONTACT_DOMAIN_NOT_MOVED" | "ERROR_CONTACT_INCOMPLETE" | "ERROR_CONTACT_IN_USE" | "ERROR_CONTACT_NOT_FOUND" | "ERROR_CONTACT_NOT_REFERENCED_BY_DOMAIN" | "ERROR_CONTACT_OWNER_MISMATCH" | "ERROR_CONTACT_USED_BY_OTHER_ORGANIZATIONS" | "ERROR_CONTACT_VERIFICATION_ATTESTATION_VALIDATION" | "ERROR_CONTACT_VERIFICATION_INVALID_TYPE" | "ERROR_CONTACT_VERIFICATION_MISSING_PERMISSIONS" | "ERROR_CONTACT_VERIFICATION_NOT_FOUND" | "ERROR_CONTACT_VERIFICATION_TOKEN_CANCELED" | "ERROR_CONTACT_VERIFICATION_TOKEN_EXPIRED" | "ERROR_CONTACT_VERIFICATION_TOKEN_INVALID" | "ERROR_CONTACT_VERIFICATION_UPSTREAM_ERROR" | "ERROR_CONTACT_VERIFICATION_UPSTREAM_NOT_FOUND" | "ERROR_CONTACT_VERIFICATION_VALIDATION" | "ERROR_CONTACT_VERIFIED" | "ERROR_CREDENTIALS_UNPROCESSABLE" | "ERROR_CREDENTIAL_ACCESS" | "ERROR_CREDENTIAL_ACCOUNT_ALREADY_CONNECTED" | "ERROR_CREDENTIAL_ALREADY_EXISTS" | "ERROR_CREDENTIAL_AUTH" | "ERROR_CREDENTIAL_NOT_FOUND" | "ERROR_CREDENTIAL_PARSE" | "ERROR_CREDENTIAL_REGISTRAR_MISMATCH" | "ERROR_CREDENTIAL_SYNC" | "ERROR_CURRENCY_MISMATCH" | "ERROR_CUSTOM_FIELDS_UNAVAILABLE" | "ERROR_CUSTOM_FIELD_CONFIG_INVALID" | "ERROR_CUSTOM_FIELD_INHERITED" | "ERROR_CUSTOM_FIELD_KEY_ALREADY_EXISTS" | "ERROR_CUSTOM_FIELD_KEY_AMBIGUOUS" | "ERROR_CUSTOM_FIELD_NAMED_TWICE" | "ERROR_CUSTOM_FIELD_NOT_FILTERABLE" | "ERROR_CUSTOM_FIELD_NOT_FOUND" | "ERROR_CUSTOM_FIELD_OBJECT_NOT_FOUND" | "ERROR_CUSTOM_FIELD_PRUNE_FAILED" | "ERROR_CUSTOM_FIELD_REQUIRED" | "ERROR_CUSTOM_FIELD_REQUIRED_MISSING" | "ERROR_CUSTOM_FIELD_STORED_CONFIG_INVALID" | "ERROR_CUSTOM_FIELD_UNKNOWN" | "ERROR_CUSTOM_FIELD_VALUE_INVALID" | "ERROR_DATABASE_CONSISTENCY" | "ERROR_DNS" | "ERROR_DNS_PROVIDER_CONNECTION" | "ERROR_DNS_RECORD" | "ERROR_DNS_RECORD_INVALID" | "ERROR_DNS_RECORD_NOT_FOUND" | "ERROR_DNS_RECORD_PROTECTED" | "ERROR_DNS_RRSET_NOT_FOUND" | "ERROR_DNS_RRSET_PROTECTED" | "ERROR_DNS_RRSET_RDATA_MISMATCH" | "ERROR_DNS_ZONE" | "ERROR_DOMAIN" | "ERROR_DOMAIN_ATTRIBUTE_NOT_FOUND" | "ERROR_DOMAIN_AUTHINFO2_NOT_APPLICABLE" | "ERROR_DOMAIN_AUTH_CODE_NOT_SUPPORTED" | "ERROR_DOMAIN_CLEANUP_NOT_ALLOWED" | "ERROR_DOMAIN_CONTACT_NOT_FOUND" | "ERROR_DOMAIN_CONTACT_ROLE_NOT_SUPPORTED" | "ERROR_DOMAIN_CREATE" | "ERROR_DOMAIN_CREATE_HOLD_PRICE_CHANGED" | "ERROR_DOMAIN_CREATE_HOLD_UNUSABLE" | "ERROR_DOMAIN_DELETE" | "ERROR_DOMAIN_DELETE_PROHIBITED" | "ERROR_DOMAIN_DELETE_RECOVERY_NOT_SUPPORTED" | "ERROR_DOMAIN_DISPUTE_LOCK" | "ERROR_DOMAIN_DNSSEC_CONFIGURATION" | "ERROR_DOMAIN_DNSSEC_DIGEST_POLICY" | "ERROR_DOMAIN_DNSSEC_ENABLE_SUPERSEDED" | "ERROR_DOMAIN_DNSSEC_NOT_SUPPORTED" | "ERROR_DOMAIN_DNSSEC_ZONE_RECORDS_UNAVAILABLE" | "ERROR_DOMAIN_EMPTY" | "ERROR_DOMAIN_EXISTS" | "ERROR_DOMAIN_FORWARD" | "ERROR_DOMAIN_FORWARD_ALREADY_EXISTS" | "ERROR_DOMAIN_FORWARD_CNAME_CONFLICT" | "ERROR_DOMAIN_FORWARD_DATABASE" | "ERROR_DOMAIN_FORWARD_DUPLICATE_REDIRECT" | "ERROR_DOMAIN_FORWARD_INVALID_HOSTNAME" | "ERROR_DOMAIN_FORWARD_NOT_EXISTS" | "ERROR_DOMAIN_FORWARD_OWNER_CONFLICT" | "ERROR_DOMAIN_FORWARD_PARKING_LINKED" | "ERROR_DOMAIN_FORWARD_REDIRECT_PROTECTED" | "ERROR_DOMAIN_FORWARD_STATISTICS_INVALID_QUERY" | "ERROR_DOMAIN_FORWARD_STATISTICS_NOT_AVAILABLE" | "ERROR_DOMAIN_FORWARD_STATISTICS_QUERY" | "ERROR_DOMAIN_FORWARD_STATISTICS_UNAVAILABLE" | "ERROR_DOMAIN_FORWARD_ZONE_OWNERSHIP_CONFLICT" | "ERROR_DOMAIN_IMPORT" | "ERROR_DOMAIN_INITIAL_SYNC" | "ERROR_DOMAIN_INITIAL_SYNC_NOT_RUN" | "ERROR_DOMAIN_INPUT_TOO_LONG" | "ERROR_DOMAIN_LAUNCH_PHASE_NOT_OPEN" | "ERROR_DOMAIN_MODIFICATION_SUPERSEDED_BY_TRANSFER" | "ERROR_DOMAIN_NAME_INVALID" | "ERROR_DOMAIN_NOT_DELETED_AT_REGISTRY" | "ERROR_DOMAIN_NOT_FOUND" | "ERROR_DOMAIN_NOT_MANAGED_BY_REGISTRAR" | "ERROR_DOMAIN_NOT_REGISTRABLE" | "ERROR_DOMAIN_NOT_UNIQUE" | "ERROR_DOMAIN_OWNER_MISMATCH" | "ERROR_DOMAIN_READ_ONLY" | "ERROR_DOMAIN_REGISTRANT_CHANGE_AUTH_CODE" | "ERROR_DOMAIN_REGISTRANT_CHANGE_DETAILS_MISMATCH" | "ERROR_DOMAIN_REGISTRANT_CHANGE_ENDPOINT_REQUIRED" | "ERROR_DOMAIN_REGISTRANT_CHANGE_EXPIRED" | "ERROR_DOMAIN_REGISTRANT_CHANGE_FIELD_INVALID" | "ERROR_DOMAIN_REGISTRANT_CHANGE_NOT_FOUND" | "ERROR_DOMAIN_REGISTRANT_CHANGE_NOT_INITIATED" | "ERROR_DOMAIN_REGISTRANT_CHANGE_NOT_SUPPORTED" | "ERROR_DOMAIN_REGISTRANT_CHANGE_PENDING" | "ERROR_DOMAIN_REGISTRANT_CHANGE_REJECTED" | "ERROR_DOMAIN_REGISTRANT_CHANGE_STATE" | "ERROR_DOMAIN_REGISTRANT_CHANGE_UNAVAILABLE" | "ERROR_DOMAIN_REGISTRAR_UNAVAILABLE" | "ERROR_DOMAIN_REGISTRAR_UPDATE_FAILED" | "ERROR_DOMAIN_REGISTRAR_UPDATE_REJECTED" | "ERROR_DOMAIN_REGISTRATION_PENDING" | "ERROR_DOMAIN_REGISTRY_ACCOUNT_MISMATCH" | "ERROR_DOMAIN_RENEWAL_NOT_ALLOWED" | "ERROR_DOMAIN_RENEWAL_PRICE_UNAVAILABLE" | "ERROR_DOMAIN_RESTORE_IN_PROGRESS" | "ERROR_DOMAIN_RESTORE_NOT_ALLOWED" | "ERROR_DOMAIN_RESTORE_RENEWAL_REFUSED" | "ERROR_DOMAIN_SEARCH" | "ERROR_DOMAIN_SEARCH_NOT_FOUND" | "ERROR_DOMAIN_SEARCH_PROVIDER" | "ERROR_DOMAIN_STATISTICS_INVALID_QUERY" | "ERROR_DOMAIN_SUBSCRIPTION_PENDING" | "ERROR_DOMAIN_SYNC_NOT_ALLOWED" | "ERROR_DOMAIN_SYNC_RATE_LIMITED" | "ERROR_DOMAIN_TRANSFER" | "ERROR_DOMAIN_TRANSFER_ALREADY_OWNED" | "ERROR_DOMAIN_TRANSFER_AUTHINFO_MALFORMED" | "ERROR_DOMAIN_TRANSFER_CANCELLATION_NOT_ALLOWED" | "ERROR_DOMAIN_TRANSFER_CONTACT_INVALID" | "ERROR_DOMAIN_TRANSFER_INTERNAL_NOT_SUPPORTED" | "ERROR_DOMAIN_TRANSFER_INVALID_AUTH_CODE" | "ERROR_DOMAIN_TRANSFER_LOCK_ACTIVE" | "ERROR_DOMAIN_TRANSFER_NOT_ALLOWED" | "ERROR_DOMAIN_TRANSFER_NOT_SUPPORTED" | "ERROR_DOMAIN_TRANSFER_ON_RENEW_PENDING" | "ERROR_DOMAIN_UPDATE" | "ERROR_DOMAIN_UPDATE_NOT_ALLOWED" | "ERROR_DOMAIN_UPDATE_NOT_SUPPORTED_BY_REGISTRAR" | "ERROR_DOMAIN_UPDATE_PENDING" | "ERROR_DOMAIN_VERIFICATION" | "ERROR_DOMAIN_VERIFICATION_BUSY" | "ERROR_DOMAIN_VERIFICATION_CONFLICTING" | "ERROR_DOMAIN_VERIFICATION_DUPLICATE_BLOCK" | "ERROR_DOMAIN_VERIFICATION_DUPLICATE_CLAIM" | "ERROR_DOMAIN_VERIFICATION_INCONSISTENT_METHOD_PROOF" | "ERROR_DOMAIN_VERIFICATION_INVALID_COMBINATION" | "ERROR_DOMAIN_VERIFICATION_INVALID_REQUEST" | "ERROR_DOMAIN_VERIFICATION_MISSING_REFERENCE" | "ERROR_DOMAIN_VERIFICATION_NOT_FOUND" | "ERROR_DOMAIN_VERIFICATION_NOT_RESENDABLE" | "ERROR_DOMAIN_VERIFICATION_REGISTRY_REJECTED" | "ERROR_DOMAIN_VERIFICATION_RESEND_TOO_SOON" | "ERROR_DOMAIN_VERIFICATION_TOO_MANY_BLOCKS" | "ERROR_DOMAIN_VERIFICATION_TRANSITION_NOT_ALLOWED" | "ERROR_DOMAIN_VERIFICATION_UNPARSEABLE_BLOCKS" | "ERROR_DOMAIN_WORKFLOW_IN_PROGRESS" | "ERROR_DUPLICATE_API_KEY_NAME" | "ERROR_DUPLICATE_ROLE_NAME" | "ERROR_EMAIL_FORWARD" | "ERROR_EMAIL_FORWARD_ALIASES_NOT_FOUND" | "ERROR_EMAIL_FORWARD_ALIAS_ALREADY_EXISTS" | "ERROR_EMAIL_FORWARD_ALIAS_NOT_FOUND" | "ERROR_EMAIL_FORWARD_ALREADY_EXISTS" | "ERROR_EMAIL_FORWARD_CAPACITY" | "ERROR_EMAIL_FORWARD_CONFIGURATION" | "ERROR_EMAIL_FORWARD_DOMAIN_ALREADY_ENABLED" | "ERROR_EMAIL_FORWARD_DOMAIN_NOT_FOUND" | "ERROR_EMAIL_FORWARD_LIMIT_EXCEEDED" | "ERROR_EMAIL_FORWARD_LOG" | "ERROR_EMAIL_FORWARD_NOT_FOUND" | "ERROR_EMAIL_FORWARD_VALIDATION" | "ERROR_EMAIL_FORWARD_ZONE_OWNERSHIP_CONFLICT" | "ERROR_EMAIL_VERIFICATION_ALREADY_EXISTS" | "ERROR_EMAIL_VERIFICATION_NOT_FOUND" | "ERROR_EVENT" | "ERROR_EVENT_NOT_FOUND" | "ERROR_EXTERNAL_SERVICE_FAILED" | "ERROR_HOST" | "ERROR_HOST_ALREADY_EXISTS" | "ERROR_HOST_IN_USE" | "ERROR_HOST_MISSING_REGISTRY_ACCOUNT" | "ERROR_HOST_NOT_FOUND" | "ERROR_HOST_OBJECTS_NOT_SUPPORTED" | "ERROR_HOST_VERIFIED" | "ERROR_ILLEGAL_OBJECT_TYPE_FOR_TAG" | "ERROR_INDEPENDENT_BILLING_ATTRIBUTES_INVALID" | "ERROR_INDEPENDENT_BILLING_CONTACT_NOT_FOUND" | "ERROR_INDEPENDENT_BILLING_NOT_ALLOWED" | "ERROR_INDEPENDENT_BILLING_NOT_APPROVED" | "ERROR_INDEPENDENT_BILLING_PLAN_NOT_INHERITABLE" | "ERROR_INTERNAL" | "ERROR_INVALID_AMOUNT" | "ERROR_INVALID_API_KEY" | "ERROR_INVALID_CREDENTIALS" | "ERROR_INVALID_LOGOUT_TOKEN" | "ERROR_INVALID_ORGANIZATION_CONTEXT" | "ERROR_INVALID_ORGANIZATION_CREDENTIALS" | "ERROR_INVALID_TOKEN" | "ERROR_INVALID_USER_CREDENTIALS" | "ERROR_INVALID_VERIFICATION_TOKEN" | "ERROR_IP_NOT_ALLOWED" | "ERROR_JOB_NOT_FOUND" | "ERROR_JOB_SERVICE_UNAVAILABLE" | "ERROR_JOB_STATUS_CONFLICT" | "ERROR_LOGIN_DOMAIN_FORBIDDEN" | "ERROR_MARKETPLACE_ALREADY_LISTED" | "ERROR_MARKETPLACE_DOMAIN_MISMATCH" | "ERROR_MARKETPLACE_DOMAIN_NOT_ELIGIBLE" | "ERROR_MARKETPLACE_DOMAIN_NOT_FOUND" | "ERROR_MARKETPLACE_DUPLICATE_IN_REQUEST" | "ERROR_MARKETPLACE_ITEMS_REFUSED" | "ERROR_MARKETPLACE_ITEMS_UNAVAILABLE" | "ERROR_MARKETPLACE_LISTINGS_FEATURE_DISABLED" | "ERROR_MARKETPLACE_LISTING_LIMIT_REACHED" | "ERROR_MARKETPLACE_LISTING_NOT_FOUND" | "ERROR_MARKETPLACE_LISTING_SOLD" | "ERROR_MARKETPLACE_PRICE_TOO_LOW" | "ERROR_MARKETPLACE_SALE_NOT_FOUND" | "ERROR_MARKETPLACE_SELLER_CONSOLIDATED" | "ERROR_MARKETPLACE_SELLER_CURRENCY_UNKNOWN" | "ERROR_MARKETPLACE_SERVICE_UNAVAILABLE" | "ERROR_NORID_DECLARATION_EXPIRED" | "ERROR_NORID_DECLARATION_NAME_MISMATCH" | "ERROR_NORID_DECLARATION_NOT_FOUND" | "ERROR_NORID_DECLARATION_STATE" | "ERROR_NOTIFICATION_DISPATCHER_UNAVAILABLE" | "ERROR_NOT_A_SUB_ORGANIZATION" | "ERROR_NOT_FOUND" | "ERROR_OBJECT_LOG" | "ERROR_OBJECT_LOG_QUERY" | "ERROR_OBJECT_NOT_FOUND" | "ERROR_ONLY_OWNER_CAN_MANAGE_ADMIN_ROLE" | "ERROR_ORDERS_FEATURE_DISABLED" | "ERROR_ORDER_CONFIRMATIONS_REQUIRED" | "ERROR_ORDER_DELIVERY_NOT_AVAILABLE" | "ERROR_ORDER_DELIVERY_UNREADABLE" | "ERROR_ORDER_IDEMPOTENCY_KEY_REUSED" | "ERROR_ORDER_ITEMS_REFUSED" | "ERROR_ORDER_ITEM_BUSY" | "ERROR_ORDER_ITEM_NOT_DELIVERABLE" | "ERROR_ORDER_ITEM_NOT_EDITABLE" | "ERROR_ORDER_ITEM_NOT_FOUND" | "ERROR_ORDER_ITEM_UNAVAILABLE" | "ERROR_ORDER_MATCHING_DOMAIN_TOO_NEW" | "ERROR_ORDER_NOT_CANCELABLE" | "ERROR_ORDER_NOT_FOUND" | "ERROR_ORDER_NOT_RECHECKABLE" | "ERROR_ORDER_OPEN_LIMIT_REACHED" | "ERROR_ORDER_PHASE_NOT_OFFERED" | "ERROR_ORDER_PHASE_NOT_ORDERABLE_YET" | "ERROR_ORDER_PHASE_TOO_LATE" | "ERROR_ORDER_PREMIUM_PERIOD_NOT_SUPPORTED" | "ERROR_ORDER_PREMIUM_PRICE_REQUIRED" | "ERROR_ORDER_PRICE_CHANGED" | "ERROR_ORDER_PRICE_UNAVAILABLE" | "ERROR_ORDER_SERVICE_UNAVAILABLE" | "ERROR_ORDER_SUBJECT_IN_PROGRESS" | "ERROR_ORDER_TLD_NOT_AVAILABLE" | "ERROR_ORDER_TOO_MANY_CONTACTS" | "ERROR_ORDER_UNREADABLE" | "ERROR_ORGANIZATION" | "ERROR_ORGANIZATION_ATTRIBUTE_VALUE_INVALID" | "ERROR_ORGANIZATION_CONTEXT_REQUIRED" | "ERROR_ORGANIZATION_CREDENTIAL_CONFLICT" | "ERROR_ORGANIZATION_CREDENTIAL_NOT_FOUND" | "ERROR_ORGANIZATION_CREDENTIAL_NOT_SUSPENDED" | "ERROR_ORGANIZATION_CREDENTIAL_REVOKED" | "ERROR_ORGANIZATION_CREDENTIAL_SUSPENDED" | "ERROR_ORGANIZATION_CREDENTIAL_SUSPENSION_NOT_ALLOWED" | "ERROR_ORGANIZATION_CREDENTIAL_SUSPENSION_TEXT_INVALID" | "ERROR_ORGANIZATION_HIERARCHY_TOO_DEEP" | "ERROR_ORGANIZATION_NOT_ACTIVE" | "ERROR_ORGANIZATION_NOT_EMPTY" | "ERROR_ORGANIZATION_NOT_FOUND" | "ERROR_ORGANIZATION_NOT_INDEPENDENT" | "ERROR_ORGANIZATION_NOT_SUSPENDED" | "ERROR_ORGANIZATION_SUSPENDED" | "ERROR_ORGANIZATION_SUSPEND_ROOT" | "ERROR_ORGANIZATION_SUSPENSION_DISABLED" | "ERROR_ORGANIZATION_TOO_OLD_TO_SUSPEND" | "ERROR_ORGANIZATION_UPDATE_PROHIBITED" | "ERROR_ORG_CHILD_RELATIONSHIPS" | "ERROR_OWNERSHIP_TRANSFER" | "ERROR_OWNERSHIP_TRANSFER_CONFLICT" | "ERROR_OWNERSHIP_TRANSFER_NOT_ELIGIBLE" | "ERROR_PARENT_DOMAIN_NOT_FOUND" | "ERROR_PARENT_ORG_NOT_FOUND" | "ERROR_PARKING_AGREEMENT_NOT_ACCEPTED" | "ERROR_PARKING_ALREADY_EXISTS" | "ERROR_PARKING_NOT_FOUND" | "ERROR_PARKING_PROVIDER" | "ERROR_PARKING_TLD_NOT_AVAILABLE" | "ERROR_PARKING_UPDATE_FAILED" | "ERROR_PARKING_VALIDATION" | "ERROR_PASSWORD_POLICY" | "ERROR_PAYMENT_METHOD_NOT_FOUND" | "ERROR_PAYMENT_METHOD_OWNERSHIP" | "ERROR_PREMIUM_PERIOD_NOT_SUPPORTED" | "ERROR_PREMIUM_PRICE_MISMATCH" | "ERROR_PREMIUM_PRICE_NOT_APPLICABLE" | "ERROR_PREMIUM_PRICE_REQUIRED" | "ERROR_PREMIUM_PRICING_DATA_INCOMPLETE" | "ERROR_PREMIUM_QUOTE_CURRENCY_UNSUPPORTED" | "ERROR_PRE_REGISTRATIONS_FEATURE_DISABLED" | "ERROR_PROCESSING_CREDENTIALS" | "ERROR_PRODUCT_NOT_FOUND" | "ERROR_PUSH_SUBSCRIPTION_IMPERSONATED" | "ERROR_PUSH_SUBSCRIPTION_INVALID" | "ERROR_QUOTES_DISABLED" | "ERROR_QUOTES_UNAVAILABLE" | "ERROR_QUOTE_ACCEPTANCE_FAILED" | "ERROR_QUOTE_ALREADY_ACCEPTED" | "ERROR_QUOTE_DECLINED" | "ERROR_QUOTE_EXPIRED" | "ERROR_QUOTE_IMPERSONATION_NOT_ALLOWED" | "ERROR_QUOTE_NOT_FOUND" | "ERROR_QUOTE_PDF_UNAVAILABLE" | "ERROR_QUOTE_PRICING_MODE_CONFIRMATION_REQUIRED" | "ERROR_QUOTE_PROVISIONING_FAILED" | "ERROR_QUOTE_RATE_LIMITED" | "ERROR_QUOTE_REVISION_MISMATCH" | "ERROR_QUOTE_SALES_CONTACT_REQUIRED" | "ERROR_REGISTRAR_BLOCKED" | "ERROR_REGISTRAR_CREDENTIAL_REJECTED" | "ERROR_REGISTRAR_NOT_ENABLED" | "ERROR_REGISTRAR_NOT_SUPPORTED_IN_ENVIRONMENT" | "ERROR_REGISTRAR_REQUEST" | "ERROR_REGISTRAR_SPECS_UNAVAILABLE" | "ERROR_REGISTRY_AUTHORIZATION" | "ERROR_REGISTRY_DISPUTE" | "ERROR_REGISTRY_HANDLE_NOT_FOUND" | "ERROR_REGISTRY_NAMESERVER_CHECK" | "ERROR_REGISTRY_POLICY" | "ERROR_REGISTRY_PROXY" | "ERROR_REGISTRY_RATE_LIMITED" | "ERROR_REGISTRY_REJECTED" | "ERROR_REGISTRY_REQUEST" | "ERROR_REGISTRY_TEMPORARY" | "ERROR_REQUEST_HISTORY" | "ERROR_RETRIEVING_EVENT_RELATED_INFO" | "ERROR_ROLE" | "ERROR_ROLE_CAPABILITY_NOT_ALLOWED" | "ERROR_ROLE_GRANT_NOT_ALLOWED" | "ERROR_ROLE_IN_USE" | "ERROR_ROLE_NOT_FOUND" | "ERROR_ROOT_ORGANIZATION_REQUIRED" | "ERROR_RRSET" | "ERROR_SESSION_REVOCATION_UNAVAILABLE" | "ERROR_SIGNUP_NOT_ALLOWED" | "ERROR_SSO" | "ERROR_SSO_BAD_GATEWAY" | "ERROR_SSO_CLIENT_SECRET_REQUIRED" | "ERROR_SSO_DISABLED" | "ERROR_SSO_DOMAIN_BLOCKED" | "ERROR_SSO_DOMAIN_CHANGED" | "ERROR_SSO_DOMAIN_CHECK_TRANSIENT" | "ERROR_SSO_DOMAIN_CLAIMED" | "ERROR_SSO_DOMAIN_EXISTS" | "ERROR_SSO_DOMAIN_INVALID" | "ERROR_SSO_DOMAIN_NOT_FOUND" | "ERROR_SSO_DOMAIN_OVERLAP" | "ERROR_SSO_DOMAIN_OWNERSHIP_UNCONFIRMED" | "ERROR_SSO_DOMAIN_REVOKED" | "ERROR_SSO_EMAIL_DOMAIN_ENFORCED" | "ERROR_SSO_ENFORCEMENT_ACTIVE" | "ERROR_SSO_ENFORCEMENT_NOT_ALLOWED" | "ERROR_SSO_FALLBACK_ACCOUNT_NOT_ELIGIBLE" | "ERROR_SSO_FALLBACK_ACCOUNT_NOT_FOUND" | "ERROR_SSO_FALLBACK_ACCOUNT_OTP_REQUIRED" | "ERROR_SSO_FALLBACK_ACCOUNT_PROTECTED" | "ERROR_SSO_FETCH_FAILED" | "ERROR_SSO_FETCH_TRANSIENT" | "ERROR_SSO_FIELD_REQUIRED" | "ERROR_SSO_IDENTITY_PROVIDER_CONFLICT" | "ERROR_SSO_IDENTITY_PROVIDER_INVALID" | "ERROR_SSO_IDENTITY_PROVIDER_NOT_CONNECTED" | "ERROR_SSO_IDENTITY_PROVIDER_NOT_FOUND" | "ERROR_SSO_IDENTITY_PROVIDER_NOT_ROUTED" | "ERROR_SSO_ISSUER_NOT_ALLOWED" | "ERROR_SSO_KEYCLOAK" | "ERROR_SSO_KEYCLOAK_TRANSIENT" | "ERROR_SSO_LIMIT_REACHED" | "ERROR_SSO_LOGIN_FORBIDDEN" | "ERROR_SSO_LOGIN_REQUIRED" | "ERROR_SSO_LOGIN_UNAVAILABLE" | "ERROR_SSO_METADATA_INVALID" | "ERROR_SSO_ORGANIZATION_NOT_ELIGIBLE" | "ERROR_SSO_ORGANIZATION_NOT_LINKED" | "ERROR_SSO_RATE_LIMITED" | "ERROR_SSO_REQUEST_INVALID" | "ERROR_SSO_ROLE_MAPPING_CONFLICT" | "ERROR_SSO_ROLE_MAPPING_INVALID" | "ERROR_SSO_ROLE_MAPPING_NOT_FOUND" | "ERROR_SSO_SCIM_DISABLED" | "ERROR_SSO_SCIM_GROUP_CONFLICT" | "ERROR_SSO_SCIM_GROUP_NOT_FOUND" | "ERROR_SSO_SCIM_IDENTITY_PROVIDER_NOT_ACTIVE" | "ERROR_SSO_SCIM_INVALID_VALUE" | "ERROR_SSO_SCIM_ORGANIZATION_SUSPENDED" | "ERROR_SSO_SCIM_OWNER_PROTECTED" | "ERROR_SSO_SCIM_TOKEN_NOT_FOUND" | "ERROR_SSO_SCIM_UNAUTHORIZED" | "ERROR_SSO_SCIM_USER_CONFLICT" | "ERROR_SSO_SCIM_USER_NOT_FOUND" | "ERROR_SSO_SERVICE_UNAVAILABLE" | "ERROR_SSO_SIGNING_CERTIFICATES_ADDED" | "ERROR_SSO_TIMEOUT" | "ERROR_SSO_URL_NOT_ALLOWED" | "ERROR_STAFF_ACCESS_DISABLED" | "ERROR_STAFF_KEYS_UNAVAILABLE" | "ERROR_STAFF_ROLE_REQUIRED" | "ERROR_SUBSCRIBABLE_NOT_ELIGIBLE" | "ERROR_SUBSCRIPTION" | "ERROR_SUBSCRIPTION_ALREADY_EXISTS" | "ERROR_SUBSCRIPTION_ILLEGAL_STATE" | "ERROR_SUBSCRIPTION_NOT_FOUND" | "ERROR_SUBSCRIPTION_ORGANIZATION_MISMATCH" | "ERROR_SUPPORT_TICKET_ALREADY_SENT" | "ERROR_SUPPORT_TICKET_NOT_A_DRAFT" | "ERROR_SUPPORT_TICKET_REJECTED" | "ERROR_SUPPORT_TICKET_SEND_FAILED" | "ERROR_SUPPORT_TICKET_SEND_UNCERTAIN" | "ERROR_SUPPORT_TICKET_SUPERSEDED" | "ERROR_SUPPORT_TICKET_UNAVAILABLE" | "ERROR_TAG_LABEL_ALREADY_EXISTS" | "ERROR_TAG_NOT_FOUND" | "ERROR_TAG_UNLINK_FAILED" | "ERROR_TLD_IDN_NOT_SUPPORTED" | "ERROR_TLD_NOT_AVAILABLE" | "ERROR_TRANSACTION_FAILED" | "ERROR_UNHANDLED_BILLING_MODE" | "ERROR_USER" | "ERROR_USER_CANNOT_DELETE_SELF" | "ERROR_USER_DEACTIVATED" | "ERROR_USER_EXISTS" | "ERROR_USER_IDENTITY_MANAGED_BY_SSO" | "ERROR_USER_INACTIVE" | "ERROR_USER_NOT_FOUND" | "ERROR_USER_NO_SIGN_IN_ACCOUNT" | "ERROR_USER_ROLE_MANAGED_BY_SSO" | "ERROR_USER_SIGN_IN_CHANGE_FORBIDDEN" | "ERROR_USER_TWO_FACTOR_ACTOR_REQUIRED" | "ERROR_USER_TWO_FACTOR_MANAGED_BY_IDENTITY_PROVIDER" | "ERROR_VANITY_NS_FEATURE_DISABLED" | "ERROR_VANITY_NS_OWNER_REPAIR_UNAVAILABLE" | "ERROR_VANITY_NS_SET_DELETE_BLOCKED" | "ERROR_VANITY_NS_SET_INVALID_STATE" | "ERROR_VANITY_NS_SET_NOT_ACTIVATED" | "ERROR_VANITY_NS_SET_NOT_BRANDABLE" | "ERROR_VANITY_NS_SET_NOT_FOUND" | "ERROR_VANITY_NS_SET_NOT_RESTORABLE" | "ERROR_VANITY_NS_SET_SUSPENDED" | "ERROR_VANITY_NS_SET_VALIDATION_FAILED" | "ERROR_VERIFICATION_CHALLENGE_EXPIRED" | "ERROR_VERIFICATION_CHALLENGE_NOT_FOUND" | "ERROR_WAITLIST" | "ERROR_WAITLIST_ALREADY_APPLIED" | "ERROR_WAITLIST_ALREADY_GRANTED" | "ERROR_WAITLIST_APPLICANT_GONE" | "ERROR_WAITLIST_ENTRY_NOT_FOUND" | "ERROR_WAITLIST_ENTRY_REJECTED" | "ERROR_WAITLIST_NOT_INVITED" | "ERROR_WAITLIST_PRODUCT_OPEN" | "ERROR_WHITELABEL_BRANDING" | "ERROR_WHITELABEL_BRANDING_ALREADY_EXISTS" | "ERROR_WHITELABEL_BRANDING_ALREADY_ON_PLUS_TIER" | "ERROR_WHITELABEL_BRANDING_ALREADY_PROVISIONED" | "ERROR_WHITELABEL_BRANDING_ASSET_TOO_LARGE" | "ERROR_WHITELABEL_BRANDING_BASE_TIER_UNAVAILABLE" | "ERROR_WHITELABEL_BRANDING_DISABLED" | "ERROR_WHITELABEL_BRANDING_FEATURE_DISABLED" | "ERROR_WHITELABEL_BRANDING_HOSTNAME_KIND_MISMATCH" | "ERROR_WHITELABEL_BRANDING_HOSTNAME_TAKEN" | "ERROR_WHITELABEL_BRANDING_INVALID_HOSTNAME" | "ERROR_WHITELABEL_BRANDING_LABEL_TAKEN" | "ERROR_WHITELABEL_BRANDING_NOT_FOUND" | "ERROR_WHITELABEL_BRANDING_NOT_RESTORABLE" | "ERROR_WHITELABEL_BRANDING_RECHECK_NOT_SUPPORTED" | "ERROR_WHITELABEL_BRANDING_REJECTED" | "ERROR_WHITELABEL_BRANDING_UNAVAILABLE" | "ERROR_WHITELABEL_CLIENT_PROVISIONING" | "ERROR_WHITELABEL_ONBOARDING_TRANSIENT" | "ERROR_ZONE_ALREADY_EXISTS" | "ERROR_ZONE_NOT_FOUND" | "ERROR_ZONE_OWNER_MISMATCH" | "ERROR_ZONE_PARENT_NOT_OWNED" | "ERROR_ZONE_STATISTICS_NOT_AVAILABLE" | "ERROR_ZONE_STATISTICS_QUERY" | "ERROR_ZONE_STATISTICS_UNAVAILABLE" | "ERROR_ZONE_STATISTICS_WINDOW" | "ERROR_ZONE_VALIDATION_FAILED" | "ERROR_ZONE_WORKFLOW_IN_PROGRESS" | "ERROR_ZONE_WRITE_BUSY";
         /** EventData */
         EventData: {
             /** Details */
@@ -18299,6 +18700,11 @@ export interface components {
              */
             hostname: string;
             /**
+             * Position
+             * @description The place of this nameserver in the order the customer set.
+             */
+            position?: number | null;
+            /**
              * Registry Account Id
              * @description The registry account that the host object belongs to
              */
@@ -18538,7 +18944,7 @@ export interface components {
             allow_whois_privacy_off: boolean;
             /**
              * Context
-             * @description Your AutoDNS context; keep 4 unless your account uses another
+             * @description Context ID at AutoDNS
              * @default 4
              */
             context: number;
@@ -18763,7 +19169,7 @@ export interface components {
              * Commands
              * @description List of commands to execute
              */
-            commands: (components["schemas"]["DomainCreateCommand"] | components["schemas"]["DomainUpdateCommand"] | components["schemas"]["DomainTransferCommand"] | components["schemas"]["DnsZoneCreateCommand"] | components["schemas"]["DnsZoneUpdateCommand"] | components["schemas"]["DomainCreateBulkCommand"] | components["schemas"]["DomainTransferBulkCommand"] | components["schemas"]["DomainUpdateBulkCommand"] | components["schemas"]["DnsZoneCreateBulkCommand"] | components["schemas"]["DnsZoneUpdateBulkCommand"] | components["schemas"]["DnsZonePatchRrsetsBulkCommand"] | components["schemas"]["DnsZonePatchRecordsBulkCommand"] | components["schemas"]["DnsZoneRestampVanityNsBulkCommand"] | components["schemas"]["ContactCreateBulkCommand"] | components["schemas"]["ContactCreateCommand"] | components["schemas"]["ParkingCreateBulkCommand"] | components["schemas"]["ParkingEnableBulkCommand"] | components["schemas"]["ParkingDisableBulkCommand"] | components["schemas"]["ParkingDeleteBulkCommand"] | components["schemas"]["EmailForwardCreateBulkCommand"] | components["schemas"]["EmailForwardEnableBulkCommand"] | components["schemas"]["EmailForwardDisableBulkCommand"] | components["schemas"]["EmailForwardDeleteBulkCommand"] | components["schemas"]["EmailForwardUpdateBulkCommand"] | components["schemas"]["DomainForwardCreateBulkCommand"] | components["schemas"]["DomainForwardUpdateBulkCommand"] | components["schemas"]["DomainForwardEnableBulkCommand"] | components["schemas"]["DomainForwardDisableBulkCommand"] | components["schemas"]["DomainForwardDeleteBulkCommand"])[];
+            commands: (components["schemas"]["DomainCreateCommand"] | components["schemas"]["DomainUpdateCommand"] | components["schemas"]["DomainTransferCommand"] | components["schemas"]["DnsZoneCreateCommand"] | components["schemas"]["DnsZoneUpdateCommand"] | components["schemas"]["DomainCreateBulkCommand"] | components["schemas"]["DomainTransferBulkCommand"] | components["schemas"]["DomainUpdateBulkCommand"] | components["schemas"]["DomainRegistrantChangeBulkCommand"] | components["schemas"]["DnsZoneCreateBulkCommand"] | components["schemas"]["DnsZoneUpdateBulkCommand"] | components["schemas"]["DnsZonePatchRrsetsBulkCommand"] | components["schemas"]["DnsZonePatchRecordsBulkCommand"] | components["schemas"]["DnsZoneRestampVanityNsBulkCommand"] | components["schemas"]["ContactCreateBulkCommand"] | components["schemas"]["ContactCreateCommand"] | components["schemas"]["ParkingCreateBulkCommand"] | components["schemas"]["ParkingEnableBulkCommand"] | components["schemas"]["ParkingDisableBulkCommand"] | components["schemas"]["ParkingDeleteBulkCommand"] | components["schemas"]["EmailForwardCreateBulkCommand"] | components["schemas"]["EmailForwardEnableBulkCommand"] | components["schemas"]["EmailForwardDisableBulkCommand"] | components["schemas"]["EmailForwardDeleteBulkCommand"] | components["schemas"]["EmailForwardUpdateBulkCommand"] | components["schemas"]["DomainForwardCreateBulkCommand"] | components["schemas"]["DomainForwardUpdateBulkCommand"] | components["schemas"]["DomainForwardEnableBulkCommand"] | components["schemas"]["DomainForwardDisableBulkCommand"] | components["schemas"]["DomainForwardDeleteBulkCommand"])[];
             /**
              * Label
              * @description Human-readable label for this batch
@@ -20066,7 +20472,7 @@ export interface components {
          * OrderErrorCodes
          * @enum {string}
          */
-        OrderErrorCodes: "ERROR_ORDERS_FEATURE_DISABLED" | "ERROR_ORDER_CURRENCY_NOT_SUPPORTED" | "ERROR_ORDER_NOT_FOUND" | "ERROR_ORDER_IDEMPOTENCY_KEY_REUSED" | "ERROR_ORDER_SUBJECT_IN_PROGRESS" | "ERROR_ORDER_PRICE_CHANGED" | "ERROR_ORDER_ITEM_UNAVAILABLE" | "ERROR_ORDER_ITEM_NOT_DELIVERABLE" | "ERROR_ORDER_OPEN_LIMIT_REACHED" | "ERROR_ORDER_SERVICE_UNAVAILABLE" | "ERROR_ORDER_ITEM_NOT_FOUND" | "ERROR_ORDER_DELIVERY_NOT_AVAILABLE" | "ERROR_ORDER_DELIVERY_UNREADABLE" | "ERROR_ORDER_UNREADABLE" | "ERROR_PRE_REGISTRATIONS_FEATURE_DISABLED" | "ERROR_ORDER_TLD_NOT_AVAILABLE" | "ERROR_ORDER_PHASE_NOT_OFFERED" | "ERROR_ORDER_PHASE_NOT_ORDERABLE_YET" | "ERROR_ORDER_PHASE_TOO_LATE" | "ERROR_ORDER_PREMIUM_PRICE_REQUIRED" | "ERROR_ORDER_PREMIUM_PERIOD_NOT_SUPPORTED" | "ERROR_ORDER_CONFIRMATIONS_REQUIRED" | "ERROR_ORDER_TOO_MANY_CONTACTS" | "ERROR_ORDER_MATCHING_DOMAIN_TOO_NEW" | "ERROR_ORDER_ITEM_BUSY" | "ERROR_ORDER_ITEM_NOT_EDITABLE" | "ERROR_ORDER_NOT_CANCELABLE" | "ERROR_ORDER_NOT_RECHECKABLE" | "ERROR_ORDER_ITEMS_REFUSED" | "ERROR_ORDER_PRICE_UNAVAILABLE";
+        OrderErrorCodes: "ERROR_ORDERS_FEATURE_DISABLED" | "ERROR_ORDER_NOT_FOUND" | "ERROR_ORDER_IDEMPOTENCY_KEY_REUSED" | "ERROR_ORDER_SUBJECT_IN_PROGRESS" | "ERROR_ORDER_PRICE_CHANGED" | "ERROR_ORDER_ITEM_UNAVAILABLE" | "ERROR_ORDER_ITEM_NOT_DELIVERABLE" | "ERROR_ORDER_OPEN_LIMIT_REACHED" | "ERROR_ORDER_SERVICE_UNAVAILABLE" | "ERROR_ORDER_ITEM_NOT_FOUND" | "ERROR_ORDER_DELIVERY_NOT_AVAILABLE" | "ERROR_ORDER_DELIVERY_UNREADABLE" | "ERROR_ORDER_UNREADABLE" | "ERROR_PRE_REGISTRATIONS_FEATURE_DISABLED" | "ERROR_ORDER_TLD_NOT_AVAILABLE" | "ERROR_ORDER_PHASE_NOT_OFFERED" | "ERROR_ORDER_PHASE_NOT_ORDERABLE_YET" | "ERROR_ORDER_PHASE_TOO_LATE" | "ERROR_ORDER_PREMIUM_PRICE_REQUIRED" | "ERROR_ORDER_PREMIUM_PERIOD_NOT_SUPPORTED" | "ERROR_ORDER_CONFIRMATIONS_REQUIRED" | "ERROR_ORDER_TOO_MANY_CONTACTS" | "ERROR_ORDER_MATCHING_DOMAIN_TOO_NEW" | "ERROR_ORDER_ITEM_BUSY" | "ERROR_ORDER_ITEM_NOT_EDITABLE" | "ERROR_ORDER_NOT_CANCELABLE" | "ERROR_ORDER_NOT_RECHECKABLE" | "ERROR_ORDER_ITEMS_REFUSED" | "ERROR_ORDER_PRICE_UNAVAILABLE";
         /**
          * OrderItemDeliveryResponse
          * @description What an order item delivers: `type` plus one object named after it. Only ever the body of the delivery
@@ -20308,6 +20714,20 @@ export interface components {
             tax_id_type?: string | null;
             /** Users */
             users?: components["schemas"]["User"][];
+        };
+        /**
+         * OrganizationAccess
+         * @description Where the holder of a role reaches: the organization itself, and which of its sub-organizations.
+         */
+        OrganizationAccess: {
+            /**
+             * Own Organization
+             * @description Whether the organization itself is reachable; false: only sub-organizations
+             * @default true
+             */
+            own_organization: boolean;
+            /** @description Which direct sub-organizations are reachable, with everything below them */
+            sub_organizations?: components["schemas"]["SubOrganizationAccess"];
         };
         /** OrganizationAttribute */
         OrganizationAttribute: {
@@ -20921,6 +21341,12 @@ export interface components {
             pagination: components["schemas"]["PaginationMetadata"];
             /** Results */
             results: components["schemas"]["DomainForward"][];
+        };
+        /** Pagination[DomainRegistrantChangeResponse] */
+        Pagination_DomainRegistrantChangeResponse_: {
+            pagination: components["schemas"]["PaginationMetadata"];
+            /** Results */
+            results: components["schemas"]["DomainRegistrantChangeResponse"][];
         };
         /** Pagination[DomainResponse] */
         Pagination_DomainResponse_: {
@@ -21722,7 +22148,7 @@ export interface components {
          * @description Problem types the API can send as `type` on a problem response. Problems relayed from an upstream service keep that service's own type.
          * @enum {string}
          */
-        ProblemType: "ai-concierge" | "ai-concierge-chat" | "ai-concierge-confirmation" | "ai-concierge-memory" | "ai-concierge-memory-not-found" | "ai-concierge-service" | "ai-concierge-token-expires-soon" | "api-key-suspension-disabled" | "authentication" | "authorization-unavailable" | "auto-top-up" | "auto-top-up-already-exists" | "auto-top-up-not-found" | "availability" | "availability-internal" | "availability-provider" | "batch" | "batch-empty" | "batch-job-creation" | "batch-not-found" | "batch-status-fetch" | "billing" | "billing-customer-currency-required" | "billing-customer-not-found" | "billing-daily-limit-reached" | "billing-fixed-price-refused" | "billing-gateway" | "billing-insufficient-funds" | "billing-org-required" | "billing-premium-currency-unresolved" | "billing-premium-pricing-unavailable" | "billing-transaction-not-found" | "billing-unavailable" | "billing-unknown-tld" | "built-in-role-immutable" | "cannot-deactivate-owner" | "cannot-delete-admin" | "cannot-delete-owner" | "cannot-modify-owner-role" | "cannot-suspend-root-organization" | "claims" | "claims-notice-hash-mismatch" | "claims-notice-not-found" | "claims-service" | "contact" | "contact-attribute-link-already-exists" | "contact-attribute-not-allowed-for-tld" | "contact-attribute-set" | "contact-attribute-set-in-use" | "contact-attribute-set-invalid-keys" | "contact-attribute-set-label-already-exists" | "contact-attribute-set-not-found" | "contact-clone-same-organization" | "contact-create" | "contact-domain-not-moved" | "contact-in-use" | "contact-incomplete" | "contact-not-found" | "contact-not-referenced-by-domain" | "contact-owner-mismatch" | "contact-used-by-other-organizations" | "contact-verification-attestation-validation" | "contact-verification-not-found" | "contact-verification-token-canceled" | "contact-verification-token-expired" | "contact-verification-token-invalid" | "contact-verification-type-invalid" | "contact-verification-type-missing-permissions" | "contact-verification-upstream" | "contact-verification-upstream-not-found" | "contact-verification-validation" | "contact-verified" | "credentials-processing" | "currency-mismatch" | "custom-field" | "custom-field-config-invalid" | "custom-field-inherited" | "custom-field-key-already-exists" | "custom-field-key-ambiguous" | "custom-field-named-twice" | "custom-field-not-filterable" | "custom-field-not-found" | "custom-field-object-not-found" | "custom-field-required" | "custom-field-required-missing" | "custom-field-stored-config-invalid" | "custom-field-unknown" | "custom-field-value-invalid" | "custom-fields-unavailable" | "database-consistency" | "dns" | "dns-provider-connection" | "dns-provider-rate-limited" | "dns-record" | "dns-record-not-found" | "dns-record-protected" | "dns-record-validation" | "dns-rrset" | "dns-rrset-not-found" | "dns-rrset-protected" | "dns-rrset-rdata-mismatch" | "dns-rrset-validation" | "dns-zone" | "dns-zone-already-exists" | "dns-zone-not-found" | "dns-zone-owner-mismatch" | "dns-zone-validation" | "dns-zone-workflow-in-progress" | "dns-zone-write-busy" | "domain" | "domain-attribute-not-found" | "domain-auth-code-not-supported" | "domain-auth-code-unavailable" | "domain-cleanup-not-allowed" | "domain-connected-release-refused" | "domain-contact-not-found" | "domain-contact-role-not-supported" | "domain-create" | "domain-create-hold-price-changed" | "domain-create-hold-unusable" | "domain-delete" | "domain-delete-prohibited" | "domain-delete-recovery-not-supported" | "domain-dispute-lock-conflict" | "domain-dispute-lock-unsupported" | "domain-dnssec-configuration" | "domain-dnssec-digest-policy" | "domain-dnssec-enable-superseded" | "domain-dnssec-nameserver-move" | "domain-dnssec-not-supported" | "domain-dnssec-zone-records-unavailable" | "domain-exists" | "domain-forward" | "domain-forward-already-exists" | "domain-forward-cname-conflict" | "domain-forward-database" | "domain-forward-duplicate-redirect" | "domain-forward-invalid-hostname" | "domain-forward-not-found" | "domain-forward-owner-conflict" | "domain-forward-parking-linked" | "domain-forward-redirect-protected" | "domain-forward-statistics-invalid-query" | "domain-forward-statistics-not-available" | "domain-forward-statistics-query-rejected" | "domain-forward-statistics-unavailable" | "domain-forward-zone-ownership-conflict" | "domain-import" | "domain-initial-sync" | "domain-initial-sync-not-run" | "domain-initial-sync-upstream" | "domain-invalid" | "domain-launch-phase-not-open" | "domain-nameserver-check" | "domain-not-deleted-at-registry" | "domain-not-found" | "domain-not-managed-by-registrar" | "domain-not-unique" | "domain-owner-mismatch" | "domain-ownership-unconfirmed" | "domain-proxy-communication" | "domain-read-only" | "domain-read-only-external" | "domain-registrant-change-auth-code" | "domain-registrant-change-details-mismatch" | "domain-registrant-change-endpoint-required" | "domain-registrant-change-expired" | "domain-registrant-change-field" | "domain-registrant-change-not-found" | "domain-registrant-change-not-initiated" | "domain-registrant-change-not-supported" | "domain-registrant-change-pending" | "domain-registrant-change-state" | "domain-registrant-change-unavailable" | "domain-registrar-credential-rejected" | "domain-registrar-unavailable" | "domain-registrar-update-failed" | "domain-registration-pending" | "domain-registry-account-mismatch" | "domain-registry-dispute" | "domain-registry-policy" | "domain-registry-temporary" | "domain-renewal-not-allowed" | "domain-renewal-price-unavailable" | "domain-restore-not-allowed" | "domain-search" | "domain-search-provider" | "domain-sponsor-mismatch" | "domain-statistics-invalid-query" | "domain-subscription-pending" | "domain-sync-not-allowed" | "domain-sync-prohibited" | "domain-sync-rate-limited" | "domain-tld-not-available" | "domain-transfer" | "domain-transfer-already-owned" | "domain-transfer-auth-info-malformed" | "domain-transfer-cancellation-not-allowed" | "domain-transfer-contact-invalid" | "domain-transfer-internal-not-supported" | "domain-transfer-invalid-auth" | "domain-transfer-lock-active" | "domain-transfer-not-supported" | "domain-transfer-on-renew-pending" | "domain-transfer-prohibited" | "domain-transfer-rejected" | "domain-update" | "domain-update-not-allowed" | "domain-update-not-supported-by-registrar" | "domain-update-pending" | "domain-update-prohibited" | "domain-verification-busy" | "domain-verification-conflicting" | "domain-verification-duplicate-block" | "domain-verification-duplicate-claim" | "domain-verification-invalid-combination" | "domain-verification-missing-reference" | "domain-verification-not-found" | "domain-verification-not-resendable" | "domain-verification-resend-too-soon" | "domain-verification-too-many-blocks" | "domain-verification-transition" | "domain-verification-unparseable-blocks" | "domain-workflow-in-progress" | "duplicate-api-key-name" | "duplicate-role-name" | "email-forward" | "email-forward-alias-already-exists" | "email-forward-alias-not-found" | "email-forward-aliases-not-found" | "email-forward-already-exists" | "email-forward-capacity" | "email-forward-configuration" | "email-forward-domain-already-enabled" | "email-forward-domain-not-found" | "email-forward-limit-exceeded" | "email-forward-log-unavailable" | "email-forward-not-found" | "email-forward-provider" | "email-forward-validation" | "email-forward-zone-ownership-conflict" | "email-verification" | "email-verification-already-exists" | "email-verification-not-found" | "entity-not-found" | "event" | "event-data-retrieve" | "event-not-found" | "event-poller" | "external-service" | "host" | "host-already-exists" | "host-in-use" | "host-missing-registry-account" | "host-not-found" | "host-object-not-supported" | "http-bad-request" | "http-conflict" | "http-internal-server-error" | "http-method-not-allowed" | "http-not-found" | "http-too-many-requests" | "http-unauthorized" | "http-unprocessable-content" | "illegal-object-type-tag" | "independent-billing-attributes-invalid" | "independent-billing-contact-not-found" | "independent-billing-not-allowed" | "independent-billing-not-approved" | "independent-billing-plan-not-inheritable" | "internal-error" | "invalid-amount" | "invalid-api-key" | "invalid-context" | "invalid-credentials" | "invalid-organization-context" | "invalid-organization-credentials" | "invalid-token-authentication" | "invalid-user-credentials" | "ip-not-allowed" | "job-not-found" | "job-service-unavailable" | "job-status-conflict" | "keycloak-client-not-allowed" | "message-id-mismatch" | "mirror-still-present" | "nor-id-declaration-expired" | "nor-id-declaration-name-mismatch" | "nor-id-declaration-not-found" | "nor-id-declaration-state" | "object-custom-field-prune" | "object-log-query-rejected" | "object-log-unavailable" | "object-not-found" | "object-tag-unlink" | "only-owner-can-manage-admin-role" | "order" | "order-confirmations-required" | "order-currency-not-supported" | "order-delivery-not-available" | "order-delivery-unreadable" | "order-idempotency-key-conflict" | "order-item-busy" | "order-item-not-deliverable" | "order-item-not-editable" | "order-item-not-found" | "order-item-unavailable" | "order-items-refused" | "order-matching-domain-too-new" | "order-not-cancelable" | "order-not-found" | "order-not-recheckable" | "order-open-limit-reached" | "order-phase-not-available" | "order-phase-not-offered" | "order-phase-not-orderable-yet" | "order-phase-too-late" | "order-premium-period-not-supported" | "order-premium-price-required" | "order-price-changed" | "order-price-unavailable" | "order-service-unavailable" | "order-subject-in-progress" | "order-tld-not-available" | "order-too-many-contacts" | "order-unreadable" | "orders-feature-disabled" | "org-child-relationships" | "organization" | "organization-attribute-value-invalid" | "organization-context-required" | "organization-credential-conflict" | "organization-credential-not-found" | "organization-credential-not-suspended" | "organization-credential-revoked" | "organization-credential-suspended" | "organization-credential-suspension-not-allowed" | "organization-credential-suspension-text" | "organization-not-active" | "organization-not-empty" | "organization-not-found" | "organization-not-independent" | "organization-not-suspended" | "organization-suspended" | "organization-suspension-disabled" | "organization-too-old-to-suspend" | "organization-update-prohibited" | "ownership-transfer" | "ownership-transfer-conflict" | "ownership-transfer-not-eligible" | "parent-domain-not-found" | "parent-org-not-found" | "parking" | "parking-agreement-not-accepted" | "parking-already-exists" | "parking-not-found" | "parking-provider" | "parking-tld-not-available" | "parking-update" | "parking-validation" | "payment-method-not-found" | "payment-method-ownership" | "permission-denied" | "policy-validation-error" | "pre-registrations-feature-disabled" | "premium-fee-refused" | "premium-period-not-supported" | "premium-price-mismatch" | "premium-price-not-applicable" | "premium-price-required" | "premium-pricing-data-incomplete" | "premium-quote-currency-unsupported" | "product-not-found" | "proxy-communication" | "proxy-request" | "quote" | "quote-acceptance-failed" | "quote-already-accepted" | "quote-declined" | "quote-expired" | "quote-impersonation-not-allowed" | "quote-not-found" | "quote-pdf-unavailable" | "quote-pricing-mode-confirmation-required" | "quote-provisioning-failed" | "quote-rate-limited" | "quote-revision-mismatch" | "quote-sales-contact-required" | "quotes-feature-disabled" | "quotes-unavailable" | "registrar-blocked" | "registrar-credential" | "registrar-credential-already-exists" | "registrar-credential-auth" | "registrar-credential-identifier-already-exists" | "registrar-credential-mismatch" | "registrar-credential-not-found" | "registrar-credential-parse" | "registrar-not-enabled" | "registrar-not-supported-in-environment" | "registrar-request" | "registrar-resync-unavailable" | "registrar-specs-unavailable" | "registrar-sync" | "registrar-sync-state" | "registry" | "registry-account-not-found" | "registry-account-not-import-target" | "registry-authorization" | "registry-dispute" | "registry-handle-not-found" | "registry-nameserver-check" | "registry-policy" | "registry-proxy" | "registry-rate-limit" | "registry-rejected" | "registry-request" | "registry-temporary" | "report-service-error" | "request-history-unavailable" | "request-validation-failed" | "role" | "role-capability-not-allowed" | "role-grant-not-allowed" | "role-in-use" | "role-not-found" | "root-organization-required" | "scim-feature-disabled" | "scim-group-conflict" | "scim-group-not-found" | "scim-identity-provider-not-active" | "scim-invalid-value" | "scim-organization-suspended" | "scim-owner-protected" | "scim-token-not-found" | "scim-unauthorized" | "scim-user-conflict" | "scim-user-not-found" | "signup-not-allowed" | "sso" | "sso-bad-gateway" | "sso-client-secret-required" | "sso-domain-blocked" | "sso-domain-changed" | "sso-domain-check-transient" | "sso-domain-claimed" | "sso-domain-exists" | "sso-domain-invalid" | "sso-domain-not-found" | "sso-domain-overlap" | "sso-domain-ownership-unconfirmed" | "sso-domain-revoked" | "sso-email-domain-enforced" | "sso-enforcement-active" | "sso-enforcement-not-allowed" | "sso-fallback-account-not-eligible" | "sso-fallback-account-not-found" | "sso-fallback-account-otp-required" | "sso-fallback-account-protected" | "sso-feature-disabled" | "sso-fetch" | "sso-fetch-transient" | "sso-field-required" | "sso-identity-provider-conflict" | "sso-identity-provider-invalid" | "sso-identity-provider-missing-in-keycloak" | "sso-identity-provider-not-connected" | "sso-identity-provider-not-found" | "sso-identity-provider-not-routed" | "sso-issuer-not-allowed" | "sso-keycloak" | "sso-keycloak-transient" | "sso-limit-reached" | "sso-login-forbidden" | "sso-login-required" | "sso-login-unavailable" | "sso-metadata-invalid" | "sso-organization-not-eligible" | "sso-organization-not-linked" | "sso-rate-limited" | "sso-request-invalid" | "sso-role-mapping-conflict" | "sso-role-mapping-invalid" | "sso-role-mapping-not-found" | "sso-scim" | "sso-service-unavailable" | "sso-signing-certificates-added" | "sso-timeout" | "sso-url-not-allowed" | "staff-access-disabled" | "staff-role-required" | "staff-signing-keys-unavailable" | "staff-token-not-via-gateway" | "subscribable-not-eligible" | "subscription" | "subscription-already-exists" | "subscription-already-terminated" | "subscription-not-found" | "subscription-organization-mismatch" | "support-ticket" | "support-ticket-already-sent" | "support-ticket-not-a-draft" | "support-ticket-rejected" | "support-ticket-send" | "support-ticket-send-uncertain" | "support-ticket-superseded" | "support-ticket-unavailable" | "tag" | "tag-label-already-exists" | "tag-not-found" | "tld-not-found" | "transaction" | "unhandled-billing-mode" | "unhandled-exception" | "unprocessable-credentials" | "user" | "user-already-present" | "user-cannot-delete-self" | "user-deactivated" | "user-email-not-found" | "user-id-not-found" | "user-identity-managed-by-sso" | "user-inactive" | "user-no-sign-in-account" | "user-not-found" | "user-role-managed-by-sso" | "user-sign-in-change-forbidden" | "user-two-factor-actor-required" | "user-two-factor-managed-by-identity-provider" | "username-not-found" | "vanity-nameserver-feature-disabled" | "vanity-nameserver-owner-repair-unavailable" | "vanity-nameserver-set" | "vanity-nameserver-set-deletion-blocked" | "vanity-nameserver-set-invalid-state" | "vanity-nameserver-set-not-activated" | "vanity-nameserver-set-not-brandable" | "vanity-nameserver-set-not-found" | "vanity-nameserver-set-not-restorable" | "vanity-nameserver-set-suspended" | "vanity-nameserver-set-validation" | "verification-challenge" | "verification-challenge-expired" | "verification-challenge-not-found" | "waitlist" | "waitlist-already-applied" | "waitlist-already-granted" | "waitlist-applicant-gone" | "waitlist-entry-not-found" | "waitlist-entry-rejected" | "waitlist-not-invited" | "waitlist-product-open" | "whitelabel" | "whitelabel-branding-already-exists" | "whitelabel-branding-already-on-plus" | "whitelabel-branding-already-provisioned" | "whitelabel-branding-asset-too-large" | "whitelabel-branding-base-tier-unavailable" | "whitelabel-branding-disabled" | "whitelabel-branding-feature-disabled" | "whitelabel-branding-hostname-kind-mismatch" | "whitelabel-branding-hostname-taken" | "whitelabel-branding-invalid-hostname" | "whitelabel-branding-label-taken" | "whitelabel-branding-not-found" | "whitelabel-branding-not-restorable" | "whitelabel-branding-recheck-not-supported" | "whitelabel-branding-service-unavailable" | "whitelabel-branding-upstream-rejected" | "whitelabel-client-provisioning" | "whitelabel-login-domain-forbidden" | "whitelabel-onboarding-transient" | "zone-stats-invalid-window" | "zone-stats-not-available" | "zone-stats-query-rejected" | "zone-stats-unavailable";
+        ProblemType: "ai-concierge" | "ai-concierge-chat" | "ai-concierge-confirmation" | "ai-concierge-memory" | "ai-concierge-memory-not-found" | "ai-concierge-service" | "ai-concierge-token-expires-soon" | "api-key-suspension-disabled" | "authentication" | "authorization-unavailable" | "auto-top-up" | "auto-top-up-already-exists" | "auto-top-up-not-found" | "availability" | "availability-internal" | "availability-provider" | "batch" | "batch-empty" | "batch-job-creation" | "batch-not-found" | "batch-status-fetch" | "billing" | "billing-customer-currency-required" | "billing-customer-not-found" | "billing-daily-limit-reached" | "billing-fixed-price-refused" | "billing-gateway" | "billing-insufficient-funds" | "billing-org-required" | "billing-premium-currency-unresolved" | "billing-premium-pricing-unavailable" | "billing-transaction-not-found" | "billing-unavailable" | "billing-unknown-tld" | "built-in-role-immutable" | "cannot-deactivate-owner" | "cannot-delete-admin" | "cannot-delete-owner" | "cannot-modify-owner-role" | "cannot-suspend-root-organization" | "claims" | "claims-notice-hash-mismatch" | "claims-notice-not-found" | "claims-service" | "contact" | "contact-attribute-link-already-exists" | "contact-attribute-not-allowed-for-tld" | "contact-attribute-set" | "contact-attribute-set-in-use" | "contact-attribute-set-invalid-keys" | "contact-attribute-set-label-already-exists" | "contact-attribute-set-not-found" | "contact-clone-same-organization" | "contact-create" | "contact-domain-not-moved" | "contact-in-use" | "contact-incomplete" | "contact-not-found" | "contact-not-referenced-by-domain" | "contact-owner-mismatch" | "contact-used-by-other-organizations" | "contact-verification-attestation-validation" | "contact-verification-not-found" | "contact-verification-token-canceled" | "contact-verification-token-expired" | "contact-verification-token-invalid" | "contact-verification-type-invalid" | "contact-verification-type-missing-permissions" | "contact-verification-upstream" | "contact-verification-upstream-not-found" | "contact-verification-validation" | "contact-verified" | "credentials-processing" | "currency-mismatch" | "custom-field" | "custom-field-config-invalid" | "custom-field-inherited" | "custom-field-key-already-exists" | "custom-field-key-ambiguous" | "custom-field-named-twice" | "custom-field-not-filterable" | "custom-field-not-found" | "custom-field-object-not-found" | "custom-field-required" | "custom-field-required-missing" | "custom-field-stored-config-invalid" | "custom-field-unknown" | "custom-field-value-invalid" | "custom-fields-unavailable" | "database-consistency" | "dns" | "dns-provider-connection" | "dns-provider-rate-limited" | "dns-record" | "dns-record-not-found" | "dns-record-protected" | "dns-record-validation" | "dns-rrset" | "dns-rrset-not-found" | "dns-rrset-protected" | "dns-rrset-rdata-mismatch" | "dns-rrset-validation" | "dns-zone" | "dns-zone-already-exists" | "dns-zone-not-found" | "dns-zone-owner-mismatch" | "dns-zone-parent-not-owned" | "dns-zone-validation" | "dns-zone-workflow-in-progress" | "dns-zone-write-busy" | "domain" | "domain-attribute-not-found" | "domain-auth-code-not-supported" | "domain-auth-code-unavailable" | "domain-auth-info2-not-applicable" | "domain-cleanup-not-allowed" | "domain-connected-release-refused" | "domain-contact-not-found" | "domain-contact-role-not-supported" | "domain-create" | "domain-create-hold-price-changed" | "domain-create-hold-unusable" | "domain-delete" | "domain-delete-prohibited" | "domain-delete-recovery-not-supported" | "domain-dispute-lock-conflict" | "domain-dispute-lock-unsupported" | "domain-dnssec-configuration" | "domain-dnssec-digest-policy" | "domain-dnssec-enable-superseded" | "domain-dnssec-nameserver-move" | "domain-dnssec-not-supported" | "domain-dnssec-zone-records-unavailable" | "domain-exists" | "domain-forward" | "domain-forward-already-exists" | "domain-forward-cname-conflict" | "domain-forward-database" | "domain-forward-duplicate-redirect" | "domain-forward-invalid-hostname" | "domain-forward-not-found" | "domain-forward-owner-conflict" | "domain-forward-parking-linked" | "domain-forward-redirect-protected" | "domain-forward-statistics-invalid-query" | "domain-forward-statistics-not-available" | "domain-forward-statistics-query-rejected" | "domain-forward-statistics-unavailable" | "domain-forward-zone-ownership-conflict" | "domain-import" | "domain-initial-sync" | "domain-initial-sync-not-run" | "domain-initial-sync-upstream" | "domain-invalid" | "domain-launch-phase-not-open" | "domain-nameserver-check" | "domain-not-deleted-at-registry" | "domain-not-found" | "domain-not-managed-by-registrar" | "domain-not-unique" | "domain-owner-mismatch" | "domain-ownership-unconfirmed" | "domain-proxy-communication" | "domain-read-only" | "domain-read-only-external" | "domain-registrant-change-auth-code" | "domain-registrant-change-details-mismatch" | "domain-registrant-change-endpoint-required" | "domain-registrant-change-expired" | "domain-registrant-change-field" | "domain-registrant-change-not-found" | "domain-registrant-change-not-initiated" | "domain-registrant-change-not-supported" | "domain-registrant-change-pending" | "domain-registrant-change-state" | "domain-registrant-change-unavailable" | "domain-registrar-credential-rejected" | "domain-registrar-unavailable" | "domain-registrar-update-failed" | "domain-registrar-update-rejected" | "domain-registration-pending" | "domain-registry-account-mismatch" | "domain-registry-dispute" | "domain-registry-policy" | "domain-registry-temporary" | "domain-renewal-not-allowed" | "domain-renewal-price-unavailable" | "domain-restore-in-progress" | "domain-restore-not-allowed" | "domain-restore-renewal-refused" | "domain-search" | "domain-search-provider" | "domain-sponsor-mismatch" | "domain-statistics-invalid-query" | "domain-subscription-pending" | "domain-sync-not-allowed" | "domain-sync-prohibited" | "domain-sync-rate-limited" | "domain-tld-not-available" | "domain-transfer" | "domain-transfer-already-owned" | "domain-transfer-auth-info-malformed" | "domain-transfer-cancellation-not-allowed" | "domain-transfer-contact-invalid" | "domain-transfer-internal-not-supported" | "domain-transfer-invalid-auth" | "domain-transfer-lock-active" | "domain-transfer-not-supported" | "domain-transfer-on-renew-pending" | "domain-transfer-prohibited" | "domain-transfer-rejected" | "domain-update" | "domain-update-not-allowed" | "domain-update-not-supported-by-registrar" | "domain-update-of-deleted-domain" | "domain-update-pending" | "domain-update-prohibited" | "domain-verification-busy" | "domain-verification-conflicting" | "domain-verification-duplicate-block" | "domain-verification-duplicate-claim" | "domain-verification-invalid-combination" | "domain-verification-missing-reference" | "domain-verification-not-found" | "domain-verification-not-resendable" | "domain-verification-resend-too-soon" | "domain-verification-too-many-blocks" | "domain-verification-transition" | "domain-verification-unparseable-blocks" | "domain-workflow-in-progress" | "duplicate-api-key-name" | "duplicate-role-name" | "email-forward" | "email-forward-alias-already-exists" | "email-forward-alias-not-found" | "email-forward-aliases-not-found" | "email-forward-already-exists" | "email-forward-capacity" | "email-forward-configuration" | "email-forward-domain-already-enabled" | "email-forward-domain-not-found" | "email-forward-limit-exceeded" | "email-forward-log-unavailable" | "email-forward-not-found" | "email-forward-provider" | "email-forward-validation" | "email-forward-zone-ownership-conflict" | "email-verification" | "email-verification-already-exists" | "email-verification-not-found" | "entity-not-found" | "event" | "event-data-retrieve" | "event-not-found" | "event-poller" | "external-service" | "host" | "host-already-exists" | "host-in-use" | "host-missing-registry-account" | "host-not-found" | "host-object-not-supported" | "http-bad-request" | "http-conflict" | "http-internal-server-error" | "http-method-not-allowed" | "http-not-found" | "http-too-many-requests" | "http-unauthorized" | "http-unprocessable-content" | "illegal-object-type-tag" | "independent-billing-attributes-invalid" | "independent-billing-contact-not-found" | "independent-billing-not-allowed" | "independent-billing-not-approved" | "independent-billing-plan-not-inheritable" | "internal-error" | "invalid-amount" | "invalid-api-key" | "invalid-context" | "invalid-credentials" | "invalid-logout-token" | "invalid-organization-context" | "invalid-organization-credentials" | "invalid-token-authentication" | "invalid-user-credentials" | "ip-not-allowed" | "job-not-found" | "job-service-unavailable" | "job-status-conflict" | "keycloak-client-not-allowed" | "keycloak-keys-unavailable" | "keycloak-session-ended" | "marketplace" | "marketplace-already-listed" | "marketplace-domain-mismatch" | "marketplace-domain-not-eligible" | "marketplace-domain-not-found" | "marketplace-duplicate-in-request" | "marketplace-items-refused" | "marketplace-items-unavailable" | "marketplace-listing-limit-reached" | "marketplace-listing-not-found" | "marketplace-listing-sold" | "marketplace-listings-feature-disabled" | "marketplace-price-too-low" | "marketplace-sale-not-found" | "marketplace-seller-consolidated" | "marketplace-seller-currency-unknown" | "marketplace-service-unavailable" | "message-id-mismatch" | "mirror-still-present" | "nor-id-declaration-expired" | "nor-id-declaration-name-mismatch" | "nor-id-declaration-not-found" | "nor-id-declaration-state" | "not-a-sub-organization" | "notification-dispatcher-unavailable" | "object-custom-field-prune" | "object-log-query-rejected" | "object-log-unavailable" | "object-not-found" | "object-tag-unlink" | "only-owner-can-manage-admin-role" | "order" | "order-confirmations-required" | "order-delivery-not-available" | "order-delivery-unreadable" | "order-idempotency-key-conflict" | "order-item-busy" | "order-item-not-deliverable" | "order-item-not-editable" | "order-item-not-found" | "order-item-unavailable" | "order-items-refused" | "order-matching-domain-too-new" | "order-not-cancelable" | "order-not-found" | "order-not-recheckable" | "order-open-limit-reached" | "order-phase-not-available" | "order-phase-not-offered" | "order-phase-not-orderable-yet" | "order-phase-too-late" | "order-premium-period-not-supported" | "order-premium-price-required" | "order-price-changed" | "order-price-unavailable" | "order-service-unavailable" | "order-subject-in-progress" | "order-tld-not-available" | "order-too-many-contacts" | "order-unreadable" | "orders-feature-disabled" | "org-child-relationships" | "organization" | "organization-attribute-value-invalid" | "organization-context-required" | "organization-credential-conflict" | "organization-credential-not-found" | "organization-credential-not-suspended" | "organization-credential-revoked" | "organization-credential-suspended" | "organization-credential-suspension-not-allowed" | "organization-credential-suspension-text" | "organization-hierarchy-too-deep" | "organization-not-active" | "organization-not-empty" | "organization-not-found" | "organization-not-independent" | "organization-not-suspended" | "organization-suspended" | "organization-suspension-disabled" | "organization-too-old-to-suspend" | "organization-update-prohibited" | "ownership-transfer" | "ownership-transfer-conflict" | "ownership-transfer-not-eligible" | "parent-domain-not-found" | "parent-org-not-found" | "parking" | "parking-agreement-not-accepted" | "parking-already-exists" | "parking-not-found" | "parking-provider" | "parking-tld-not-available" | "parking-update" | "parking-validation" | "payment-method-not-found" | "payment-method-ownership" | "permission-denied" | "policy-validation-error" | "pre-registrations-feature-disabled" | "premium-fee-refused" | "premium-period-not-supported" | "premium-price-mismatch" | "premium-price-not-applicable" | "premium-price-required" | "premium-pricing-data-incomplete" | "premium-quote-currency-unsupported" | "product-not-found" | "proxy-communication" | "proxy-failure" | "proxy-request" | "push-subscription-impersonated" | "push-subscription-invalid" | "quote" | "quote-acceptance-failed" | "quote-already-accepted" | "quote-declined" | "quote-expired" | "quote-impersonation-not-allowed" | "quote-not-found" | "quote-pdf-unavailable" | "quote-pricing-mode-confirmation-required" | "quote-provisioning-failed" | "quote-rate-limited" | "quote-revision-mismatch" | "quote-sales-contact-required" | "quotes-feature-disabled" | "quotes-unavailable" | "registrar-blocked" | "registrar-credential" | "registrar-credential-already-exists" | "registrar-credential-auth" | "registrar-credential-identifier-already-exists" | "registrar-credential-mismatch" | "registrar-credential-not-found" | "registrar-credential-parse" | "registrar-not-enabled" | "registrar-not-supported-in-environment" | "registrar-request" | "registrar-resync-unavailable" | "registrar-specs-unavailable" | "registrar-sync" | "registrar-sync-state" | "registry" | "registry-account-not-found" | "registry-account-not-import-target" | "registry-authorization" | "registry-dispute" | "registry-handle-not-found" | "registry-nameserver-check" | "registry-policy" | "registry-proxy" | "registry-rate-limit" | "registry-rejected" | "registry-request" | "registry-temporary" | "report-service-error" | "request-history-unavailable" | "request-validation-failed" | "role" | "role-capability-not-allowed" | "role-grant-not-allowed" | "role-in-use" | "role-not-found" | "root-organization-required" | "scim-feature-disabled" | "scim-group-conflict" | "scim-group-not-found" | "scim-identity-provider-not-active" | "scim-invalid-value" | "scim-organization-suspended" | "scim-owner-protected" | "scim-token-not-found" | "scim-unauthorized" | "scim-user-conflict" | "scim-user-not-found" | "session-revocation-unavailable" | "signup-not-allowed" | "sso" | "sso-bad-gateway" | "sso-client-secret-required" | "sso-domain-blocked" | "sso-domain-changed" | "sso-domain-check-transient" | "sso-domain-claimed" | "sso-domain-exists" | "sso-domain-invalid" | "sso-domain-not-found" | "sso-domain-overlap" | "sso-domain-ownership-unconfirmed" | "sso-domain-revoked" | "sso-email-domain-enforced" | "sso-enforcement-active" | "sso-enforcement-not-allowed" | "sso-fallback-account-not-eligible" | "sso-fallback-account-not-found" | "sso-fallback-account-otp-required" | "sso-fallback-account-protected" | "sso-feature-disabled" | "sso-fetch" | "sso-fetch-transient" | "sso-field-required" | "sso-identity-provider-conflict" | "sso-identity-provider-invalid" | "sso-identity-provider-missing-in-keycloak" | "sso-identity-provider-not-connected" | "sso-identity-provider-not-found" | "sso-identity-provider-not-routed" | "sso-issuer-not-allowed" | "sso-keycloak" | "sso-keycloak-transient" | "sso-limit-reached" | "sso-login-forbidden" | "sso-login-required" | "sso-login-unavailable" | "sso-metadata-invalid" | "sso-organization-not-eligible" | "sso-organization-not-linked" | "sso-rate-limited" | "sso-request-invalid" | "sso-role-mapping-conflict" | "sso-role-mapping-invalid" | "sso-role-mapping-not-found" | "sso-scim" | "sso-service-unavailable" | "sso-signing-certificates-added" | "sso-timeout" | "sso-url-not-allowed" | "staff-access-disabled" | "staff-role-required" | "staff-signing-keys-unavailable" | "staff-token-not-via-gateway" | "subscribable-not-eligible" | "subscription" | "subscription-already-exists" | "subscription-already-terminated" | "subscription-not-found" | "subscription-organization-mismatch" | "support-ticket" | "support-ticket-already-sent" | "support-ticket-not-a-draft" | "support-ticket-rejected" | "support-ticket-send" | "support-ticket-send-uncertain" | "support-ticket-superseded" | "support-ticket-unavailable" | "tag" | "tag-label-already-exists" | "tag-not-found" | "tld-not-found" | "transaction" | "unhandled-billing-mode" | "unhandled-exception" | "unprocessable-credentials" | "user" | "user-already-present" | "user-cannot-delete-self" | "user-deactivated" | "user-email-not-found" | "user-id-not-found" | "user-identity-managed-by-sso" | "user-inactive" | "user-no-sign-in-account" | "user-not-found" | "user-role-managed-by-sso" | "user-sign-in-change-forbidden" | "user-two-factor-actor-required" | "user-two-factor-managed-by-identity-provider" | "username-not-found" | "vanity-nameserver-feature-disabled" | "vanity-nameserver-owner-repair-unavailable" | "vanity-nameserver-set" | "vanity-nameserver-set-deletion-blocked" | "vanity-nameserver-set-invalid-state" | "vanity-nameserver-set-not-activated" | "vanity-nameserver-set-not-brandable" | "vanity-nameserver-set-not-found" | "vanity-nameserver-set-not-restorable" | "vanity-nameserver-set-suspended" | "vanity-nameserver-set-validation" | "verification-challenge" | "verification-challenge-expired" | "verification-challenge-not-found" | "waitlist" | "waitlist-already-applied" | "waitlist-already-granted" | "waitlist-applicant-gone" | "waitlist-entry-not-found" | "waitlist-entry-rejected" | "waitlist-not-invited" | "waitlist-product-open" | "whitelabel" | "whitelabel-branding-already-exists" | "whitelabel-branding-already-on-plus" | "whitelabel-branding-already-provisioned" | "whitelabel-branding-asset-too-large" | "whitelabel-branding-base-tier-unavailable" | "whitelabel-branding-disabled" | "whitelabel-branding-feature-disabled" | "whitelabel-branding-hostname-kind-mismatch" | "whitelabel-branding-hostname-taken" | "whitelabel-branding-invalid-hostname" | "whitelabel-branding-label-taken" | "whitelabel-branding-not-found" | "whitelabel-branding-not-restorable" | "whitelabel-branding-recheck-not-supported" | "whitelabel-branding-service-unavailable" | "whitelabel-branding-upstream-rejected" | "whitelabel-client-provisioning" | "whitelabel-login-domain-forbidden" | "whitelabel-onboarding-transient" | "zone-of-other-organization" | "zone-stats-invalid-window" | "zone-stats-not-available" | "zone-stats-query-rejected" | "zone-stats-unavailable";
         /** ProductCreateRes */
         ProductCreateRes: {
             /**
@@ -21870,10 +22296,18 @@ export interface components {
              */
             name: string;
             /**
+             * Own Organization
+             * @description Whether the role's holders reach the organization itself (built-in roles: yes).
+             * @default true
+             */
+            own_organization: boolean;
+            /**
              * Permissions
              * @description Permissions the role grants, as `resource:scope` strings.
              */
             permissions: components["schemas"]["PublicPermission"][];
+            /** @description Which direct sub-organizations of the organization the role's holders reach (built-in roles: all of them). */
+            sub_organizations?: components["schemas"]["SubOrganizationAccess"];
             /**
              * Updated On
              * @description Last update time (custom roles only).
@@ -22130,11 +22564,24 @@ export interface components {
              */
             registrar_credential_id: TypeId<"registrar_credential">;
             /**
+             * Transfer On Renewal
+             * @description Whether renewing a domain of this account transfers it into OpusDNS, where OpusDNS offers that
+             */
+            transfer_on_renewal: boolean;
+            /**
              * Updated On
              * Format: date-time
              * @description When the account last changed
              */
             updated_on: Date;
+        };
+        /** RegistrarCredentialSettingsUpdate */
+        RegistrarCredentialSettingsUpdate: {
+            /**
+             * Transfer On Renewal
+             * @description Whether renewing a domain of this account transfers it into OpusDNS, where OpusDNS offers that
+             */
+            transfer_on_renewal: boolean;
         };
         /** RegistrarDomain */
         RegistrarDomain: {
@@ -22573,9 +23020,24 @@ export interface components {
          * StatusTagType
          * @enum {string}
          */
-        StatusTagType: "VERIFICATION_REQUIRED" | "CREATE_REQUESTED" | "INBOUND_TRANSFER_PENDING" | "OUTBOUND_TRANSFER_PENDING" | "EXTERNAL" | "IMPORT_REQUESTED" | "IMPORT_PENDING" | "DNSSEC_PENDING" | "TRANSFER_ON_RENEW_PENDING" | "REGISTRANT_CHANGE_LOCKED" | "UPDATE_PENDING";
+        StatusTagType: "VERIFICATION_REQUIRED" | "CREATE_REQUESTED" | "INBOUND_TRANSFER_PENDING" | "OUTBOUND_TRANSFER_PENDING" | "EXTERNAL" | "IMPORT_REQUESTED" | "IMPORT_PENDING" | "DNSSEC_PENDING" | "TRANSFER_ON_RENEW_PENDING" | "REGISTRANT_CHANGE_LOCKED" | "UPDATE_PENDING" | "RESTORE_PROCESSING";
         /** @example 12.50 */
         StrictMoneyDecimal: string;
+        /** SubOrganizationAccess */
+        SubOrganizationAccess: {
+            /** @description all: every sub-organization, as by default. selected: only organization_ids and what is below them */
+            mode: components["schemas"]["SubOrganizationAccessMode"];
+            /**
+             * Organization Ids
+             * @description The direct sub-organizations the role's holders may enter, when selected
+             */
+            organization_ids?: TypeId<"organization">[];
+        };
+        /**
+         * SubOrganizationAccessMode
+         * @enum {string}
+         */
+        SubOrganizationAccessMode: "all" | "selected";
         /** Support */
         Support: {
             /** Email */
@@ -23644,6 +24106,8 @@ export interface components {
              */
             locale: string;
             organization?: components["schemas"]["UserOrganizationMeta"] | null;
+            /** @description Where the user's role reaches in its organization: the organization itself and which sub-organizations. A user with own_organization false should switch into one of the sub-organizations. */
+            organization_access?: components["schemas"]["OrganizationAccess"] | null;
             /**
              * Organization Id
              * Format: typeid
@@ -27739,6 +28203,86 @@ export interface operations {
             };
         };
     };
+    update_credential_settings_v1_connect_registrars__registrar_credential_id__patch: {
+        parameters: {
+            query?: never;
+            header?: {
+                /**
+                 * @deprecated
+                 * @description Deprecated: has no effect and will be removed from this specification on 2026-11-12; the API keeps ignoring it if sent. Response datetimes are always normalized to UTC and serialized as RFC 3339 with a `Z` suffix.
+                 * @example rfc3339
+                 */
+                "X-Datetime-Format"?: components["parameters"]["DatetimeFormatHeader"];
+            };
+            path: {
+                /** @description ID of the connected registrar account */
+                registrar_credential_id: TypeId<"registrar_credential">;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RegistrarCredentialSettingsUpdate"];
+            };
+        };
+        responses: {
+            /** @description The updated account */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RegistrarCredential"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "ERROR_PERMISSION_DENIED",
+                     *       "detail": "Insufficient permissions to perform this action",
+                     *       "status": 403,
+                     *       "title": "Permission Denied",
+                     *       "type": "permission-denied"
+                     *     }
+                     */
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "ERROR_CREDENTIAL_NOT_FOUND",
+                     *       "detail": "Credential not found",
+                     *       "registrar_credential_id": "registrar_credential_01h45ytscbebyvny4gc8cr8ma2",
+                     *       "status": 404,
+                     *       "title": "Registrar Credential Error",
+                     *       "type": "registrar-credential-not-found"
+                     *     }
+                     */
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_sync_status_v1_connect_registrars__registrar_credential_id__sync_get: {
         parameters: {
             query?: never;
@@ -28729,6 +29273,7 @@ export interface operations {
     get_contact_v1_contacts__contact_id__get: {
         parameters: {
             query?: {
+                /** @description Include additional data in the response. Can be specified multiple times. */
                 include?: components["schemas"]["ContactIncludeField"][] | null;
             };
             header?: {
@@ -30267,6 +30812,34 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "ERROR_ZONE_ALREADY_EXISTS",
+                     *       "detail": "Zone already exists",
+                     *       "status": 409,
+                     *       "title": "DNS Error",
+                     *       "type": "dns-zone-already-exists",
+                     *       "zone_name": "example.com."
+                     *     }
+                     */
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
             /** @description Invalid request parameters */
             422: {
                 headers: {
@@ -30274,6 +30847,24 @@ export interface operations {
                 };
                 content: {
                     "application/problem+json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description The DNS backend failed or did not answer in time. The change may still have been applied. */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "ERROR_DNS_PROVIDER_CONNECTION",
+                     *       "detail": "DNS provider connection error",
+                     *       "status": 502,
+                     *       "title": "DNS Error",
+                     *       "type": "dns-provider-connection"
+                     *     }
+                     */
+                    "application/problem+json": components["schemas"]["Problem"];
                 };
             };
         };
@@ -31105,6 +31696,24 @@ export interface operations {
                     "application/problem+json": components["schemas"]["HTTPValidationError"];
                 };
             };
+            /** @description The DNS backend failed or did not answer in time. The change may still have been applied. */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "ERROR_DNS_PROVIDER_CONNECTION",
+                     *       "detail": "DNS provider connection error",
+                     *       "status": 502,
+                     *       "title": "DNS Error",
+                     *       "type": "dns-provider-connection"
+                     *     }
+                     */
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
         };
     };
     disable_dnssec_v1_dns__zone_name__dnssec_disable_post: {
@@ -31160,6 +31769,24 @@ export interface operations {
                 };
                 content: {
                     "application/problem+json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description The DNS backend failed or did not answer in time. The change may still have been applied. */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "ERROR_DNS_PROVIDER_CONNECTION",
+                     *       "detail": "DNS provider connection error",
+                     *       "status": 502,
+                     *       "title": "DNS Error",
+                     *       "type": "dns-provider-connection"
+                     *     }
+                     */
+                    "application/problem+json": components["schemas"]["Problem"];
                 };
             };
         };
@@ -31243,6 +31870,24 @@ export interface operations {
                      *       "title": "DNSSEC Digest Policy Error",
                      *       "tld": "it",
                      *       "type": "domain-dnssec-digest-policy"
+                     *     }
+                     */
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The DNS backend failed or did not answer in time. The change may still have been applied. */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "ERROR_DNS_PROVIDER_CONNECTION",
+                     *       "detail": "DNS provider connection error",
+                     *       "status": 502,
+                     *       "title": "DNS Error",
+                     *       "type": "dns-provider-connection"
                      *     }
                      */
                     "application/problem+json": components["schemas"]["Problem"];
@@ -31506,6 +32151,24 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
+            /** @description The DNS backend failed or did not answer in time. The change may still have been applied. */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "ERROR_DNS_PROVIDER_CONNECTION",
+                     *       "detail": "DNS provider connection error",
+                     *       "status": 502,
+                     *       "title": "DNS Error",
+                     *       "type": "dns-provider-connection"
+                     *     }
+                     */
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
         };
     };
     update_zone_rrsets_v1_dns__zone_name__rrsets_put: {
@@ -31551,6 +32214,28 @@ export interface operations {
                      *       "status": 400,
                      *       "title": "DNS Error",
                      *       "type": "dns"
+                     *     }
+                     */
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "ERROR_DNS_RRSET_PROTECTED",
+                     *       "detail": "Cannot modify or delete protected DNS RRset",
+                     *       "protected_reason": "WHITELABEL",
+                     *       "rrset_name": "www.example.com.",
+                     *       "rrset_type": "CNAME",
+                     *       "status": 409,
+                     *       "title": "DNS Error",
+                     *       "type": "dns-rrset-protected",
+                     *       "zone_name": "example.com."
                      *     }
                      */
                     "application/problem+json": components["schemas"]["Problem"];
@@ -31610,6 +32295,24 @@ export interface operations {
                      *       "title": "DNS Zone Busy",
                      *       "type": "dns-zone-write-busy",
                      *       "zone_name": "example.com."
+                     *     }
+                     */
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The DNS backend failed or did not answer in time. The change may still have been applied. */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "ERROR_DNS_PROVIDER_CONNECTION",
+                     *       "detail": "DNS provider connection error",
+                     *       "status": 502,
+                     *       "title": "DNS Error",
+                     *       "type": "dns-provider-connection"
                      *     }
                      */
                     "application/problem+json": components["schemas"]["Problem"];
@@ -31722,6 +32425,24 @@ export interface operations {
                      *       "title": "DNS Zone Busy",
                      *       "type": "dns-zone-write-busy",
                      *       "zone_name": "example.com."
+                     *     }
+                     */
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The DNS backend failed or did not answer in time. The change may still have been applied. */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "ERROR_DNS_PROVIDER_CONNECTION",
+                     *       "detail": "DNS provider connection error",
+                     *       "status": 502,
+                     *       "title": "DNS Error",
+                     *       "type": "dns-provider-connection"
                      *     }
                      */
                     "application/problem+json": components["schemas"]["Problem"];
@@ -32080,6 +32801,24 @@ export interface operations {
                 };
                 content: {
                     "application/problem+json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description The DNS backend failed or did not answer in time. The change may still have been applied. */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "ERROR_DNS_PROVIDER_CONNECTION",
+                     *       "detail": "DNS provider connection error",
+                     *       "status": 502,
+                     *       "title": "DNS Error",
+                     *       "type": "dns-provider-connection"
+                     *     }
+                     */
+                    "application/problem+json": components["schemas"]["Problem"];
                 };
             };
         };
@@ -33512,6 +34251,10 @@ export interface operations {
                 sld?: string | null;
                 /** @description Filter domains whose nameserver hostnames contain this text, e.g. `cloudflare` or `ns1.example.com`. Matches the nameservers the domain currently delegates to. The text is matched literally, so `%` and `_` are not wildcards; a trailing dot on a single label anchors at a label boundary, so `ns1.` matches `ns1.example.com` but not `ns10.example.com`. Unlike the other filters this one reads the nameservers of every domain in scope, so expect a slower response, the more so the larger the portfolio. */
                 nameserver?: string | null;
+                /** @description Filter domains that use this contact in any role. Can be specified multiple times (union of all provided values); combined with `contact_type`, the contact must hold one of those roles. */
+                contact_id?: TypeId<"contact">[] | null;
+                /** @description Narrow `contact_id` to the domains where the contact holds one of these roles. Can be specified multiple times (union of all provided values). Requires `contact_id`. */
+                contact_type?: components["schemas"]["DomainContactType"][] | null;
                 /** @description Filter by transfer lock status */
                 transfer_lock?: boolean | null;
                 /** @description Filter by read-only status */
@@ -33627,6 +34370,24 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "ERROR_PERMISSION_DENIED",
+                     *       "detail": "Insufficient permissions to perform this action",
+                     *       "status": 403,
+                     *       "title": "Permission Denied",
+                     *       "type": "permission-denied"
+                     *     }
+                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -34266,7 +35027,7 @@ export interface operations {
             };
         };
     };
-    create_authinfo2_v1_domains_tld_specific_de__domain_reference__authinfo2_post: {
+    create_authinfo2_v1_domains_tld_specific_de__domain_name__authinfo2_post: {
         parameters: {
             query?: never;
             header?: {
@@ -34278,7 +35039,7 @@ export interface operations {
                 "X-Datetime-Format"?: components["parameters"]["DatetimeFormatHeader"];
             };
             path: {
-                domain_reference: TypeId<"domain"> | string;
+                domain_name: string;
             };
             cookie?: never;
         };
@@ -34293,20 +35054,29 @@ export interface operations {
                     "application/json": components["schemas"]["DomainAuthinfo2Response"];
                 };
             };
-            /** @description Not Found */
-            404: {
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
                     /**
                      * @example {
-                     *       "code": "ERROR_DOMAIN_NOT_FOUND",
-                     *       "detail": "Domain not found",
+                     *       "code": "ERROR_DOMAIN_AUTHINFO2_NOT_APPLICABLE",
+                     *       "detail": "Domain is already managed by OpusDNS; AuthInfo2 is only for domains held at another provider",
                      *       "domain_name": "Additional error context.",
-                     *       "status": 404,
-                     *       "title": "Domain Management Error",
-                     *       "type": "domain-not-found"
+                     *       "status": 409,
+                     *       "title": "AuthInfo2 Not Applicable",
+                     *       "type": "domain-auth-info2-not-applicable"
                      *     }
                      */
                     "application/problem+json": components["schemas"]["Problem"];
@@ -35195,17 +35965,6 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /**
-                     * @example {
-                     *       "code": "ERROR_DOMAIN_TRANSFER_INVALID_AUTH_CODE",
-                     *       "detail": "There was an error transferring the domain",
-                     *       "domain_name": "Additional error context.",
-                     *       "reason": "Domain transfer failed, invalid auth code provided",
-                     *       "status": 403,
-                     *       "title": "Domain Transfer Error",
-                     *       "type": "domain-transfer-invalid-auth"
-                     *     }
-                     */
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
@@ -35403,14 +36162,14 @@ export interface operations {
                     "application/json": components["schemas"]["DomainResponse"];
                 };
             };
-            /** @description The domain is held at another registrar, which has taken the transfer-lock or nameserver change but not finished it. Its outcome is reported as a domain modification event carrying `request_id`; until then a further update of the domain is refused with 409. */
+            /** @description The domain is held at another registrar, which has taken the transfer-lock, nameserver or contact change but not finished it. No body; `Location` says where to follow the update. Until it ends, a further update of the domain is refused with 409. */
             202: {
                 headers: {
+                    /** @description Where to follow the update. */
+                    Location?: string;
                     [name: string]: unknown;
                 };
-                content: {
-                    "application/json": components["schemas"]["DomainUpdatePendingResponse"];
-                };
+                content?: never;
             };
             /** @description Forbidden */
             403: {
@@ -35467,7 +36226,7 @@ export interface operations {
                     /**
                      * @example {
                      *       "code": "ERROR_DOMAIN_REGISTRAR_UPDATE_FAILED",
-                     *       "detail": "The registrar holding the domain did not complete the update: Lock change rejected",
+                     *       "detail": "The registrar holding the domain did not complete the update: Command failed",
                      *       "domain_name": "example.com",
                      *       "status": 502,
                      *       "title": "Registrar Update Failed",
@@ -35905,6 +36664,297 @@ export interface operations {
                 };
                 content: {
                     "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    get_registrant_change_v1_domains__domain_reference__registrant_change_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                /**
+                 * @deprecated
+                 * @description Deprecated: has no effect and will be removed from this specification on 2026-11-12; the API keeps ignoring it if sent. Response datetimes are always normalized to UTC and serialized as RFC 3339 with a `Z` suffix.
+                 * @example rfc3339
+                 */
+                "X-Datetime-Format"?: components["parameters"]["DatetimeFormatHeader"];
+            };
+            path: {
+                domain_reference: TypeId<"domain"> | string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DomainRegistrantChangeResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_registrant_change_v1_domains__domain_reference__registrant_change_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                /**
+                 * @deprecated
+                 * @description Deprecated: has no effect and will be removed from this specification on 2026-11-12; the API keeps ignoring it if sent. Response datetimes are always normalized to UTC and serialized as RFC 3339 with a `Z` suffix.
+                 * @example rfc3339
+                 */
+                "X-Datetime-Format"?: components["parameters"]["DatetimeFormatHeader"];
+            };
+            path: {
+                domain_reference: TypeId<"domain"> | string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DomainRegistrantChangeRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DomainRegistrantChangeResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    cancel_registrant_change_v1_domains__domain_reference__registrant_change_delete: {
+        parameters: {
+            query?: never;
+            header?: {
+                /**
+                 * @deprecated
+                 * @description Deprecated: has no effect and will be removed from this specification on 2026-11-12; the API keeps ignoring it if sent. Response datetimes are always normalized to UTC and serialized as RFC 3339 with a `Z` suffix.
+                 * @example rfc3339
+                 */
+                "X-Datetime-Format"?: components["parameters"]["DatetimeFormatHeader"];
+            };
+            path: {
+                domain_reference: TypeId<"domain"> | string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "ERROR_DOMAIN_REGISTRANT_CHANGE_STATE",
+                     *       "detail": "The registrant change is not in a valid state",
+                     *       "domain_name": "Additional error context.",
+                     *       "status": 409,
+                     *       "title": "Domain Management Error",
+                     *       "type": "domain-registrant-change-state"
+                     *     }
+                     */
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    confirm_registrant_change_v1_domains__domain_reference__registrant_change_confirm_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                /**
+                 * @deprecated
+                 * @description Deprecated: has no effect and will be removed from this specification on 2026-11-12; the API keeps ignoring it if sent. Response datetimes are always normalized to UTC and serialized as RFC 3339 with a `Z` suffix.
+                 * @example rfc3339
+                 */
+                "X-Datetime-Format"?: components["parameters"]["DatetimeFormatHeader"];
+            };
+            path: {
+                domain_reference: TypeId<"domain"> | string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DomainRegistrantChangeConfirmation"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DomainRegistrantChangeResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "ERROR_DOMAIN_REGISTRANT_CHANGE_STATE",
+                     *       "detail": "The registrant change is not in a valid state",
+                     *       "domain_name": "Additional error context.",
+                     *       "status": 409,
+                     *       "title": "Domain Management Error",
+                     *       "type": "domain-registrant-change-state"
+                     *     }
+                     */
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    list_registrant_changes_v1_domains__domain_reference__registrant_changes_get: {
+        parameters: {
+            query?: {
+                page?: number;
+                page_size?: number;
+            };
+            header?: {
+                /**
+                 * @deprecated
+                 * @description Deprecated: has no effect and will be removed from this specification on 2026-11-12; the API keeps ignoring it if sent. Response datetimes are always normalized to UTC and serialized as RFC 3339 with a `Z` suffix.
+                 * @example rfc3339
+                 */
+                "X-Datetime-Format"?: components["parameters"]["DatetimeFormatHeader"];
+            };
+            path: {
+                domain_reference: TypeId<"domain"> | string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Pagination_DomainRegistrantChangeResponse_"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

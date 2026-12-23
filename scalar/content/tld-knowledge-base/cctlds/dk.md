@@ -82,10 +82,9 @@
 | Property | Value |
 | --- | --- |
 | Transfer Lock Enabled | ❌ No |
-| Transfer Duration | 0 days |
+| Transfer Duration | At once |
 | Transfer Extends Domain | ❌ No |
-| Transfer via AuthInfo | ❌ No |
-| Confirmation Required | ❌ No |
+| Transfer to OpusDNS | [Auth code only](/transfers/patterns/auth-code) |
 
 ## WHOIS & RDAP
 
@@ -190,7 +189,7 @@ A `.dk` transfer is **immediate**. The registry settles it on receipt rather tha
 
 - The transfer request carries **no period** and the domain is **not renewed** by the transfer. The expiry date is unchanged.
 - The auth code is **time limited** and can only be issued by the registrar currently sponsoring the domain.
-- The registrant contact is **cloned by the registry** as part of the transfer, so the domain ends up with a new registrant handle.
+- The transfer request carries **no contacts**, and a contact supplied in any role is refused with `422`. The domain **keeps its current holder**, who is added to your organization as a contact. To move the domain to another holder, submit a [registrant change](#registrant-change) after the transfer.
 - A domain carrying the registry's VID service cannot be transferred to registrar management at all.
 
 For a Danish registrant, and for a flagged foreign registrant, the data and ID control has to be complete **before** the transfer settles.

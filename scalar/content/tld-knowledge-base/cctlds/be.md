@@ -81,11 +81,10 @@
 
 | Property | Value |
 | --- | --- |
-| Transfer Lock Enabled | ✅ Yes (0 days after registration; 0 days after transfer) |
-| Transfer Duration | 0 days |
+| Transfer Lock Enabled | ✅ Yes |
+| Transfer Duration | At once |
 | Transfer Extends Domain | ❌ No |
-| Transfer via AuthInfo | ✅ Yes |
-| Confirmation Required | ❌ No |
+| Transfer to OpusDNS | [Unlock and auth code sent to the holder](/transfers/patterns/unlock-holder-auth-code) |
 
 ## WHOIS & RDAP
 

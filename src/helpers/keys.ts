@@ -49,6 +49,7 @@ import type {
   ClearVanityNameserverSetDefaultRes,
   CommandError,
   Communication,
+  ContactAddressScoring,
   ContactAttestReq,
   ContactAttestRes,
   ContactAttestVerificationReq,
@@ -226,6 +227,12 @@ import type {
   DomainPreRegistrationRegistrationUpdate,
   DomainRecommendationsContext,
   DomainRecommendationsContextCreate,
+  DomainRegistrantChangeBulkCommand,
+  DomainRegistrantChangeBulkInstance,
+  DomainRegistrantChangeBulkPayload,
+  DomainRegistrantChangeBulkTemplate,
+  DomainRegistrantChangeConfirmation,
+  DomainRegistrantChangeRequest,
   DomainRegistrantChange,
   DomainRegistrarCredential,
   DomainRenewRequest,
@@ -264,7 +271,6 @@ import type {
   DomainUpdateBulkTemplate,
   DomainUpdateCommand,
   DomainUpdatePayloadData,
-  DomainUpdatePending,
   DomainUpdateWorkerPayload,
   DomainValidationIssue,
   DomainVerificationDetails,
@@ -399,6 +405,7 @@ import type {
   OrderProblem,
   Order,
   Organization,
+  OrganizationAccess,
   OrganizationAttribute,
   OrganizationAttributeCreate,
   OrganizationAttributeResponse,
@@ -470,6 +477,7 @@ import type {
   RegistrantChangePolicyBase,
   RegistrarContact,
   RegistrarCredential,
+  RegistrarCredentialSettingsUpdate,
   RegistrarDomain,
   RegistrarError,
   RegistrarNameserver,
@@ -489,6 +497,7 @@ import type {
   SldLength,
   StatusChanges,
   StatusTag,
+  SubOrganizationAccess,
   Support,
   SupportTicketContext,
   SupportTicketContextPayload,
@@ -582,6 +591,7 @@ export const KEY_ACTIVE_DOMAIN_VERIFICATION_CLAIMS = 'claims' satisfies keyof Ac
 export const KEY_ACTIVE_DOMAIN_VERIFICATION_CONTACT_ID = 'contact_id' satisfies keyof ActiveDomainVerification;
 export const KEY_ACTIVE_DOMAIN_VERIFICATION_DEADLINES = 'deadlines' satisfies keyof ActiveDomainVerification;
 export const KEY_ACTIVE_DOMAIN_VERIFICATION_OPENED_ON = 'opened_on' satisfies keyof ActiveDomainVerification;
+export const KEY_ACTIVE_DOMAIN_VERIFICATION_RESOLUTION = 'resolution' satisfies keyof ActiveDomainVerification;
 export const KEY_ACTIVE_DOMAIN_VERIFICATION_SOURCE = 'source' satisfies keyof ActiveDomainVerification;
 export const KEY_ACTIVE_DOMAIN_VERIFICATION_STATUS = 'status' satisfies keyof ActiveDomainVerification;
 export const KEY_ACTIVE_DOMAIN_VERIFICATION_TRIGGER = 'trigger' satisfies keyof ActiveDomainVerification;
@@ -593,6 +603,7 @@ export const KEYS_ACTIVE_DOMAIN_VERIFICATION = [
   KEY_ACTIVE_DOMAIN_VERIFICATION_CONTACT_ID,
   KEY_ACTIVE_DOMAIN_VERIFICATION_DEADLINES,
   KEY_ACTIVE_DOMAIN_VERIFICATION_OPENED_ON,
+  KEY_ACTIVE_DOMAIN_VERIFICATION_RESOLUTION,
   KEY_ACTIVE_DOMAIN_VERIFICATION_SOURCE,
   KEY_ACTIVE_DOMAIN_VERIFICATION_STATUS,
   KEY_ACTIVE_DOMAIN_VERIFICATION_TRIGGER,
@@ -1228,6 +1239,18 @@ export const KEYS_COMMUNICATION = [
   KEY_COMMUNICATION_TYPE,
 ] as const satisfies (keyof Communication)[];
 
+export const KEY_CONTACT_ADDRESS_SCORING_ADVICE = 'advice' satisfies keyof ContactAddressScoring;
+export const KEY_CONTACT_ADDRESS_SCORING_COMPLETED_AT = 'completed_at' satisfies keyof ContactAddressScoring;
+export const KEY_CONTACT_ADDRESS_SCORING_SCORE = 'score' satisfies keyof ContactAddressScoring;
+export const KEY_CONTACT_ADDRESS_SCORING_STATUS = 'status' satisfies keyof ContactAddressScoring;
+
+export const KEYS_CONTACT_ADDRESS_SCORING = [
+  KEY_CONTACT_ADDRESS_SCORING_ADVICE,
+  KEY_CONTACT_ADDRESS_SCORING_COMPLETED_AT,
+  KEY_CONTACT_ADDRESS_SCORING_SCORE,
+  KEY_CONTACT_ADDRESS_SCORING_STATUS,
+] as const satisfies (keyof ContactAddressScoring)[];
+
 export const KEY_CONTACT_ATTEST_REQ_ATTESTATIONS = 'attestations' satisfies keyof ContactAttestReq;
 
 export const KEYS_CONTACT_ATTEST_REQ = [
@@ -1504,6 +1527,7 @@ export const KEYS_CONTACT_HANDLE = [
   KEY_CONTACT_HANDLE_CONTACT_ID,
 ] as const satisfies (keyof ContactHandle)[];
 
+export const KEY_CONTACT_ADDRESS_SCORING = 'address_scoring' satisfies keyof Contact;
 export const KEY_CONTACT_ATTRIBUTE_SETS = 'attribute_sets' satisfies keyof Contact;
 export const KEY_CONTACT_CITY = 'city' satisfies keyof Contact;
 export const KEY_CONTACT_COMPLETENESS = 'completeness' satisfies keyof Contact;
@@ -1527,6 +1551,7 @@ export const KEY_CONTACT_TAGS = 'tags' satisfies keyof Contact;
 export const KEY_CONTACT_TITLE = 'title' satisfies keyof Contact;
 
 export const KEYS_CONTACT = [
+  KEY_CONTACT_ADDRESS_SCORING,
   KEY_CONTACT_ATTRIBUTE_SETS,
   KEY_CONTACT_CITY,
   KEY_CONTACT_COMPLETENESS,
@@ -1594,6 +1619,7 @@ export const KEY_CONTACT_VERIFICATION_CASE_DOMAIN_NAME = 'domain_name' satisfies
 export const KEY_CONTACT_VERIFICATION_CASE_LAST_REMINDER_SENT_ON = 'last_reminder_sent_on' satisfies keyof ContactVerificationCase;
 export const KEY_CONTACT_VERIFICATION_CASE_OPENED_ON = 'opened_on' satisfies keyof ContactVerificationCase;
 export const KEY_CONTACT_VERIFICATION_CASE_REMINDERS_SENT = 'reminders_sent' satisfies keyof ContactVerificationCase;
+export const KEY_CONTACT_VERIFICATION_CASE_RESOLUTION = 'resolution' satisfies keyof ContactVerificationCase;
 export const KEY_CONTACT_VERIFICATION_CASE_SOURCE = 'source' satisfies keyof ContactVerificationCase;
 export const KEY_CONTACT_VERIFICATION_CASE_STATUS = 'status' satisfies keyof ContactVerificationCase;
 export const KEY_CONTACT_VERIFICATION_CASE_TRIGGER = 'trigger' satisfies keyof ContactVerificationCase;
@@ -1611,6 +1637,7 @@ export const KEYS_CONTACT_VERIFICATION_CASE = [
   KEY_CONTACT_VERIFICATION_CASE_LAST_REMINDER_SENT_ON,
   KEY_CONTACT_VERIFICATION_CASE_OPENED_ON,
   KEY_CONTACT_VERIFICATION_CASE_REMINDERS_SENT,
+  KEY_CONTACT_VERIFICATION_CASE_RESOLUTION,
   KEY_CONTACT_VERIFICATION_CASE_SOURCE,
   KEY_CONTACT_VERIFICATION_CASE_STATUS,
   KEY_CONTACT_VERIFICATION_CASE_TRIGGER,
@@ -1948,22 +1975,30 @@ export const KEYS_CUSTOM_FIELD_VALUE_SET = [
 
 export const KEY_CUSTOM_ROLE_CREATE_DESCRIPTION = 'description' satisfies keyof CustomRoleCreate;
 export const KEY_CUSTOM_ROLE_CREATE_NAME = 'name' satisfies keyof CustomRoleCreate;
+export const KEY_CUSTOM_ROLE_CREATE_OWN_ORGANIZATION = 'own_organization' satisfies keyof CustomRoleCreate;
 export const KEY_CUSTOM_ROLE_CREATE_PERMISSIONS = 'permissions' satisfies keyof CustomRoleCreate;
+export const KEY_CUSTOM_ROLE_CREATE_SUB_ORGANIZATIONS = 'sub_organizations' satisfies keyof CustomRoleCreate;
 
 export const KEYS_CUSTOM_ROLE_CREATE = [
   KEY_CUSTOM_ROLE_CREATE_DESCRIPTION,
   KEY_CUSTOM_ROLE_CREATE_NAME,
+  KEY_CUSTOM_ROLE_CREATE_OWN_ORGANIZATION,
   KEY_CUSTOM_ROLE_CREATE_PERMISSIONS,
+  KEY_CUSTOM_ROLE_CREATE_SUB_ORGANIZATIONS,
 ] as const satisfies (keyof CustomRoleCreate)[];
 
 export const KEY_CUSTOM_ROLE_UPDATE_DESCRIPTION = 'description' satisfies keyof CustomRoleUpdate;
 export const KEY_CUSTOM_ROLE_UPDATE_NAME = 'name' satisfies keyof CustomRoleUpdate;
+export const KEY_CUSTOM_ROLE_UPDATE_OWN_ORGANIZATION = 'own_organization' satisfies keyof CustomRoleUpdate;
 export const KEY_CUSTOM_ROLE_UPDATE_PERMISSIONS = 'permissions' satisfies keyof CustomRoleUpdate;
+export const KEY_CUSTOM_ROLE_UPDATE_SUB_ORGANIZATIONS = 'sub_organizations' satisfies keyof CustomRoleUpdate;
 
 export const KEYS_CUSTOM_ROLE_UPDATE = [
   KEY_CUSTOM_ROLE_UPDATE_DESCRIPTION,
   KEY_CUSTOM_ROLE_UPDATE_NAME,
+  KEY_CUSTOM_ROLE_UPDATE_OWN_ORGANIZATION,
   KEY_CUSTOM_ROLE_UPDATE_PERMISSIONS,
+  KEY_CUSTOM_ROLE_UPDATE_SUB_ORGANIZATIONS,
 ] as const satisfies (keyof CustomRoleUpdate)[];
 
 export const KEY_DNS_CHANGE_ACTION = 'action' satisfies keyof DnsChange;
@@ -2311,6 +2346,7 @@ export const KEYS_DNS_ZONE_CREATE_WORKER_RESULT = [
 ] as const satisfies (keyof DnsZoneCreateWorkerResult)[];
 
 export const KEY_DNS_ZONE_DTO_CREATED_ON = 'created_on' satisfies keyof DnsZoneDTO;
+export const KEY_DNS_ZONE_DTO_DNS_ZONE_ID = 'dns_zone_id' satisfies keyof DnsZoneDTO;
 export const KEY_DNS_ZONE_DTO_DNSSEC_STATUS = 'dnssec_status' satisfies keyof DnsZoneDTO;
 export const KEY_DNS_ZONE_DTO_NAME = 'name' satisfies keyof DnsZoneDTO;
 export const KEY_DNS_ZONE_DTO_RRSETS = 'rrsets' satisfies keyof DnsZoneDTO;
@@ -2319,6 +2355,7 @@ export const KEY_DNS_ZONE_DTO_VANITY_NAMESERVER_SET_ID = 'vanity_nameserver_set_
 
 export const KEYS_DNS_ZONE_DTO = [
   KEY_DNS_ZONE_DTO_CREATED_ON,
+  KEY_DNS_ZONE_DTO_DNS_ZONE_ID,
   KEY_DNS_ZONE_DTO_DNSSEC_STATUS,
   KEY_DNS_ZONE_DTO_NAME,
   KEY_DNS_ZONE_DTO_RRSETS,
@@ -3532,6 +3569,74 @@ export const KEYS_DOMAIN_RECOMMENDATIONS_CONTEXT_CREATE = [
   KEY_DOMAIN_RECOMMENDATIONS_CONTEXT_CREATE_PAYLOAD,
 ] as const satisfies (keyof DomainRecommendationsContextCreate)[];
 
+export const KEY_DOMAIN_REGISTRANT_CHANGE_BULK_COMMAND_COMMAND = 'command' satisfies keyof DomainRegistrantChangeBulkCommand;
+export const KEY_DOMAIN_REGISTRANT_CHANGE_BULK_COMMAND_IDEMPOTENCY_KEY = 'idempotency_key' satisfies keyof DomainRegistrantChangeBulkCommand;
+export const KEY_DOMAIN_REGISTRANT_CHANGE_BULK_COMMAND_PAYLOAD = 'payload' satisfies keyof DomainRegistrantChangeBulkCommand;
+export const KEY_DOMAIN_REGISTRANT_CHANGE_BULK_COMMAND_VERSION = 'version' satisfies keyof DomainRegistrantChangeBulkCommand;
+
+export const KEYS_DOMAIN_REGISTRANT_CHANGE_BULK_COMMAND = [
+  KEY_DOMAIN_REGISTRANT_CHANGE_BULK_COMMAND_COMMAND,
+  KEY_DOMAIN_REGISTRANT_CHANGE_BULK_COMMAND_IDEMPOTENCY_KEY,
+  KEY_DOMAIN_REGISTRANT_CHANGE_BULK_COMMAND_PAYLOAD,
+  KEY_DOMAIN_REGISTRANT_CHANGE_BULK_COMMAND_VERSION,
+] as const satisfies (keyof DomainRegistrantChangeBulkCommand)[];
+
+export const KEY_DOMAIN_REGISTRANT_CHANGE_BULK_INSTANCE_ATTRIBUTES = 'attributes' satisfies keyof DomainRegistrantChangeBulkInstance;
+export const KEY_DOMAIN_REGISTRANT_CHANGE_BULK_INSTANCE_CONTACTS = 'contacts' satisfies keyof DomainRegistrantChangeBulkInstance;
+export const KEY_DOMAIN_REGISTRANT_CHANGE_BULK_INSTANCE_DOMAIN_ID = 'domain_id' satisfies keyof DomainRegistrantChangeBulkInstance;
+export const KEY_DOMAIN_REGISTRANT_CHANGE_BULK_INSTANCE_NAME = 'name' satisfies keyof DomainRegistrantChangeBulkInstance;
+export const KEY_DOMAIN_REGISTRANT_CHANGE_BULK_INSTANCE_REGISTRANT = 'registrant' satisfies keyof DomainRegistrantChangeBulkInstance;
+export const KEY_DOMAIN_REGISTRANT_CHANGE_BULK_INSTANCE_TRANSFER_LOCK_OPT_OUT = 'transfer_lock_opt_out' satisfies keyof DomainRegistrantChangeBulkInstance;
+
+export const KEYS_DOMAIN_REGISTRANT_CHANGE_BULK_INSTANCE = [
+  KEY_DOMAIN_REGISTRANT_CHANGE_BULK_INSTANCE_ATTRIBUTES,
+  KEY_DOMAIN_REGISTRANT_CHANGE_BULK_INSTANCE_CONTACTS,
+  KEY_DOMAIN_REGISTRANT_CHANGE_BULK_INSTANCE_DOMAIN_ID,
+  KEY_DOMAIN_REGISTRANT_CHANGE_BULK_INSTANCE_NAME,
+  KEY_DOMAIN_REGISTRANT_CHANGE_BULK_INSTANCE_REGISTRANT,
+  KEY_DOMAIN_REGISTRANT_CHANGE_BULK_INSTANCE_TRANSFER_LOCK_OPT_OUT,
+] as const satisfies (keyof DomainRegistrantChangeBulkInstance)[];
+
+export const KEY_DOMAIN_REGISTRANT_CHANGE_BULK_PAYLOAD_INSTANCES = 'instances' satisfies keyof DomainRegistrantChangeBulkPayload;
+export const KEY_DOMAIN_REGISTRANT_CHANGE_BULK_PAYLOAD_TEMPLATE = 'template' satisfies keyof DomainRegistrantChangeBulkPayload;
+
+export const KEYS_DOMAIN_REGISTRANT_CHANGE_BULK_PAYLOAD = [
+  KEY_DOMAIN_REGISTRANT_CHANGE_BULK_PAYLOAD_INSTANCES,
+  KEY_DOMAIN_REGISTRANT_CHANGE_BULK_PAYLOAD_TEMPLATE,
+] as const satisfies (keyof DomainRegistrantChangeBulkPayload)[];
+
+export const KEY_DOMAIN_REGISTRANT_CHANGE_BULK_TEMPLATE_ATTRIBUTES = 'attributes' satisfies keyof DomainRegistrantChangeBulkTemplate;
+export const KEY_DOMAIN_REGISTRANT_CHANGE_BULK_TEMPLATE_CONTACTS = 'contacts' satisfies keyof DomainRegistrantChangeBulkTemplate;
+export const KEY_DOMAIN_REGISTRANT_CHANGE_BULK_TEMPLATE_REGISTRANT = 'registrant' satisfies keyof DomainRegistrantChangeBulkTemplate;
+export const KEY_DOMAIN_REGISTRANT_CHANGE_BULK_TEMPLATE_TRANSFER_LOCK_OPT_OUT = 'transfer_lock_opt_out' satisfies keyof DomainRegistrantChangeBulkTemplate;
+
+export const KEYS_DOMAIN_REGISTRANT_CHANGE_BULK_TEMPLATE = [
+  KEY_DOMAIN_REGISTRANT_CHANGE_BULK_TEMPLATE_ATTRIBUTES,
+  KEY_DOMAIN_REGISTRANT_CHANGE_BULK_TEMPLATE_CONTACTS,
+  KEY_DOMAIN_REGISTRANT_CHANGE_BULK_TEMPLATE_REGISTRANT,
+  KEY_DOMAIN_REGISTRANT_CHANGE_BULK_TEMPLATE_TRANSFER_LOCK_OPT_OUT,
+] as const satisfies (keyof DomainRegistrantChangeBulkTemplate)[];
+
+export const KEY_DOMAIN_REGISTRANT_CHANGE_CONFIRMATION_FIELDS = 'fields' satisfies keyof DomainRegistrantChangeConfirmation;
+
+export const KEYS_DOMAIN_REGISTRANT_CHANGE_CONFIRMATION = [
+  KEY_DOMAIN_REGISTRANT_CHANGE_CONFIRMATION_FIELDS,
+] as const satisfies (keyof DomainRegistrantChangeConfirmation)[];
+
+export const KEY_DOMAIN_REGISTRANT_CHANGE_REQUEST_ATTRIBUTES = 'attributes' satisfies keyof DomainRegistrantChangeRequest;
+export const KEY_DOMAIN_REGISTRANT_CHANGE_REQUEST_CONTACTS = 'contacts' satisfies keyof DomainRegistrantChangeRequest;
+export const KEY_DOMAIN_REGISTRANT_CHANGE_REQUEST_FIELDS = 'fields' satisfies keyof DomainRegistrantChangeRequest;
+export const KEY_DOMAIN_REGISTRANT_CHANGE_REQUEST_REGISTRANT = 'registrant' satisfies keyof DomainRegistrantChangeRequest;
+export const KEY_DOMAIN_REGISTRANT_CHANGE_REQUEST_TRANSFER_LOCK_OPT_OUT = 'transfer_lock_opt_out' satisfies keyof DomainRegistrantChangeRequest;
+
+export const KEYS_DOMAIN_REGISTRANT_CHANGE_REQUEST = [
+  KEY_DOMAIN_REGISTRANT_CHANGE_REQUEST_ATTRIBUTES,
+  KEY_DOMAIN_REGISTRANT_CHANGE_REQUEST_CONTACTS,
+  KEY_DOMAIN_REGISTRANT_CHANGE_REQUEST_FIELDS,
+  KEY_DOMAIN_REGISTRANT_CHANGE_REQUEST_REGISTRANT,
+  KEY_DOMAIN_REGISTRANT_CHANGE_REQUEST_TRANSFER_LOCK_OPT_OUT,
+] as const satisfies (keyof DomainRegistrantChangeRequest)[];
+
 export const KEY_DOMAIN_REGISTRANT_CHANGE_CONFIRMATION_DEADLINE = 'confirmation_deadline' satisfies keyof DomainRegistrantChange;
 export const KEY_DOMAIN_REGISTRANT_CHANGE_CONFIRMATION_METHOD = 'confirmation_method' satisfies keyof DomainRegistrantChange;
 export const KEY_DOMAIN_REGISTRANT_CHANGE_CREATED_ON = 'created_on' satisfies keyof DomainRegistrantChange;
@@ -4160,16 +4265,6 @@ export const KEYS_DOMAIN_UPDATE_PAYLOAD_DATA = [
   KEY_DOMAIN_UPDATE_PAYLOAD_DATA_STATUSES,
 ] as const satisfies (keyof DomainUpdatePayloadData)[];
 
-export const KEY_DOMAIN_UPDATE_PENDING_NAME = 'name' satisfies keyof DomainUpdatePending;
-export const KEY_DOMAIN_UPDATE_PENDING_REQUEST_ID = 'request_id' satisfies keyof DomainUpdatePending;
-export const KEY_DOMAIN_UPDATE_PENDING_STATUS = 'status' satisfies keyof DomainUpdatePending;
-
-export const KEYS_DOMAIN_UPDATE_PENDING = [
-  KEY_DOMAIN_UPDATE_PENDING_NAME,
-  KEY_DOMAIN_UPDATE_PENDING_REQUEST_ID,
-  KEY_DOMAIN_UPDATE_PENDING_STATUS,
-] as const satisfies (keyof DomainUpdatePending)[];
-
 export const KEY_DOMAIN_UPDATE_WORKER_PAYLOAD_DOMAIN = 'domain' satisfies keyof DomainUpdateWorkerPayload;
 export const KEY_DOMAIN_UPDATE_WORKER_PAYLOAD_OPERATION = 'operation' satisfies keyof DomainUpdateWorkerPayload;
 export const KEY_DOMAIN_UPDATE_WORKER_PAYLOAD_TYPE = 'type' satisfies keyof DomainUpdateWorkerPayload;
@@ -4224,6 +4319,7 @@ export const KEY_DOMAIN_VERIFICATION_DEADLINES = 'deadlines' satisfies keyof Dom
 export const KEY_DOMAIN_VERIFICATION_LAST_REMINDER_SENT_ON = 'last_reminder_sent_on' satisfies keyof DomainVerification;
 export const KEY_DOMAIN_VERIFICATION_OPENED_ON = 'opened_on' satisfies keyof DomainVerification;
 export const KEY_DOMAIN_VERIFICATION_REMINDERS_SENT = 'reminders_sent' satisfies keyof DomainVerification;
+export const KEY_DOMAIN_VERIFICATION_RESOLUTION = 'resolution' satisfies keyof DomainVerification;
 export const KEY_DOMAIN_VERIFICATION_SOURCE = 'source' satisfies keyof DomainVerification;
 export const KEY_DOMAIN_VERIFICATION_STATUS = 'status' satisfies keyof DomainVerification;
 export const KEY_DOMAIN_VERIFICATION_TRIGGER = 'trigger' satisfies keyof DomainVerification;
@@ -4239,6 +4335,7 @@ export const KEYS_DOMAIN_VERIFICATION = [
   KEY_DOMAIN_VERIFICATION_LAST_REMINDER_SENT_ON,
   KEY_DOMAIN_VERIFICATION_OPENED_ON,
   KEY_DOMAIN_VERIFICATION_REMINDERS_SENT,
+  KEY_DOMAIN_VERIFICATION_RESOLUTION,
   KEY_DOMAIN_VERIFICATION_SOURCE,
   KEY_DOMAIN_VERIFICATION_STATUS,
   KEY_DOMAIN_VERIFICATION_TRIGGER,
@@ -4824,6 +4921,7 @@ export const KEY_HOST_SCHEMA_CREATED_ON = 'created_on' satisfies keyof HostSchem
 export const KEY_HOST_SCHEMA_DOMAIN_ID = 'domain_id' satisfies keyof HostSchema;
 export const KEY_HOST_SCHEMA_HOST_ID = 'host_id' satisfies keyof HostSchema;
 export const KEY_HOST_SCHEMA_HOSTNAME = 'hostname' satisfies keyof HostSchema;
+export const KEY_HOST_SCHEMA_POSITION = 'position' satisfies keyof HostSchema;
 export const KEY_HOST_SCHEMA_REGISTRY_ACCOUNT_ID = 'registry_account_id' satisfies keyof HostSchema;
 export const KEY_HOST_SCHEMA_STATUS = 'status' satisfies keyof HostSchema;
 export const KEY_HOST_SCHEMA_UPDATED_ON = 'updated_on' satisfies keyof HostSchema;
@@ -4833,6 +4931,7 @@ export const KEYS_HOST_SCHEMA = [
   KEY_HOST_SCHEMA_DOMAIN_ID,
   KEY_HOST_SCHEMA_HOST_ID,
   KEY_HOST_SCHEMA_HOSTNAME,
+  KEY_HOST_SCHEMA_POSITION,
   KEY_HOST_SCHEMA_REGISTRY_ACCOUNT_ID,
   KEY_HOST_SCHEMA_STATUS,
   KEY_HOST_SCHEMA_UPDATED_ON,
@@ -5842,6 +5941,14 @@ export const KEYS_ORGANIZATION = [
   KEY_ORGANIZATION_USERS,
 ] as const satisfies (keyof Organization)[];
 
+export const KEY_ORGANIZATION_ACCESS_OWN_ORGANIZATION = 'own_organization' satisfies keyof OrganizationAccess;
+export const KEY_ORGANIZATION_ACCESS_SUB_ORGANIZATIONS = 'sub_organizations' satisfies keyof OrganizationAccess;
+
+export const KEYS_ORGANIZATION_ACCESS = [
+  KEY_ORGANIZATION_ACCESS_OWN_ORGANIZATION,
+  KEY_ORGANIZATION_ACCESS_SUB_ORGANIZATIONS,
+] as const satisfies (keyof OrganizationAccess)[];
+
 export const KEY_ORGANIZATION_ATTRIBUTE_CREATED_ON = 'created_on' satisfies keyof OrganizationAttribute;
 export const KEY_ORGANIZATION_ATTRIBUTE_KEY = 'key' satisfies keyof OrganizationAttribute;
 export const KEY_ORGANIZATION_ATTRIBUTE_ORGANIZATION_ATTRIBUTE_ID = 'organization_attribute_id' satisfies keyof OrganizationAttribute;
@@ -6633,7 +6740,9 @@ export const KEY_PUBLIC_ROLE_DEFINITION_CREATED_ON = 'created_on' satisfies keyo
 export const KEY_PUBLIC_ROLE_DEFINITION_DESCRIPTION = 'description' satisfies keyof PublicRoleDefinition;
 export const KEY_PUBLIC_ROLE_DEFINITION_LABEL = 'label' satisfies keyof PublicRoleDefinition;
 export const KEY_PUBLIC_ROLE_DEFINITION_NAME = 'name' satisfies keyof PublicRoleDefinition;
+export const KEY_PUBLIC_ROLE_DEFINITION_OWN_ORGANIZATION = 'own_organization' satisfies keyof PublicRoleDefinition;
 export const KEY_PUBLIC_ROLE_DEFINITION_PERMISSIONS = 'permissions' satisfies keyof PublicRoleDefinition;
+export const KEY_PUBLIC_ROLE_DEFINITION_SUB_ORGANIZATIONS = 'sub_organizations' satisfies keyof PublicRoleDefinition;
 export const KEY_PUBLIC_ROLE_DEFINITION_UPDATED_ON = 'updated_on' satisfies keyof PublicRoleDefinition;
 
 export const KEYS_PUBLIC_ROLE_DEFINITION = [
@@ -6642,7 +6751,9 @@ export const KEYS_PUBLIC_ROLE_DEFINITION = [
   KEY_PUBLIC_ROLE_DEFINITION_DESCRIPTION,
   KEY_PUBLIC_ROLE_DEFINITION_LABEL,
   KEY_PUBLIC_ROLE_DEFINITION_NAME,
+  KEY_PUBLIC_ROLE_DEFINITION_OWN_ORGANIZATION,
   KEY_PUBLIC_ROLE_DEFINITION_PERMISSIONS,
+  KEY_PUBLIC_ROLE_DEFINITION_SUB_ORGANIZATIONS,
   KEY_PUBLIC_ROLE_DEFINITION_UPDATED_ON,
 ] as const satisfies (keyof PublicRoleDefinition)[];
 
@@ -6769,6 +6880,7 @@ export const KEY_REGISTRAR_CREDENTIAL_NAME = 'name' satisfies keyof RegistrarCre
 export const KEY_REGISTRAR_CREDENTIAL_ORGANIZATION_ID = 'organization_id' satisfies keyof RegistrarCredential;
 export const KEY_REGISTRAR_CREDENTIAL_REGISTRAR = 'registrar' satisfies keyof RegistrarCredential;
 export const KEY_REGISTRAR_CREDENTIAL_REGISTRAR_CREDENTIAL_ID = 'registrar_credential_id' satisfies keyof RegistrarCredential;
+export const KEY_REGISTRAR_CREDENTIAL_TRANSFER_ON_RENEWAL = 'transfer_on_renewal' satisfies keyof RegistrarCredential;
 export const KEY_REGISTRAR_CREDENTIAL_UPDATED_ON = 'updated_on' satisfies keyof RegistrarCredential;
 
 export const KEYS_REGISTRAR_CREDENTIAL = [
@@ -6777,8 +6889,15 @@ export const KEYS_REGISTRAR_CREDENTIAL = [
   KEY_REGISTRAR_CREDENTIAL_ORGANIZATION_ID,
   KEY_REGISTRAR_CREDENTIAL_REGISTRAR,
   KEY_REGISTRAR_CREDENTIAL_REGISTRAR_CREDENTIAL_ID,
+  KEY_REGISTRAR_CREDENTIAL_TRANSFER_ON_RENEWAL,
   KEY_REGISTRAR_CREDENTIAL_UPDATED_ON,
 ] as const satisfies (keyof RegistrarCredential)[];
+
+export const KEY_REGISTRAR_CREDENTIAL_SETTINGS_UPDATE_TRANSFER_ON_RENEWAL = 'transfer_on_renewal' satisfies keyof RegistrarCredentialSettingsUpdate;
+
+export const KEYS_REGISTRAR_CREDENTIAL_SETTINGS_UPDATE = [
+  KEY_REGISTRAR_CREDENTIAL_SETTINGS_UPDATE_TRANSFER_ON_RENEWAL,
+] as const satisfies (keyof RegistrarCredentialSettingsUpdate)[];
 
 export const KEY_REGISTRAR_DOMAIN_CONTACTS = 'contacts' satisfies keyof RegistrarDomain;
 export const KEY_REGISTRAR_DOMAIN_CONTACTS_DEDUP = 'contacts_dedup' satisfies keyof RegistrarDomain;
@@ -7005,6 +7124,14 @@ export const KEYS_STATUS_TAG = [
   KEY_STATUS_TAG_LABEL,
   KEY_STATUS_TAG_TAG_TYPE,
 ] as const satisfies (keyof StatusTag)[];
+
+export const KEY_SUB_ORGANIZATION_ACCESS_MODE = 'mode' satisfies keyof SubOrganizationAccess;
+export const KEY_SUB_ORGANIZATION_ACCESS_ORGANIZATION_IDS = 'organization_ids' satisfies keyof SubOrganizationAccess;
+
+export const KEYS_SUB_ORGANIZATION_ACCESS = [
+  KEY_SUB_ORGANIZATION_ACCESS_MODE,
+  KEY_SUB_ORGANIZATION_ACCESS_ORGANIZATION_IDS,
+] as const satisfies (keyof SubOrganizationAccess)[];
 
 export const KEY_SUPPORT_EMAIL = 'email' satisfies keyof Support;
 export const KEY_SUPPORT_HELP_CENTER_URL = 'help_center_url' satisfies keyof Support;
@@ -7561,6 +7688,7 @@ export const KEY_USER_PROFILE_IDENTITY_PROVIDER = 'identity_provider' satisfies 
 export const KEY_USER_PROFILE_LAST_NAME = 'last_name' satisfies keyof UserProfile;
 export const KEY_USER_PROFILE_LOCALE = 'locale' satisfies keyof UserProfile;
 export const KEY_USER_PROFILE_ORGANIZATION = 'organization' satisfies keyof UserProfile;
+export const KEY_USER_PROFILE_ORGANIZATION_ACCESS = 'organization_access' satisfies keyof UserProfile;
 export const KEY_USER_PROFILE_ORGANIZATION_ID = 'organization_id' satisfies keyof UserProfile;
 export const KEY_USER_PROFILE_PERMISSIONS = 'permissions' satisfies keyof UserProfile;
 export const KEY_USER_PROFILE_PHONE = 'phone' satisfies keyof UserProfile;
@@ -7580,6 +7708,7 @@ export const KEYS_USER_PROFILE = [
   KEY_USER_PROFILE_LAST_NAME,
   KEY_USER_PROFILE_LOCALE,
   KEY_USER_PROFILE_ORGANIZATION,
+  KEY_USER_PROFILE_ORGANIZATION_ACCESS,
   KEY_USER_PROFILE_ORGANIZATION_ID,
   KEY_USER_PROFILE_PERMISSIONS,
   KEY_USER_PROFILE_PHONE,

@@ -7,6 +7,7 @@ export const DATE_TIME_FIELD_NAMES: ReadonlySet<string> = new Set([
   'canceled_on',
   'closed_on',
   'completed_after',
+  'completed_at',
   'completed_before',
   'completed_on',
   'confirmation_deadline',

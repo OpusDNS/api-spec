@@ -27,6 +27,8 @@ import type {
   DomainForwardSetCreateRequest,
   DomainForwardSetRequest,
   DomainPreRegistrationItemUpdate,
+  DomainRegistrantChangeConfirmation,
+  DomainRegistrantChangeRequest,
   DomainRenewRequest,
   DomainRestoreRequest,
   DomainTransferIn,
@@ -57,6 +59,7 @@ import type {
   PreviewMailReq,
   PublicAuthRequestForm,
   PublicRoleAssignmentRequest,
+  RegistrarCredentialSettingsUpdate,
   SetRenewalModeReq,
   SignupCreate,
   TagCreate,
@@ -230,6 +233,13 @@ export type GET_ConnectRegistrarsByRegistrarCredentialId_Request = {
   parameters: paths['/v1/connect/registrars/{registrar_credential_id}']['get']['parameters'];
 };
 export type GET_ConnectRegistrarsByRegistrarCredentialId_Request_Path = NonNullable<GET_ConnectRegistrarsByRegistrarCredentialId_Request['parameters']['path']>;
+
+export type PATCH_ConnectRegistrarsByRegistrarCredentialId_Request = {
+  parameters: paths['/v1/connect/registrars/{registrar_credential_id}']['patch']['parameters'];
+  requestBody: RegistrarCredentialSettingsUpdate;
+};
+export type PATCH_ConnectRegistrarsByRegistrarCredentialId_Request_Path = NonNullable<PATCH_ConnectRegistrarsByRegistrarCredentialId_Request['parameters']['path']>;
+export type PATCH_ConnectRegistrarsByRegistrarCredentialId_Request_Body = PATCH_ConnectRegistrarsByRegistrarCredentialId_Request['requestBody'];
 
 export type PUT_ConnectRegistrarsByRegistrarCredentialId_Request = {
   parameters: paths['/v1/connect/registrars/{registrar_credential_id}']['put']['parameters'];
@@ -640,6 +650,36 @@ export type POST_DomainsByDomainReferenceDnssecEnable_Request = {
 };
 export type POST_DomainsByDomainReferenceDnssecEnable_Request_Path = NonNullable<POST_DomainsByDomainReferenceDnssecEnable_Request['parameters']['path']>;
 
+export type DELETE_DomainsByDomainReferenceRegistrantChange_Request = {
+  parameters: paths['/v1/domains/{domain_reference}/registrant-change']['delete']['parameters'];
+};
+export type DELETE_DomainsByDomainReferenceRegistrantChange_Request_Path = NonNullable<DELETE_DomainsByDomainReferenceRegistrantChange_Request['parameters']['path']>;
+
+export type GET_DomainsByDomainReferenceRegistrantChange_Request = {
+  parameters: paths['/v1/domains/{domain_reference}/registrant-change']['get']['parameters'];
+};
+export type GET_DomainsByDomainReferenceRegistrantChange_Request_Path = NonNullable<GET_DomainsByDomainReferenceRegistrantChange_Request['parameters']['path']>;
+
+export type POST_DomainsByDomainReferenceRegistrantChange_Request = {
+  parameters: paths['/v1/domains/{domain_reference}/registrant-change']['post']['parameters'];
+  requestBody: DomainRegistrantChangeRequest;
+};
+export type POST_DomainsByDomainReferenceRegistrantChange_Request_Path = NonNullable<POST_DomainsByDomainReferenceRegistrantChange_Request['parameters']['path']>;
+export type POST_DomainsByDomainReferenceRegistrantChange_Request_Body = POST_DomainsByDomainReferenceRegistrantChange_Request['requestBody'];
+
+export type POST_DomainsByDomainReferenceRegistrantChangeConfirm_Request = {
+  parameters: paths['/v1/domains/{domain_reference}/registrant-change/confirm']['post']['parameters'];
+  requestBody: DomainRegistrantChangeConfirmation;
+};
+export type POST_DomainsByDomainReferenceRegistrantChangeConfirm_Request_Path = NonNullable<POST_DomainsByDomainReferenceRegistrantChangeConfirm_Request['parameters']['path']>;
+export type POST_DomainsByDomainReferenceRegistrantChangeConfirm_Request_Body = POST_DomainsByDomainReferenceRegistrantChangeConfirm_Request['requestBody'];
+
+export type GET_DomainsByDomainReferenceRegistrantChanges_Request = {
+  parameters: paths['/v1/domains/{domain_reference}/registrant-changes']['get']['parameters'];
+};
+export type GET_DomainsByDomainReferenceRegistrantChanges_Request_Query = NonNullable<GET_DomainsByDomainReferenceRegistrantChanges_Request['parameters']['query']>;
+export type GET_DomainsByDomainReferenceRegistrantChanges_Request_Path = NonNullable<GET_DomainsByDomainReferenceRegistrantChanges_Request['parameters']['path']>;
+
 export type POST_DomainsByDomainReferenceRenew_Request = {
   parameters: paths['/v1/domains/{domain_reference}/renew']['post']['parameters'];
   requestBody: DomainRenewRequest;
@@ -724,10 +764,10 @@ export type POST_DomainsTldSpecificCzByDomainReferenceAuthCodeRequest_Request = 
 };
 export type POST_DomainsTldSpecificCzByDomainReferenceAuthCodeRequest_Request_Path = NonNullable<POST_DomainsTldSpecificCzByDomainReferenceAuthCodeRequest_Request['parameters']['path']>;
 
-export type POST_DomainsTldSpecificDeByDomainReferenceAuthinfo2_Request = {
-  parameters: paths['/v1/domains/tld-specific/de/{domain_reference}/authinfo2']['post']['parameters'];
+export type POST_DomainsTldSpecificDeByDomainNameAuthinfo2_Request = {
+  parameters: paths['/v1/domains/tld-specific/de/{domain_name}/authinfo2']['post']['parameters'];
 };
-export type POST_DomainsTldSpecificDeByDomainReferenceAuthinfo2_Request_Path = NonNullable<POST_DomainsTldSpecificDeByDomainReferenceAuthinfo2_Request['parameters']['path']>;
+export type POST_DomainsTldSpecificDeByDomainNameAuthinfo2_Request_Path = NonNullable<POST_DomainsTldSpecificDeByDomainNameAuthinfo2_Request['parameters']['path']>;
 
 export type POST_DomainsTldSpecificDeByDomainReferenceTransit_Request = {
   parameters: paths['/v1/domains/tld-specific/de/{domain_reference}/transit']['post']['parameters'];

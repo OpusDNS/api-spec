@@ -84,14 +84,12 @@
 | Transfer Lock Enabled | ✅ Yes (60 days after registration; 60 days after transfer) |
 | Transfer Duration | 5 days |
 | Transfer Extends Domain | ✅ Yes (+1 year) |
-| Transfer via AuthInfo | ✅ Yes |
-| Confirmation Required | ✅ Yes (Both parties) |
+| Transfer to OpusDNS | [Unlock, auth code and approval](/transfers/patterns/unlock-auth-code-approval) |
 
 ## WHOIS & RDAP
 
 | Property | Value |
 | --- | --- |
-| WHOIS Server | `whois.nic.shop` |
 | RDAP Server | [rdap.gmoregistry.net/rdap](https://rdap.gmoregistry.net/rdap/) |
 
 ## Dispute Resolution

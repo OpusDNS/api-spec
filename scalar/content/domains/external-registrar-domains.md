@@ -8,8 +8,9 @@ that registrar: OpusDNS does not sponsor it.
 You can change a mirrored domain's transfer lock and its nameservers with
 `PATCH /v1/domains/{domain_reference}`. OpusDNS forwards the change to the
 registrar that holds the domain and records it once the registrar has
-confirmed it. At some registrars you can also
-[renew the domain](#renew-a-domain) there.
+confirmed it.
+
+You can also [renew a connected domain](/products/connected-registrars/renew).
 
 ## What you can change
 
@@ -114,28 +115,28 @@ domain, which already shows the new `transfer_lock` or `nameservers`.
 ### Changes completed in the background
 
 Some registrars take a change but finish it later, for example a nameserver
-change they process as a job. The response is then `202`:
+change they process as a job. The response is then `202` with no body and a
+`Location` header:
 
-```json
-{
-  "name": "example.com",
-  "status": "update_pending",
-  "request_id": "job_01kbxk0w2mfcgr2h9xq0a3wq7d"
-}
+```http
+HTTP/1.1 202 Accepted
+Location: /v1/job/job_01kbxk0w2mfcgr2h9xq0a3wq7d
 ```
 
-| Field | Description |
-| --- | --- |
-| `name` | The domain the update was requested for. |
-| `status` | Always `update_pending`. |
-| `request_id` | Identifies this update. Its outcome event carries the same value. |
+`Location` points at the job that follows the change. Follow it as given
+rather than building it yourself: what it points at may change. Reading it
+needs the `jobs:read` permission. The job ends once OpusDNS has stopped
+following the change: `succeeded` whatever the registrar's answer, `failed`
+or `dead_letter` if following it broke. The
+outcome is the domain event below; a job that did not succeed may have none,
+so check the domain then.
 
 While the change is completing:
 
 - The domain carries the `UPDATE_PENDING` [status tag](/automation/tags/status-tags)
   (request `include=tags` to see it).
 - A further `PATCH` of the domain is refused with `409` and the code
-  `ERROR_DOMAIN_UPDATE_PENDING`. Retry once the outcome event has arrived.
+  `ERROR_DOMAIN_UPDATE_PENDING`. Retry once the job has ended.
 - OpusDNS reads the domain at the registrar until the change shows, for about
   an hour. The domain's `transfer_lock` or `nameservers` change only once the
   registrar shows the change.
@@ -209,7 +210,7 @@ When it ends, OpusDNS removes the tag and records a domain event with `type`
 | `details` field | Type | Description |
 | --- | --- | --- |
 | `detail_type` | `string` | Always `domain_modification`. |
-| `request_id` | `string` | The `request_id` of the `202` response. |
+| `request_id` | `string` | The id of the job that followed the change. |
 | `part.fields` | `string[]` | What the change covered: `["transfer_lock"]` or `["nameservers"]`. |
 | `part.status` | `string` | `verified`: the registrar shows the change. `accepted`: the registrar took the change but cannot show it. `failed`: the registrar refused it. `unconfirmed`: OpusDNS stopped following the change before the registrar showed it; it may still be applied. |
 | `part.before` | `boolean \| string[]` | The lock (`true` or `false`) or the sorted nameserver hostnames before the change. |
@@ -223,68 +224,31 @@ When it ends, OpusDNS removes the tag and records a domain event with `type`
 | `422` | `ERROR_DOMAIN_UPDATE_NOT_SUPPORTED_BY_REGISTRAR` | A field other than the lock or the nameservers, both in one request, or a change the registrar does not support. Nothing was changed. |
 | `422` | `ERROR_POLICY_VALIDATION` | The nameservers break a [nameserver rule](#nameserver-rules). Nothing was sent. |
 | `422` | `ERROR_REGISTRAR_CREDENTIAL_REJECTED` | The registrar rejected the connected registrar credential that holds the domain. Update the credential under Connected Registrars, then retry. |
-| `409` | `ERROR_DOMAIN_UPDATE_PENDING` | An earlier change of the domain is still completing at the registrar. Retry once its outcome event has arrived. |
+| `409` | `ERROR_DOMAIN_UPDATE_PENDING` | An earlier change of the domain is still completing at the registrar. Retry once its job has ended. |
 | `409` | `ERROR_REGISTRAR_BLOCKED` | A setting on the domain at the registrar refuses the change until you change it there. `detail` says which, for example WHOIS privacy at InternetX, which must be turned off before the domain can be unlocked. |
 | `403` | `ERROR_DOMAIN_READ_ONLY` | The domain cannot be changed through its connected registrar. |
 | `502` | `ERROR_DOMAIN_REGISTRAR_UPDATE_FAILED` | The registrar refused the change or reported that it failed. `detail` carries the registrar's own words where it gave some. OpusDNS refreshes the domain from the registrar. |
 | `503` | `ERROR_DOMAIN_REGISTRAR_UNAVAILABLE` | The registrar was unavailable or did not answer in time. Retry after the seconds in the `Retry-After` header. The change may have reached the registrar, so OpusDNS refreshes the domain from it: check the domain before you retry. |
 
-## Renew a domain
-
-[`POST /v1/domains/{domain_reference}/renew`](/api-reference#tag/domain/POST/v1/domains/{domain_reference}/renew)
-on a domain with the `EXTERNAL` status tag renews it at the registrar that
-holds it. That registrar charges your account there. OpusDNS charges nothing.
-
-```json
-{
-  "current_expiry_date": "2027-03-14T00:00:00Z",
-  "period": { "value": 1, "unit": "y" }
-}
-```
-
-- Send `current_expiry_date` as the domain shows it. The registrar renews only
-  when its own expiry date falls on that day (in UTC), so a repeated or
-  outdated request never renews the domain twice.
-- Send `period` in whole years, from 1 to 10: `y`, or `m` in multiples of 12.
-- A domain is not renewed from its expiry day on. Renew it in your account at
-  the registrar instead.
-
-Every renewal gets the same answer. `status` tells whether the renewal is done
-or still pending, and `method` tells how the domain is renewed. When the
-registrar holding the domain renews it, `method` is `connected_registrar`.
-
-| Status | Answer | Meaning |
-| --- | --- | --- |
-| `200` | `status: renewed`, `new_expiry_date` | The registrar renewed the domain. |
-| `200` | `status: already_renewed`, `new_expiry_date` | The registrar had already renewed the domain, for example by its own automatic renewal. This request renewed nothing. `new_expiry_date` is the registrar's expiry date. |
-| `202` | `status: pending`, no `new_expiry_date` | The registrar accepted the renewal and has not completed it yet, or its answer did not arrive. Do not renew the domain again, here or at the registrar. Once the registrar has completed it, the domain shows its new expiry date after the next sync. Until then another renewal of the domain is refused with `400`. If the expiry date has not changed after a day, contact support. |
-| `400` | `ERROR_DOMAIN_RENEWAL_NOT_ALLOWED` | Nothing was renewed. `detail` says why. The registrar's expiry date is earlier than `current_expiry_date` or less than 11 months later, the registrar has another request on the domain in progress, the period is not 1 to 10 whole years, a renewal is still pending, the domain expires today or has expired, the registrar does not report the domain, or the registrar cannot renew it through OpusDNS (see [Supported registrars](#supported-registrars)). |
-| `403` | `ERROR_DOMAIN_READ_ONLY` | OpusDNS has set the domain to read-only, or no connected registrar account of your organization holds it. |
-| `409` | `ERROR_DOMAIN_TRANSFER_ON_RENEW_PENDING` | A transfer of the domain into OpusDNS is under way. |
-| `422` | `ERROR_REGISTRAR_CREDENTIAL_REJECTED` | The registrar rejected the connected registrar credential that holds the domain. Update the credential under Connected Registrars, then retry. |
-| `503` | `ERROR_DOMAIN_REGISTRAR_UNAVAILABLE` | The registrar was unavailable and nothing was renewed. Retry after the seconds in the `Retry-After` header, with the same `current_expiry_date`. |
-
 ## Supported registrars
 
 Which changes reach the registrar depends on what its API offers. A change
 the registrar does not support is refused with `422`
-(`ERROR_DOMAIN_UPDATE_NOT_SUPPORTED_BY_REGISTRAR`), and nothing is changed. At
-a registrar that cannot renew through OpusDNS, a renewal is refused with `400`
-(`ERROR_DOMAIN_RENEWAL_NOT_ALLOWED`).
+(`ERROR_DOMAIN_UPDATE_NOT_SUPPORTED_BY_REGISTRAR`), and nothing is changed.
 
-| Registrar | `registrar` value | Transfer lock | Nameservers | Renewal |
-| --- | --- | --- | --- | --- |
-| CentralNic Reseller (RRPproxy) | `CENTRALNIC` | Yes | Yes | Yes, except TLDs that CentralNic renews only automatically, such as `.de`, `.nl` and `.at` |
-| eNom | `ENOM` | Yes | Yes, up to 12 | Yes |
-| InternetX (AutoDNS) | `INTERNETX` | Yes. Unlocking is refused while the domain has InternetX's WHOIS privacy. | Yes | No |
-| Moniker | `MONIKER` | Yes | No | No |
-| NIC Direct (BDOM) | `NIC_DIRECT` | No | No | No |
-| NICManager | `NICMANAGER` | No | No | No |
-| Openprovider | `OPENPROVIDER` | Yes | Yes. A set other than Openprovider's own nameservers detaches the domain from Openprovider's nameserver group. | No |
-| OpenSRS (Tucows) | `OPENSRS` | Yes, except where OpenSRS has no lock for the TLD, such as `.se` | Yes, except `.dk` | Yes |
-| OpusDNS | `OPUSDNS` | Yes | Yes | No |
-| PartnerGate (Domain-Bestellsystem) | `DOMAIN_BESTELLSYSTEM` | Yes. OpusDNS can't read the lock back, so check it at PartnerGate. | Yes | No |
-| Realtime Register | `REALTIMEREGISTER` | Yes | Yes, up to 10. A zone hosted at Realtime Register is deleted 7 days after the domain's nameservers change. | Yes |
+| Registrar | `registrar` value | Transfer lock | Nameservers |
+| --- | --- | --- | --- |
+| CentralNic Reseller (RRPproxy) | `CENTRALNIC` | Yes | Yes |
+| eNom | `ENOM` | Yes | Yes, up to 12 |
+| InternetX (AutoDNS) | `INTERNETX` | Yes. Unlocking is refused while the domain has InternetX's WHOIS privacy. | Yes |
+| Moniker | `MONIKER` | Yes | No |
+| NIC Direct (BDOM) | `NIC_DIRECT` | No | No |
+| NICManager | `NICMANAGER` | No | No |
+| Openprovider | `OPENPROVIDER` | Yes | Yes. A set other than Openprovider's own nameservers detaches the domain from Openprovider's nameserver group. |
+| OpenSRS (Tucows) | `OPENSRS` | Yes, except where OpenSRS has no lock for the TLD, such as `.se` | Yes, except `.dk` |
+| OpusDNS | `OPUSDNS` | Yes | Yes |
+| PartnerGate (Domain-Bestellsystem) | `DOMAIN_BESTELLSYSTEM` | Yes. OpusDNS can't read the lock back, so check it at PartnerGate. | Yes |
+| Realtime Register | `REALTIMEREGISTER` | Yes | Yes, up to 10. A zone hosted at Realtime Register is deleted 7 days after the domain's nameservers change. |
 
 Where a registrar takes fewer nameservers than OpusDNS allows, a longer list
 is refused by the registrar with `502` (`ERROR_DOMAIN_REGISTRAR_UPDATE_FAILED`).
@@ -294,6 +258,6 @@ know yet, with the same error.
 ## Related API Reference
 
 - [`PATCH /v1/domains/{domain_reference}`](/api-reference#tag/domain/PATCH/v1/domains/{domain_reference})
-- [`POST /v1/domains/{domain_reference}/renew`](/api-reference#tag/domain/POST/v1/domains/{domain_reference}/renew)
 - [`GET /v1/domains/{domain_reference}`](/api-reference#tag/domain/GET/v1/domains/{domain_reference})
+- [`GET /v1/job/{job_id}`](/api-reference#tag/jobs/GET/v1/job/{job_id})
 - [`GET /v1/events`](/api-reference#tag/event/GET/v1/events)

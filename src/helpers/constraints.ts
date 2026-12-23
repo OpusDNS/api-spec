@@ -112,6 +112,10 @@ import type {
   DomainPreRegistrationRegistration,
   DomainRecommendationsContext,
   DomainRecommendationsContextCreate,
+  DomainRegistrantChangeBulkCommand,
+  DomainRegistrantChangeBulkPayload,
+  DomainRegistrantChangeBulkTemplate,
+  DomainRegistrantChangeRequest,
   DomainRenewalDetails,
   DomainRenewalPrice,
   DomainSearchSuggestionPriceData,
@@ -128,7 +132,6 @@ import type {
   DomainUpdateBulkPayload,
   DomainUpdateCommand,
   DomainUpdatePayloadData,
-  DomainUpdatePending,
   DomainVerificationDetails,
   DomainsContext,
   DomainsContextCreate,
@@ -188,6 +191,7 @@ import type {
   OpusDnsCredentialCreate,
   OrderCreate,
   Organization,
+  OrganizationAccess,
   OrganizationAttribute,
   OrganizationAttributeCreate,
   OrganizationAttributeResponse,
@@ -215,6 +219,7 @@ import type {
   PremiumPricingAction,
   PricingPeriod,
   PublicRoleAssignment,
+  PublicRoleDefinition,
   RdapBase,
   RealtimeRegisterCredentialCreate,
   RegistrantChangeDetails,
@@ -229,6 +234,7 @@ import type {
   SignupOrganizationCreate,
   SldLength,
   StatusTag,
+  SubOrganizationAccess,
   Support,
   SupportTicketContext,
   SupportTicketContextPayload,
@@ -269,7 +275,7 @@ import type {
   ZonesContext,
   ZonesContextCreate,
 } from './schemas';
-import { type Endpoint, AI_CONCIERGE_CONVERSATIONS_BY_CONVERSATION_ID_CONTEXTS_ENDPOINT, AI_CONCIERGE_CONVERSATIONS_BY_CONVERSATION_ID_MESSAGES_ENDPOINT, AI_CONCIERGE_CONVERSATIONS_ENDPOINT, AI_CONCIERGE_MEMORY_FACTS_ENDPOINT, ARCHIVE_EMAIL_FORWARD_LOGS_ALIASES_BY_EMAIL_FORWARD_ALIAS_ID_ENDPOINT, ARCHIVE_EMAIL_FORWARD_LOGS_BY_EMAIL_FORWARD_ID_ENDPOINT, ARCHIVE_OBJECT_LOGS_BY_OBJECT_ID_ENDPOINT, ARCHIVE_OBJECT_LOGS_ENDPOINT, ARCHIVE_REQUEST_HISTORY_ENDPOINT, AVAILABILITY_ENDPOINT, AVAILABILITY_STREAM_ENDPOINT, CONNECT_REGISTRARS_BY_REGISTRAR_CREDENTIAL_ID_SYNC_FAILURES_ENDPOINT, CONNECT_REGISTRARS_ENDPOINT, CONTACTS_ATTRIBUTE_SETS_ENDPOINT, CONTACTS_BY_CONTACT_ID_VERIFICATION_CASES_ENDPOINT, CONTACTS_ENDPOINT, DNS_BY_ZONE_NAME_STATISTICS_ENDPOINT, DNS_BY_ZONE_NAME_STATISTICS_NXDOMAINS_ENDPOINT, DNS_DOMAIN_FORWARDS_ENDPOINT, DNS_EMAIL_FORWARDS_ENDPOINT, DNS_ENDPOINT, DNS_STATISTICS_ENDPOINT, DNS_STATISTICS_INACTIVE_ZONES_ENDPOINT, DNS_STATISTICS_MOVERS_ENDPOINT, DNS_STATISTICS_TOP_ZONES_ENDPOINT, DOMAINS_BY_DOMAIN_REFERENCE_VERIFICATIONS_ENDPOINT, DOMAINS_CHECK_ENDPOINT, DOMAINS_ENDPOINT, DOMAINS_STATISTICS_ENDPOINT, DOMAINS_SUMMARY_ENDPOINT, DOMAIN_FORWARDS_ENDPOINT, DOMAIN_FORWARDS_STATISTICS_ENDPOINT, DOMAIN_FORWARDS_STATISTICS_MOVERS_ENDPOINT, DOMAIN_SEARCH_SUGGEST_ENDPOINT, EMAIL_FORWARDS_ENDPOINT, EVENTS_ENDPOINT, JOBS_BY_BATCH_ID_JOBS_ENDPOINT, JOBS_ENDPOINT, ORDERS_ENDPOINT, ORDERS_PRE_REGISTRATIONS_PRIORITY_ACCESS_ELIGIBILITY_ENDPOINT, ORDERS_PRE_REGISTRATIONS_PRIORITY_ACCESS_ENDPOINT, ORGANIZATIONS_BY_ORGANIZATION_ID_BILLING_INVOICES_ENDPOINT, ORGANIZATIONS_BY_ORGANIZATION_ID_BILLING_RECEIPTS_ENDPOINT, ORGANIZATIONS_BY_ORGANIZATION_ID_TRANSACTIONS_ENDPOINT, ORGANIZATIONS_BY_ORGANIZATION_ID_USAGE_BY_PRODUCT_ENDPOINT, ORGANIZATIONS_ENDPOINT, ORGANIZATIONS_USERS_ENDPOINT, PARKING_ENDPOINT, REPORTS_ENDPOINT, TAGS_ENDPOINT, VANITY_NAMESERVER_SETS_BY_SET_ID_ZONES_ENDPOINT, VANITY_NAMESERVER_SETS_ENDPOINT } from './endpoints';
+import { type Endpoint, AI_CONCIERGE_CONVERSATIONS_BY_CONVERSATION_ID_CONTEXTS_ENDPOINT, AI_CONCIERGE_CONVERSATIONS_BY_CONVERSATION_ID_MESSAGES_ENDPOINT, AI_CONCIERGE_CONVERSATIONS_ENDPOINT, AI_CONCIERGE_MEMORY_FACTS_ENDPOINT, ARCHIVE_EMAIL_FORWARD_LOGS_ALIASES_BY_EMAIL_FORWARD_ALIAS_ID_ENDPOINT, ARCHIVE_EMAIL_FORWARD_LOGS_BY_EMAIL_FORWARD_ID_ENDPOINT, ARCHIVE_OBJECT_LOGS_BY_OBJECT_ID_ENDPOINT, ARCHIVE_OBJECT_LOGS_ENDPOINT, ARCHIVE_REQUEST_HISTORY_ENDPOINT, AVAILABILITY_ENDPOINT, AVAILABILITY_STREAM_ENDPOINT, CONNECT_REGISTRARS_BY_REGISTRAR_CREDENTIAL_ID_SYNC_FAILURES_ENDPOINT, CONNECT_REGISTRARS_ENDPOINT, CONTACTS_ATTRIBUTE_SETS_ENDPOINT, CONTACTS_BY_CONTACT_ID_VERIFICATION_CASES_ENDPOINT, CONTACTS_ENDPOINT, DNS_BY_ZONE_NAME_STATISTICS_ENDPOINT, DNS_BY_ZONE_NAME_STATISTICS_NXDOMAINS_ENDPOINT, DNS_DOMAIN_FORWARDS_ENDPOINT, DNS_EMAIL_FORWARDS_ENDPOINT, DNS_ENDPOINT, DNS_STATISTICS_ENDPOINT, DNS_STATISTICS_INACTIVE_ZONES_ENDPOINT, DNS_STATISTICS_MOVERS_ENDPOINT, DNS_STATISTICS_TOP_ZONES_ENDPOINT, DOMAINS_BY_DOMAIN_REFERENCE_REGISTRANT_CHANGES_ENDPOINT, DOMAINS_BY_DOMAIN_REFERENCE_VERIFICATIONS_ENDPOINT, DOMAINS_CHECK_ENDPOINT, DOMAINS_ENDPOINT, DOMAINS_STATISTICS_ENDPOINT, DOMAINS_SUMMARY_ENDPOINT, DOMAIN_FORWARDS_ENDPOINT, DOMAIN_FORWARDS_STATISTICS_ENDPOINT, DOMAIN_FORWARDS_STATISTICS_MOVERS_ENDPOINT, DOMAIN_SEARCH_SUGGEST_ENDPOINT, EMAIL_FORWARDS_ENDPOINT, EVENTS_ENDPOINT, JOBS_BY_BATCH_ID_JOBS_ENDPOINT, JOBS_ENDPOINT, ORDERS_ENDPOINT, ORDERS_PRE_REGISTRATIONS_PRIORITY_ACCESS_ELIGIBILITY_ENDPOINT, ORDERS_PRE_REGISTRATIONS_PRIORITY_ACCESS_ENDPOINT, ORGANIZATIONS_BY_ORGANIZATION_ID_BILLING_INVOICES_ENDPOINT, ORGANIZATIONS_BY_ORGANIZATION_ID_BILLING_RECEIPTS_ENDPOINT, ORGANIZATIONS_BY_ORGANIZATION_ID_TRANSACTIONS_ENDPOINT, ORGANIZATIONS_BY_ORGANIZATION_ID_USAGE_BY_PRODUCT_ENDPOINT, ORGANIZATIONS_ENDPOINT, ORGANIZATIONS_USERS_ENDPOINT, PARKING_ENDPOINT, REPORTS_ENDPOINT, TAGS_ENDPOINT, VANITY_NAMESERVER_SETS_BY_SET_ID_ZONES_ENDPOINT, VANITY_NAMESERVER_SETS_ENDPOINT } from './endpoints';
 import type { HttpMethod } from './permissions';
 
 export interface FieldConstraints {
@@ -527,6 +533,12 @@ export const PARAMETER_CONSTRAINTS = {
   [DOMAINS_SUMMARY_ENDPOINT]: {
     get: {
       account_type_mode: { default: "match_any" },
+    },
+  },
+  [DOMAINS_BY_DOMAIN_REFERENCE_REGISTRANT_CHANGES_ENDPOINT]: {
+    get: {
+      page: { default: 1, minimum: 1 },
+      page_size: { default: 10, minimum: 1, maximum: 1000 },
     },
   },
   [DOMAINS_BY_DOMAIN_REFERENCE_VERIFICATIONS_ENDPOINT]: {
@@ -984,6 +996,10 @@ export const CUSTOM_ROLE_CREATE_CONSTRAINTS = {
   name: { minLength: 1, maxLength: 64 },
 } as const satisfies { readonly [K in keyof CustomRoleCreate]?: FieldConstraints };
 
+export const CUSTOM_ROLE_CREATE_DEFAULTS = {
+  own_organization: true,
+} satisfies Partial<CustomRoleCreate>;
+
 export const CUSTOM_ROLE_UPDATE_CONSTRAINTS = {
   name: { minLength: 1, maxLength: 64 },
 } as const satisfies { readonly [K in keyof CustomRoleUpdate]?: FieldConstraints };
@@ -1238,6 +1254,23 @@ export const DOMAIN_RECOMMENDATIONS_CONTEXT_CREATE_DEFAULTS = {
   kind: "domain_recommendations",
 } satisfies Partial<DomainRecommendationsContextCreate>;
 
+export const DOMAIN_REGISTRANT_CHANGE_BULK_COMMAND_DEFAULTS = {
+  command: "domain_registrant_change_bulk",
+  version: "v1",
+} satisfies Partial<DomainRegistrantChangeBulkCommand>;
+
+export const DOMAIN_REGISTRANT_CHANGE_BULK_PAYLOAD_CONSTRAINTS = {
+  instances: { minItems: 1, maxItems: 1000 },
+} as const satisfies { readonly [K in keyof DomainRegistrantChangeBulkPayload]?: FieldConstraints };
+
+export const DOMAIN_REGISTRANT_CHANGE_BULK_TEMPLATE_DEFAULTS = {
+  transfer_lock_opt_out: false,
+} satisfies Partial<DomainRegistrantChangeBulkTemplate>;
+
+export const DOMAIN_REGISTRANT_CHANGE_REQUEST_DEFAULTS = {
+  transfer_lock_opt_out: false,
+} satisfies Partial<DomainRegistrantChangeRequest>;
+
 export const DOMAIN_RENEWAL_DETAILS_DEFAULTS = {
   detail_type: "domain_renewal",
 } satisfies Partial<DomainRenewalDetails>;
@@ -1325,10 +1358,6 @@ export const DOMAIN_UPDATE_COMMAND_DEFAULTS = {
 export const DOMAIN_UPDATE_PAYLOAD_DATA_CONSTRAINTS = {
   auth_code: { minLength: 1, maxLength: 255 },
 } as const satisfies { readonly [K in keyof DomainUpdatePayloadData]?: FieldConstraints };
-
-export const DOMAIN_UPDATE_PENDING_DEFAULTS = {
-  status: "update_pending",
-} satisfies Partial<DomainUpdatePending>;
 
 export const DOMAIN_VERIFICATION_DETAILS_DEFAULTS = {
   detail_type: "domain_verification",
@@ -1441,6 +1470,10 @@ export const FOOTER_CONSTRAINTS = {
 export const HOST_CREATE_CONSTRAINTS = {
   ip_addresses: { minItems: 1 },
 } as const satisfies { readonly [K in keyof HostCreate]?: FieldConstraints };
+
+export const HOST_SCHEMA_CONSTRAINTS = {
+  position: { minimum: 0, maximum: 255 },
+} as const satisfies { readonly [K in keyof HostSchema]?: FieldConstraints };
 
 export const HOST_SCHEMA_DEFAULTS = {
   status: "inactive",
@@ -1622,6 +1655,10 @@ export const ORGANIZATION_DEFAULTS = {
   billing_mode: "consolidated",
   status: "active",
 } satisfies Partial<Organization>;
+
+export const ORGANIZATION_ACCESS_DEFAULTS = {
+  own_organization: true,
+} satisfies Partial<OrganizationAccess>;
 
 export const ORGANIZATION_ATTRIBUTE_CONSTRAINTS = {
   key: { minLength: 1 },
@@ -1825,6 +1862,10 @@ export const PUBLIC_ROLE_ASSIGNMENT_DEFAULTS = {
   managed_by_sso: false,
 } satisfies Partial<PublicRoleAssignment>;
 
+export const PUBLIC_ROLE_DEFINITION_DEFAULTS = {
+  own_organization: true,
+} satisfies Partial<PublicRoleDefinition>;
+
 export const RDAP_BASE_CONSTRAINTS = {
   rdap_server: { minLength: 1, maxLength: 2083 },
 } as const satisfies { readonly [K in keyof RdapBase]?: FieldConstraints };
@@ -1900,6 +1941,10 @@ export const SLD_LENGTH_CONSTRAINTS = {
 export const STATUS_TAG_CONSTRAINTS = {
   label: { minLength: 1, maxLength: 255 },
 } as const satisfies { readonly [K in keyof StatusTag]?: FieldConstraints };
+
+export const SUB_ORGANIZATION_ACCESS_CONSTRAINTS = {
+  organization_ids: { maxItems: 400 },
+} as const satisfies { readonly [K in keyof SubOrganizationAccess]?: FieldConstraints };
 
 export const SUPPORT_CONSTRAINTS = {
   email: { pattern: /^[^@\s]+@[^@\s]+\.[^@\s]+$/u },

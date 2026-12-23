@@ -4,17 +4,77 @@ Track notable updates to the OpusDNS API and developer documentation here.
 
 ## 2026
 
-### DATE: set when renewal at another registrar is on in production
+### DATE: set when both ways to renew are on in production
 
-- Added **renewal of domains held at another registrar**.
-  [`POST /v1/domains/{domain_reference}/renew`](/api-reference#tag/domain/POST/v1/domains/{domain_reference}/renew)
-  on a domain with the `EXTERNAL` status tag renews it at the registrar that
-  holds it, which charges your account there. The registrar renews only when
-  its expiry date falls on `current_expiry_date`. See
-  [Domains at another registrar](/products/domains/external-registrar#renew-a-domain).
+- Added **renewing connected domains**. You can now renew a domain at another
+  registrar with
+  [`POST /v1/domains/{domain_reference}/renew`](/api-reference#tag/domain/POST/v1/domains/{domain_reference}/renew).
+  OpusDNS renews it at that registrar, or transfers it to OpusDNS if you turn on
+  `transfer_on_renewal` for the connected account. See
+  [Renew a connected domain](/products/connected-registrars/renew).
+
+### 22 December 2026
+
+- Added the **change of registrant endpoint**.
+  [`POST /v1/domains/{domain_reference}/registrant-change`](/api-reference#tag/domain/POST/v1/domains/{domain_reference}/registrant-change)
+  moves a domain to a new registrant with one request for every TLD, and
+  returns a registrant change whose `status` says whether the change is done or
+  waits for a confirmation. The policy of each TLD is in
+  `contacts.registrant_change_policy` of
+  [`GET /v1/tlds/{tld}`](/api-reference#tag/tld/GET/v1/tlds/{tld}). Changes of
+  registrant on `.be`, `.lu`, `.lt`, `.no`, `.ro` and `.ee` are made through
+  this endpoint only. See [Change the registrant](/products/domains/registrant-change).
+- Added **registrant changes for `.pt`**, and for domains that OpusDNS manages
+  manually at the registry. The request answers `pending_manual`, and the
+  OpusDNS support team carries out the change with the registry. See
+  [TLDs changed manually](/products/domains/registrant-change#tlds-changed-manually).
+- Added the batch command **`domain_registrant_change_bulk`**, which changes
+  the registrant of up to 1000 domains in one batch.
+- Added a **cancellation fee for `.lu` registrant changes**. A change that is
+  withdrawn, rejected or expires is charged this fee as a separate transaction
+  with the `product_type` `cancel_fee`. A completed change does not incur it.
+- Changed the **[Transfers](/transfers/overview#steps-per-tld)** pages to be
+  listed by TLD. The overview shows the TLDs whose steps differ from a standard
+  transfer in one table, and each page is named after its TLDs.
+
+### 21 December 2026
+
+- Changed **the link in the confirmation mail**.
+  It now opens the confirmation page directly instead of passing through `GET /v1/contacts/verify`.
+  Links in mails sent before keep working until they expire, 15 days after their mail.
+- Deprecated **`GET /v1/contacts/verify`**, to be removed with the per-contact verification routes: from sandbox on 5 January 2027 and from production on 12 January 2027.
+  It only served the link in the confirmation mail and was never meant for integrations.
+  See [Contact verification routes going away](/news/contact-verification-routes).
+
+### 18 December 2026
+
+- Onboarded **[`.web`](/tld-knowledge-base/gtlds/web)** (VeriSign, Inc.).
+  Published its TLD Knowledge Base page. The Sunrise phase runs until 11 January
+  2027, the limited registration phase from 12 January to 5 April 2027, and
+  general availability begins on 6 April 2027.
+- Changed **[`.dk`](/tld-knowledge-base/cctlds/dk#transfers) transfers to take
+  no contacts**. A registrant is no longer required on
+  [`POST /v1/domains/transfer`](/api-reference#tag/domain/POST/v1/domains/transfer),
+  and a contact supplied in any role is refused with `422`. The domain keeps its
+  current holder. Previously, a transfer sent with a registrant was accepted but
+  never completed.
+- Added a **cancellation fee for `.lu` transfers**. A transfer to OpusDNS that
+  is canceled, rejected or expires is charged this fee as a separate
+  transaction with the `product_type` `cancel_fee`, and the amount reserved for
+  the transfer is released in full. A completed transfer does not incur it. See
+  the [`.lu` TLD Knowledge Base](/tld-knowledge-base/cctlds/lu) page.
 
 ### 15 December 2026
 
+- Changed the **`202` of
+  [`PATCH /v1/domains/{domain_reference}`](/api-reference#tag/domain/PATCH/v1/domains/{domain_reference})**
+  for a [domain at another registrar](/products/domains/external-registrar)
+  whose registrar finishes the change later. It has no body any more, only a
+  `Location` header to follow; today it points at the job following the change,
+  [`GET /v1/job/{job_id}`](/api-reference#tag/jobs/GET/v1/job/{job_id}). The
+  outcome is still the domain's `MODIFICATION` event, whose `request_id` is
+  that job's id. **This is a breaking change** if you read
+  `request_id` from the `202` body.
 - Removed **`tax_rate` from organizations**. It has never affected billing:
   the tax charged on a transaction is the `tax_rate` of that transaction, which
   [`GET /v1/organizations/{organization_id}/transactions`](/api-reference#tag/organization/GET/v1/organizations/{organization_id}/transactions)
@@ -26,9 +86,36 @@ Track notable updates to the OpusDNS API and developer documentation here.
   - Organization responses, such as
     [`GET /v1/organizations/{organization_id}`](/api-reference#tag/organization/GET/v1/organizations/{organization_id}),
     no longer contain `tax_rate`.
+- Added **[Connected registrars](/products/connected-registrars/connect)** to
+  the guides: how to connect an account at another registrar and follow its
+  sync, and how to
+  [transfer a connected domain to OpusDNS](/products/connected-registrars/transfer-to-opusdns)
+  with [`POST /v1/domains/transfer`](/api-reference#tag/domain/POST/v1/domains/transfer)
+  without its auth code. [What OpusDNS can do per registrar](/products/connected-registrars/registrars)
+  lists what OpusDNS can change on a domain you still hold there.
+- Added the **[Transfers](/transfers/overview)** tab: how a transfer to OpusDNS
+  works, one page per transfer pattern, and one page per registrar with the
+  steps OpusDNS takes for you and the steps you take.
+- Added [Retrieve a connected domain](/products/connected-registrars/retrieve)
+  and, marked experimental,
+  [Renew a connected domain](/products/connected-registrars/renew) to the
+  Connected registrars guides.
 
 ### 14 December 2026
 
+- Changed **the contact `attributes` on the domain response to show the
+  attributes in use**. Each entry of `contacts[]` returned by
+  [`GET /v1/domains/{domain_reference}`](/api-reference#tag/domain/GET/v1/domains/{domain_reference}),
+  [`GET /v1/domains`](/api-reference#tag/domain/GET/v1/domains) and the domain
+  create, transfer and update responses now carries the attributes the domain
+  uses for that contact in that role: the ones you sent with the contact, else
+  the ones from its linked contact attribute set, else the default applied when
+  the TLD requires a value and you sent none, such as the `.nl` legal form
+  (`SIDN_LEGAL_FORM`: `ANDERS` for a contact with an organization, `PERSOON`
+  otherwise). Until now only the attributes you sent inline were reported.
+  Sending a value shown there back on
+  [`PATCH /v1/domains/{domain_reference}`](/api-reference#tag/domain/PATCH/v1/domains/{domain_reference})
+  changes nothing.
 - Changed **nameservers in domain requests** at registries that manage
   nameservers as host objects, such as `.com`, `.net` and `.nl`. A domain
   request now sets glue and creates nameservers only for the domain itself
@@ -83,6 +170,14 @@ Track notable updates to the OpusDNS API and developer documentation here.
 
 ### 8 December 2026
 
+- Changed **the renewal answer**. Every renewal now answers with `status`
+  (`renewed` | `already_renewed` | `pending`) and `method` (`opusdns` |
+  `transfer_in` | `connected_registrar`). `method` tells how the domain is
+  renewed and who pays for it. The answer is `200` when the renewal is done
+  and `202` while it is pending. A pending answer has no `new_expiry_date`.
+  The `202` of a renewal that transfers the domain into OpusDNS now answers
+  `status: pending` and `method: transfer_in` instead of
+  `status: transfer_pending`.
 - Changed **`ALIAS` records**. An `ALIAS` record is now accepted only at the
   zone apex, and only in a zone without DNSSEC. Our nameservers can serve an
   `ALIAS` only there.
@@ -268,7 +363,7 @@ Track notable updates to the OpusDNS API and developer documentation here.
   - Starting a verification yourself has no replacement: an ICANN case mails the registrant when it opens. To mail again, use [`POST /v1/domains/{domain_reference}/verifications/{verification_id}/resend`](/api-reference#tag/domain/POST/v1/domains/{domain_reference}/verifications/{verification_id}/resend).
   - An organization with delegated contact verification confirms an email address by attesting the `EMAIL` claim with `REACHABILITY` and `EMAIL_VER_TRANSACTION_LOG`, instead of `type=api` and the `PUT` with its token.
   - There is nothing to cancel: an ICANN case ends with its domain.
-  `GET /v1/contacts/verify` stays: it is the link in the confirmation mail. It is marked deprecated in the API reference only to keep integrations off it.
+  `GET /v1/contacts/verify`, the link in confirmation mails sent until 21 December 2026, is removed on the same dates.
   See [Contact verification routes going away](/news/contact-verification-routes).
 
 - Changed **the link in the confirmation mail**.

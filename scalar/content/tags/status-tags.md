@@ -26,6 +26,7 @@ your part to manage these tags.
 | `IMPORT_PENDING` | IMPORT PENDING | The initial registry synchronization for an imported domain has been queued and is awaiting execution. |
 | `DNSSEC_PENDING` | DNSSEC PENDING | The zone is signed, but the registry has not yet accepted the DS record and the submission is being retried. See [Domain DNSSEC](/products/domains/dnssec). |
 | `UPDATE_PENDING` | UPDATE PENDING | An update of the domain was accepted but is still being completed at the registry or at the registrar holding the domain. Further updates that need the registry or the registrar are refused with `409` (`ERROR_DOMAIN_UPDATE_PENDING`) until the tag is removed. For a domain held at another registrar, see [Changes completed in the background](/products/domains/external-registrar#changes-completed-in-the-background). |
+| `TRANSFER_ON_RENEW_PENDING` | TRANSFER ON RENEW PENDING | A renewal is transferring the connected domain to OpusDNS. A further renewal or update returns `409 ERROR_DOMAIN_TRANSFER_ON_RENEW_PENDING`. See [Renew a connected domain](/products/connected-registrars/renew). |
 
 <scalar-callout type="info">
 Additional status tag types may be introduced over time. Your integration should handle unknown <code>tag_type</code> values gracefully.

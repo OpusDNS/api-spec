@@ -8,11 +8,11 @@ differs is the config file and the key it nests the server under.
 | --- | --- | --- | --- | --- |
 | Claude Code | Yes | Yes | No | In the client (Path A) |
 | Claude desktop and web | Yes | Yes | No | In the client (Path A) |
-| Cursor | Yes | Yes | No | Relayed by the agent (Path B) |
+| Cursor | Yes | **Not supported yet** — see [Cursor](#cursor) | No | — |
 | VS Code | Yes | Yes | No | Relayed by the agent (Path B) |
 | ChatGPT custom MCP servers | Yes | Yes | No | Relayed by the agent (Path B) |
-| OpenAI Responses API `mcp` tool | Yes | **No** — needs a token you already hold | No | Relayed by the agent (Path B) |
-| stdio-only clients | No | Through a bridge | Yes | Relayed by the agent (Path B) |
+| OpenAI Responses API `mcp` tool | Yes | **Not supported yet** — see [below](#openai-responses-api) | No | — |
+| stdio-only clients | No | **Not supported yet** | Yes | — |
 
 The last column is about *who draws the prompt*, not about how strongly the
 action is gated — the gate is server-side either way. A client gets Path A only
@@ -27,27 +27,12 @@ See [ChatGPT](#chatgpt).
 
 ## Cursor
 
-Write `~/.cursor/mcp.json` for every project, or `.cursor/mcp.json` in a project
-root for one:
-
-```json
-{
-  "mcpServers": {
-    "opusdns": {
-      "url": "https://api.opusdns.com/mcp"
-    }
-  }
-}
-```
-
-Then open Cursor's MCP settings; the server appears with a sign-in action.
-Complete the browser flow.
-
-<scalar-callout type="info">
-Some Cursor versions also expect an explicit <code>"type": "http"</code>
-alongside <code>"url"</code>. Adding it is harmless on versions that do not
-require it.
-</scalar-callout>
+Cursor cannot connect at the moment. It signs in by registering itself, and
+[OpusDNS does not accept that](/mcp-server/connect/oauth#4-identify-the-client).
+The way OpusDNS supports is a Client ID Metadata Document, which Cursor has to
+publish. Until then, use one of the [supported
+clients](/mcp-server/connect/oauth#4-identify-the-client), or call the
+[OpusDNS API](/introduction/quickstart) with an API key.
 
 ## VS Code
 
@@ -106,37 +91,10 @@ out of reach there.
 
 ### OpenAI Responses API
 
-For a programmatic agent rather than the ChatGPT app:
-
-```json
-{
-  "model": "gpt-5",
-  "tools": [
-    {
-      "type": "mcp",
-      "server_label": "opusdns",
-      "server_url": "https://api.opusdns.com/mcp",
-      "authorization": "<OpusDNS access token>",
-      "require_approval": "always"
-    }
-  ]
-}
-```
-
-<scalar-callout type="danger">
-This path takes a bearer token you have already obtained — it does not run an
-interactive OAuth flow, and the MCP endpoint does not accept API keys. You have
-to mint an access token yourself against
-<code>https://auth.opusdns.com/realms/production</code>. The device-code grant is
-the practical option for a headless agent; request <code>offline_access</code> so
-you can refresh, because access tokens are short-lived. See
-<a href="/mcp-server/connect/oauth">OAuth details</a>.
-</scalar-callout>
-
-Keep `require_approval` on. The server gates writes on its own side regardless,
-but a model that cannot see an approval prompt will simply stop at the
-confirmation payload — see [Approvals and
-confirmations](/mcp-server/approvals).
+The Responses API cannot connect at the moment. Its `mcp` tool does not run a
+sign-in; it takes an access token that you already hold. Getting one yourself
+needs a client ID, and OpusDNS does not issue any. For a programmatic agent, call
+the [OpusDNS API](/introduction/quickstart) with an API key.
 
 ## Any other MCP client
 
@@ -145,16 +103,18 @@ Everything a client needs:
 - **URL** — `https://api.opusdns.com/mcp`
 - **Transport** — Streamable HTTP. POST JSON-RPC with
   `Accept: application/json, text/event-stream`
-- **Authentication** — OAuth 2.1 authorization code with PKCE (`S256`). Dynamic
-  Client Registration is supported, so no credential has to be provisioned by
-  hand
+- **Authentication** — OAuth 2.1 authorization code with PKCE (`S256`)
+- **Client ID** — a Client ID Metadata Document from a [supported
+  vendor](/mcp-server/connect/oauth#4-identify-the-client). Dynamic Client
+  Registration is closed, and OpusDNS does not issue client IDs
 - **Scopes to request** — `openid profile email opusdns:mcp offline_access`
 - **Session** — none. The server is stateless
 - **CORS** — open, and `WWW-Authenticate` is exposed, so a browser-based client
   can read the challenge
 
-For a client that only speaks stdio, bridge it:
-`npx -y mcp-remote https://api.opusdns.com/mcp`.
+A client without such a document cannot connect at the moment. That includes your
+own agent and clients that only speak stdio and need a bridge such as
+`mcp-remote`.
 
 Full discovery chain and token requirements: [OAuth
 details](/mcp-server/connect/oauth).

@@ -49,6 +49,11 @@ A successful renewal returns:
 For premium domains, include <code>expected_price</code> to confirm the renewal price. See <a href="/products/domains/premium">Premium domains</a> for details.
 </scalar-callout>
 
+## Connected domains
+
+A domain at another registrar can be renewed there or transferred to OpusDNS. See
+[Renew a connected domain](/products/connected-registrars/renew).
+
 ## Domain reference
 
 You can use either the domain name or the domain ID as the path parameter:

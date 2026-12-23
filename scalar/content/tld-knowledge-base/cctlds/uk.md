@@ -21,7 +21,7 @@
 | Registration Period | 1–10 years |
 | Renewal Period | 1–10 years |
 | Transfer Renewal Period | 1 year |
-| Deletion Policy | Immediate, At expiration |
+| Deletion Policy | At expiration |
 | Auto-Renew Enabled | ❌ No |
 | Auto-Renewal Before Expiry | On expiration |
 | Sync After Operations | registration, renewal |
@@ -31,8 +31,8 @@
 | Period | Duration |
 | --- | --- |
 | Add Grace Period | 5 days |
-| Standard Grace Period | 30 days |
-| Redemption Period | 60 days |
+| Standard Grace Period | 89 days |
+| Redemption Period | 1 day |
 | Pending Restore | 0 days |
 | Pending Delete | 5 days |
 
@@ -81,11 +81,10 @@
 
 | Property | Value |
 | --- | --- |
-| Transfer Lock Enabled | ✅ Yes (0 days after registration; 0 days after transfer) |
-| Transfer Duration | 0 days |
+| Transfer Lock Enabled | ✅ Yes |
+| Transfer Duration | At once |
 | Transfer Extends Domain | ❌ No |
-| Transfer via AuthInfo | ❌ No |
-| Confirmation Required | ✅ Yes (registrar) |
+| Transfer to OpusDNS | [Push to a tag](/transfers/patterns/push) |
 
 ## WHOIS & RDAP
 

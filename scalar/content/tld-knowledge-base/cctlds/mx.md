@@ -22,7 +22,7 @@
 | Renewal Period | 1–5 years |
 | Transfer Renewal Period | 1 year |
 | Deletion Policy | Immediate |
-| Auto-Renew Enabled | ❌ No |
+| Auto-Renew Enabled | ✅ Yes |
 | Auto-Renewal Before Expiry | On expiration |
 | Sync After Operations | registration, transfer |
 
@@ -81,11 +81,10 @@
 
 | Property | Value |
 | --- | --- |
-| Transfer Lock Enabled | ✅ Yes (0 days after registration; 0 days after transfer) |
+| Transfer Lock Enabled | ✅ Yes |
 | Transfer Duration | 10 days |
 | Transfer Extends Domain | ✅ Yes (+1 year) |
-| Transfer via AuthInfo | ✅ Yes |
-| Confirmation Required | ✅ Yes (registrar) |
+| Transfer to OpusDNS | [Unlock, auth code and approval](/transfers/patterns/unlock-auth-code-approval) |
 
 ## WHOIS & RDAP
 

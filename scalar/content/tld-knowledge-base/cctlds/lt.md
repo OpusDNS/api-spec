@@ -82,10 +82,9 @@
 | Property | Value |
 | --- | --- |
 | Transfer Lock Enabled | ❌ No |
-| Transfer Duration | 0 days |
+| Transfer Duration | At once |
 | Transfer Extends Domain | ❌ No |
-| Transfer via AuthInfo | ✅ Yes |
-| Confirmation Required | ❌ No |
+| Transfer to OpusDNS | [Auth code only](/transfers/patterns/auth-code) |
 
 ## WHOIS & RDAP
 
@@ -124,7 +123,7 @@ A transfer attempted after the code expired (or without one ever being generated
 
 The registrant contact supplied with the transfer MUST represent the *current* holder: 
 the registry matches it by organization name (legal entities) or personal name (natural persons) and rejects the transfer when they differ. 
-Only the name is matched; the company code is not part of the comparison. To move a domain to a *different* holder, the current holder must initiate a **TRADE** in DOMREG's registrant portal - this is not yet available through the API.
+Only the name is matched; the company code is not part of the comparison. To move a domain to a *different* holder, the current holder starts the change in the registry's registrant portal, and you complete it with a [registrant change](/products/domains/registrant-change#lt).
 
 ## Deletion
 

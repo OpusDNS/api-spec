@@ -63,7 +63,7 @@
 | Privacy Proxy Allowed | ❌ No |
 | Contacts Transferable | ❌ No |
 | Allowed Postal Types | Local, International |
-| AuthInfo Required | ✅ Yes (1–32 characters) |
+| AuthInfo Required | ✅ Yes (20–128 characters) |
 
 ## Nameservers & DNS
 
@@ -81,11 +81,10 @@
 
 | Property | Value |
 | --- | --- |
-| Transfer Lock Enabled | ✅ Yes (0 days after registration; 0 days after transfer) |
+| Transfer Lock Enabled | ✅ Yes |
 | Transfer Duration | 5 days |
-| Transfer Extends Domain | ❌ No |
-| Transfer via AuthInfo | ❌ No |
-| Confirmation Required | ✅ Yes (registrar) |
+| Transfer Extends Domain | ✅ Yes (+1 year) |
+| Transfer to OpusDNS | [Unlock, auth code and approval](/transfers/patterns/unlock-auth-code-approval) |
 
 ## WHOIS & RDAP
 

@@ -112,6 +112,12 @@
         "newTab": false
       },
       {
+        "title": "Transfers",
+        "icon": "line/arrow-right",
+        "to": "/transfers",
+        "newTab": false
+      },
+      {
         "title": "Changelog",
         "icon": "phosphor/regular/clock-counter-clockwise",
         "to": "/changelog",
@@ -295,6 +301,13 @@
                     "filepath": "content/domains/manage-domain.md",
                     "showInSidebar": true
                   },
+                  "/registrant-change": {
+                    "type": "page",
+                    "title": "Change the registrant",
+                    "icon": "phosphor/regular/user-switch",
+                    "filepath": "content/domains/registrant-change.md",
+                    "showInSidebar": true
+                  },
                   "/external-registrar": {
                     "type": "page",
                     "title": "Domains at another registrar",
@@ -363,6 +376,48 @@
                     "title": "Host objects (glue records)",
                     "icon": "line/programming-script-code",
                     "filepath": "content/domains/host-objects.md",
+                    "showInSidebar": true
+                  }
+                }
+              },
+              "/connected-registrars": {
+                "type": "group",
+                "title": "Connected registrars",
+                "icon": "phosphor/regular/plugs",
+                "children": {
+                  "/connect": {
+                    "type": "page",
+                    "title": "Connect a registrar",
+                    "icon": "line/interface-login-key",
+                    "filepath": "content/connect/overview.md",
+                    "showInSidebar": true
+                  },
+                  "/retrieve": {
+                    "type": "page",
+                    "title": "Retrieve a connected domain",
+                    "icon": "line/interface-content-book-page",
+                    "filepath": "content/connect/retrieve-domain.md",
+                    "showInSidebar": true
+                  },
+                  "/transfer-to-opusdns": {
+                    "type": "page",
+                    "title": "Transfer a connected domain to OpusDNS",
+                    "icon": "line/arrow-right",
+                    "filepath": "content/connect/transfer-to-opusdns.md",
+                    "showInSidebar": true
+                  },
+                  "/renew": {
+                    "type": "page",
+                    "title": "Renew a connected domain",
+                    "icon": "line/interface-time-clock-circle",
+                    "filepath": "content/connect/renew-domain.md",
+                    "showInSidebar": true
+                  },
+                  "/registrars": {
+                    "type": "page",
+                    "title": "What OpusDNS can do per registrar",
+                    "icon": "phosphor/regular/buildings",
+                    "filepath": "content/connect/registrars.md",
                     "showInSidebar": true
                   }
                 }
@@ -3751,6 +3806,12 @@
                 "filepath": "content/tld-knowledge-base/gtlds/watches.md",
                 "showInSidebar": true
               },
+              "/web": {
+                "type": "page",
+                "title": "🌐 .web",
+                "filepath": "content/tld-knowledge-base/gtlds/web.md",
+                "showInSidebar": true
+              },
               "/website": {
                 "type": "page",
                 "title": "🌐 .website",
@@ -4040,6 +4101,164 @@
             "icon": "line/interface-content-book-open-pages",
             "filepath": "content/mcp-server/pages/faq.md",
             "showInSidebar": true
+          }
+        }
+      },
+      "/transfers": {
+        "type": "group",
+        "title": "Transfers",
+        "icon": "line/arrow-right",
+        "children": {
+          "/overview": {
+            "type": "page",
+            "title": "Transfer to OpusDNS",
+            "icon": "line/arrow-right",
+            "filepath": "content/transfers/index.md",
+            "showInSidebar": true
+          },
+          "/patterns": {
+            "type": "group",
+            "title": "Steps per TLD",
+            "children": {
+              "/unlock-auth-code-approval": {
+                "type": "page",
+                "title": "Standard transfer",
+                "filepath": "content/transfers/patterns/unlock-auth-code-approval.md",
+                "showInSidebar": true
+              },
+              "/auth-code": {
+                "type": "page",
+                "title": ".de, .nl, .eu and 11 more",
+                "filepath": "content/transfers/patterns/auth-code.md",
+                "showInSidebar": true
+              },
+              "/unlock-auth-code-waiting-period": {
+                "type": "page",
+                "title": ".fr, .pm, .re and 3 more",
+                "filepath": "content/transfers/patterns/unlock-auth-code-waiting-period.md",
+                "showInSidebar": true
+              },
+              "/unlock-auth-code": {
+                "type": "page",
+                "title": ".ca, .gg, .je and .sk",
+                "filepath": "content/transfers/patterns/unlock-auth-code.md",
+                "showInSidebar": true
+              },
+              "/no-auth-code-approval": {
+                "type": "page",
+                "title": ".co.za, .net.za, .org.za and .web.za",
+                "filepath": "content/transfers/patterns/no-auth-code-approval.md",
+                "showInSidebar": true
+              },
+              "/holder-auth-code": {
+                "type": "page",
+                "title": ".gr and .ro",
+                "filepath": "content/transfers/patterns/holder-auth-code.md",
+                "showInSidebar": true
+              },
+              "/unlock-holder-auth-code": {
+                "type": "page",
+                "title": ".be",
+                "filepath": "content/transfers/patterns/unlock-holder-auth-code.md",
+                "showInSidebar": true
+              },
+              "/auth-code-waiting-period": {
+                "type": "page",
+                "title": ".it",
+                "filepath": "content/transfers/patterns/auth-code-waiting-period.md",
+                "showInSidebar": true
+              },
+              "/no-auth-code-admin-approval": {
+                "type": "page",
+                "title": ".lu",
+                "filepath": "content/transfers/patterns/no-auth-code-admin-approval.md",
+                "showInSidebar": true
+              },
+              "/auth-code-approval": {
+                "type": "page",
+                "title": ".lv",
+                "filepath": "content/transfers/patterns/auth-code-approval.md",
+                "showInSidebar": true
+              },
+              "/auth-code-holder-approval": {
+                "type": "page",
+                "title": ".pl",
+                "filepath": "content/transfers/patterns/auth-code-holder-approval.md",
+                "showInSidebar": true
+              },
+              "/push": {
+                "type": "page",
+                "title": ".uk",
+                "filepath": "content/transfers/patterns/push.md",
+                "showInSidebar": true
+              }
+            }
+          },
+          "/registrars": {
+            "type": "group",
+            "title": "Registrars",
+            "children": {
+              "/centralnic": {
+                "type": "page",
+                "title": "CentralNic Reseller",
+                "filepath": "content/transfers/registrars/centralnic.md",
+                "showInSidebar": true
+              },
+              "/enom": {
+                "type": "page",
+                "title": "eNom",
+                "filepath": "content/transfers/registrars/enom.md",
+                "showInSidebar": true
+              },
+              "/internetx": {
+                "type": "page",
+                "title": "InterNetX",
+                "filepath": "content/transfers/registrars/internetx.md",
+                "showInSidebar": true
+              },
+              "/moniker": {
+                "type": "page",
+                "title": "Moniker",
+                "filepath": "content/transfers/registrars/moniker.md",
+                "showInSidebar": true
+              },
+              "/nic-direct": {
+                "type": "page",
+                "title": "NIC Direct",
+                "filepath": "content/transfers/registrars/nic-direct.md",
+                "showInSidebar": true
+              },
+              "/nicmanager": {
+                "type": "page",
+                "title": "NICManager",
+                "filepath": "content/transfers/registrars/nicmanager.md",
+                "showInSidebar": true
+              },
+              "/openprovider": {
+                "type": "page",
+                "title": "Openprovider",
+                "filepath": "content/transfers/registrars/openprovider.md",
+                "showInSidebar": true
+              },
+              "/opensrs": {
+                "type": "page",
+                "title": "OpenSRS",
+                "filepath": "content/transfers/registrars/opensrs.md",
+                "showInSidebar": true
+              },
+              "/domain-bestellsystem": {
+                "type": "page",
+                "title": "PartnerGate",
+                "filepath": "content/transfers/registrars/domain-bestellsystem.md",
+                "showInSidebar": true
+              },
+              "/realtime-register": {
+                "type": "page",
+                "title": "Realtime Register",
+                "filepath": "content/transfers/registrars/realtime-register.md",
+                "showInSidebar": true
+              }
+            }
           }
         }
       }

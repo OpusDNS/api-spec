@@ -132,7 +132,7 @@ one TLD at a time.
 
 - [Quickstart](/mcp-server/quickstart) — connected, asking and approving in ten
   minutes
-- [Connect your client](/mcp-server/connect) — Claude, Cursor, VS Code, ChatGPT
+- [Connect your client](/mcp-server/connect) — Claude, VS Code, ChatGPT
 - [Recipes](/mcp-server/recipes) — worked examples for the jobs people actually
   do
 - [Tool workflows](/mcp-server/tool-workflows) — one worked example per tool
