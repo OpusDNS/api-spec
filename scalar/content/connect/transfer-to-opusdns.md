@@ -67,7 +67,7 @@ cancelled later.
 | Step | TLD | Registrar |
 | --- | --- | --- |
 | Remove the lock | Some TLDs have no transfer lock. | At NIC Direct, remove the lock yourself. Its API doesn't support it. |
-| Get the auth code | Some TLDs need no auth code, such as [.lu](/tld-knowledge-base/cctlds/lu). At others, the registry generates it or sends it only to the domain's holder. | At some registrars, OpusDNS can't get the code. Some only email it to the holder. |
+| Get the auth code | Some TLDs need no auth code, such as [.lu](/tld-knowledge-base/cctlds/lu). At others, the registry generates it or sends it only to the domain's holder. | eNom emails the code to the domain's holder. A few other registrars don't provide it for every TLD. |
 | Approve the transfer | Some TLDs need no approval. | Some registrars can't approve through OpusDNS. |
 | Push the domain | Only [.uk](/tld-knowledge-base/cctlds/uk) uses a push. | Some registrars can't push through OpusDNS. |
 
