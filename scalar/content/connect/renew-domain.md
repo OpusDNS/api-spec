@@ -3,8 +3,8 @@
 You can renew a domain through OpusDNS while it is still at another registrar
 in a [connected account](/products/connected-registrars/connect). By default,
 OpusDNS renews it at that registrar. If `transfer_on_renewal` is on for the
-connected account, and the registrar and TLD support it, the renewal transfers
-the domain to OpusDNS instead.
+connected account, and OpusDNS supports the transfer for the registrar and TLD,
+the renewal transfers the domain to OpusDNS instead.
 
 | | Renew at your current registrar | Transfer to OpusDNS |
 | --- | --- | --- |
@@ -28,9 +28,9 @@ curl "$OPUSDNS_API_BASE/v1/connect/registrars/registrar_credential_01h45ytscbeby
   --data '{ "transfer_on_renewal": true }'
 ```
 
-OpusDNS transfers a domain only if its registrar and TLD support it and the
-transfer can finish before the domain expires. Otherwise, the renewal works as if
-the setting were off.
+OpusDNS doesn't support these transfers for every registrar and TLD. The transfer
+must also be able to finish before the domain expires. Otherwise, the renewal
+works as if the setting were off.
 
 ## Start the renewal
 
