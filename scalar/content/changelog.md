@@ -54,6 +54,12 @@ Track notable updates to the OpusDNS API and developer documentation here.
   transaction with the `product_type` `cancel_fee`, and the amount reserved for
   the transfer is released in full. A completed transfer does not incur it. See
   the [`.lu` TLD Knowledge Base](/tld-knowledge-base/cctlds/lu) page.
+- Added **`transfer_on_renewal` to connected registrar accounts**. It decides
+  whether renewing a domain of the account transfers the domain to OpusDNS. It
+  is off by default. Turn it on with
+  [`PATCH /v1/connect/registrars/{registrar_credential_id}`](/api-reference#tag/connect/PATCH/v1/connect/registrars/{registrar_credential_id}).
+  For now, connected domains can only be renewed in the sandbox. See
+  [Renew a connected domain](/products/connected-registrars/renew).
 
 ### 15 December 2026
 

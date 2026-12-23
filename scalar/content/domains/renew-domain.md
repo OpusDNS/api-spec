@@ -37,7 +37,9 @@ A successful renewal returns:
 ```json
 {
   "name": "example.com",
-  "new_expiry_date": "2027-03-15",
+  "status": "renewed",
+  "method": "opusdns",
+  "new_expiry_date": "2027-03-15T00:00:00Z",
   "period_extended": {
     "unit": "y",
     "value": 1
