@@ -1016,8 +1016,8 @@ def render_managing(data: dict) -> str:
     lines = [
         "# What OpusDNS can do per registrar",
         "",
-        "Until you transfer a domain to OpusDNS, it stays at your current registrar. This page shows what OpusDNS "
-        "can do with it there.",
+        "This page shows what OpusDNS can do with the domains in a "
+        "[connected account](/products/connected-registrars/connect) at each registrar.",
         "",
         "To change the [transfer lock](/products/domains/manage#transfer-lock) or the nameservers, use "
         "[`PATCH /v1/domains/{domain_reference}`](/api-reference#tag/domain/PATCH/v1/domains/{domain_reference}). "
