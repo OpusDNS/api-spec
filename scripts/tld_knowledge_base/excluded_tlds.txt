@@ -17,3 +17,6 @@ fast # WIP
 now # WIP
 hot # WIP
 fi # WIP
+eat # WIP
+fly # WIP
+here # WIP
