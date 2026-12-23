@@ -26,12 +26,27 @@ was minted for the wrong realm (a sandbox token against production, or the
 reverse); or it lacks the required audience because the `opusdns:mcp` scope was
 not requested. Sign out and back in.
 
+### `Policy 'Trusted Hosts' rejected request to client-registration service`
+
+Your client tried to register itself. OpusDNS closed Dynamic Client Registration.
+Update the client, because recent versions of the [supported
+clients](/mcp-server/connect/oauth#4-identify-the-client) sign in without it. Any
+other client, Cursor included, cannot connect at the moment.
+
+### `invalid_client`, or an error page instead of the sign-in page
+
+Your client still uses a registration from before Dynamic Client Registration was
+closed, and that registration has been removed. Delete the stored sign-in and
+connect again. In Claude Code that is `claude mcp logout opusdns`, then
+`claude mcp login opusdns`. In other clients, [remove the
+server](/mcp-server/connect/disconnect#remove-the-server-from-your-client) and add
+it again.
+
 ### `invalid_scope` during sign-in
 
-Your client asked the authorization server for a scope it was not registered
-with. This is the case the resource metadata is deliberately shaped to avoid —
-see [Why `offline_access` is
-advertised](/mcp-server/connect/oauth#why-offline-access-is-advertised).
+Your client asked the authorization server for a scope that it may not have.
+Request only the scopes listed in [OAuth
+details](/mcp-server/connect/oauth#scopes).
 
 ### The server never appears in my client
 

@@ -301,6 +301,13 @@
                     "filepath": "content/domains/manage-domain.md",
                     "showInSidebar": true
                   },
+                  "/registrant-change": {
+                    "type": "page",
+                    "title": "Change the registrant",
+                    "icon": "phosphor/regular/user-switch",
+                    "filepath": "content/domains/registrant-change.md",
+                    "showInSidebar": true
+                  },
                   "/external-registrar": {
                     "type": "page",
                     "title": "Domains at another registrar",
@@ -3799,6 +3806,12 @@
                 "filepath": "content/tld-knowledge-base/gtlds/watches.md",
                 "showInSidebar": true
               },
+              "/web": {
+                "type": "page",
+                "title": "🌐 .web",
+                "filepath": "content/tld-knowledge-base/gtlds/web.md",
+                "showInSidebar": true
+              },
               "/website": {
                 "type": "page",
                 "title": "🌐 .website",
@@ -4105,77 +4118,77 @@
           },
           "/patterns": {
             "type": "group",
-            "title": "Transfer patterns",
+            "title": "Steps per TLD",
             "children": {
               "/unlock-auth-code-approval": {
                 "type": "page",
-                "title": "Unlock, auth code and approval",
+                "title": "Standard transfer",
                 "filepath": "content/transfers/patterns/unlock-auth-code-approval.md",
                 "showInSidebar": true
               },
               "/auth-code": {
                 "type": "page",
-                "title": "Auth code only",
+                "title": ".de, .nl, .eu and 11 more",
                 "filepath": "content/transfers/patterns/auth-code.md",
                 "showInSidebar": true
               },
               "/unlock-auth-code-waiting-period": {
                 "type": "page",
-                "title": "Unlock, auth code and a waiting period",
+                "title": ".fr, .pm, .re and 3 more",
                 "filepath": "content/transfers/patterns/unlock-auth-code-waiting-period.md",
                 "showInSidebar": true
               },
               "/unlock-auth-code": {
                 "type": "page",
-                "title": "Unlock and auth code",
+                "title": ".ca, .gg, .je and .sk",
                 "filepath": "content/transfers/patterns/unlock-auth-code.md",
                 "showInSidebar": true
               },
               "/no-auth-code-approval": {
                 "type": "page",
-                "title": "No auth code, with approval",
+                "title": ".co.za, .net.za, .org.za and .web.za",
                 "filepath": "content/transfers/patterns/no-auth-code-approval.md",
                 "showInSidebar": true
               },
               "/holder-auth-code": {
                 "type": "page",
-                "title": "Auth code sent to the holder",
+                "title": ".gr and .ro",
                 "filepath": "content/transfers/patterns/holder-auth-code.md",
                 "showInSidebar": true
               },
               "/unlock-holder-auth-code": {
                 "type": "page",
-                "title": "Unlock and auth code sent to the holder",
+                "title": ".be",
                 "filepath": "content/transfers/patterns/unlock-holder-auth-code.md",
                 "showInSidebar": true
               },
               "/auth-code-waiting-period": {
                 "type": "page",
-                "title": "Auth code and a waiting period",
+                "title": ".it",
                 "filepath": "content/transfers/patterns/auth-code-waiting-period.md",
                 "showInSidebar": true
               },
               "/no-auth-code-admin-approval": {
                 "type": "page",
-                "title": "No auth code, the admin contact approves",
+                "title": ".lu",
                 "filepath": "content/transfers/patterns/no-auth-code-admin-approval.md",
                 "showInSidebar": true
               },
               "/auth-code-approval": {
                 "type": "page",
-                "title": "Auth code and approval",
+                "title": ".lv",
                 "filepath": "content/transfers/patterns/auth-code-approval.md",
                 "showInSidebar": true
               },
               "/auth-code-holder-approval": {
                 "type": "page",
-                "title": "Auth code and the holder's approval",
+                "title": ".pl",
                 "filepath": "content/transfers/patterns/auth-code-holder-approval.md",
                 "showInSidebar": true
               },
               "/push": {
                 "type": "page",
-                "title": "Push to a tag",
+                "title": ".uk",
                 "filepath": "content/transfers/patterns/push.md",
                 "showInSidebar": true
               }

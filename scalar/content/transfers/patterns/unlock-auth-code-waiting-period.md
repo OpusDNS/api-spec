@@ -1,4 +1,4 @@
-# Unlock, auth code and a waiting period
+# Transfer .fr, .pm, .re and 3 more to OpusDNS
 
 You get the auth code from your current registrar. Your current registrar can approve the transfer. Without an answer, the registry completes it after eight days. If your current registrar objects, the registry completes it after 22 days instead.
 

@@ -1,4 +1,4 @@
-# Auth code sent to the holder
+# Transfer .gr and .ro to OpusDNS
 
 The registry gives the auth code only to the domain's holder. The transfer needs no approval. There is no transfer lock to remove.
 

@@ -1,4 +1,4 @@
-# Auth code and a waiting period
+# Transfer .it to OpusDNS
 
 You get the auth code from your current registrar. Your current registrar can approve the transfer. Without an answer, the registry completes it after one day. Your current registrar can deny it only on a notice from the authorities about the domain. There is no transfer lock to remove.
 

@@ -48,6 +48,10 @@ curl "$OPUSDNS_API_BASE/v1/domains/example.com" \
 You only need to include the roles you want to change. Roles you omit remain
 unchanged.
 
+<scalar-callout type="info">
+To move a domain to a new registrant, use the <a href="/products/domains/registrant-change">registrant change endpoint</a>. It records the change, applies the rules of the TLD, and is the only way to change the registrant on TLDs where the change is charged or has to be confirmed.
+</scalar-callout>
+
 ## Change renewal mode
 
 Set `renewal_mode` to control what happens when the domain approaches its expiry

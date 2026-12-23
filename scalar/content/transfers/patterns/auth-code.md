@@ -1,4 +1,4 @@
-# Auth code only
+# Transfer .de, .nl, .eu and 11 more to OpusDNS
 
 You get the auth code from your current registrar. The transfer needs no approval. There is no transfer lock to remove.
 

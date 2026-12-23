@@ -109,7 +109,7 @@ def section(text, start, end=None):
     return part.split(end, 1)[0] if end else part
 
 
-MATRIX = ("## By transfer pattern", "Until you transfer a domain")
+MATRIX = ("## Steps per TLD", "Until you transfer a domain")
 
 
 def test_every_tld_is_on_the_registrar_page():
@@ -121,11 +121,11 @@ def test_every_tld_is_on_the_registrar_page():
             "the ending of your domain, such as `.co.uk`. If it isn't listed, search for its last part, such as `.uk`. If "
             "neither is listed, it is in the first row.") in matrix
     # The largest pattern stands for every TLD the other rows don't list.
-    assert ("| [Unlock, auth code and approval](/transfers/patterns/unlock-auth-code-approval) | Every other TLD, such as .com, "
+    assert ("| [Every other TLD](/transfers/patterns/unlock-auth-code-approval), such as .com, "
             ".net and .org | ✅ OpusDNS | ✅ OpusDNS | ↗️ You, at OpenSRS, optional |") in matrix
-    assert ("| [Auth code and approval](/transfers/patterns/auth-code-approval) | .se "
+    assert ("| [.se](/transfers/patterns/auth-code-approval) "
             "| ➖ Not needed | ↗️ You, at OpenSRS: a new code | ➖ Not needed |") in matrix
-    assert "These TLDs differ" not in matrix and "WHOIS privacy" not in matrix
+    assert "some steps differ" not in matrix and "WHOIS privacy" not in matrix
     assert matrix.count("Where the auth code doesn't come from OpusDNS, send it as `auth_code` in the transfer request.") == 1
 
 
@@ -133,7 +133,7 @@ def test_an_auth_code_you_get_only_at_a_differing_tld_brings_the_auth_code_sente
     fr = [{**s, "executing_entity": "customer"} if s["action"] == "read_auth_code" else s for s in usual_steps("fr")]
     matrix = section(page([row("com", usual_steps("com")), row("net", usual_steps("net")),
                            row("org", usual_steps("org")), row("fr", fr)]), *MATRIX)
-    main, differing = matrix.split("These TLDs differ from their pattern's row:")
+    main, differing = matrix.split("At these TLDs, some steps differ:")
     assert "↗️ You, at OpenSRS |" not in main and "| ↗️ You, at OpenSRS |" in differing
     assert differing.count("Where the auth code doesn't come from OpusDNS, send it as `auth_code` in the transfer request.") == 1
 
@@ -143,11 +143,11 @@ def test_a_differing_tld_is_listed_only_under_the_table():
     matrix = section(page([row("com", usual_steps("com")), row("net", usual_steps("net")), row("org", usual_steps("org")),
                            row("se", se_steps(), lock=False), row("nu", se_steps("nu"), lock=False),
                            row("xx", xx, lock=False)]), *MATRIX)
-    main, differing = matrix.split("These TLDs differ from their pattern's row:")
-    assert ("| [Auth code and approval](/transfers/patterns/auth-code-approval) | .nu, .se "
+    main, differing = matrix.split("At these TLDs, some steps differ:")
+    assert ("| [.nu, .se](/transfers/patterns/auth-code-approval) "
             "| ➖ Not needed | ↗️ You, at OpenSRS: a new code | ➖ Not needed |") in main
     assert ".xx" not in main
-    assert ("| [Auth code and approval](/transfers/patterns/auth-code-approval) | .xx "
+    assert ("| [.xx](/transfers/patterns/auth-code-approval) "
             "| ➖ Not needed | ✅ OpusDNS | ➖ Not needed |") in differing
 
 
@@ -155,9 +155,9 @@ def test_the_first_rows_examples_leave_out_a_differing_tld():
     com = [{**s, "executing_entity": "customer"} if s["action"] == "read_auth_code" else s for s in usual_steps("com")]
     matrix = section(page([row("com", com), row("net", usual_steps("net")), row("org", usual_steps("org")),
                            row("se", se_steps(), lock=False)]), *MATRIX)
-    main, differing = matrix.split("These TLDs differ from their pattern's row:")
-    assert "| Every other TLD, such as .net and .org |" in main and ".com" not in main
-    assert "| .com |" in differing
+    main, differing = matrix.split("At these TLDs, some steps differ:")
+    assert "| [Every other TLD](/transfers/patterns/unlock-auth-code-approval), such as .net and .org |" in main and ".com" not in main
+    assert "| [.com](/transfers/patterns/unlock-auth-code-approval) |" in differing
 
 
 def test_the_holder_gets_the_code_by_email_or_from_the_registry():
@@ -178,7 +178,7 @@ def test_the_holder_gets_the_code_by_email_or_from_the_registry():
 
 def test_a_registrar_with_one_pattern_lists_its_tlds():
     text = page([row("com", usual_steps("com")), row("net", usual_steps("net"))])
-    assert "| .com, .net |" in section(text, *MATRIX)
+    assert "| [.com, .net](/transfers/patterns/unlock-auth-code-approval) |" in section(text, *MATRIX)
     assert "Every other TLD" not in text
     assert "send it as `auth_code` in the transfer request" not in text
 
@@ -190,15 +190,15 @@ def test_the_intro_is_short_and_the_table_explains_itself():
                      "and [request the transfer](/products/connected-registrars/transfer-to-opusdns). Through the API, you connect the account "
                      "with `registrar` set to `OPENSRS`, using [`POST /v1/connect/registrars`](/api-reference#tag/connect/POST/v1/connect/registrars).")
     # No symbol legend: every cell says in words who acts, or that the step isn't needed.
-    assert " · " not in text.split("## By transfer pattern")[0]
+    assert " · " not in text.split("## Steps per TLD")[0]
     assert section(text, *MATRIX).split("\n\n")[1].startswith("This page covers every TLD with a page in the")
     assert "takes the ✅ steps" not in text
 
 
 def test_approval_is_optional_at_gtlds_only():
     text = page([row("com", usual_steps("com")), row("net", usual_steps("net")), row("fr", usual_steps("fr"))])
-    differing = section(text, "These TLDs differ from their pattern's row:", "Until you transfer a domain")
-    assert ("| [Unlock, auth code and approval](/transfers/patterns/unlock-auth-code-approval) | .fr "
+    differing = section(text, "At these TLDs, some steps differ:", "Until you transfer a domain")
+    assert ("| [.fr](/transfers/patterns/unlock-auth-code-approval) "
             "| ✅ OpusDNS | ✅ OpusDNS | ↗️ You, at OpenSRS |") in differing
 
 
@@ -212,7 +212,7 @@ def test_the_privacy_step_lists_no_tld_and_is_said_under_the_matrix():
     ]
     matrix = section(page(rows), *MATRIX)
     # .org has no privacy service, so no privacy step: it is no exception to its pattern.
-    assert "These TLDs differ" not in matrix and note in matrix
+    assert "some steps differ" not in matrix and note in matrix
     # Only a listed TLD has the step: the note still says so.
     rows = [row("com", usual_steps("com")), row("net", usual_steps("net")), row("se", [se_steps()[0], privacy] + se_steps()[1:], lock=False)]
     assert note in section(page(rows), *MATRIX)
@@ -236,11 +236,11 @@ def test_a_pushed_tld_and_a_tld_without_transfers():
     rows = [row("com", usual_steps("com")), row("net", usual_steps("net")), row("uk", push, push=True),
             row("xx", [], flow_detail=".xx has no transfers.", policies={"supported": False})]
     matrix = section(page(rows), *MATRIX)
-    assert "| .uk | ✅ OpusDNS | ➖ Not needed | ✅ OpusDNS (push) |" in matrix
+    assert "| [.uk](/transfers/patterns/push) | ✅ OpusDNS | ➖ Not needed | ✅ OpusDNS (push) |" in matrix
     # The cell's "(push)" says it: no sentence repeats it.
     assert "instead of approved" not in matrix
-    assert ".xx has no transfer at its registry. See [Transfer to OpusDNS](/transfers/overview#transfer-patterns) for what to do instead." in matrix
-    assert "| .xx |" not in matrix
+    assert ".xx has no transfer at its registry. See [Transfer to OpusDNS](/transfers/overview#steps-per-tld) for what to do instead." in matrix
+    assert "[.xx]" not in matrix
 
 
 def test_a_step_outside_the_matrix_columns_fails_the_run():
@@ -254,7 +254,7 @@ def test_a_step_outside_the_matrix_columns_fails_the_run():
 def test_a_missing_registry_step_is_no_error():
     org = [s for s in usual_steps("org") if s["action"] != "complete_transfer"]
     # The registry's steps have no column, so .org stays in the first row.
-    assert "These TLDs differ" not in page([row("com", usual_steps("com")), row("net", usual_steps("net")), row("org", org)])
+    assert "some steps differ" not in page([row("com", usual_steps("com")), row("net", usual_steps("net")), row("org", org)])
 
 
 def test_every_tld_of_a_row_after_the_first_is_listed():
@@ -263,7 +263,7 @@ def test_every_tld_of_a_row_after_the_first_is_listed():
     rows = [row(t, usual_steps(t)) for t in [f"g{i}" for i in range(9)]] + [row(t, se_steps(t), lock=False, policies=no_approval) for t in many]
     matrix = section(gen.render_registrar("opensrs", rows, {**TYPES, **{t: "ccTLD" for t in many}}), *MATRIX)
     assert all(f".{t}" in matrix for t in many)
-    assert "Every other TLD, such as" in matrix
+    assert "[Every other TLD]" in matrix
 
 
 def test_a_registrar_without_an_answer_for_a_tld_fails_the_run(tmp_path, knowledge_base):
@@ -380,7 +380,8 @@ def test_the_overview_explains_gtlds_cctlds_and_the_connected_account():
     assert '<a href="#your-registrar">page for your registrar</a>' in text and "## Your registrar" in text
     assert "Not every step has been tested with a real domain at every registrar yet." in text
     assert "- [eNom](/transfers/registrars/enom)" in text and "- [OpenSRS](/transfers/registrars/opensrs)" in text
-    assert "## Transfer patterns" in text and "- [Unlock, auth code and approval](/transfers/patterns/unlock-auth-code-approval): 1 TLD\n" in text
+    assert "## Steps per TLD" in text and "Most TLDs (1), such as .com, use the [standard transfer](/transfers/patterns/unlock-auth-code-approval)" in text
+    assert "These TLDs differ" not in text
     assert ".xx has no transfer at its registry. To transfer such a domain to OpusDNS, contact [OpusDNS support](https://support.opusdns.com/)." in text
     assert "ISNIC" not in text
     assert ";" not in text
@@ -607,6 +608,37 @@ def test_a_tld_without_transfers_says_so_in_plain_words(reason, count, expected)
     assert gen.no_transfer_line(reason, "[.a]", count) == expected
 
 
+@pytest.mark.parametrize(
+    "key, lock, duration, cells",
+    [
+        (("registrar", None, True), True, "At once", "Yes | Yes | No | Immediate"),
+        (("holder", None, True), True, "At once", "Yes | Yes, sent to the holder | No | Immediate"),
+        (gen.LV_KEY, False, "5 days", r"No | Yes | No\* | 5 days"),
+        (("none", "admin", False), False, "12 days", "No | No | Admin contact | 12 days"),
+        ("push", True, "At once", r"Yes | No | No\* | Immediate"),
+    ],
+)
+def test_the_overview_sums_up_the_steps_of_a_differing_tld(knowledge_base, key, lock, duration, cells):
+    (knowledge_base / "cctlds").mkdir()
+    (knowledge_base / "cctlds" / "xx.md").write_text(f"| Transfer Duration | {duration} |\n", encoding="utf-8")
+    facts = {"com": gen.RegistrySide(gen.GTLD_KEY, True), "xx": gen.RegistrySide(key, lock)}
+    assert f"| [.xx](/transfers/patterns/{gen.PATTERNS[key].slug}) | {cells} |" in gen.steps_per_tld(facts, TYPES)
+
+
+def test_the_tlds_of_a_row_must_share_their_waiting_period(knowledge_base):
+    (knowledge_base / "cctlds").mkdir()
+    for tld, duration in (("xx", "5 days"), ("se", "At once")):
+        (knowledge_base / "cctlds" / f"{tld}.md").write_text(f"| Transfer Duration | {duration} |\n", encoding="utf-8")
+    with pytest.raises(SystemExit, match="no common transfer duration"):
+        gen.waiting_period(["se", "xx"], TYPES)
+
+
+def test_a_page_is_titled_by_its_tlds():
+    assert gen.tlds_title("push", ["uk"]) == ".uk"
+    assert gen.tlds_title("push", ["ca", "gg", "je", "sk"]) == ".ca, .gg, .je and .sk"
+    assert gen.tlds_title("push", ["at", "ch", "de", "eu", "nl"]) == ".de, .nl, .eu and 2 more"
+
+
 def test_who_approves_gives_each_pattern_its_own_page():
     def no_code(tld, entity, detail, ack, approver=None):
         return row(tld, [step("request_transfer", "opusdns", f"OpusDNS sends the transfer to the .{tld} registry."),
@@ -623,7 +655,7 @@ def test_who_approves_gives_each_pattern_its_own_page():
     assert {facts[t].key for t in ("lu", "pl", "co.za")} == {("none", "admin", False), ("registrar", "holder", False), ("none", "vote", False)}
     assert "The domain's holder approves the transfer through a link the registry emails." in pages["auth-code-holder-approval"]
     assert "The domain's admin contact approves the transfer through a link the registry emails." in pages["no-auth-code-admin-approval"]
-    assert pages["no-auth-code-admin-approval"].startswith("# No auth code, the admin contact approves\n\nThis TLD needs no auth code.")
+    assert pages["no-auth-code-admin-approval"].startswith("# Transfer .lu to OpusDNS\n\nThis TLD needs no auth code.")
     # ZARC: the holder's yes completes it at once, the registrar's alone after five days, no answer rejects it.
     assert ("2. The registry emails the domain's holder, who can approve the transfer. Your current registrar can approve it too.\n"
             "3. If the holder approves, the registry transfers the domain at once. If only your current registrar approves, "
@@ -646,8 +678,8 @@ def test_a_pattern_row_takes_the_cells_most_of_its_tlds_have():
     aa = usual_steps("aa")
     aa[3] = step("approve_transfer_out", "opusdns", "OpusDNS approves the transfer at OpenSRS.")
     text = page([row("aa", aa), row("com", usual_steps("com")), row("net", usual_steps("net"))])
-    assert "| ✅ OpusDNS | ✅ OpusDNS | ↗️ You, at OpenSRS, optional |" in section(text, *MATRIX).split("These TLDs differ")[0]
-    assert "| .aa | ✅ OpusDNS | ✅ OpusDNS | ✅ OpusDNS |" in section(text, *MATRIX)
+    assert "| ✅ OpusDNS | ✅ OpusDNS | ↗️ You, at OpenSRS, optional |" in section(text, *MATRIX).split("some steps differ")[0]
+    assert "| [.aa](/transfers/patterns/unlock-auth-code-approval) | ✅ OpusDNS | ✅ OpusDNS | ✅ OpusDNS |" in section(text, *MATRIX)
 
 
 def test_a_gtld_says_the_registry_completes_after_five_days():
@@ -693,8 +725,8 @@ def test_a_differing_tld_names_its_own_pattern():
             row("se", se_steps(), lock=False, policies=no_approval), row("nu", se_steps("nu"), lock=False, policies=no_approval),
             row("fr", usual_steps("fr")[1:], lock=False, policies=no_approval)]
     rows[4]["flows"]["transfer_to_opusdns"]["steps"] = [step("read_auth_code", "opusdns", "OpusDNS reads the auth code at OpenSRS.")] + se_steps("fr")[1:]
-    differing = section(page(rows), "These TLDs differ from their pattern's row:", "Until you transfer a domain")
-    assert "| [Auth code only](/transfers/patterns/auth-code) | .fr |" in differing
+    differing = section(page(rows), "At these TLDs, some steps differ:", "Until you transfer a domain")
+    assert "| [.fr](/transfers/patterns/auth-code) |" in differing
 
 
 def test_the_managing_legend_and_the_same_everywhere_list_count_the_differing_tlds():
@@ -766,12 +798,11 @@ def test_a_written_tld_links_its_knowledge_base_page_where_it_has_one(knowledge_
 
 
 def test_the_overviews_written_tlds_link_their_knowledge_base_pages(knowledge_base):
-    for tld in ("com", "de", "uk"):
+    for tld in ("com", "uk"):
         kb_page(knowledge_base, tld, "Some registry", None, folder="gtlds" if tld == "com" else "cctlds")
-    data = {"tld_types": {**TYPES, "de": "ccTLD", "uk": "ccTLD"}, "registrars": {"opensrs": [row("com", usual_steps("com"))]}}
+    data = {"tld_types": {**TYPES, "uk": "ccTLD"}, "registrars": {"opensrs": [row("com", usual_steps("com"))]}}
     text = gen.render_overview(data, gen.registry_facts(data))
     assert "For gTLDs such as [.com](/tld-knowledge-base/gtlds/com)," in text
-    assert "- At [.de](/tld-knowledge-base/cctlds/de) and `.ch`, there is no transfer lock to remove." in text
     assert "a [.uk](/tld-knowledge-base/cctlds/uk) domain is pushed" in text
 
 
@@ -882,7 +913,7 @@ def test_the_first_row_names_a_zone_a_search_for_its_last_part_would_miss():
     matrix = section(text, *MATRIX)
     # .com.se is named after the tables, so a search for .se finds the .se row first.
     assert "\nThe first row also covers .com.se.\n" in matrix
-    assert matrix.index("| .se |") < matrix.index(".com.se") and "| .com.se |" not in matrix
+    assert matrix.index("[.se]") < matrix.index(".com.se") and "[.com.se]" not in matrix
     text = page([approved(t) for t in ("com", "net", "org", "com.se")])
     assert "also covers" not in text
 

@@ -1,4 +1,4 @@
-# Unlock, auth code and approval
+# Standard transfer
 
 You get the auth code from your current registrar. Your current registrar can approve or deny the transfer. gTLDs follow ICANN's rules for this. The ccTLDs here have the same steps under their own registry's rules.
 

@@ -32,7 +32,7 @@ Transfer policies vary by TLD. Some ccTLDs (country-code domains) have different
 
 Where the TLD uses an auth code, get it from your current registrar. At some
 TLDs, such as [.be](/tld-knowledge-base/cctlds/be), the registry sends it to the
-domain's holder instead: see [Transfer patterns](/transfers/overview#transfer-patterns).
+domain's holder instead: see [Steps per TLD](/transfers/overview#steps-per-tld).
 This code proves you have the right to transfer the domain.
 
 - Most registrars provide this through their control panel or support team.
@@ -111,7 +111,7 @@ curl "$OPUSDNS_API_BASE/v1/domains/transfer" \
 | Field | Required | Description |
 | --- | --- | --- |
 | `name` | Yes | The fully qualified domain name to transfer (e.g., `example.com`). |
-| `auth_code` | Conditional | The authorization code from the current registrar. Not needed where the TLD has no auth code, such as `.uk` until 11 May 2027 (see [Transfer patterns](/transfers/overview#transfer-patterns)), or where OpusDNS gets it at your [connected registrar account](/products/connected-registrars/transfer-to-opusdns). |
+| `auth_code` | Conditional | The authorization code from the current registrar. Not needed where the TLD has no auth code, such as `.uk` until 11 May 2027 (see [Steps per TLD](/transfers/overview#steps-per-tld)), or where OpusDNS gets it at your [connected registrar account](/products/connected-registrars/transfer-to-opusdns). |
 | `contacts` | Conditional | Contact IDs keyed by role. Required for most TLDs (a `registrant` is the minimum). Optional for TLDs where every supported contact role has a minimum of `0` (e.g. `.ca`, `.ch`). |
 | `renewal_mode` | Yes | `"renew"` for automatic renewal or `"expire"` to let the domain expire. |
 | `period` | No | Additional registration period added on transfer completion. If omitted, the registry default policy applies. |
@@ -252,7 +252,7 @@ A few things to know:
 
 ### TLD-specific transfer mechanisms
 
-[Transfer patterns](/transfers/overview#transfer-patterns) lists the steps for each TLD.
+[Steps per TLD](/transfers/overview#steps-per-tld) lists the steps for each TLD.
 
 ## Next steps
 
