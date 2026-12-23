@@ -58,8 +58,6 @@ Track notable updates to the OpusDNS API and developer documentation here.
   whether renewing a domain of the account transfers the domain to OpusDNS. It
   is off by default. Turn it on with
   [`PATCH /v1/connect/registrars/{registrar_credential_id}`](/api-reference#tag/connect/PATCH/v1/connect/registrars/{registrar_credential_id}).
-  For now, connected domains can only be renewed in the sandbox. See
-  [Renew a connected domain](/products/connected-registrars/renew).
 
 ### 15 December 2026
 

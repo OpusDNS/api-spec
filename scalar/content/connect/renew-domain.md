@@ -20,7 +20,7 @@ transfer adds the renewal period, and you pay the transfer price for the TLD.
 
 ## Allow transfers for the account
 
-Transfers on renewal are off for every connected account until you turn them on.
+Transfers on renewal are off for every connected account by default.
 The setting applies to all domains of that account.
 
 ```bash
@@ -30,8 +30,6 @@ curl "$OPUSDNS_API_BASE/v1/connect/registrars/registrar_credential_01h45ytscbeby
   --header "Content-Type: application/json" \
   --data '{ "transfer_on_renewal": true }'
 ```
-
-While it is off, a renewal returns `400 ERROR_DOMAIN_RENEWAL_NOT_ALLOWED`.
 
 ## Start the renewal
 
@@ -113,15 +111,13 @@ If the renewal fails before the transfer is requested, or is cancelled,
 balance is reported this way too. If the registry rejects the transfer later, you
 get the usual failure event of a transfer.
 
-If the renewal fails before the transfer is requested, OpusDNS sets the transfer
-lock again if it removed it. If the transfer is cancelled or rejected later, the
-lock stays off. Set it again at your current registrar.
+If the transfer can't be requested, OpusDNS restores the transfer lock.
 
 ## When the renewal is refused
 
 | Response | Meaning | What to do |
 | --- | --- | --- |
-| `400 ERROR_DOMAIN_RENEWAL_NOT_ALLOWED` | `reason` says why. For example, `current_expiry_date` doesn't match the registrar's date, the period isn't allowed for a transfer, `expected_price` doesn't match, or your organization has no OpusDNS account for the TLD. | Correct the request. If transfers on renewal are off for the account, [turn them on](#allow-transfers-for-the-account). |
+| `400 ERROR_DOMAIN_RENEWAL_NOT_ALLOWED` | `reason` says why. For example, `current_expiry_date` doesn't match the registrar's date, the period isn't allowed for a transfer, `expected_price` doesn't match, transfers on renewal are off for the account, or your organization has no OpusDNS account for the TLD. | Correct the request or the setting. |
 | `400 ERROR_TLD_NOT_AVAILABLE` | The TLD isn't available to your organization. | Renew the domain at your current registrar. |
 | `403 ERROR_DOMAIN_READ_ONLY` | The domain can't be renewed through OpusDNS. | Renew it at your current registrar. |
 | `409 ERROR_DOMAIN_TRANSFER_NOT_ALLOWED` with `prohibiting_statuses` | A status at the registrar prevents the transfer. | Resolve it at the registrar, then try again. |
