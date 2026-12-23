@@ -43,11 +43,10 @@ domain at your current registrar:
    `serverTransferProhibited`, `redemptionPeriod`, `pendingDelete`,
    `pendingRestore` or `pendingTransfer`. Nothing has changed at the registrar
    at that point.
-2. **Remove the transfer lock.** The transfer stops if the registrar refuses.
-   Remove the lock there yourself in that case.
-3. **Get the auth code.** OpusDNS skips this step if you sent `auth_code` or the
-   TLD doesn't need one. The transfer stops if OpusDNS can't get the code. Send it
-   yourself in that case.
+2. **Remove the transfer lock.** OpusDNS unlocks the domain for you. If the
+   registrar refuses, remove the lock there yourself and try again.
+3. **Get the auth code.** OpusDNS gets the code for you if the TLD needs one. If
+   the registrar refuses, try again with your own `auth_code`.
 
 If the transfer stops at one of these steps, OpusDNS usually returns
 `409 ERROR_DOMAIN_TRANSFER_NOT_ALLOWED`. See
