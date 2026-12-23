@@ -1,21 +1,11 @@
 # Transfer a connected domain to OpusDNS
 
 You can transfer a domain to OpusDNS from a
-[connected account](/products/connected-registrars/connect). OpusDNS removes the
-transfer lock and gets the auth code at your current registrar, so you usually
-don't need to send `auth_code`.
-
-Some registrars and TLDs need a step from you.
-[Transfers](/transfers/overview#your-registrar) lists them.
-
-## When this applies
-
-The domain must be in **exactly one** of your connected accounts, and it must not
-have a transfer to OpusDNS under way or done.
-
-Otherwise the request is an ordinary [transfer](/products/domains/transfer). If
-the TLD needs an auth code, you have to send it. Without it, OpusDNS returns
-`422 ERROR_POLICY_VALIDATION`.
+[connected account](/products/connected-registrars/connect), and OpusDNS does as
+much of the work as possible for you. It removes the transfer lock, gets the auth
+code and approves the transfer at your current registrar. Some registrars and TLDs
+still need a step from you. [Transfers](/transfers/overview#your-registrar) shows
+which ones.
 
 ## Start the transfer
 
@@ -39,9 +29,6 @@ curl "$OPUSDNS_API_BASE/v1/domains/transfer" \
   }'
 ```
 
-[Transfer a domain](/products/domains/transfer) explains the contacts, period,
-nameservers and monitoring.
-
 ## What OpusDNS does at your current registrar
 
 ![Swimlane in three lanes: your current registrar, the registry and OpusDNS. You send the transfer request. OpusDNS then checks the statuses, removes the transfer lock and gets the auth code at your current registrar, requests the transfer at the registry and approves it at your current registrar. The registry transfers the domain, and it is in your OpusDNS account. Where OpusDNS can't take a step at your registrar, you take it there yourself.](/images/connected-domain-transfer.svg)
@@ -56,13 +43,10 @@ domain at your current registrar:
    `serverTransferProhibited`, `redemptionPeriod`, `pendingDelete`,
    `pendingRestore` or `pendingTransfer`. Nothing has changed at the registrar
    at that point.
-2. **Remove the transfer lock.** The transfer stops if the registrar refuses or
-   OpusDNS can't change the lock there. At some registrars, OpusDNS can't see the
-   lock and leaves it as it is. In both cases, remove the lock at the registrar
-   yourself. A registry refuses to transfer a locked domain.
-3. **Get the auth code.** OpusDNS skips this step if you sent `auth_code` or the
-   TLD doesn't need one. The transfer stops if OpusDNS can't get the code. Send it
-   yourself in that case.
+2. **Remove the transfer lock.** OpusDNS unlocks the domain for you. If the
+   registrar refuses, remove the lock there yourself and try again.
+3. **Get the auth code.** OpusDNS gets the code for you if the TLD needs one. If
+   the registrar refuses, try again with your own `auth_code`.
 
 If the transfer stops at one of these steps, OpusDNS usually returns
 `409 ERROR_DOMAIN_TRANSFER_NOT_ALLOWED`. See
@@ -82,10 +66,10 @@ cancelled later.
 
 | Step | TLD | Registrar |
 | --- | --- | --- |
-| Remove the lock | Some TLDs have no transfer lock. | OpusDNS only removes a lock it can see. |
-| Get the auth code | Some TLDs need no auth code, such as [.lu](/tld-knowledge-base/cctlds/lu). At others, the registry generates it or sends it only to the domain's holder. | At some registrars, OpusDNS can't get the code. Some only email it to the holder. |
-| Approve the transfer | Some TLDs need no approval. | Some registrars can't approve through OpusDNS. |
-| Push the domain | Only [.uk](/tld-knowledge-base/cctlds/uk) uses a push. | Some registrars can't push through OpusDNS. |
+| Remove the lock | Some TLDs have no transfer lock. | At some registrars, OpusDNS can't remove the lock. |
+| Get the auth code | Some TLDs need no auth code, such as [.lu](/tld-knowledge-base/cctlds/lu). At others, the registry generates it or sends it only to the domain's holder. | At some registrars, OpusDNS can't get the code. |
+| Approve the transfer | Some TLDs need no approval. | At some registrars, OpusDNS can't approve the transfer. |
+| Push the domain | Only [.uk](/tld-knowledge-base/cctlds/uk) uses a push. | At some registrars, OpusDNS can't push the domain. |
 
 ### Approval
 
