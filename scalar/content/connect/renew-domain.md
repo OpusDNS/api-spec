@@ -2,8 +2,8 @@
 
 You can renew a domain through OpusDNS while it is still at another registrar
 in a [connected account](/products/connected-registrars/connect). By default,
-OpusDNS renews it at that registrar. If you prefer, a renewal can transfer the
-domain to OpusDNS instead.
+OpusDNS renews it at that registrar. You can also choose to transfer the domain
+to OpusDNS when you renew it.
 
 | | Renew at your current registrar | Transfer to OpusDNS |
 | --- | --- | --- |
