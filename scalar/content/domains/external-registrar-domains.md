@@ -33,8 +33,8 @@ registrar:
 - **A change the registrar does not support**, with the same code. See
   [Supported registrars](#supported-registrars).
 
-A request that changes nothing, such as locking a domain that is already locked,
-returns `200` with the domain. Nothing is sent to the registrar.
+Some requests change nothing, for example a lock on an already locked domain.
+They return `200` with the domain. Nothing is sent to the registrar.
 
 <scalar-callout type="info">
 Use <code>status_changes</code> for the lock. <code>statuses</code> replaces the whole list, so any other status the registrar reports for the domain would count as a change OpusDNS cannot forward, and the request would be refused. The <code>transfer_lock</code> field is read-only: sent in the request body it is ignored.
