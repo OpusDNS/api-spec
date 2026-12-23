@@ -61,16 +61,8 @@ curl "$OPUSDNS_API_BASE/v1/domains/example.com/renew" \
 
 ## Renew at your current registrar
 
-OpusDNS can renew domains at these registrars:
-
-- CentralNic Reseller, except for TLDs it only renews automatically, such as
-  `.de`, `.nl` and `.at`
-- eNom
-- OpenSRS
-- Realtime Register
-
-At any other registrar, renew the domain in your account there. Do the same if
-the domain expires today or has already expired.
+Renew the domain before the day it expires. From that day on, you can only renew
+it in your account at the registrar.
 
 Most renewals are done right away and return `200`:
 
