@@ -20923,6 +20923,7 @@ components:
       - ERROR_DOMAIN_CREATE_HOLD_PRICE_CHANGED
       - ERROR_DOMAIN_CREATE_HOLD_UNUSABLE
       - ERROR_DOMAIN_DELETE
+      - ERROR_DOMAIN_DELETED
       - ERROR_DOMAIN_DELETE_PROHIBITED
       - ERROR_DOMAIN_DELETE_RECOVERY_NOT_SUPPORTED
       - ERROR_DOMAIN_DISPUTE_LOCK
@@ -27213,6 +27214,7 @@ components:
       - domain-delete
       - domain-delete-prohibited
       - domain-delete-recovery-not-supported
+      - domain-deleted
       - domain-dispute-lock-conflict
       - domain-dispute-lock-unsupported
       - domain-dnssec-configuration
@@ -33132,7 +33134,7 @@ info:
     \n\n"
   summary: OpusDNS - your gateway to a seamless domain management experience.
   title: OpusDNS API
-  version: 2026-12-23-151428
+  version: 2026-12-23-154948
   x-logo:
     altText: OpusDNS API Reference
     url: https://d24lr4zqs1tgqh.cloudfront.net/c9505a20-5ae1-406c-b060-d392569caebf.jpg
