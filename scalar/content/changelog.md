@@ -4,15 +4,6 @@ Track notable updates to the OpusDNS API and developer documentation here.
 
 ## 2026
 
-### DATE: set when both ways to renew are on in production
-
-- Added **renewing connected domains**. You can now renew a domain at another
-  registrar with
-  [`POST /v1/domains/{domain_reference}/renew`](/api-reference#tag/domain/POST/v1/domains/{domain_reference}/renew).
-  OpusDNS renews it at that registrar, or transfers it to OpusDNS if you turn on
-  `transfer_on_renewal` for the connected account. See
-  [Renew a connected domain](/products/connected-registrars/renew).
-
 ### 22 December 2026
 
 - Added the **change of registrant endpoint**.

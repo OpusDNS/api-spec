@@ -5,6 +5,10 @@ in a [connected account](/products/connected-registrars/connect). By default,
 OpusDNS renews it at that registrar. If you prefer, a renewal can transfer the
 domain to OpusDNS instead.
 
+<scalar-callout type="warning">
+<strong>Experimental.</strong> This guide describes how renewals of connected domains will work in production. They aren't available there yet and return <code>403 ERROR_DOMAIN_READ_ONLY</code>. The sandbox supports only the transfer, so turn on <code>transfer_on_renewal</code> to try it. Some rules in this guide don't apply there yet.
+</scalar-callout>
+
 | | Renew at your current registrar | Transfer to OpusDNS |
 | --- | --- | --- |
 | Where the domain is afterwards | At your current registrar | At OpusDNS |

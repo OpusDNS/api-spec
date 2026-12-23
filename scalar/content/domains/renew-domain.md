@@ -53,7 +53,7 @@ For premium domains, include <code>expected_price</code> to confirm the renewal 
 
 ## Connected domains
 
-A domain at another registrar can be renewed there or transferred to OpusDNS. See
+For a domain at another registrar, see
 [Renew a connected domain](/products/connected-registrars/renew).
 
 ## Domain reference
