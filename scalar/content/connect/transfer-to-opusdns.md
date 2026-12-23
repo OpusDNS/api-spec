@@ -111,9 +111,9 @@ registrar to push the domain to OpusDNS's Nominet tag, `OPUSDNS`. If OpusDNS can
 do that at your registrar, push the domain there yourself. See
 [.uk operations](/products/tld-operations/uk).
 
-From 11 May 2027, Nominet replaces the push with an auth code. The domain must then
-be unlocked, and the transfer completes at once. See
-[Nominet's FAQ](https://registrars.nominet.uk/registry/dot-uk/faq/).
+<scalar-callout type="info">
+Nominet changes the <code>.uk</code> transfer on 11 May 2027. From then on, you need an auth code and an unlocked domain instead of the push. See <a href="https://registrars.nominet.uk/registry/dot-uk/faq/">Nominet's FAQ</a>.
+</scalar-callout>
 
 ## When your current registrar refuses
 
