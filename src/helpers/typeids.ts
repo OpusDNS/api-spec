@@ -21,6 +21,7 @@ export const TYPEID_PREFIX = {
   HOST_IP: 'host_ip',
   IDP: 'idp',
   JOB: 'job',
+  MARKETPLACE_LISTING: 'marketplace_listing',
   MSG: 'msg',
   ORDER: 'order',
   ORDER_ITEM: 'order_item',
@@ -61,6 +62,7 @@ export const TYPEID_PREFIX_VALUES = [
   'host_ip',
   'idp',
   'job',
+  'marketplace_listing',
   'msg',
   'order',
   'order_item',
@@ -80,4 +82,4 @@ export const TYPEID_PREFIX_VALUES = [
 
 export type TypeIdPrefix = (typeof TYPEID_PREFIX_VALUES)[number];
 
-export const TYPEID_PATTERN = /^(api_key|batch|billing_transaction|contact|contact_attribute_link|contact_attribute_set|contact_verification|conv|ctx|custom_field|domain|domain_dnssec|domain_forward|domain_verification|email_forward|email_forward_alias|event|fact|host|host_ip|idp|job|msg|order|order_item|organization|parking|registrant_change|registrar_credential|registry_account|report|subscription|tag|user|vns|wlb|zone)_[0-7][0-9a-hjkmnpq-tv-z]{25}$/;
+export const TYPEID_PATTERN = /^(api_key|batch|billing_transaction|contact|contact_attribute_link|contact_attribute_set|contact_verification|conv|ctx|custom_field|domain|domain_dnssec|domain_forward|domain_verification|email_forward|email_forward_alias|event|fact|host|host_ip|idp|job|marketplace_listing|msg|order|order_item|organization|parking|registrant_change|registrar_credential|registry_account|report|subscription|tag|user|vns|wlb|zone)_[0-7][0-9a-hjkmnpq-tv-z]{25}$/;

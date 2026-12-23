@@ -15422,7 +15422,7 @@ export interface components {
          * DomainIncludeField
          * @enum {string}
          */
-        DomainIncludeField: "tags" | "renewal_price" | "connected_account" | "registrant_change" | "custom_fields";
+        DomainIncludeField: "tags" | "renewal_price" | "connected_account" | "registrant_change" | "custom_fields" | "marketplace_listings";
         /** DomainLifecycleBase */
         DomainLifecycleBase: {
             /**
@@ -15511,7 +15511,33 @@ export interface components {
          *     implement every member.
          * @enum {string}
          */
-        DomainListIncludeField: "tags" | "connected_account" | "custom_fields";
+        DomainListIncludeField: "tags" | "connected_account" | "custom_fields" | "marketplace_listings";
+        /**
+         * DomainMarketplaceListingResponse
+         * @description One marketplace listing of a domain, as the domain reads show it.
+         */
+        DomainMarketplaceListingResponse: {
+            /** @description Currency of `price` */
+            currency: components["schemas"]["Currency"];
+            /**
+             * Listing Id
+             * Format: typeid
+             * @example marketplace_listing_01h45ytscbebyvny4gc8cr8ma2
+             */
+            listing_id: TypeId<"marketplace_listing">;
+            /** @description Marketplace the domain is listed on. More can be added. */
+            marketplace: components["schemas"]["MarketplaceName"];
+            /** @description The asking price, a decimal string with two decimals */
+            price: components["schemas"]["StrictMoneyDecimal"];
+            /** @description `pending`, `active` or `withdrawing` while the listing is open, `sold` while its sale is in progress. `withdrawn` and `failed` listings are not shown on a domain. */
+            status: components["schemas"]["MarketplaceListingStatus"];
+        };
+        /**
+         * DomainMarketplaceListingStatus
+         * @description The listing statuses the domain list can be filtered by: those `marketplace_listings` shows.
+         * @enum {string}
+         */
+        DomainMarketplaceListingStatus: "pending" | "active" | "withdrawing" | "sold";
         /**
          * DomainModificationDetails
          * @description The outcome of one part of an update that completed after the request was answered with 202.
@@ -16218,6 +16244,11 @@ export interface components {
              * @default false
              */
             is_premium: boolean;
+            /**
+             * Marketplace Listings
+             * @description The domain's marketplace listings that are `pending`, `active` or `withdrawing`, or `sold` with the sale still in progress, newest first; empty when there is none. Null unless `include=marketplace_listings` is requested.
+             */
+            marketplace_listings?: components["schemas"]["DomainMarketplaceListingResponse"][] | null;
             /**
              * Name
              * @description The domain name
@@ -19772,6 +19803,11 @@ export interface components {
          * @enum {string}
          */
         MarketplaceDomainPurchasePublicStage: "processing" | "purchasing" | "awaiting_code" | "code_ready" | "completed" | "failed" | "canceled";
+        /**
+         * MarketplaceListingStatus
+         * @enum {string}
+         */
+        MarketplaceListingStatus: "pending" | "active" | "withdrawing" | "sold" | "withdrawn" | "failed";
         /**
          * MarketplaceName
          * @description Marketplaces OpusDNS lists domains from.
@@ -34289,6 +34325,8 @@ export interface operations {
                 transferred_before?: Date | null;
                 /** @description Filter domains by registry status. Can be specified multiple times (union of all provided values). */
                 registry_statuses?: string[] | null;
+                /** @description Filter domains by the status of their marketplace listing. Can be specified multiple times (union of all provided values). `sold` matches while the sale is in progress. Matches exactly the domains whose `marketplace_listings` field (`include=marketplace_listings`) holds a listing with one of these statuses. */
+                marketplace_listing_status?: components["schemas"]["DomainMarketplaceListingStatus"][] | null;
                 /** @description Filter domains held at an external registrar by the connected registrar credential they were synced from. Can be specified multiple times (union of all provided values); combined with `registrar`, both must match. Matches exactly the domains whose `connected_account` field carries the id, so domains OpusDNS sponsors never match. */
                 registrar_credential_id?: TypeId<"registrar_credential">[] | null;
                 /** @description Filter domains held at an external registrar by that registrar. Can be specified multiple times (union of all provided values); combined with `registrar_credential_id`, both must match. Matches exactly the domains whose `connected_account` field carries the registrar, so domains OpusDNS sponsors never match. */
@@ -34297,7 +34335,7 @@ export interface operations {
                 account_type?: components["schemas"]["ConnectedAccountType"][] | null;
                 /** @description How to apply `account_type`: `match_any` keeps the domains on any of the listed types, `match_none` the domains on none of them (so `account_type=ras&account_type_mode=match_none` keeps every domain not on a RAS account, and naming every type keeps none). Has no effect without `account_type`. */
                 account_type_mode?: components["schemas"]["AccountTypeFilterMode"];
-                /** @description Extra data to include in each result. `tags` populates the `tags` (user tags) and `status_tags` fields, which are otherwise null; filtering by `tag_ids` or `status_tags` alone does not populate them. `connected_account` populates the `connected_account` field for domains held at an external registrar or on the organization's own registry accreditation (AMS). `custom_fields` populates the `custom_fields` field with every custom field the domain's owner sees and the domain's value for each; filtering by `custom_field` alone does not populate it. */
+                /** @description Extra data to include in each result. `tags` populates the `tags` (user tags) and `status_tags` fields, which are otherwise null; filtering by `tag_ids` or `status_tags` alone does not populate them. `connected_account` populates the `connected_account` field for domains held at an external registrar or on the organization's own registry accreditation (AMS). `custom_fields` populates the `custom_fields` field with every custom field the domain's owner sees and the domain's value for each; filtering by `custom_field` alone does not populate it. `marketplace_listings` populates the `marketplace_listings` field with the domain's marketplace listings; filtering by `marketplace_listing_status` alone does not populate it. */
                 include?: components["schemas"]["DomainListIncludeField"][] | null;
                 /** @description Filter by custom field value, as `<custom_field_id or key>:<text>`, split at the first `:` so the text may contain more. A `string` or `text` field's value must contain the text, a `select` field's value must equal it; surrounding spaces, case and accents are ignored and `%` and `_` are not wildcards. A key names the organization's own field, otherwise the nearest ancestor's; a name that is a custom field id is read as the id. Can be specified up to 5 times; a domain must match every one. */
                 custom_field?: string[] | null;
@@ -36010,7 +36048,7 @@ export interface operations {
     get_domain_v1_domains__domain_reference__get: {
         parameters: {
             query?: {
-                /** @description Extra data to include in the response. `tags` populates the `tags` and `status_tags` fields, which are otherwise null. `renewal_price` resolves the domain's renewal price. `connected_account` populates the `connected_account` field for domains held at an external registrar or on the organization's own registry accreditation (AMS). `registrant_change` populates the `registrant_change` field with the change of registrant in progress. `custom_fields` populates the `custom_fields` field with every custom field the domain's owner sees and the domain's value for each. */
+                /** @description Extra data to include in the response. `tags` populates the `tags` and `status_tags` fields, which are otherwise null. `renewal_price` resolves the domain's renewal price. `connected_account` populates the `connected_account` field for domains held at an external registrar or on the organization's own registry accreditation (AMS). `registrant_change` populates the `registrant_change` field with the change of registrant in progress. `custom_fields` populates the `custom_fields` field with every custom field the domain's owner sees and the domain's value for each. `marketplace_listings` populates the `marketplace_listings` field with the domain's marketplace listings. */
                 include?: components["schemas"]["DomainIncludeField"][] | null;
             };
             header?: {

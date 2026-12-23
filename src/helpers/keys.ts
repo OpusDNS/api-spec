@@ -216,6 +216,7 @@ import type {
   DomainForwardsContextCreate,
   DomainHost,
   DomainLifecycleBase,
+  DomainMarketplaceListing,
   DomainModificationDetails,
   DomainModificationPart,
   DomainNameParts,
@@ -3403,6 +3404,20 @@ export const KEYS_DOMAIN_LIFECYCLE_BASE = [
   KEY_DOMAIN_LIFECYCLE_BASE_TRANSFER_RENEWAL_PERIODS,
 ] as const satisfies (keyof DomainLifecycleBase)[];
 
+export const KEY_DOMAIN_MARKETPLACE_LISTING_CURRENCY = 'currency' satisfies keyof DomainMarketplaceListing;
+export const KEY_DOMAIN_MARKETPLACE_LISTING_LISTING_ID = 'listing_id' satisfies keyof DomainMarketplaceListing;
+export const KEY_DOMAIN_MARKETPLACE_LISTING_MARKETPLACE = 'marketplace' satisfies keyof DomainMarketplaceListing;
+export const KEY_DOMAIN_MARKETPLACE_LISTING_PRICE = 'price' satisfies keyof DomainMarketplaceListing;
+export const KEY_DOMAIN_MARKETPLACE_LISTING_STATUS = 'status' satisfies keyof DomainMarketplaceListing;
+
+export const KEYS_DOMAIN_MARKETPLACE_LISTING = [
+  KEY_DOMAIN_MARKETPLACE_LISTING_CURRENCY,
+  KEY_DOMAIN_MARKETPLACE_LISTING_LISTING_ID,
+  KEY_DOMAIN_MARKETPLACE_LISTING_MARKETPLACE,
+  KEY_DOMAIN_MARKETPLACE_LISTING_PRICE,
+  KEY_DOMAIN_MARKETPLACE_LISTING_STATUS,
+] as const satisfies (keyof DomainMarketplaceListing)[];
+
 export const KEY_DOMAIN_MODIFICATION_DETAILS_DETAIL_TYPE = 'detail_type' satisfies keyof DomainModificationDetails;
 export const KEY_DOMAIN_MODIFICATION_DETAILS_PART = 'part' satisfies keyof DomainModificationDetails;
 export const KEY_DOMAIN_MODIFICATION_DETAILS_REQUEST_ID = 'request_id' satisfies keyof DomainModificationDetails;
@@ -3736,6 +3751,7 @@ export const KEY_DOMAIN_DOMAIN_ID = 'domain_id' satisfies keyof Domain;
 export const KEY_DOMAIN_EXPIRES_ON = 'expires_on' satisfies keyof Domain;
 export const KEY_DOMAIN_HOSTS = 'hosts' satisfies keyof Domain;
 export const KEY_DOMAIN_IS_PREMIUM = 'is_premium' satisfies keyof Domain;
+export const KEY_DOMAIN_MARKETPLACE_LISTINGS = 'marketplace_listings' satisfies keyof Domain;
 export const KEY_DOMAIN_NAME = 'name' satisfies keyof Domain;
 export const KEY_DOMAIN_NAME_ACE = 'name_ace' satisfies keyof Domain;
 export const KEY_DOMAIN_NAME_UNICODE = 'name_unicode' satisfies keyof Domain;
@@ -3775,6 +3791,7 @@ export const KEYS_DOMAIN = [
   KEY_DOMAIN_EXPIRES_ON,
   KEY_DOMAIN_HOSTS,
   KEY_DOMAIN_IS_PREMIUM,
+  KEY_DOMAIN_MARKETPLACE_LISTINGS,
   KEY_DOMAIN_NAME,
   KEY_DOMAIN_NAME_ACE,
   KEY_DOMAIN_NAME_UNICODE,

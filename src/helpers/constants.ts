@@ -57,6 +57,7 @@ import type {
   DomainForwardZoneSortField,
   DomainIncludeField,
   DomainListIncludeField,
+  DomainMarketplaceListingStatus,
   DomainModificationPartStatus,
   DomainPreRegistrationNeedsAction,
   DomainPreRegistrationPhase,
@@ -102,6 +103,7 @@ import type {
   LocalPresenceRequirementType,
   MailTemplateCategory,
   MarketplaceDomainPurchasePublicStage,
+  MarketplaceListingStatus,
   MarketplaceName,
   MemoryFactKind,
   MessageRole,
@@ -1191,6 +1193,7 @@ export const DOMAIN_INCLUDE_FIELD = {
   CONNECTED_ACCOUNT: "connected_account",
   REGISTRANT_CHANGE: "registrant_change",
   CUSTOM_FIELDS: "custom_fields",
+  MARKETPLACE_LISTINGS: "marketplace_listings",
 } as const satisfies Record<string, DomainIncludeField>;
 
 export const DOMAIN_INCLUDE_FIELD_VALUES = [
@@ -1199,19 +1202,36 @@ export const DOMAIN_INCLUDE_FIELD_VALUES = [
   'connected_account',
   'registrant_change',
   'custom_fields',
+  'marketplace_listings',
 ] as const satisfies ReadonlyArray<DomainIncludeField>;
 
 export const DOMAIN_LIST_INCLUDE_FIELD = {
   TAGS: "tags",
   CONNECTED_ACCOUNT: "connected_account",
   CUSTOM_FIELDS: "custom_fields",
+  MARKETPLACE_LISTINGS: "marketplace_listings",
 } as const satisfies Record<string, DomainListIncludeField>;
 
 export const DOMAIN_LIST_INCLUDE_FIELD_VALUES = [
   'tags',
   'connected_account',
   'custom_fields',
+  'marketplace_listings',
 ] as const satisfies ReadonlyArray<DomainListIncludeField>;
+
+export const DOMAIN_MARKETPLACE_LISTING_STATUS = {
+  PENDING: "pending",
+  ACTIVE: "active",
+  WITHDRAWING: "withdrawing",
+  SOLD: "sold",
+} as const satisfies Record<string, DomainMarketplaceListingStatus>;
+
+export const DOMAIN_MARKETPLACE_LISTING_STATUS_VALUES = [
+  'pending',
+  'active',
+  'withdrawing',
+  'sold',
+] as const satisfies ReadonlyArray<DomainMarketplaceListingStatus>;
 
 export const DOMAIN_MODIFICATION_PART_STATUS = {
   VERIFIED: "verified",
@@ -3064,6 +3084,24 @@ export const MARKETPLACE_DOMAIN_PURCHASE_PUBLIC_STAGE_VALUES = [
   'failed',
   'canceled',
 ] as const satisfies ReadonlyArray<MarketplaceDomainPurchasePublicStage>;
+
+export const MARKETPLACE_LISTING_STATUS = {
+  PENDING: "pending",
+  ACTIVE: "active",
+  WITHDRAWING: "withdrawing",
+  SOLD: "sold",
+  WITHDRAWN: "withdrawn",
+  FAILED: "failed",
+} as const satisfies Record<string, MarketplaceListingStatus>;
+
+export const MARKETPLACE_LISTING_STATUS_VALUES = [
+  'pending',
+  'active',
+  'withdrawing',
+  'sold',
+  'withdrawn',
+  'failed',
+] as const satisfies ReadonlyArray<MarketplaceListingStatus>;
 
 export const MARKETPLACE_NAME = {
   FRUITS: "fruits",
