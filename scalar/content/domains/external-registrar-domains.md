@@ -10,6 +10,8 @@ You can change a mirrored domain's transfer lock and its nameservers with
 registrar that holds the domain and records it once the registrar has
 confirmed it.
 
+You can also [renew a connected domain](/products/connected-registrars/renew).
+
 ## What you can change
 
 A `PATCH` on a mirrored domain accepts one of these per request:

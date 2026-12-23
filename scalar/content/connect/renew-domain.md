@@ -1,27 +1,24 @@
 # Renew a connected domain
 
-A domain your organization holds through a
-[connected registrar account](/products/connected-registrars/connect) can be
-renewed through OpusDNS. The renewal transfers the domain to OpusDNS. The
-transfer adds the renewal period, and you pay the transfer price for the TLD.
+You can renew a domain through OpusDNS while it is still at another registrar
+in a [connected account](/products/connected-registrars/connect). By default,
+OpusDNS renews it at that registrar. If `transfer_on_renewal` is on for the
+connected account, and OpusDNS supports the transfer for the registrar and TLD,
+the renewal transfers the domain to OpusDNS instead.
 
-<scalar-callout type="warning">
-<strong>Experimental.</strong> Renewing a connected domain by a transfer may still change. You can try it in the sandbox. It isn't available in production yet, and a renewal there returns <code>403 ERROR_DOMAIN_READ_ONLY</code>.
-</scalar-callout>
+| | Renew at your current registrar | Transfer to OpusDNS |
+| --- | --- | --- |
+| Where the domain is afterwards | At your current registrar | At OpusDNS |
+| Who charges you | Your current registrar, at its own price | OpusDNS, at the transfer price of the TLD |
+| `method` in the response | `connected_registrar` | `transfer_in` |
 
-## Before you begin
+OpusDNS never renews a connected domain on its own. The renewal settings at your
+current registrar stay in effect until the domain is transferred.
 
-- OpusDNS doesn't renew connected domains automatically. Your current
-  registrar's own renewal settings still apply until the domain is transferred.
-- The renewal needs the domain's auth code. OpusDNS gets it at your current
-  registrar. Where it can't, the renewal fails, and you renew the domain at
-  that registrar instead. [Transfers](/transfers/overview) shows where you get
-  the auth code yourself.
+## Choose what a renewal does
 
-## Allow transfers for the account
-
-Transfers on renewal are off for every connected account by default.
-The setting applies to all domains of that account.
+Turn on `transfer_on_renewal` for a connected account if renewals should transfer
+its domains to OpusDNS. The setting applies to all domains of that account.
 
 ```bash
 curl "$OPUSDNS_API_BASE/v1/connect/registrars/registrar_credential_01h45ytscbebyvny4gc8cr8ma2" \
@@ -31,9 +28,14 @@ curl "$OPUSDNS_API_BASE/v1/connect/registrars/registrar_credential_01h45ytscbeby
   --data '{ "transfer_on_renewal": true }'
 ```
 
+OpusDNS doesn't support these transfers for every registrar and TLD. The transfer
+must also be able to finish before the domain expires. Otherwise, the renewal
+works as if the setting were off.
+
 ## Start the renewal
 
-Send the same request as for any [renewal](/products/domains/renew):
+The request is the same as for any [renewal](/products/domains/renew). You don't
+need an auth code.
 
 ```bash
 curl "$OPUSDNS_API_BASE/v1/domains/example.com/renew" \
@@ -51,12 +53,46 @@ curl "$OPUSDNS_API_BASE/v1/domains/example.com/renew" \
 
 | Field | Required | Description |
 | --- | --- | --- |
-| `period` | Yes | How long to extend the domain. It must be a period the TLD allows for a transfer. |
-| `current_expiry_date` | Yes | The domain's expiry date at your current registrar. OpusDNS compares the date with what the registrar reports. |
-| `expected_price` | No | The transfer price you expect. Required for a [premium domain](/products/domains/premium). For any other domain, it must match the transfer price if you send it. |
+| `period` | Yes | How long to extend the domain. Your current registrar renews for 1 to 10 whole years. A transfer accepts the transfer periods of the TLD. |
+| `current_expiry_date` | Yes | The expiry date the domain shows now. It must match the date at your current registrar, so that a repeated request can't renew the domain twice. |
+| `expected_price` | No | The transfer price you expect. It is only checked for a transfer, and a transfer of a [premium domain](/products/domains/premium) requires it. |
 
-OpusDNS checks the domain at your current registrar first. If the renewal can
-start, it answers `202`:
+`method` in the response tells you which way the domain is renewed.
+
+## Renew at your current registrar
+
+Renew the domain before the day it expires. From that day on, you can only renew
+it in your account at the registrar.
+
+Most renewals are done right away and return `200`:
+
+```json
+{
+  "name": "example.com",
+  "status": "renewed",
+  "method": "connected_registrar",
+  "new_expiry_date": "2028-03-15T00:00:00Z",
+  "period_extended": {
+    "unit": "y",
+    "value": 1
+  }
+}
+```
+
+| `status` | Meaning |
+| --- | --- |
+| `renewed` | The domain is renewed. |
+| `already_renewed` | The registrar had already renewed the domain. This request renewed nothing and cost nothing. |
+| `pending` | The registrar hasn't confirmed the renewal yet. The response is `202` without `new_expiry_date`. |
+
+If the renewal is `pending`, don't renew the domain again, neither here nor at the
+registrar. The new expiry date appears after a later sync. Contact support if it
+hasn't changed after a day.
+
+## Transfer to OpusDNS
+
+OpusDNS checks the domain at your current registrar first. If the transfer can
+start, it returns `202`:
 
 ```json
 {
@@ -71,65 +107,68 @@ start, it answers `202`:
 }
 ```
 
-`method` is `transfer_in` because the renewal transfers the domain to OpusDNS.
-`request_id` identifies the transfer.
+OpusDNS then does the rest in the background. It copies the contacts, removes the
+transfer lock, gets the auth code and requests the transfer. Not every registrar
+gives OpusDNS the auth code for every TLD. [Transfers](/transfers/overview#your-registrar)
+shows where it does. Where it doesn't, the renewal fails, and you can
+[transfer the domain](/products/connected-registrars/transfer-to-opusdns) with
+your own auth code.
 
-## What happens next
+### While the transfer runs
 
-OpusDNS runs the transfer in the background, shortly after the request:
+- The connected domain has the status tag `TRANSFER_ON_RENEW_PENDING`. You can't
+  renew it again or change its nameservers or transfer lock.
+- Once the transfer is requested, you see the domain twice, as the connected
+  domain and as the new domain at OpusDNS. Use the `domain_id` to tell them apart.
+  A request by name can return `409 ERROR_DOMAIN_NOT_UNIQUE`.
+- To stop the transfer, [cancel it](/products/domains/transfer#5-cancel-if-needed)
+  with the `domain_id` of the new domain.
 
-1. **Copies the domain's contacts** from your current registrar, for the
-   domain at OpusDNS.
-2. **Removes the transfer lock** at your current registrar, if the domain is
-   locked.
-3. **Gets the auth code** there.
-4. **Requests the transfer** at the registry, with the period from your
-   request.
+### When the transfer ends
 
-From then on it is an ordinary transfer to OpusDNS. See
-[Transfer a connected domain to OpusDNS](/products/connected-registrars/transfer-to-opusdns)
-for the approval and what depends on the registrar and the TLD.
+You get an `INBOUND_TRANSFER` [event](/automation/events/overview).
 
-While the renewal runs, the domain carries the status tag
-`TRANSFER_ON_RENEW_PENDING` (shown with `include=tags`). A second renewal, or a
-change of its nameservers or transfer lock, returns
-`409 ERROR_DOMAIN_TRANSFER_ON_RENEW_PENDING`.
+With `SUCCESS`, the domain is at OpusDNS and the renewal period has been added.
+OpusDNS renews it automatically from now on.
 
-## The outcome
+With `FAILURE`, the domain stays at your current registrar and wasn't renewed.
+Fix the cause and try again, or renew it at your current registrar before it
+expires.
 
-The outcome is reported as a domain event. See
-[Events](/automation/events/overview).
+If `event_data.error.code` is `ERROR_TRANSFER_ON_RENEW_FAILED`, the `detail` starts
+with the step that failed.
 
-| Event | Meaning |
+| Step in `detail` | What to check |
 | --- | --- |
-| `INBOUND_TRANSFER` with `SUCCESS` | The domain is now registered with OpusDNS, with the renewal period added. Its `renewal_mode` is `renew`, so OpusDNS renews it automatically from now on. |
-| `INBOUND_TRANSFER` with `FAILURE` | The renewal didn't happen. See below. |
+| `reading the domain at the current registrar` | Whether the domain is still in the connected account. |
+| `copying the domain's contacts` | Whether every contact at the registrar is complete, including phone number and address. |
+| `unlocking the domain at the current registrar` | Whether something at the registrar keeps the domain locked, such as WHOIS privacy. |
+| `fetching the auth code` | Whether you have to get the auth code yourself. |
+| `requesting the transfer` | The reason after the step, for example an insufficient balance. |
+| `transferring the domain` | Whether the transfer was cancelled. |
 
-If the renewal fails before the transfer is requested, or is cancelled,
-`event_data.error.code` is `ERROR_TRANSFER_ON_RENEW_FAILED`, and
-`event_data.error.detail` names the step that failed and why. An insufficient
-balance is reported this way too. If the registry rejects the transfer later, you
-get the usual failure event of a transfer.
+After any failure, OpusDNS restores the transfer lock and any WHOIS privacy it
+turned off. The `detail` tells you if that didn't work.
 
-If the transfer can't be requested, OpusDNS restores the transfer lock.
+## When a renewal is refused
 
-## When the renewal is refused
+In these cases, the request renewed nothing and cost nothing.
 
 | Response | Meaning | What to do |
 | --- | --- | --- |
-| `400 ERROR_DOMAIN_RENEWAL_NOT_ALLOWED` | `reason` says why. For example, `current_expiry_date` doesn't match the registrar's date, the period isn't allowed for a transfer, `expected_price` doesn't match, transfers on renewal are off for the account, or your organization has no OpusDNS account for the TLD. | Correct the request or the setting. |
-| `400 ERROR_TLD_NOT_AVAILABLE` | The TLD isn't available to your organization. | Renew the domain at your current registrar. |
-| `403 ERROR_DOMAIN_READ_ONLY` | The domain can't be renewed through OpusDNS. | Renew it at your current registrar. |
-| `409 ERROR_DOMAIN_TRANSFER_NOT_ALLOWED` with `prohibiting_statuses` | A status at the registrar prevents the transfer. | Resolve it at the registrar, then try again. |
-| `409 ERROR_DOMAIN_TRANSFER_ON_RENEW_PENDING` | A renewal of the domain is already running. | Wait for its event. |
-| `422 ERROR_REGISTRAR_CREDENTIAL_REJECTED` | The registrar rejected the connected account's login details or refused access. | [Update the login details](/api-reference#tag/connect/PUT/v1/connect/registrars/{registrar_credential_id}), then try again. |
+| `400 ERROR_DOMAIN_RENEWAL_NOT_ALLOWED` | The domain can't be renewed with this request. | Read `reason`. It tells you what to correct, or that you need to renew at your current registrar. |
+| `400 ERROR_TLD_NOT_AVAILABLE` | Your organization can't transfer domains of this TLD to OpusDNS. | Turn off `transfer_on_renewal` or renew at your current registrar. |
+| `403 ERROR_DOMAIN_READ_ONLY` | OpusDNS can't renew this domain. | Check that its account is still connected. Otherwise renew at your current registrar. |
+| `409 ERROR_DOMAIN_TRANSFER_NOT_ALLOWED` | A status at your current registrar prevents the transfer. `prohibiting_statuses` lists it. | Resolve it at the registrar, or renew the domain there. |
+| `409 ERROR_DOMAIN_TRANSFER_ON_RENEW_PENDING` | A renewal is already transferring the domain. | Wait for its event. |
+| `422 ERROR_REGISTRAR_CREDENTIAL_REJECTED` | The registrar rejected the login details of the connected account. | [Update them](/api-reference#tag/connect/PUT/v1/connect/registrars/{registrar_credential_id}), then try again. |
 | `503 ERROR_DOMAIN_REGISTRAR_UNAVAILABLE` | The registrar couldn't be reached. | Try again after the time in `Retry-After`. |
 
-For a premium domain, the price errors in
-[Premium domains](/products/domains/premium) apply too.
+A transfer of a premium domain can also return the price errors in
+[Premium domains](/products/domains/premium).
 
 ## Related API Reference
 
-- [`PATCH /v1/connect/registrars/{registrar_credential_id}`](/api-reference#tag/connect/PATCH/v1/connect/registrars/{registrar_credential_id})
 - [`POST /v1/domains/{domain_reference}/renew`](/api-reference#tag/domain/POST/v1/domains/{domain_reference}/renew)
+- [`PATCH /v1/connect/registrars/{registrar_credential_id}`](/api-reference#tag/connect/PATCH/v1/connect/registrars/{registrar_credential_id})
 - [`GET /v1/events`](/api-reference#tag/event/GET/v1/events)
