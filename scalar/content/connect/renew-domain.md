@@ -30,8 +30,7 @@ curl "$OPUSDNS_API_BASE/v1/connect/registrars/registrar_credential_01h45ytscbeby
 
 OpusDNS transfers a domain only if its registrar and TLD support it and the
 transfer can finish before the domain expires. Otherwise, the renewal works as if
-the setting were off. `.de` and `.uk`, for example, aren't supported because a
-transfer doesn't add a year to the current expiry date there.
+the setting were off.
 
 ## Start the renewal
 
