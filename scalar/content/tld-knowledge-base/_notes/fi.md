@@ -131,7 +131,7 @@ What happens next depends on whether the new contact is the same holder, which m
 | New registrant | Status after the request | Next step |
 | --- | --- | --- |
 | Same holder | `completed`, or `not_material` when the name, organization and email are unchanged | None |
-| Another holder | `pending_registry` | The current registrant receives a code by email. Send it as `auth_code` in the `fields` of [`POST /v1/domains/{domain_reference}/registrant-change/confirm`](/api-reference#tag/domain/POST/v1/domains/{domain_reference}/registrant-change/confirm) within 7 days |
+| Another holder | `pending_registry` | The current registrant receives a code by email. Send it as `auth_code` in the `fields` of [`POST /v1/domains/{domain_reference}/registrant-change/confirm`](/api-reference#tag/domain/POST/v1/domains/{domain_reference}/registrant-change/confirm) within 30 days |
 
 - A wrong code is refused with `422` and the code `ERROR_DOMAIN_REGISTRANT_CHANGE_AUTH_CODE`. The change stays pending, and the confirmation can be repeated.
 - The registrant is changed alone. A request that also changes the technical contact is refused with `422`.
