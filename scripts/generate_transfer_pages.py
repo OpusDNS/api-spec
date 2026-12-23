@@ -699,7 +699,7 @@ def usual_cell(per_tld: dict[str, dict[str, Cell]], action: str, usual: Cell, re
         # here, so the note says that not every TLD has it.
         at_registrar = usual if usual.entity == "customer" else next(c[action] for c in per_tld.values() if c[action].entity == "customer")
         symbol = WHO["customer"][0]
-        lacks = "Not every TLD [has a transfer lock](/tld-knowledge-base)." if action in ("read_transfer_lock", "update_transfer_lock") else "Not every TLD [allows it](/tld-knowledge-base)."
+        lacks = "Not every TLD has a transfer lock." if action in ("read_transfer_lock", "update_transfer_lock") else "Not every TLD allows it."
         note = say(at_registrar.template, reg) + f" {lacks}"
     return symbol, note
 
