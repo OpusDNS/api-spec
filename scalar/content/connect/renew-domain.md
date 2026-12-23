@@ -5,10 +5,6 @@ in a [connected account](/products/connected-registrars/connect). By default,
 OpusDNS renews it at that registrar. If you prefer, a renewal can transfer the
 domain to OpusDNS instead.
 
-<scalar-callout type="warning">
-<strong>Experimental.</strong> This guide describes how renewals of connected domains will work in production. They aren't available there yet and return <code>403 ERROR_DOMAIN_READ_ONLY</code>. The sandbox supports only the transfer, so turn on <code>transfer_on_renewal</code> to try it. Some rules in this guide don't apply there yet.
-</scalar-callout>
-
 | | Renew at your current registrar | Transfer to OpusDNS |
 | --- | --- | --- |
 | Where the domain is afterwards | At your current registrar | At OpusDNS |
@@ -31,11 +27,10 @@ curl "$OPUSDNS_API_BASE/v1/connect/registrars/registrar_credential_01h45ytscbeby
   --data '{ "transfer_on_renewal": true }'
 ```
 
-Transfers on renewal aren't available for every registrar and TLD yet. OpusDNS
-also transfers a domain only if the transfer adds the renewal period and can
-finish before the domain expires. At `.de` and `.uk`, for example, a transfer
-doesn't add a year to the current expiry date. In all these cases, the renewal
-works as if the setting were off.
+OpusDNS transfers a domain only if the transfer adds the renewal period and can
+finish before the domain expires. Otherwise, the renewal works as if the setting
+were off. At `.de` and `.uk`, for example, a transfer doesn't add a year to the
+current expiry date.
 
 ## Start the renewal
 
