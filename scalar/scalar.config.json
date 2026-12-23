@@ -925,6 +925,12 @@
                 "filepath": "content/tld-knowledge-base/cctlds/eu.md",
                 "showInSidebar": true
               },
+              "/fi": {
+                "type": "page",
+                "title": "🇫🇮 .fi",
+                "filepath": "content/tld-knowledge-base/cctlds/fi.md",
+                "showInSidebar": true
+              },
               "/fm": {
                 "type": "page",
                 "title": "🇫🇲 .fm",
