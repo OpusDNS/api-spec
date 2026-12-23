@@ -293,7 +293,7 @@ def test_managing_shows_a_group_only_where_registrars_differ():
         r["actions"]["dns"]["update_nameservers"] = action("customer", "OpusDNS cannot change the nameservers at eNom. Change them at eNom.")
     text = section(managing([row("com", usual_steps("com")), row("net", usual_steps("net"))], {"enom": enom}), "## OpenSRS")
     assert [line for line in text.splitlines() if line.startswith("**")] == ["**Nameservers**"]
-    assert "| ✅ See the nameservers | OpusDNS reads the nameservers in each sync. |" in text
+    assert "| ✅ See the nameservers |  |" in text
     assert "To transfer a domain from OpenSRS, see [Transfer from OpenSRS](/transfers/registrars/opensrs)." in text
 
 
@@ -329,8 +329,8 @@ def test_an_action_opusdns_does_at_no_tld_is_the_customers_where_the_tld_allows_
     enom = [renamed(r, "eNom") for r in rows]
     for r in enom:
         r["actions"]["contacts"]["read_contacts"] = action("customer", "OpusDNS reads only the contacts' handles at eNom. Check the contacts at eNom.")
-    assert ("| ↗️ Remove a contact role | OpusDNS can't remove a contact from a connected domain. Remove it at OpenSRS. "
-            "Not every TLD allows it. See the [TLD Knowledge Base](/tld-knowledge-base). |") in managing(rows, {"enom": enom})
+    assert ("| ↗️ Remove a contact role | Remove it at OpenSRS. "
+            "Not every TLD [allows it](/tld-knowledge-base). |") in managing(rows, {"enom": enom})
 
 
 def test_the_managing_page_lists_what_is_the_same_everywhere_and_a_matrix_of_the_rest():
@@ -345,10 +345,9 @@ def test_the_managing_page_lists_what_is_the_same_everywhere_and_a_matrix_of_the
     assert "| [eNom](#enom) | ↗️ |" in matrix and "| [OpenSRS](#opensrs) | ✅ |" in matrix
     assert text.index("## eNom") < text.index("## OpenSRS")
     # A change goes through the ordinary domain update, which OpusDNS passes on.
-    assert ("You request a change with [`PATCH /v1/domains/{domain_reference}`](/api-reference#tag/domain/PATCH/v1/domains/"
-            "{domain_reference}): the [transfer lock](/products/domains/manage#transfer-lock) or the nameservers, one of them "
-            "per request. [Domains at another registrar](/products/domains/external-registrar) has the request, the rules, "
-            "the answers and the errors.") in text
+    assert ("To change the [transfer lock](/products/domains/manage#transfer-lock) or the nameservers, use "
+            "[`PATCH /v1/domains/{domain_reference}`](/api-reference#tag/domain/PATCH/v1/domains/{domain_reference}). "
+            "See [Domains at another registrar](/products/domains/external-registrar).") in text
 
 
 def test_the_registrar_page_links_its_section_on_the_managing_page():
@@ -997,5 +996,5 @@ def test_a_customer_action_some_tlds_lack_says_so_on_the_managing_page():
         r["actions"]["status"]["update_transfer_lock"] = action("customer", "OpusDNS cannot change the transfer lock at OpenSRS. Change it at OpenSRS.")
     text = managing(rows)
     # .se has no lock, and matters() lists no TLD where OpusDNS acts at neither.
-    assert ("| ↗️ Set or remove the transfer lock | OpusDNS can't change the transfer lock at OpenSRS. Change it at OpenSRS. "
-            "Not every TLD has a transfer lock. See the [TLD Knowledge Base](/tld-knowledge-base). |") in text
+    assert ("| ↗️ Set or remove the transfer lock | Change it at OpenSRS. "
+            "Not every TLD [has a transfer lock](/tld-knowledge-base). |") in text

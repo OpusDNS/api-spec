@@ -28,9 +28,9 @@ curl "$OPUSDNS_API_BASE/v1/connect/registrars/registrar_credential_01h45ytscbeby
   --data '{ "transfer_on_renewal": true }'
 ```
 
-OpusDNS doesn't support these transfers for every registrar and TLD. The transfer
-must also be able to finish before the domain expires. Otherwise, the renewal
-works as if the setting were off.
+OpusDNS must support the transfer for the registrar and TLD, and the transfer must
+be able to finish before the domain expires. If not, OpusDNS renews the domain at
+your current registrar.
 
 ## Start the renewal
 
@@ -84,9 +84,9 @@ Most renewals are done right away and return `200`:
 | `already_renewed` | The registrar had already renewed the domain. This request renewed nothing and cost nothing. |
 | `pending` | The registrar hasn't confirmed the renewal yet. The response is `202` without `new_expiry_date`. |
 
-If the renewal is `pending`, don't renew the domain again, neither here nor at the
-registrar. The new expiry date appears after a later sync. Contact support if it
-hasn't changed after a day.
+While the renewal is `pending`, don't renew the domain again at OpusDNS or at the
+registrar. The new expiry date appears after a later sync. If it hasn't changed
+after a day, contact support.
 
 ## Transfer to OpusDNS
 
@@ -107,11 +107,12 @@ start, it returns `202`:
 ```
 
 OpusDNS then does the rest in the background. It copies the contacts, removes the
-transfer lock, gets the auth code and requests the transfer. Not every registrar
-gives OpusDNS the auth code for every TLD. [Transfers](/transfers/overview#your-registrar)
-shows where it does. Where it doesn't, the renewal fails, and you can
+transfer lock, gets the auth code and requests the transfer.
+
+If OpusDNS can't get the auth code, the renewal fails. You can then
 [transfer the domain](/products/connected-registrars/transfer-to-opusdns) with
-your own auth code.
+your own auth code. [Transfers](/transfers/overview#your-registrar) shows the
+registrars and TLDs where you need it.
 
 ### While the transfer runs
 

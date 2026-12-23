@@ -158,41 +158,42 @@ MANAGE_ACTIONS = [
 
 # Every sentence of the export, with the registrar as {r} and the TLD as
 # {tld}: (the sentence as published, the short reason a differing TLD shows).
+# The published one is empty where the action and its symbol already say it.
 SENTENCES = {
     # a flow without steps: its short reason is shown
     "{tld} has no transfers.": ("The TLD has no transfers.", "no transfers"),
     # managing a connected domain
-    "OpusDNS reads the transfer lock at {r}.": ("OpusDNS reads the transfer lock at {r}.", ""),
-    "OpusDNS doesn't read the lock at {r}. Check it at {r}.": ("OpusDNS doesn't read the lock at {r}. Check it at {r}.", ""),
+    "OpusDNS reads the transfer lock at {r}.": ("", ""),
+    "OpusDNS doesn't read the lock at {r}. Check it at {r}.": ("Check it at {r}.", ""),
     "Reading the transfer lock through OpusDNS isn't verified at {r} yet. Check it at {r}.": (
-        "Check the transfer lock at {r}.", ""),
+        "Check it at {r}.", ""),
     "OpusDNS cannot show the transfer lock at {r}. Check it at {r}.": (
-        "OpusDNS can't show the transfer lock at {r}. Check it at {r}.", ""),
-    "OpusDNS changes the lock through the {r} API.": ("OpusDNS sets and removes the lock through the {r} API.", ""),
+        "Check it at {r}.", ""),
+    "OpusDNS changes the lock through the {r} API.": ("", ""),
     "OpusDNS doesn't read the lock at {r}. Set and remove it at {r}.": (
-        "OpusDNS doesn't read the lock at {r}. Set and remove it at {r}.", ""),
+        "Change it at {r}.", ""),
     "OpusDNS cannot change the transfer lock at {r}. Change it at {r}.": (
-        "OpusDNS can't change the transfer lock at {r}. Change it at {r}.", ""),
+        "Change it at {r}.", ""),
     "{tld} has no transfer lock.": ("The TLD has no transfer lock.", "no transfer lock"),
-    "OpusDNS reads the nameservers in each sync.": ("OpusDNS reads the nameservers in each sync.", ""),
-    "OpusDNS changes the nameservers through the {r} API.": ("OpusDNS changes the nameservers through the {r} API.", ""),
+    "OpusDNS reads the nameservers in each sync.": ("", ""),
+    "OpusDNS changes the nameservers through the {r} API.": ("", ""),
     "OpusDNS cannot change the nameservers at {r}. Change them at {r}.": (
-        "OpusDNS can't change the nameservers at {r}. Change them at {r}.", ""),
-    "OpusDNS reads the contacts in each sync.": ("OpusDNS reads the contacts in each sync.", ""),
+        "Change them at {r}.", ""),
+    "OpusDNS reads the contacts in each sync.": ("", ""),
     "OpusDNS reads only the contacts' handles at {r}. Check the contacts at {r}.": (
-        "OpusDNS reads only the contacts' handles at {r}, not their names or emails. Check the contacts at {r}.", ""),
-    "OpusDNS cannot change the registrant at {r}. Change it at {r}.": ("OpusDNS can't change the registrant at {r}. Change it at {r}.", ""),
+        "OpusDNS sees only the contact handles. Check the names and emails at {r}.", ""),
+    "OpusDNS cannot change the registrant at {r}. Change it at {r}.": ("Change it at {r}.", ""),
     "OpusDNS cannot change the registrant on connected domains yet. Change it at {r}.": (
-        "OpusDNS can't change the registrant of a connected domain. Change it at {r}.", ""),
+        "Change it at {r}.", ""),
     "Changing the registrant through OpusDNS isn't verified at {r} yet. Change it at {r}.": (
-        "Change the registrant at {r}.", ""),
+        "Change it at {r}.", ""),
     "OpusDNS cannot change the other contacts at {r}. Change them at {r}.": (
-        "OpusDNS can't change the other contacts at {r}. Change them at {r}.", ""),
+        "Change them at {r}.", ""),
     "OpusDNS cannot change the other contacts on connected domains yet. Change them at {r}.": (
-        "OpusDNS can't change the other contacts of a connected domain. Change them at {r}.", ""),
+        "Change them at {r}.", ""),
     "{tld} has only the registrant. Change it with update_registrant.": ("The TLD has only the registrant.", "only the registrant"),
     "OpusDNS cannot remove a contact from a connected domain. Remove it at {r}.": (
-        "OpusDNS can't remove a contact from a connected domain. Remove it at {r}.", ""),
+        "Remove it at {r}.", ""),
     "{tld} requires every contact it has.": ("The TLD requires every contact it has.", "every contact is required"),
     "{tld} has only the registrant, and it is required.": ("The TLD has only the registrant, and it is required.", "only the registrant, which is required"),
 }
@@ -698,8 +699,8 @@ def usual_cell(per_tld: dict[str, dict[str, Cell]], action: str, usual: Cell, re
         # here, so the note says that not every TLD has it.
         at_registrar = usual if usual.entity == "customer" else next(c[action] for c in per_tld.values() if c[action].entity == "customer")
         symbol = WHO["customer"][0]
-        lacks = "Not every TLD has a transfer lock." if action in ("read_transfer_lock", "update_transfer_lock") else "Not every TLD allows it."
-        note = say(at_registrar.template, reg) + f" {lacks} See the [TLD Knowledge Base](/tld-knowledge-base)."
+        lacks = "Not every TLD [has a transfer lock](/tld-knowledge-base)." if action in ("read_transfer_lock", "update_transfer_lock") else "Not every TLD [allows it](/tld-knowledge-base)."
+        note = say(at_registrar.template, reg) + f" {lacks}"
     return symbol, note
 
 
@@ -1015,13 +1016,12 @@ def render_managing(data: dict) -> str:
     lines = [
         "# What OpusDNS can do per registrar",
         "",
-        "Until you transfer a domain to OpusDNS, it stays at your current registrar. OpusDNS syncs it from there "
-        "and makes some changes there for you. This page shows which ones, for each registrar.",
+        "This page shows what OpusDNS can do with the domains in a "
+        "[connected account](/products/connected-registrars/connect) at each registrar.",
         "",
-        "You request a change with [`PATCH /v1/domains/{domain_reference}`](/api-reference#tag/domain/PATCH/v1/domains/{domain_reference}): "
-        "the [transfer lock](/products/domains/manage#transfer-lock) or the nameservers, one of them per request. "
-        "[Domains at another registrar](/products/domains/external-registrar) has the request, the rules, "
-        "the answers and the errors.",
+        "To change the [transfer lock](/products/domains/manage#transfer-lock) or the nameservers, use "
+        "[`PATCH /v1/domains/{domain_reference}`](/api-reference#tag/domain/PATCH/v1/domains/{domain_reference}). "
+        "See [Domains at another registrar](/products/domains/external-registrar).",
         "",
         legend({shown[k][a][0] for k in keys for _, a, _ in MANAGE_ACTIONS}
                | {WHO[c[a].entity][0] for k in keys for c in per[k].values() for _, a, _ in MANAGE_ACTIONS} | {"↗️"}),
