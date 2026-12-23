@@ -74,8 +74,9 @@ stops syncing the domain from the connected account.
 
 ### If the transfer fails
 
-If the transfer request fails, OpusDNS sets the transfer lock it removed again. It
-leaves the lock off if the registry may still have a transfer of the domain.
+If the transfer request fails, OpusDNS sets the transfer lock it removed again. If
+the registry doesn't answer, the lock stays off because the transfer may still go
+through.
 
 If the transfer is rejected or cancelled later, the lock also stays off. Set it
 again at your current registrar.

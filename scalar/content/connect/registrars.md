@@ -2,7 +2,7 @@
 
 This page shows what OpusDNS can do with the domains in a [connected account](/products/connected-registrars/connect) at each registrar.
 
-To change the [transfer lock](/products/domains/manage#transfer-lock) or the nameservers, use [`PATCH /v1/domains/{domain_reference}`](/api-reference#tag/domain/PATCH/v1/domains/{domain_reference}). You can change one of them per request. See [Domains at another registrar](/products/domains/external-registrar).
+To change the [transfer lock](/products/domains/manage#transfer-lock) or the nameservers, use [`PATCH /v1/domains/{domain_reference}`](/api-reference#tag/domain/PATCH/v1/domains/{domain_reference}). See [Domains at another registrar](/products/domains/external-registrar).
 
 ✅ OpusDNS does it for you · ↗️ you do it at your registrar · ➖ the TLD doesn't have it
 

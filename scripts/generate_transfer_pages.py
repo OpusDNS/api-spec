@@ -1021,7 +1021,7 @@ def render_managing(data: dict) -> str:
         "",
         "To change the [transfer lock](/products/domains/manage#transfer-lock) or the nameservers, use "
         "[`PATCH /v1/domains/{domain_reference}`](/api-reference#tag/domain/PATCH/v1/domains/{domain_reference}). "
-        "You can change one of them per request. See [Domains at another registrar](/products/domains/external-registrar).",
+        "See [Domains at another registrar](/products/domains/external-registrar).",
         "",
         legend({shown[k][a][0] for k in keys for _, a, _ in MANAGE_ACTIONS}
                | {WHO[c[a].entity][0] for k in keys for c in per[k].values() for _, a, _ in MANAGE_ACTIONS} | {"↗️"}),

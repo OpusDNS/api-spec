@@ -347,7 +347,7 @@ def test_the_managing_page_lists_what_is_the_same_everywhere_and_a_matrix_of_the
     # A change goes through the ordinary domain update, which OpusDNS passes on.
     assert ("To change the [transfer lock](/products/domains/manage#transfer-lock) or the nameservers, use "
             "[`PATCH /v1/domains/{domain_reference}`](/api-reference#tag/domain/PATCH/v1/domains/{domain_reference}). "
-            "You can change one of them per request. See [Domains at another registrar](/products/domains/external-registrar).") in text
+            "See [Domains at another registrar](/products/domains/external-registrar).") in text
 
 
 def test_the_registrar_page_links_its_section_on_the_managing_page():
