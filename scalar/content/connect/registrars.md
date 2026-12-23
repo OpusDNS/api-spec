@@ -58,8 +58,8 @@ TLDs where this differs:
 | --- | --- |
 | ✅ See the contacts |  |
 | ↗️ Change the registrant | Change it at CentralNic Reseller. |
-| ↗️ Change the other contacts | Change them at CentralNic Reseller. Not every TLD [allows it](/tld-knowledge-base). |
-| ↗️ Remove a contact role | Remove it at CentralNic Reseller. Not every TLD [allows it](/tld-knowledge-base). |
+| ↗️ Change the other contacts | Change them at CentralNic Reseller. Not every TLD allows it. |
+| ↗️ Remove a contact role | Remove it at CentralNic Reseller. Not every TLD allows it. |
 
 ## eNom
 
@@ -91,8 +91,8 @@ TLDs where this differs:
 | --- | --- |
 | ✅ See the contacts |  |
 | ↗️ Change the registrant | Change it at eNom. |
-| ↗️ Change the other contacts | Change them at eNom. Not every TLD [allows it](/tld-knowledge-base). |
-| ↗️ Remove a contact role | Remove it at eNom. Not every TLD [allows it](/tld-knowledge-base). |
+| ↗️ Change the other contacts | Change them at eNom. Not every TLD allows it. |
+| ↗️ Remove a contact role | Remove it at eNom. Not every TLD allows it. |
 
 ## InterNetX
 
@@ -124,8 +124,8 @@ TLDs where this differs:
 | --- | --- |
 | ✅ See the contacts |  |
 | ↗️ Change the registrant | Change it at InterNetX. |
-| ↗️ Change the other contacts | Change them at InterNetX. Not every TLD [allows it](/tld-knowledge-base). |
-| ↗️ Remove a contact role | Remove it at InterNetX. Not every TLD [allows it](/tld-knowledge-base). |
+| ↗️ Change the other contacts | Change them at InterNetX. Not every TLD allows it. |
+| ↗️ Remove a contact role | Remove it at InterNetX. Not every TLD allows it. |
 
 ## Moniker
 
@@ -157,8 +157,8 @@ TLDs where this differs:
 | --- | --- |
 | ✅ See the contacts |  |
 | ↗️ Change the registrant | Change it at Moniker. |
-| ↗️ Change the other contacts | Change them at Moniker. Not every TLD [allows it](/tld-knowledge-base). |
-| ↗️ Remove a contact role | Remove it at Moniker. Not every TLD [allows it](/tld-knowledge-base). |
+| ↗️ Change the other contacts | Change them at Moniker. Not every TLD allows it. |
+| ↗️ Remove a contact role | Remove it at Moniker. Not every TLD allows it. |
 
 ## NIC Direct
 
@@ -168,8 +168,8 @@ To transfer a domain from NIC Direct, see [Transfer from NIC Direct](/transfers/
 
 | Action | Note |
 | --- | --- |
-| ↗️ See the transfer lock | Check it at NIC Direct. Not every TLD [has a transfer lock](/tld-knowledge-base). |
-| ↗️ Set or remove the transfer lock | Change it at NIC Direct. Not every TLD [has a transfer lock](/tld-knowledge-base). |
+| ↗️ See the transfer lock | Check it at NIC Direct. Not every TLD has a transfer lock. |
+| ↗️ Set or remove the transfer lock | Change it at NIC Direct. Not every TLD has a transfer lock. |
 
 **Nameservers**
 
@@ -184,8 +184,8 @@ To transfer a domain from NIC Direct, see [Transfer from NIC Direct](/transfers/
 | --- | --- |
 | ✅ See the contacts |  |
 | ↗️ Change the registrant | Change it at NIC Direct. |
-| ↗️ Change the other contacts | Change them at NIC Direct. Not every TLD [allows it](/tld-knowledge-base). |
-| ↗️ Remove a contact role | Remove it at NIC Direct. Not every TLD [allows it](/tld-knowledge-base). |
+| ↗️ Change the other contacts | Change them at NIC Direct. Not every TLD allows it. |
+| ↗️ Remove a contact role | Remove it at NIC Direct. Not every TLD allows it. |
 
 ## NICManager
 
@@ -195,8 +195,8 @@ To transfer a domain from NICManager, see [Transfer from NICManager](/transfers/
 
 | Action | Note |
 | --- | --- |
-| ↗️ See the transfer lock | Check it at NICManager. Not every TLD [has a transfer lock](/tld-knowledge-base). |
-| ↗️ Set or remove the transfer lock | Change it at NICManager. Not every TLD [has a transfer lock](/tld-knowledge-base). |
+| ↗️ See the transfer lock | Check it at NICManager. Not every TLD has a transfer lock. |
+| ↗️ Set or remove the transfer lock | Change it at NICManager. Not every TLD has a transfer lock. |
 
 **Nameservers**
 
@@ -211,8 +211,8 @@ To transfer a domain from NICManager, see [Transfer from NICManager](/transfers/
 | --- | --- |
 | ↗️ See the contacts | OpusDNS sees only the contact handles. Check the names and emails at NICManager. |
 | ↗️ Change the registrant | Change it at NICManager. |
-| ↗️ Change the other contacts | Change them at NICManager. Not every TLD [allows it](/tld-knowledge-base). |
-| ↗️ Remove a contact role | Remove it at NICManager. Not every TLD [allows it](/tld-knowledge-base). |
+| ↗️ Change the other contacts | Change them at NICManager. Not every TLD allows it. |
+| ↗️ Remove a contact role | Remove it at NICManager. Not every TLD allows it. |
 
 ## Openprovider
 
@@ -244,8 +244,8 @@ TLDs where this differs:
 | --- | --- |
 | ✅ See the contacts |  |
 | ↗️ Change the registrant | Change it at Openprovider. |
-| ↗️ Change the other contacts | Change them at Openprovider. Not every TLD [allows it](/tld-knowledge-base). |
-| ↗️ Remove a contact role | Remove it at Openprovider. Not every TLD [allows it](/tld-knowledge-base). |
+| ↗️ Change the other contacts | Change them at Openprovider. Not every TLD allows it. |
+| ↗️ Remove a contact role | Remove it at Openprovider. Not every TLD allows it. |
 
 ## OpenSRS
 
@@ -283,8 +283,8 @@ TLDs where this differs:
 | --- | --- |
 | ✅ See the contacts |  |
 | ↗️ Change the registrant | Change it at OpenSRS. |
-| ↗️ Change the other contacts | Change them at OpenSRS. Not every TLD [allows it](/tld-knowledge-base). |
-| ↗️ Remove a contact role | Remove it at OpenSRS. Not every TLD [allows it](/tld-knowledge-base). |
+| ↗️ Change the other contacts | Change them at OpenSRS. Not every TLD allows it. |
+| ↗️ Remove a contact role | Remove it at OpenSRS. Not every TLD allows it. |
 
 ## PartnerGate
 
@@ -294,8 +294,8 @@ To transfer a domain from PartnerGate, see [Transfer from PartnerGate](/transfer
 
 | Action | Note |
 | --- | --- |
-| ↗️ See the transfer lock | Check it at PartnerGate. Not every TLD [has a transfer lock](/tld-knowledge-base). |
-| ↗️ Set or remove the transfer lock | Change it at PartnerGate. Not every TLD [has a transfer lock](/tld-knowledge-base). |
+| ↗️ See the transfer lock | Check it at PartnerGate. Not every TLD has a transfer lock. |
+| ↗️ Set or remove the transfer lock | Change it at PartnerGate. Not every TLD has a transfer lock. |
 
 **Nameservers**
 
@@ -310,8 +310,8 @@ To transfer a domain from PartnerGate, see [Transfer from PartnerGate](/transfer
 | --- | --- |
 | ✅ See the contacts |  |
 | ↗️ Change the registrant | Change it at PartnerGate. |
-| ↗️ Change the other contacts | Change them at PartnerGate. Not every TLD [allows it](/tld-knowledge-base). |
-| ↗️ Remove a contact role | Remove it at PartnerGate. Not every TLD [allows it](/tld-knowledge-base). |
+| ↗️ Change the other contacts | Change them at PartnerGate. Not every TLD allows it. |
+| ↗️ Remove a contact role | Remove it at PartnerGate. Not every TLD allows it. |
 
 ## Realtime Register
 
@@ -343,5 +343,5 @@ TLDs where this differs:
 | --- | --- |
 | ✅ See the contacts |  |
 | ↗️ Change the registrant | Change it at Realtime Register. |
-| ↗️ Change the other contacts | Change them at Realtime Register. Not every TLD [allows it](/tld-knowledge-base). |
-| ↗️ Remove a contact role | Remove it at Realtime Register. Not every TLD [allows it](/tld-knowledge-base). |
+| ↗️ Change the other contacts | Change them at Realtime Register. Not every TLD allows it. |
+| ↗️ Remove a contact role | Remove it at Realtime Register. Not every TLD allows it. |
