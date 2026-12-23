@@ -63,6 +63,24 @@ Track notable updates to the OpusDNS API and developer documentation here.
   transaction with the `product_type` `cancel_fee`, and the amount reserved for
   the transfer is released in full. A completed transfer does not incur it. See
   the [`.lu` TLD Knowledge Base](/tld-knowledge-base/cctlds/lu) page.
+- Added **`transfer_on_renewal` to connected registrar accounts**. It decides
+  whether renewing a domain of the account transfers the domain to OpusDNS. It
+  is off by default. Turn it on with
+  [`PATCH /v1/connect/registrars/{registrar_credential_id}`](/api-reference#tag/connect/PATCH/v1/connect/registrars/{registrar_credential_id}).
+
+### 16 December 2026
+
+- Changed **the answer when a registrar refuses a change** of a
+  [domain at another registrar](/products/domains/external-registrar).
+  [`PATCH /v1/domains/{domain_reference}`](/api-reference#tag/domain/PATCH/v1/domains/{domain_reference})
+  now returns the new code `ERROR_DOMAIN_REGISTRAR_UPDATE_REJECTED`. The status
+  is `422` when the registrar refuses the request and `409` when the domain's
+  current state prevents the change. Nothing was changed in either case. Until
+  now, both returned `502 ERROR_DOMAIN_REGISTRAR_UPDATE_FAILED`. That code
+  remains for changes that failed.
+- Fixed **sending nameservers the domain already has**. The request now returns
+  `200` and nothing is sent to the registrar. The order of the nameservers
+  doesn't matter.
 
 ### 15 December 2026
 

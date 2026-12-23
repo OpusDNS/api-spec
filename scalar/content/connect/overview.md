@@ -60,6 +60,7 @@ sync endpoints take it.
   "organization_id": "organization_01h45ytscbebyvny4gc8cr8ma2",
   "name": "Main account",
   "registrar": "INTERNETX",
+  "transfer_on_renewal": false,
   "created_on": "2026-01-15T10:30:00Z",
   "updated_on": "2026-01-15T10:30:00Z"
 }
