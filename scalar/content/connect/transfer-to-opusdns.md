@@ -29,9 +29,6 @@ curl "$OPUSDNS_API_BASE/v1/domains/transfer" \
   }'
 ```
 
-[Transfer a domain](/products/domains/transfer) explains all fields and how to
-check the status of the transfer.
-
 ## What OpusDNS does at your current registrar
 
 ![Swimlane in three lanes: your current registrar, the registry and OpusDNS. You send the transfer request. OpusDNS then checks the statuses, removes the transfer lock and gets the auth code at your current registrar, requests the transfer at the registry and approves it at your current registrar. The registry transfers the domain, and it is in your OpusDNS account. Where OpusDNS can't take a step at your registrar, you take it there yourself.](/images/connected-domain-transfer.svg)
