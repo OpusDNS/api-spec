@@ -61,8 +61,7 @@ curl "$OPUSDNS_API_BASE/v1/domains/example.com/renew" \
 
 ## Renew at your current registrar
 
-Renew the domain before the day it expires. From that day on, you can only renew
-it in your account at the registrar.
+Renew the domain before the day it expires.
 
 Most renewals are done right away and return `200`:
 
