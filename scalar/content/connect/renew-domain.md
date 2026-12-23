@@ -141,8 +141,8 @@ With `SUCCESS`, the domain is at OpusDNS and the renewal period has been added.
 OpusDNS renews it automatically from now on.
 
 With `FAILURE`, the domain stays at your current registrar and wasn't renewed.
-Make sure to renew it before it expires. If a transfer would fail again, turn off
-`transfer_on_renewal` first or renew at your current registrar.
+Fix the cause and try again, or renew it at your current registrar before it
+expires.
 
 If `event_data.error.code` is `ERROR_TRANSFER_ON_RENEW_FAILED`, the `detail` starts
 with the step that failed.
@@ -156,10 +156,8 @@ with the step that failed.
 | `requesting the transfer` | The reason after the step, for example an insufficient balance. |
 | `transferring the domain` | Whether the transfer was cancelled. |
 
-If the renewal fails before the transfer is requested, OpusDNS sets the transfer
-lock again. The `detail` says so if that didn't work. After a later failure or a
-cancellation, set the lock again yourself. If OpusDNS turned off WHOIS privacy at
-InterNetX for the transfer, turn that on again too.
+OpusDNS also restores the transfer lock and any WHOIS privacy it turned off. The
+`detail` tells you if that didn't work.
 
 ## When a renewal is refused
 
@@ -170,7 +168,7 @@ In these cases, the request renewed nothing and cost nothing.
 | `400 ERROR_DOMAIN_RENEWAL_NOT_ALLOWED` | The domain can't be renewed with this request. | Read `reason`. It tells you what to correct, or that you need to renew at your current registrar. |
 | `400 ERROR_TLD_NOT_AVAILABLE` | Your organization can't transfer domains of this TLD to OpusDNS. | Turn off `transfer_on_renewal` or renew at your current registrar. |
 | `403 ERROR_DOMAIN_READ_ONLY` | OpusDNS can't renew this domain. | Check that its account is still connected. Otherwise renew at your current registrar. |
-| `409 ERROR_DOMAIN_TRANSFER_NOT_ALLOWED` | A status at your current registrar prevents the transfer. `prohibiting_statuses` lists it. | Resolve it at the registrar, then try again. If you can't, turn off `transfer_on_renewal` or renew at your current registrar. |
+| `409 ERROR_DOMAIN_TRANSFER_NOT_ALLOWED` | A status at your current registrar prevents the transfer. `prohibiting_statuses` lists it. | Resolve it at the registrar, or renew the domain there. |
 | `409 ERROR_DOMAIN_TRANSFER_ON_RENEW_PENDING` | A renewal is already transferring the domain. | Wait for its event. |
 | `422 ERROR_REGISTRAR_CREDENTIAL_REJECTED` | The registrar rejected the login details of the connected account. | [Update them](/api-reference#tag/connect/PUT/v1/connect/registrars/{registrar_credential_id}), then try again. |
 | `503 ERROR_DOMAIN_REGISTRAR_UNAVAILABLE` | The registrar couldn't be reached. | Try again after the time in `Retry-After`. |
