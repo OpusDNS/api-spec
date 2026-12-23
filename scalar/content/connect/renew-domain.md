@@ -6,7 +6,7 @@ renewed through OpusDNS. The renewal transfers the domain to OpusDNS. The
 transfer adds the renewal period, and you pay the transfer price for the TLD.
 
 <scalar-callout type="warning">
-<strong>Experimental.</strong> Renewing a connected domain by a transfer may still change. It is available in the sandbox. In production it isn't switched on yet, and the renewal returns <code>403 ERROR_DOMAIN_READ_ONLY</code>.
+<strong>Experimental.</strong> Renewing a connected domain by a transfer may still change. You can try it in the sandbox. It isn't available in production yet, and a renewal there returns <code>403 ERROR_DOMAIN_READ_ONLY</code>.
 </scalar-callout>
 
 ## Before you begin
@@ -17,6 +17,19 @@ transfer adds the renewal period, and you pay the transfer price for the TLD.
   registrar. Where it can't, the renewal fails, and you renew the domain at
   that registrar instead. [Transfers](/transfers/overview) shows where you get
   the auth code yourself.
+
+## Allow transfers for the account
+
+Transfers on renewal are off for every connected account by default.
+The setting applies to all domains of that account.
+
+```bash
+curl "$OPUSDNS_API_BASE/v1/connect/registrars/registrar_credential_01h45ytscbebyvny4gc8cr8ma2" \
+  --request PATCH \
+  --header "X-Api-Key: $OPUSDNS_API_KEY" \
+  --header "Content-Type: application/json" \
+  --data '{ "transfer_on_renewal": true }'
+```
 
 ## Start the renewal
 
@@ -94,16 +107,17 @@ The outcome is reported as a domain event. See
 
 If the renewal fails before the transfer is requested, or is cancelled,
 `event_data.error.code` is `ERROR_TRANSFER_ON_RENEW_FAILED`, and
-`event_data.error.detail` names the step that failed and why. OpusDNS then sets
-the transfer lock again where it removed it. An insufficient balance is
-reported this way too. If the registry rejects the transfer later, you get the
-usual failure event of a transfer.
+`event_data.error.detail` names the step that failed and why. An insufficient
+balance is reported this way too. If the registry rejects the transfer later, you
+get the usual failure event of a transfer.
+
+If the transfer can't be requested, OpusDNS restores the transfer lock.
 
 ## When the renewal is refused
 
 | Response | Meaning | What to do |
 | --- | --- | --- |
-| `400 ERROR_DOMAIN_RENEWAL_NOT_ALLOWED` | `reason` says why. For example, `current_expiry_date` doesn't match the registrar's date, the period isn't allowed for a transfer, `expected_price` doesn't match, or your organization has no OpusDNS account for the TLD. | Correct the request. |
+| `400 ERROR_DOMAIN_RENEWAL_NOT_ALLOWED` | `reason` says why. For example, `current_expiry_date` doesn't match the registrar's date, the period isn't allowed for a transfer, `expected_price` doesn't match, transfers on renewal are off for the account, or your organization has no OpusDNS account for the TLD. | Correct the request or the setting. |
 | `400 ERROR_TLD_NOT_AVAILABLE` | The TLD isn't available to your organization. | Renew the domain at your current registrar. |
 | `403 ERROR_DOMAIN_READ_ONLY` | The domain can't be renewed through OpusDNS. | Renew it at your current registrar. |
 | `409 ERROR_DOMAIN_TRANSFER_NOT_ALLOWED` with `prohibiting_statuses` | A status at the registrar prevents the transfer. | Resolve it at the registrar, then try again. |
@@ -116,5 +130,6 @@ For a premium domain, the price errors in
 
 ## Related API Reference
 
+- [`PATCH /v1/connect/registrars/{registrar_credential_id}`](/api-reference#tag/connect/PATCH/v1/connect/registrars/{registrar_credential_id})
 - [`POST /v1/domains/{domain_reference}/renew`](/api-reference#tag/domain/POST/v1/domains/{domain_reference}/renew)
 - [`GET /v1/events`](/api-reference#tag/event/GET/v1/events)
