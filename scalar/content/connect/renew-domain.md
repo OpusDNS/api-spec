@@ -156,8 +156,8 @@ with the step that failed.
 | `requesting the transfer` | The reason after the step, for example an insufficient balance. |
 | `transferring the domain` | Whether the transfer was cancelled. |
 
-OpusDNS also restores the transfer lock and any WHOIS privacy it turned off. The
-`detail` tells you if that didn't work.
+After any failure, OpusDNS restores the transfer lock and any WHOIS privacy it
+turned off. The `detail` tells you if that didn't work.
 
 ## When a renewal is refused
 
