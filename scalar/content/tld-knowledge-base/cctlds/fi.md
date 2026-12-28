@@ -201,7 +201,7 @@ A `.fi` transfer is **immediate**. [`POST /v1/domains/transfer`](/api-reference#
 - An `auth_code` is required. A wrong one is refused with `403` and the code `ERROR_DOMAIN_TRANSFER_INVALID_AUTH_CODE`, and the transfer can be requested again with the correct one.
 - The **holder does not change**. A `contacts.registrant` in the request is refused with `422`. The domain carries a copy of its current registrant, imported as a contact in your organization.
 - The transfer adds **no period**, and the expiry date does not change.
-- A transfer that sends no name servers keeps the current ones.
+- Name servers in the request are set right after the transfer, once **all of them answer for the domain**. Set up the zone on them before the transfer. If one of them still does not answer after about one hour, the domain keeps its current name servers and a domain modification failure event reports it. A transfer that sends no name servers also keeps the current ones.
 - The domain has no auth code after the transfer. Request one when it is needed.
 
 ## Changing the registrant
