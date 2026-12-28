@@ -21094,6 +21094,8 @@ components:
       - ERROR_NORID_DECLARATION_NOT_FOUND
       - ERROR_NORID_DECLARATION_STATE
       - ERROR_NOTIFICATION_DISPATCHER_UNAVAILABLE
+      - ERROR_NOTIFICATION_IMPERSONATED
+      - ERROR_NOTIFICATION_NOT_FOUND
       - ERROR_NOT_A_SUB_ORGANIZATION
       - ERROR_NOT_FOUND
       - ERROR_OBJECT_LOG
@@ -27408,6 +27410,8 @@ components:
       - nor-id-declaration-state
       - not-a-sub-organization
       - notification-dispatcher-unavailable
+      - notification-impersonated
+      - notification-not-found
       - object-custom-field-prune
       - object-log-query-rejected
       - object-log-unavailable
@@ -33134,7 +33138,7 @@ info:
     \n\n"
   summary: OpusDNS - your gateway to a seamless domain management experience.
   title: OpusDNS API
-  version: 2026-12-23-154948
+  version: 2026-12-28-125341
   x-logo:
     altText: OpusDNS API Reference
     url: https://d24lr4zqs1tgqh.cloudfront.net/c9505a20-5ae1-406c-b060-d392569caebf.jpg
