@@ -4,6 +4,15 @@ Track notable updates to the OpusDNS API and developer documentation here.
 
 ## 2026
 
+### 29 December 2026
+
+- Onboarded **[`.is`](/tld-knowledge-base/cctlds/is)** (ISNIC). Published its
+  TLD Knowledge Base page. The first registration for a registrant waits until
+  the registrant confirms the email the registry sends them, for up to 3 days.
+  The domain carries the
+  [status tags](/automation/tags/status-tags) `CREATE_REQUESTED` and
+  `VERIFICATION_REQUIRED` meanwhile.
+
 ### 22 December 2026
 
 - Added the **change of registrant endpoint**.
