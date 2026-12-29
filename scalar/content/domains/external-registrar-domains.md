@@ -226,8 +226,9 @@ When it ends, OpusDNS removes the tag and records a domain event with `type`
 | `422` | `ERROR_REGISTRAR_CREDENTIAL_REJECTED` | The registrar rejected the connected registrar credential that holds the domain. Update the credential under Connected Registrars, then retry. |
 | `422` | `ERROR_DOMAIN_REGISTRAR_UPDATE_REJECTED` | The registrar refused the change, for example because its registry doesn't know a nameserver. Nothing was changed. `detail` contains the registrar's reason if it gave one. Correct the request before you send it again. |
 | `409` | `ERROR_DOMAIN_UPDATE_PENDING` | An earlier change of the domain is still completing at the registrar. Retry once its job has ended. |
+| `409` | `ERROR_DOMAIN_TRANSFER_ON_RENEW_PENDING` | A renewal is transferring the domain to OpusDNS. Try again once the transfer has ended. |
 | `409` | `ERROR_DOMAIN_REGISTRAR_UPDATE_REJECTED` | The domain's current state at the registrar prevents the change, for example because another request is still open there. Nothing was changed. `detail` contains the registrar's reason if it gave one. Try again once the state has changed. |
-| `409` | `ERROR_REGISTRAR_BLOCKED` | A setting on the domain at the registrar refuses the change until you change it there. `detail` says which, for example WHOIS privacy at InternetX, which must be turned off before the domain can be unlocked. |
+| `409` | `ERROR_REGISTRAR_BLOCKED` | A setting on the domain at the registrar refuses the change until you change it there. `detail` says which, for example WHOIS privacy at InterNetX, which must be turned off before the domain can be unlocked. |
 | `403` | `ERROR_DOMAIN_READ_ONLY` | The domain cannot be changed through its connected registrar. |
 | `502` | `ERROR_DOMAIN_REGISTRAR_UPDATE_FAILED` | The change failed at the registrar or at OpusDNS. `detail` contains the registrar's reason if it gave one. The change may still have reached the registrar, so check the domain before you try again. |
 | `503` | `ERROR_DOMAIN_REGISTRAR_UNAVAILABLE` | The registrar was unavailable or did not answer in time. Retry after the seconds in the `Retry-After` header. The change may have reached the registrar, so OpusDNS refreshes the domain from it: check the domain before you retry. |
@@ -242,7 +243,7 @@ the registrar does not support is refused with `422`
 | --- | --- | --- | --- |
 | CentralNic Reseller (RRPproxy) | `CENTRALNIC` | Yes | Yes |
 | eNom | `ENOM` | Yes | Yes, up to 12 |
-| InternetX (AutoDNS) | `INTERNETX` | Yes. Unlocking is refused while the domain has InternetX's WHOIS privacy. | Yes |
+| InterNetX (AutoDNS) | `INTERNETX` | Yes. Unlocking is refused while the domain has InterNetX's WHOIS privacy. | Yes |
 | Moniker | `MONIKER` | Yes | No |
 | NIC Direct (BDOM) | `NIC_DIRECT` | No | No |
 | NICManager | `NICMANAGER` | No | No |

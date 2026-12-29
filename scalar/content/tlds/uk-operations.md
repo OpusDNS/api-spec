@@ -45,6 +45,9 @@ Ask the current registrar to release the domain to OpusDNS's Nominet tag,
 **`OPUSDNS`**. Once they push the domain to our tag, the transfer completes and
 the domain appears in your account.
 
+If the domain is in a [connected account](/products/connected-registrars/transfer-to-opusdns),
+OpusDNS does this step for you at most registrars.
+
 > **Note:** `.uk` transfers are typically **immediate** — once the domain is
 > released to OpusDNS's tag, it moves to your account without a pending period.
 

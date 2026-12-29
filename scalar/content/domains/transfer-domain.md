@@ -165,7 +165,7 @@ You can also track transfer progress through the events system:
 curl --get "$OPUSDNS_API_BASE/v1/events" \
   --header "X-Api-Key: $OPUSDNS_API_KEY" \
   --data-urlencode "object_type=DOMAIN" \
-  --data-urlencode "type=TRANSFER"
+  --data-urlencode "type=INBOUND_TRANSFER"
 ```
 
 Events will notify you when the transfer succeeds or fails. See the

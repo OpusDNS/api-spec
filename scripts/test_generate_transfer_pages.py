@@ -330,7 +330,7 @@ def test_an_action_opusdns_does_at_no_tld_is_the_customers_where_the_tld_allows_
     for r in enom:
         r["actions"]["contacts"]["read_contacts"] = action("customer", "OpusDNS reads only the contacts' handles at eNom. Check the contacts at eNom.")
     assert ("| ↗️ Remove a contact role | Remove it at OpenSRS. "
-            "Not every TLD [allows it](/tld-knowledge-base). |") in managing(rows, {"enom": enom})
+            "Not every TLD allows it. |") in managing(rows, {"enom": enom})
 
 
 def test_the_managing_page_lists_what_is_the_same_everywhere_and_a_matrix_of_the_rest():
@@ -997,4 +997,4 @@ def test_a_customer_action_some_tlds_lack_says_so_on_the_managing_page():
     text = managing(rows)
     # .se has no lock, and matters() lists no TLD where OpusDNS acts at neither.
     assert ("| ↗️ Set or remove the transfer lock | Change it at OpenSRS. "
-            "Not every TLD [has a transfer lock](/tld-knowledge-base). |") in text
+            "Not every TLD has a transfer lock. |") in text
