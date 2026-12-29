@@ -41,6 +41,7 @@ selector, for the reasons below.
 | `dns_zone_patch_records_bulk` | superseded for MCP callers by dns\_zone\_patch\_rrsets\_bulk, which patches whole RRsets |
 | `dns_zone_restamp_vanity_ns_bulk` | vanity-nameserver restamping is an infrastructure operation, not a portfolio-wide edit |
 | `domain_create_bulk` | registers new domains, which the selector cannot name (it only resolves domains you already hold) and which is cost-bearing per name |
+| `domain_registrant_change_bulk` | changes the legal holder of every selected domain and is charged per domain on some TLDs |
 | `domain_transfer_bulk` | transfers in domains held elsewhere, which the selector cannot name, and needs a per-domain auth code |
 | `parking_create_bulk` | parking is not exposed through the MCP tools yet |
 | `parking_delete_bulk` | parking is not exposed through the MCP tools yet |

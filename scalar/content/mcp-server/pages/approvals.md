@@ -32,7 +32,7 @@ Each approval names the risk of the operation:
 | Renew a domain | can create costs, writes data, can delete or transfer resources |
 | Update a domain (`PATCH /v1/domains/{domain_reference}`) | writes data |
 | Transfer a domain in (`POST /v1/domains/transfer`) | can create costs, writes data, can delete or transfer resources |
-| Submit a batch (`POST /v1/jobs`) | writes data; plus "can create costs" or "can delete or transfer resources" when the batch registers, transfers or deletes, naming each such command and its count, e.g. `(domain_create_bulk ×12)` |
+| Submit a batch (`POST /v1/jobs`) | writes data; plus "can create costs" or "can delete or transfer resources" when the batch registers, transfers, changes registrants or deletes, naming each such command and its count, e.g. `(domain_create_bulk ×12)` |
 | Cancel a batch (`DELETE /v1/jobs/{batch_id}`) | writes data, can delete or transfer resources |
 | Pause a batch | writes data |
 | Patch zone RRsets | writes data |
