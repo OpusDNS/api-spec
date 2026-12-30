@@ -156,7 +156,7 @@ In these cases, the request renewed nothing and cost nothing.
 
 | Response | Meaning | What to do |
 | --- | --- | --- |
-| `400 ERROR_DOMAIN_RENEWAL_NOT_ALLOWED` | The domain can't be renewed with this request. | Read `reason`. It tells you what to correct, or that you need to renew at your current registrar. |
+| `400 ERROR_DOMAIN_RENEWAL_NOT_ALLOWED` | The domain can't be renewed with this request. | Read `detail`. It tells you what to correct, or that you need to renew at your current registrar. |
 | `400 ERROR_TLD_NOT_AVAILABLE` | Your organization can't transfer domains of this TLD to OpusDNS. | Turn off `transfer_on_renewal` or renew at your current registrar. |
 | `403 ERROR_DOMAIN_READ_ONLY` | OpusDNS can't renew this domain. | Check that its account is still connected. Otherwise renew at your current registrar. |
 | `409 ERROR_DOMAIN_TRANSFER_NOT_ALLOWED` | A status at your current registrar prevents the transfer. `prohibiting_statuses` lists it. | Resolve it at the registrar, or renew the domain there. |
