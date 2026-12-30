@@ -27,7 +27,8 @@ Each domain in `results` names its account:
     "type": "ras",
     "registrar_credential_id": "registrar_credential_01h45ytscbebyvny4gc8cr8ma2",
     "name": "Main account",
-    "registrar": "INTERNETX"
+    "registrar": "INTERNETX",
+    "transfer_on_renewal": false
   }
 }
 ```
@@ -66,7 +67,7 @@ last one it had.
 
 | Field | For a connected domain |
 | --- | --- |
-| `connected_account` | The account that holds the domain. Shown with `include=connected_account`. |
+| `connected_account` | The account that holds the domain. Its `transfer_on_renewal` setting decides [what a renewal does](/products/connected-registrars/renew). Shown with `include=connected_account`. |
 | `status_tags` | Includes `EXTERNAL`. Shown with `include=tags`. |
 | `transfer_lock` | The lock at the registrar. [What OpusDNS can do per registrar](/products/connected-registrars/registrars) shows where OpusDNS can see it. |
 | `read_only` | Normally `false`. When it is `true`, OpusDNS accepts no changes for the domain. |
