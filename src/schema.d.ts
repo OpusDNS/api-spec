@@ -16081,6 +16081,11 @@ export interface components {
              */
             registrar_credential_id: TypeId<"registrar_credential">;
             /**
+             * Transfer On Renewal
+             * @description Whether renewing a domain of this account transfers it into OpusDNS, where OpusDNS offers that
+             */
+            transfer_on_renewal: boolean;
+            /**
              * @description Kind of connected account. `ras`: a registrar credential managed under `/v1/connect/registrars`. (enum property replaced by openapi-typescript)
              * @enum {string}
              */

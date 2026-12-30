@@ -3683,12 +3683,14 @@ export const KEYS_DOMAIN_REGISTRANT_CHANGE = [
 export const KEY_DOMAIN_REGISTRAR_CREDENTIAL_NAME = 'name' satisfies keyof DomainRegistrarCredential;
 export const KEY_DOMAIN_REGISTRAR_CREDENTIAL_REGISTRAR = 'registrar' satisfies keyof DomainRegistrarCredential;
 export const KEY_DOMAIN_REGISTRAR_CREDENTIAL_REGISTRAR_CREDENTIAL_ID = 'registrar_credential_id' satisfies keyof DomainRegistrarCredential;
+export const KEY_DOMAIN_REGISTRAR_CREDENTIAL_TRANSFER_ON_RENEWAL = 'transfer_on_renewal' satisfies keyof DomainRegistrarCredential;
 export const KEY_DOMAIN_REGISTRAR_CREDENTIAL_TYPE = 'type' satisfies keyof DomainRegistrarCredential;
 
 export const KEYS_DOMAIN_REGISTRAR_CREDENTIAL = [
   KEY_DOMAIN_REGISTRAR_CREDENTIAL_NAME,
   KEY_DOMAIN_REGISTRAR_CREDENTIAL_REGISTRAR,
   KEY_DOMAIN_REGISTRAR_CREDENTIAL_REGISTRAR_CREDENTIAL_ID,
+  KEY_DOMAIN_REGISTRAR_CREDENTIAL_TRANSFER_ON_RENEWAL,
   KEY_DOMAIN_REGISTRAR_CREDENTIAL_TYPE,
 ] as const satisfies (keyof DomainRegistrarCredential)[];
 
