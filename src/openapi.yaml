@@ -20975,6 +20975,8 @@ components:
       - ERROR_DOMAIN_REGISTRANT_CHANGE_REJECTED
       - ERROR_DOMAIN_REGISTRANT_CHANGE_STATE
       - ERROR_DOMAIN_REGISTRANT_CHANGE_UNAVAILABLE
+      - ERROR_DOMAIN_REGISTRAR_RENEWAL_FAILED
+      - ERROR_DOMAIN_REGISTRAR_RENEWAL_REJECTED
       - ERROR_DOMAIN_REGISTRAR_UNAVAILABLE
       - ERROR_DOMAIN_REGISTRAR_UPDATE_FAILED
       - ERROR_DOMAIN_REGISTRAR_UPDATE_REJECTED
@@ -27271,6 +27273,8 @@ components:
       - domain-registrant-change-state
       - domain-registrant-change-unavailable
       - domain-registrar-credential-rejected
+      - domain-registrar-renewal-failed
+      - domain-registrar-renewal-rejected
       - domain-registrar-unavailable
       - domain-registrar-update-failed
       - domain-registrar-update-rejected
@@ -33148,7 +33152,7 @@ info:
     \n\n"
   summary: OpusDNS - your gateway to a seamless domain management experience.
   title: OpusDNS API
-  version: 2026-12-29-160024
+  version: 2026-12-30-083324
   x-logo:
     altText: OpusDNS API Reference
     url: https://d24lr4zqs1tgqh.cloudfront.net/c9505a20-5ae1-406c-b060-d392569caebf.jpg
@@ -46520,7 +46524,6 @@ paths:
                     code: ERROR_DOMAIN_SUBSCRIPTION_PENDING
                     detail: The domain's subscription is not available yet; retry
                       shortly
-                    domain_name: example.com
                     status: 409
                     title: Domain Subscription Pending
                     type: domain-subscription-pending
@@ -46758,7 +46761,6 @@ paths:
                     detail: A renewal is transferring this domain into OpusDNS; its
                       transfer lock cannot be changed until the transfer completes
                       or fails
-                    domain_name: example.com
                     status: 409
                     title: Domain Management Error
                     type: domain-transfer-on-renew-pending
@@ -46768,7 +46770,6 @@ paths:
                     detail: A renewal is transferring this domain into OpusDNS; its
                       nameservers cannot be changed until the transfer completes or
                       fails
-                    domain_name: example.com
                     status: 409
                     title: Domain Management Error
                     type: domain-transfer-on-renew-pending
@@ -46777,7 +46778,6 @@ paths:
                     code: ERROR_DOMAIN_TRANSFER_ON_RENEW_PENDING
                     detail: A renewal is transferring this domain into OpusDNS; its
                       contacts cannot be changed until the transfer completes or fails
-                    domain_name: example.com
                     status: 409
                     title: Domain Management Error
                     type: domain-transfer-on-renew-pending
@@ -46834,8 +46834,6 @@ paths:
                     detail: INTERNETX rejected the connected registrar credential
                       holding the domain. Update the credential under Connected Registrars,
                       then retry the update
-                    domain_name: example.com
-                    registrar: INTERNETX
                     status: 422
                     title: Registrar Credential Rejected
                     type: domain-registrar-credential-rejected
@@ -46883,7 +46881,6 @@ paths:
                 code: ERROR_DOMAIN_REGISTRAR_UNAVAILABLE
                 detail: The registrar currently holding the domain is unavailable,
                   please retry later
-                domain_name: example.com
                 status: 503
                 title: Registrar Unavailable
                 type: domain-registrar-unavailable
@@ -47849,6 +47846,19 @@ paths:
             transferred in, `request_id` is the transfer job and its result comes
             as domain events. When the connected registrar renews it, the new expiry
             date shows on the domain after the next sync.
+        '400':
+          content:
+            application/problem+json:
+              example:
+                code: ERROR_DOMAIN_REGISTRAR_RENEWAL_REJECTED
+                detail: The registrar holding the domain refused the renewal. Purchase
+                  price is greater than available balance
+                status: 400
+                title: Registrar Renewal Rejected
+                type: domain-registrar-renewal-rejected
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Bad Request
         '409':
           content:
             application/problem+json:
@@ -47858,7 +47868,6 @@ paths:
                     code: ERROR_DOMAIN_TRANSFER_ON_RENEW_PENDING
                     detail: A renewal already started the transfer of this domain
                       into OpusDNS
-                    domain_name: example.com
                     status: 409
                     title: Domain Management Error
                     type: domain-transfer-on-renew-pending
@@ -47867,7 +47876,6 @@ paths:
                     code: ERROR_DOMAIN_SUBSCRIPTION_PENDING
                     detail: The domain's subscription is not available yet; retry
                       shortly
-                    domain_name: example.com
                     status: 409
                     title: Domain Subscription Pending
                     type: domain-subscription-pending
@@ -47882,14 +47890,25 @@ paths:
                 detail: INTERNETX rejected the connected registrar credential holding
                   the domain. Update the credential under Connected Registrars, then
                   retry the renewal
-                domain_name: example.com
-                registrar: INTERNETX
                 status: 422
                 title: Registrar Credential Rejected
                 type: domain-registrar-credential-rejected
               schema:
                 $ref: '#/components/schemas/Problem'
           description: Unprocessable Content
+        '502':
+          content:
+            application/problem+json:
+              example:
+                code: ERROR_DOMAIN_REGISTRAR_RENEWAL_FAILED
+                detail: The renewal at the registrar holding the domain failed. Check
+                  the domain in the registrar account before renewing it again
+                status: 502
+                title: Registrar Renewal Failed
+                type: domain-registrar-renewal-failed
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Bad Gateway
         '503':
           content:
             application/problem+json:
@@ -47897,7 +47916,6 @@ paths:
                 code: ERROR_DOMAIN_REGISTRAR_UNAVAILABLE
                 detail: The registrar currently holding the domain is unavailable,
                   please retry later
-                domain_name: example.com
                 status: 503
                 title: Registrar Unavailable
                 type: domain-registrar-unavailable
